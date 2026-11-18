@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "about": "home-housing 집 꾸미기 모드 (UI-41~) · 창고 · 방 테마 점수 · 증축 튜토리얼. 규칙은 src/gameplay/house/decorate/rules.js (순수).",
+  "storage": { "slots": 80 },
+  "tabs": [
+    { "key": "all", "name": "전체" },
+    { "key": "floor", "name": "바닥 가구" },
+    { "key": "wall", "name": "벽 칸" },
+    { "key": "rug", "name": "러그" },
+    { "key": "window", "name": "창문" },
+    { "key": "art", "name": "미술품" }
+  ],
+  "undo": 1,
+  "score": { "perItem": 2, "perTheme": 6, "perSet": 4, "variety": 1, "max": 60, "themeMin": 3 },
+  "tutorial": {
+    "afterDays": 2,
+    "orFirstPlace": true,
+    "steps": [
+      { "key": "hear", "text": "밤톨에게 「집을 넓히고 싶어요」 말하기", "tip": "도토리상점 계산대의 밤톨에게 말을 걸어 보세요." },
+      { "key": "loan", "text": "집 증축 신청 (도토리 빚)", "tip": "빚은 천천히 갚아도 돼요. 이자는 없어요." },
+      { "key": "repay", "text": "집 앞 우편함에서 빚 갚기", "tip": "우편함 앞에서 Space — 1,000개씩도 갚을 수 있어요." },
+      { "key": "built", "text": "다음 날 아침 완공 확인", "tip": "하룻밤 자고 나면 집이 커져 있어요." },
+      { "key": "upstairs", "text": "계단으로 2층 올라가 보기", "tip": "1층 동쪽 계단을 걸어 올라가요." }
+    ]
+  }
+}
