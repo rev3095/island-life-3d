@@ -17,10 +17,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const write = (p, j) => writeFileSync(join(ROOT, p), JSON.stringify(j, null, 2) + '\n');
 
-/** 문구를 찾는 파일들 (단계적으로 늘린다: HUD · 섬폰 · 시작 화면 → 가방 · 상점 · 지도 · 대화창) */
-export const SCAN_FILES = ['src/ui/hud.js', 'src/ui/phone.js', 'tools/web-loader.html', 'src/ui/bag.js', 'src/ui/shop.js', 'src/ui/map.js', 'src/ui/dialog.js'];
+/** 문구를 찾는 파일들 (단계적으로 늘린다: HUD · 섬폰 · 시작 화면 → 가방 · 상점 · 지도 · 대화창 → 박물관 · 옷장 · 작업대) */
+export const SCAN_FILES = ['src/ui/hud.js', 'src/ui/phone.js', 'tools/web-loader.html', 'src/ui/bag.js', 'src/ui/shop.js', 'src/ui/map.js', 'src/ui/dialog.js', 'src/ui/museum.js', 'src/ui/closet.js', 'src/ui/craft.js'];
 /** 키 첫 칸 → 묶음 이름 (편집기 탭) */
-export const GROUPS = { hud: 'HUD', phone: '섬폰', loader: '시작 화면', bag: '가방', shop: '상점', map: '지도', dialog: '대화창', etc: '그 밖' };
+export const GROUPS = { hud: 'HUD', phone: '섬폰', loader: '시작 화면', bag: '가방', shop: '상점', map: '지도', dialog: '대화창', museum: '박물관', closet: '옷장', craft: '작업대', etc: '그 밖' };
 
 const unq = s => s.replace(/\\'/g, "'");
 /** 파일 글에서 { 키: 기본 글 } — t('k', '글') · T('k', '글') · data-s="k">글< · 섬폰 앱 표(phone.app.<id>) */

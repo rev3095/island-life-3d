@@ -4,25 +4,26 @@ import { h, itemInfo, iconEl, CATEGORY_NAME, MUSEUM_CATEGORIES } from './dom.js'
 import { panelShell, button, confirmBox } from './panels.js';
 import { itemPhrase } from './bag.js';
 import { notice, bar } from './phone.js';
+import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
 
 export function createMuseum(ctx, panels, { bag, toast }) {
   let current = null;
 
-  function open({ title = '박물관', keeper = '느루', color = '#7A9A5A' } = {}) {
+  function open({ title = t('museum.title', '박물관'), keeper = '느루', color = '#7A9A5A' } = {}) {
     if (current) return current.p.result;
     let p;
     const data = () => ctx.services.data;
     const shell = panelShell({ cls: 'pk-museum', title, tagColor: color, onClose: () => p.close(null), onOutside: () => p.close(null) });
     const view = h('div', { class: 'pk-museum-view' });
-    shell.body.append(h('p', { class: 'pk-keeper' }, h('b', null, keeper), ' 섬의 생물과 화석, 미술품을 모으고 있어요. 천천히 보고 가요.'), view);
-    const go = button('🎒 기증하기', { primary: true, cls: 'pk-donate-go', onclick: donateLoop });
+    shell.body.append(h('p', { class: 'pk-keeper' }, h('b', null, keeper), t('museum.greet', ' 섬의 생물과 화석, 미술품을 모으고 있어요. 천천히 보고 가요.')), view);
+    const go = button(t('museum.go', '🎒 기증하기'), { primary: true, cls: 'pk-donate-go', onclick: donateLoop });
     shell.foot.append(go);
 
     function draw() {
       const d = data();
       view.replaceChildren();
       go.disabled = !d?.museum;
-      if (!d?.museum) { view.append(notice('🏛️', '박물관이 아직 준비 중이에요.', '데이터(data) 모듈이 연결되면 기증할 수 있어요.')); return; }
+      if (!d?.museum) { view.append(notice('🏛️', t('museum.none', '박물관이 아직 준비 중이에요.'), t('museum.none.note', '데이터(data) 모듈이 연결되면 기증할 수 있어요.'))); return; }
       const prog = d.museum.progress?.() ?? {};
       for (const cat of MUSEUM_CATEGORIES) {
         const all = d.items?.list?.(cat) ?? [];
@@ -32,7 +33,7 @@ export function createMuseum(ctx, panels, { bag, toast }) {
           bar(CATEGORY_NAME[cat], n, total),
           given.length
             ? h('ul', { class: 'pk-museum-row', 'aria-label': `기증한 ${CATEGORY_NAME[cat]}` }, given.map(it => h('li', { title: it.name }, iconEl(it.icon), h('span', { class: 'pk-sr' }, it.name))))
-            : h('p', { class: 'pk-muted pk-small' }, '아직 기증한 게 없어요.')));
+            : h('p', { class: 'pk-muted pk-small' }, t('museum.empty', '아직 기증한 게 없어요.'))));
       }
     }
 
@@ -50,7 +51,7 @@ export function createMuseum(ctx, panels, { bag, toast }) {
           p.close(null);
           break;
         }
-        const ok = await confirmBox(panels, { title: '기증', icon: it.icon, text: `${itemPhrase(it.name)} 박물관에 기증할까요?`, buttons: [{ label: '기증할게요', value: true, primary: true }, { label: '그만둘래요', value: false }] });
+        const ok = await confirmBox(panels, { title: t('museum.confirm.title', '기증'), icon: it.icon, text: `${itemPhrase(it.name)} 박물관에 기증할까요?`, buttons: [{ label: t('museum.confirm.yes', '기증할게요'), value: true, primary: true }, { label: '그만둘래요', value: false }] });
         if (!ok || p.closed) continue;
         const before = d.inventory.count?.(slot.id);
         if (!d.museum.donate(slot.id)) { toast('이미 기증한 거예요', '🏛️'); continue; }

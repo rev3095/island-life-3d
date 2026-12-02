@@ -1,6 +1,6 @@
 {
   "//": "화면 문구 (ui-parts) — 키 → 글. 코드는 t(키, 기본 글) 로 찾고, 여기 없으면 기본 글 = 지금 모습. {이름} 은 채울 자리. 묶음(groups)은 편집기 탭. 새 키는 node tools/apply-ui.mjs --scan 이 코드에서 모아 더한다 (이미 있는 글은 안 바꿈). 범위: HUD · 섬폰 · 시작 화면 (단계적으로 늘림)",
-  "version": 2,
+  "version": 3,
   "groups": {
     "hud": {
       "name": "HUD",
@@ -109,7 +109,65 @@
         "phone.spec.mid.note": "그림자·빛 효과 없이, 구름 그림자·해 렌즈 빛은 그려요.",
         "phone.spec.min": "매우 낮음",
         "phone.spec.min.note": "가장 가볍게 — 물결·솜구름도 빼고 더 작게, 초당 30장으로 쉬어요.",
-        "phone.title": "섬폰"
+        "phone.title": "섬폰",
+        "phone.dex.caught": "잡은 것",
+        "phone.dex.donated": "기증",
+        "phone.dex.found": "찾은 것",
+        "phone.dex.gave": "기증함",
+        "phone.dex.last": "끝",
+        "phone.dex.new": "새",
+        "phone.dex.none": "도감 정보를 아직 불러올 수 없어요.",
+        "phone.dex.none.note": "데이터(data) 모듈이 연결되면 잡은 물고기·곤충·화석이 여기에 모여요.",
+        "phone.dex.onlyMonth": "이번 달만",
+        "phone.dex.tab.night": "🌙 밤",
+        "phone.dex.tab.star": "⭐ 별자리",
+        "phone.dex.tabs": "도감 종류",
+        "phone.dex.unknown": "아직 못 만났어요",
+        "phone.recipe.can": "만들 수 있어요",
+        "phone.recipe.empty": "아직 배운 레시피가 없어요.",
+        "phone.recipe.empty.note": "주민에게 얘기를 들어 보세요.",
+        "phone.recipe.list": "레시피 목록",
+        "phone.recipe.none": "레시피를 아직 불러올 수 없어요.",
+        "phone.recipe.none.note": "데이터(data) 모듈이 연결되면 배운 레시피가 여기에 보여요.",
+        "phone.recipe.where": "만들기는 집의 작업대에서 해요.",
+        "phone.save.ask": "지금까지의 섬 생활을 저장할까요?",
+        "phone.save.cant": "이 창에서는 저장할 수 없어요. 닫으면 처음부터 다시 시작해요.",
+        "phone.save.done": "저장했어요!",
+        "phone.save.fail": "저장하지 못했어요",
+        "phone.save.failLong": "저장하지 못했어요. 다시 해 볼까요?",
+        "phone.save.go": "저장하기",
+        "phone.save.where": "진행은 이 기기의 이 브라우저에만 저장돼요.",
+        "phone.set.access.note": "바꾸면 바로 걸리고, 저장할 때 같이 남아요.",
+        "phone.set.birthday": "내 생일",
+        "phone.set.birthdayToday": "오늘이 생일이었군요! 생일 축하해요",
+        "phone.set.change": "바꾸기",
+        "phone.set.day": "일",
+        "phone.set.decide": "정하기",
+        "phone.set.fullscreen": "전체 화면",
+        "phone.set.islandName": "섬 이름",
+        "phone.set.month": "월",
+        "phone.set.myName": "내 이름",
+        "phone.set.none": "아직 없어요",
+        "phone.set.rename": "이름 다시 정하기",
+        "phone.set.sizeAria": "글자 크기",
+        "phone.set.spec.auto": "자동으로",
+        "phone.set.spec.autoNote": "자동: 끊기면 알아서 낮춰요.",
+        "phone.set.spec.picked": "고른 사양 그대로예요.",
+        "phone.set.spec.reloadHigh": " 다시 열면 계단 무늬가 더 매끄러워요.",
+        "phone.set.spec.reloadLow": " 다시 열면 계단 무늬 줄이기도 꺼져 더 가벼워요.",
+        "phone.set.specAria": "그래픽 사양",
+        "phone.set.styleAria": "화면 모습",
+        "phone.set.time.catchUp": "닫아 둔 동안에도 흐른 만큼 따라잡아요.",
+        "phone.set.time.none": "시간(sky) 모듈이 연결되면 바꿀 수 있어요.",
+        "phone.set.time.pause": "게임을 닫아 두면 멈췄다가 이어서 흘러요.",
+        "phone.set.time.real": "실제 시계와 똑같이 흘러요 (닫아 둔 동안에도).",
+        "phone.set.timeAria": "시간 빠르기",
+        "phone.share.busy": "섬 사진을 올리는 중이에요…",
+        "phone.share.fail": "지금은 바꿀 수 없어요.",
+        "phone.share.off": "켜면 섬 코드가 생기고, 친구가 내 섬을 구경할 수 있어요 (가방·도토리는 안 보여요).",
+        "phone.share.turnedOff": "내 섬 보여 주기를 껐어요",
+        "phone.share.unavailable": "이 창에서는 섬을 보여 줄 수 없어요.",
+        "phone.share.wait": "섬 저장소를 찾는 중이에요…"
       }
     },
     "bag": {
@@ -183,6 +241,50 @@
         "shop.soldOut": "오늘은 물건이 다 팔렸어요.",
         "shop.soldOut.note": "내일 다시 와 주세요.",
         "shop.tab.sell": "팔기"
+      }
+    },
+    "closet": {
+      "name": "옷장",
+      "items": {
+        "closet.basic": "기본 옷",
+        "closet.cancel": "그만두기",
+        "closet.none": "옷장이 아직 비어 있어요.",
+        "closet.none.note": "옷 갈아입기를 켜지 못했어요.",
+        "closet.nothing": "없음",
+        "closet.tabs": "옷 칸",
+        "closet.title": "옷장",
+        "closet.wear": "입기",
+        "closet.wearAsIs": "이대로 입기",
+        "closet.worn": "입은 것"
+      }
+    },
+    "craft": {
+      "name": "작업대",
+      "items": {
+        "craft.bagFull": "가방에 자리가 없어요",
+        "craft.bagFullShort": "가방 가득",
+        "craft.can": "만들 수 있어요",
+        "craft.empty": "아직 아는 레시피가 없어요.",
+        "craft.empty.note": "주민에게 얘기를 들어 보세요.",
+        "craft.go": "🔨 만들기",
+        "craft.list": "레시피",
+        "craft.mats": "재료",
+        "craft.matsOk": "재료가 다 있어요",
+        "craft.pick": "만들 것을 골라 주세요",
+        "craft.title": "작업대"
+      }
+    },
+    "museum": {
+      "name": "박물관",
+      "items": {
+        "museum.confirm.title": "기증",
+        "museum.confirm.yes": "기증할게요",
+        "museum.empty": "아직 기증한 게 없어요.",
+        "museum.go": "🎒 기증하기",
+        "museum.greet": " 섬의 생물과 화석, 미술품을 모으고 있어요. 천천히 보고 가요.",
+        "museum.none": "박물관이 아직 준비 중이에요.",
+        "museum.none.note": "데이터(data) 모듈이 연결되면 기증할 수 있어요.",
+        "museum.title": "박물관"
       }
     }
   }
