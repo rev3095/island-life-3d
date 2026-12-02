@@ -1,0 +1,108 @@
+{
+  "id": "s81-home-grow-upstairs",
+  "version": 1,
+  "status": "review",
+  "chapter": "집이 자란다",
+  "title": "2층 창가에서",
+  "summary": "계단으로 2층에 처음 올라간 날, 집을 나서면 내 집 앞에서 주인공이 2층 창을 올려다보고 섬을 돌아본다. 다음엔 꾸미기(G)로 방을 꾸며 보라는 글 (home-housing).",
+  "trigger": {
+    "on": "home-grow",
+    "kind": "upstairs"
+  },
+  "place": "playerHouse",
+  "once": true,
+  "pick": "A",
+  "takes": [
+    {
+      "key": "A",
+      "title": "집 앞에서 올려다보기",
+      "recommended": true,
+      "desc": "2층 창을 올려다본 뒤 꾸미기를 귀띔.",
+      "shots": [
+        {
+          "id": "c1",
+          "note": "집 앞 — 2층 창을 올려다보기",
+          "dur": 3,
+          "cam": {
+            "size": "full",
+            "target": "player",
+            "angle": 180,
+            "move": "static"
+          },
+          "transition": "fade",
+          "music": "auto",
+          "actors": [
+            {
+              "who": "player",
+              "at": [
+                0,
+                2.0
+              ],
+              "face": 0,
+              "emote": "🏠",
+              "text": ""
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "note": "섬 쪽으로 돌아서서 기뻐하기",
+          "dur": 3.5,
+          "cam": {
+            "size": "group",
+            "target": "player",
+            "angle": 0,
+            "move": "push"
+          },
+          "wait": true,
+          "caption": "방이 하나 더 생겼어요 · 집에서 G 로 꾸며 봐요",
+          "actors": [
+            {
+              "who": "player",
+              "face": 180,
+              "do": "happy",
+              "emote": "🛋️",
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "B",
+      "title": "짧은 판",
+      "recommended": false,
+      "desc": "한 컷.",
+      "shots": [
+        {
+          "id": "c1",
+          "note": "한 컷",
+          "dur": 3,
+          "cam": {
+            "size": "full",
+            "target": "player",
+            "angle": 0,
+            "move": "push"
+          },
+          "transition": "fade",
+          "music": "auto",
+          "wait": true,
+          "caption": "방이 하나 더 생겼어요",
+          "actors": [
+            {
+              "who": "player",
+              "at": [
+                0,
+                2.0
+              ],
+              "face": 180,
+              "do": "happy",
+              "emote": "🛋️",
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
