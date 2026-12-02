@@ -1,0 +1,165 @@
+{
+  "id": "s79-home-grow-hint",
+  "version": 1,
+  "status": "review",
+  "chapter": "집이 자란다",
+  "title": "밤톨의 귀띔",
+  "summary": "섬 생활이 조금 익숙해질 무렵(첫날 뒤 이틀 · 또는 집에 가구를 처음 놓은 뒤) 도토리상점 앞에서 밤톨이 다가와 집을 넓힐 수 있다고 알려 준다. 장면이 끝나면 밤톨 대화(도토리 빚으로 짓고 천천히 갚기)와 「🏠 집 넓히기」 안내 칸이 이어진다 (home-housing).",
+  "trigger": {
+    "on": "home-grow",
+    "kind": "hint"
+  },
+  "place": "shop",
+  "once": true,
+  "pick": "A",
+  "takes": [
+    {
+      "key": "A",
+      "title": "상점 앞 귀띔",
+      "recommended": true,
+      "desc": "밤톨이 뛰어와 집 그림·도토리 말풍선으로 집 넓히기를 알려 준다 (대화는 장면 뒤에).",
+      "shots": [
+        {
+          "id": "c1",
+          "note": "상점 앞 — 밤톨이 주인공을 부르며 뛰어온다",
+          "dur": 3,
+          "cam": {
+            "size": "group",
+            "target": "player",
+            "angle": 15,
+            "move": "static"
+          },
+          "transition": "fade",
+          "music": "auto",
+          "actors": [
+            {
+              "who": "player",
+              "at": [
+                0,
+                1.2
+              ],
+              "face": 90,
+              "emote": "❓",
+              "text": ""
+            },
+            {
+              "who": "bamtol",
+              "at": [
+                2.6,
+                0.6
+              ],
+              "to": [
+                1.2,
+                1.0
+              ],
+              "do": "walk",
+              "face": -90,
+              "emote": "👋",
+              "text": ""
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "note": "밤톨이 손짓으로 집 쪽을 가리킨다 — 집 그림 말풍선",
+          "dur": 3.5,
+          "cam": {
+            "size": "full",
+            "target": "bamtol",
+            "angle": -10,
+            "move": "push"
+          },
+          "caption": "집은 넓힐 수 있어요",
+          "actors": [
+            {
+              "who": "bamtol",
+              "face": -90,
+              "do": "happy",
+              "emote": "🏠",
+              "text": ""
+            },
+            {
+              "who": "player",
+              "face": 90,
+              "emote": "😮",
+              "text": ""
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "note": "도토리 → 집 (빚으로 짓고 천천히 갚기)",
+          "dur": 3,
+          "cam": {
+            "size": "group",
+            "target": "player",
+            "angle": 0,
+            "move": "static"
+          },
+          "wait": true,
+          "caption": "도토리는 빌려 드려요 · 천천히 갚아요",
+          "actors": [
+            {
+              "who": "bamtol",
+              "face": -90,
+              "emote": "🌰",
+              "text": ""
+            },
+            {
+              "who": "player",
+              "face": 90,
+              "do": "happy",
+              "emote": "✨",
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "B",
+      "title": "짧은 판",
+      "recommended": false,
+      "desc": "한 컷으로 말풍선만.",
+      "shots": [
+        {
+          "id": "c1",
+          "note": "밤톨 한 컷",
+          "dur": 3,
+          "cam": {
+            "size": "group",
+            "target": "player",
+            "angle": 15,
+            "move": "static"
+          },
+          "transition": "fade",
+          "music": "auto",
+          "wait": true,
+          "caption": "집은 넓힐 수 있어요",
+          "actors": [
+            {
+              "who": "player",
+              "at": [
+                0,
+                1.2
+              ],
+              "face": 90,
+              "emote": "❓",
+              "text": ""
+            },
+            {
+              "who": "bamtol",
+              "at": [
+                1.2,
+                1.0
+              ],
+              "face": -90,
+              "emote": "🏠",
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

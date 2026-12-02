@@ -14,6 +14,7 @@ export const APPS = [
   { id: 'save', name: '저장', icon: '💾', color: '#C8B6E2' },
   { id: 'access', name: '보기 편하게', icon: '👓', color: '#BFE0D8' },   // 7차 UI-10
   { id: 'decor', name: '섬 꾸미기', icon: '🪴', color: '#BFDDA4', panel: 'decor', closes: true },   // 9차 UI-16 (밖에서 놓기 모드 — gameplay/decor 가 ui.decor 로 채운다, 섬폰은 닫는다)
+  { id: 'housing', name: '집 꾸미기', icon: '🛋️', color: '#E8CDA8', panel: 'housing', closes: true },   // home-housing UI-41 (내 집 안 꾸미기 모드 — gameplay/house 가 ui.housing 으로 채운다, 섬폰은 닫는다)
   { id: 'journal', name: '섬 일지', icon: '📔', color: '#F6D8A8', panel: 'journal' },
   { id: 'rating', name: '섬 평가', icon: '⭐', color: '#F7E2A0', panel: 'rating' },   // M14 UI-25 (창은 gameplay/rating 이 ui.rating 으로 채운다)   // M13-P1 (창은 gameplay/journal 이 ui.journal 로 채운다)
   { id: 'album', name: '앨범', icon: '📷', color: '#F2C4B8', panel: 'album' },   // M15 UI-27 추억 앨범 (창은 ui/album.js — town 이 ui.album 으로 채운다)

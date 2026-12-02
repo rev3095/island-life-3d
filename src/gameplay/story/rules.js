@@ -30,6 +30,7 @@ export const TRIGGERS = {
   'visit-first': { label: '친구 섬에 처음 구경 갔을 때 (M21-P4 — visit/guestbook.js 가 보내는 visit:arrive-seen 의 first, 자리 x·z = 내린 자리)', event: 'visit:arrive-seen', test: p => !!p?.first },
   'visit-stamp': { label: '친구 섬 방명록에 처음 도장을 찍을 때 (M21-P4 — visit:stamp 의 first, 자리 x·z = 받침 앞)', event: 'visit:stamp', test: p => !!p?.first },
   'visit-letter': { label: '친구 섬 편지를 처음 받았을 때 (M21-P4 — 우편함에 넣으며 보내는 visit:letter 의 first)', event: 'visit:letter', test: p => !!p?.first },
+  'home-grow': { label: '집 넓히기 안내 (home-housing — trigger.kind = hint · built · upstairs, house 가 보내는 house:tutorial)', event: 'house:tutorial', test: (p, t) => !!t.kind && p?.kind === t.kind },
   manual: { label: '직접 부를 때만 (story.play)', event: null },
 };
 /** bond-tier 트리거의 tier (rules.json town.tiers 의 이름 — 사연 ① 친구 · ② 단짝) */
@@ -58,6 +59,8 @@ export const TRIGGER_KINDS = Object.keys(TRIGGERS);
 /** night-first 트리거의 kind (밤 가게 둘) */
 export const NIGHT_KINDS = { moonshop: '달빛 가게 (22–3시)', tent: '새벽 천막 (3–5시)' };
 /** special-day 트리거의 kind (M18-P2 그날만 날씨 — 날짜 규칙 src/sky/special.js) */
+/** home-grow 트리거의 kind (home-housing 집 넓히기 안내) */
+export const HOME_GROW_KINDS = { hint: '밤톨이 집을 넓힐 수 있다고 먼저 알려 줄 때 (s79)', built: '처음 넓힌 집이 다 지어진 아침 (s80)', upstairs: '계단으로 2층에 처음 올라갔을 때 (s81 — 집을 나온 뒤 튼다)' };
 export const SPECIAL_KINDS = { monsoon: '장마 하루 (6월 셋째 수요일)', 'first-snow': '첫눈 하루 (12월 첫째 토요일, 눈이 오기 시작할 때)' };
 Object.assign(NIGHT_KINDS, { foxshop: '여우 상인 가게 (오는 밤 20–5시, P54)', oddtent: '이상한 천막 (오는 밤 21–5시, P54)', fortune: '운세 부스 (20–3시, P54)' });
 
@@ -284,6 +287,7 @@ export function validateScene(sc, { cast = null, ids = null } = {}) {
     if (t.on === 'event-start' && !/^EV-0[1-4]$/.test(t.event ?? '')) err.push(at('event-start 의 event 는 EV-01~04'));
     if (t.on === 'move-in' && !/^[a-z][a-z0-9-]*$/.test(t.slug ?? '')) err.push(at('move-in 의 slug 는 주민 slug'));
     if (t.on === 'night-first' && !NIGHT_KINDS[t.kind]) err.push(at(`night-first 의 kind 는 ${Object.keys(NIGHT_KINDS).join(' · ')}`));
+    if (t.on === 'home-grow' && !HOME_GROW_KINDS[t.kind]) err.push(at(`home-grow 의 kind 는 ${Object.keys(HOME_GROW_KINDS).join(' · ')}`));
     if (t.on === 'special-day' && !SPECIAL_KINDS[t.kind]) err.push(at(`special-day 의 kind 는 ${Object.keys(SPECIAL_KINDS).join(' · ')}`));
     if (t.on === 'bond-tier' && !/^[a-z][a-z0-9-]*$/.test(t.slug ?? '')) err.push(at('bond-tier 의 slug 는 주민 slug'));
     if (t.on === 'bond-tier' && !BOND_TIERS[t.tier]) err.push(at(`bond-tier 의 tier 는 ${Object.keys(BOND_TIERS).join(' · ')}`));
@@ -414,6 +418,7 @@ export function memoryHint(sc, nameOf = s => s) {
     case 'visit-letter': return '친구가 내 섬에 편지를 남기면';
     case 'peddler-first': return '수·일요일 낮 광장 행상 수레에 다가가 보면';
     case 'rating-five': return '섬 평가 별 다섯을 받으면';
+    case 'home-grow': return t.kind === 'hint' ? '섬 생활에 조금 익숙해지면' : t.kind === 'built' ? '집을 처음 넓힌 다음 날 아침에' : '넓힌 집 계단을 처음 올라가 보면';
     case 'lighthouse': return LIGHT_HINT[t.kind] ?? '등대를 한 단계 더 고치면';
     case 'festival-part': return `축제 부품 ${t.n ?? ''}개째를 찾으면`;
     case 'festival-heart': return '주민과 마음이 통하면';
