@@ -1,13 +1,17 @@
-// 사운드 모듈 (트랙 T4): 배경음 · 효과음 · 주민 목소리를 전부 Web Audio 로 실시간 합성한다. 소리 파일은 쓰지 않는다.
+// 사운드 모듈 (트랙 T4): 배경음 · 효과음 · 주민 목소리를 Web Audio 로 실시간 합성한다.
+// sound-split: 곡·효과음을 미리 구운 파일(assets/sound/baked.json + baked/*.ogg, tools/bake-sound.mjs)이 있고 데이터와 맞으면 그 파일을 튼다
+// (받기 전·못 읽는 브라우저·데이터를 고친 뒤엔 지금처럼 합성). 목소리는 늘 합성.
 // 곡·효과음·목소리 값과 '언제 어느 곡' 표는 assets/sound/ 의 JSON 데이터다 (곡 편집기 sound-editor.html 로 고치고 "소리 반영").
 // 브라우저 자동재생 규칙 때문에 AudioContext 는 첫 클릭·키 입력(unlock) 때 만든다. 그 전의 bgm 요청은 기억했다가 그때 튼다.
 // 배경음 고르는 순서: 열린 창(panels: 상점·박물관) > 직접 고른 곡(bgm 이벤트, 이름이 places 에 있으면 그 자리 곡) > 자동(날씨 > 시간대).
 import { createEngine, volumeToGain, BUSES } from './engine.js';
 import { createMusic, TRACKS } from './music.js';
 import { SONGS } from './songs.js';
-import { playSfx, SFX_NAMES, SFX_LABELS } from './sfx.js';
+import { playSfx, SFX, SFX_NAMES, SFX_LABELS, sfxJitter } from './sfx.js';
 import { createVoice, VOICES } from './voice.js';
 import { SCHEDULE, autoSong, slotForHour, loadSound, installSound } from './bank.js';
+import { createBakedBank, playBakedSfx } from './baked.js';
+import { BAKED_FILE } from './files.js';
 
 export { TRACKS, SONGS, SFX_NAMES, SFX_LABELS, VOICES, SCHEDULE };
 
@@ -17,9 +21,10 @@ export function trackForHour(hour) { return slotForHour(hour)?.song ?? null; }
 const LOOKAHEAD = 0.3;
 // 데이터 경로(assets/…)는 프로젝트 뿌리 기준 → 이 파일 자리에서 찾는다 (demos/ 아래 페이지에서도 맞게)
 const fetchJSON = url => fetch(new URL(`../../${url}`, import.meta.url)).then(r => { if (!r.ok) throw new Error(`불러오기 실패 (${r.status})`); return r.json(); });
+const fetchBytes = url => fetch(new URL(`../../${url}`, import.meta.url)).then(r => { if (!r.ok) throw new Error(`불러오기 실패 (${r.status})`); return r.arrayBuffer(); });
 
 /** ctx: 게임 공용 ctx. opts.load = url → Promise<JSON> (게임은 core/assets.js 의 loadJSON) */
-export function createAudio(ctx, { load = fetchJSON } = {}) {
+export function createAudio(ctx, { load = fetchJSON, loadBytes = fetchBytes, baked: useBaked = true } = {}) {
   const fallback = { bgm: 0.6, sfx: 0.8, voice: 0.7 };
   const S = () => ctx.state?.settings ?? fallback;     // 저장을 불러오면 객체가 바뀔 수 있어서 매번 읽는다
   let ac = null, engine = null, music = null, timer = null;
@@ -27,6 +32,8 @@ export function createAudio(ctx, { load = fetchJSON } = {}) {
   let weather = null;
   const panels = [];          // 음악이 붙은 열린 창 (나중에 연 것이 위)
   const voice = createVoice(() => (engine && ac.state === 'running' ? engine : null));
+  let raw = { songs: {}, sfx: {} };   // 불러온 곡 JSON·효과음 칸 (구운 파일 해시 비교용)
+  let bank = null;                    // 구운 파일 꾸러미 (매니페스트를 읽으면)
 
   function autoTrack() {
     const t = ctx.services?.time;
@@ -72,7 +79,8 @@ export function createAudio(ctx, { load = fetchJSON } = {}) {
       if (!AC) return;
       ac = new AC({ latencyHint: 'interactive' });
       engine = createEngine(ac, { volumes: S() });
-      music = createMusic(engine);
+      bank?.attach(ac);
+      music = createMusic(engine, { baked: bank });
       timer = setInterval(tick, 50);
       refresh(SCHEDULE.fade.manual);
     }
@@ -82,7 +90,9 @@ export function createAudio(ctx, { load = fetchJSON } = {}) {
   // ── 소리 데이터 불러오기 (한 번). 다 읽으면 지금 골라야 할 곡을 다시 튼다 ──
   let loading = null;
   function loadData() {
-    loading ??= loadSound(load).then(data => {
+    loading ??= Promise.all([loadSound(load), useBaked ? Promise.resolve().then(() => load(BAKED_FILE)).catch(() => null) : null]).then(([data, manifest]) => {
+      raw = { songs: Object.fromEntries(data.songs.map(s => [s.id, s])), sfx: { ...(data.sfx?.sfx ?? {}) } };
+      if (manifest && !bank) { bank = createBakedBank({ manifest, current: () => raw, loadBytes }); if (ac) bank.attach(ac); }
       const errors = [...data.errors, ...installSound(data)];
       for (const e of errors) console.warn(`[audio] ${e}`);
       refresh(SCHEDULE.fade.manual);
@@ -98,6 +108,8 @@ export function createAudio(ctx, { load = fetchJSON } = {}) {
     /** 효과음. opts: { volume, pitch, pan, delay } */
     sfx(name, opts) {
       if (!engine || ac.state !== 'running') return false;
+      const b = bank?.sfx(name);
+      if (b && SFX[name]) return playBakedSfx(engine, b, opts, sfxJitter());
       return playSfx(engine, name, opts);
     },
     /** 배경음 고르기: 곡 이름 | 자리 이름(places, 예: 'indoor' = 집 안) | 'auto'(자동으로 돌아가기) | null(끄기) */
@@ -120,6 +132,8 @@ export function createAudio(ctx, { load = fetchJSON } = {}) {
     get unlocked() { return !!ac && ac.state === 'running'; },
     get context() { return ac; },
     get engine() { return engine; },
+    /** 구운 파일 꾸러미 (없으면 null) — 개발·점검용 */
+    get baked() { return bank; },
     get current() { return music?.current ?? null; },
     get wanted() { return wanted(); },
     get position() { return music?.position ?? null; },
@@ -170,7 +184,7 @@ export default {
   async init(ctx) {
     // 게임에서는 assets.js 의 loadJSON (웹 게시본 묶음 파일·다시 받기·로딩 화면 진행이 거기 있다). 못 부르면 fetch
     const assets = await import('../core/assets.js').catch(() => null);
-    audio = createAudio(ctx, assets?.loadJSON ? { load: assets.loadJSON } : {});
+    audio = createAudio(ctx, assets?.loadJSON ? { load: assets.loadJSON, ...(assets.readBytes ? { loadBytes: assets.readBytes } : {}) } : {});
     ctx.services.audio = audio;
     await audio.load();
   },
