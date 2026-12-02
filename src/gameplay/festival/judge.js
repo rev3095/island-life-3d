@@ -140,6 +140,13 @@ export function ruleFor(bond, msg, f, matchedWant = false) {
   return null;
 }
 /** 호감도가 before → after 로 오르며 처음 닿은 구간 중 가장 높은 것 (reach 가 있는 것만) */
+/**
+ * 놓친 「처음 닿을 때」 (글 대화·편지·창이 닫힌 뒤 오른 것): seen = 큰 반응을 보여 준 데까지의 호감도 (villagers[slug].bondSeen).
+ * seen 이 없으면(예전 저장) 소급하지 않고 null. → 보여 줄 구간 | null
+ */
+export function missedReach(bond, seen, f) {
+  return seen == null ? null : bandCross(bond, seen, f);
+}
 export function bandCross(bond, before, after) {
   if (!(after > before)) return null;
   let out = null;

@@ -96,6 +96,7 @@ export function createTalk(ctx, { lines, party = null, companion = null, keepsak
       return pickLines(L.tierUp?.[up], r);
     };
 
+    ctx.services.festival?.bond?.mark?.(V);   // 호감도 반응: 큰 반응을 본 데까지 (예전 저장은 지금부터)
     const first = !v.met;
     v.met = true;
     const daily = dailyTalk(v, c.dayKey);
@@ -122,6 +123,8 @@ export function createTalk(ctx, { lines, party = null, companion = null, keepsak
       V.happy();
     }
     if (daily.up) { greet.push(...tierUp(daily.up)); gE = [...gE.slice(0, 2), 'heart']; }   // 말 걸기 보너스로 단계가 올랐으면 인사에 붙인다
+    // 호감도 반응: 글 대화·편지·창이 닫힌 뒤 닿은 구간 「처음 닿을 때」를 놓쳤으면 이번 대화 처음에 한 번
+    try { await ctx.services.festival?.bond?.missed?.(V, E); } catch (e) { console.warn('[town] 놓친 호감도 반응', e); }
 
     // 자기 생일: 파티 케이크를 한 번 나눠 준다 (케이크 가구가 아이템 사전에 있을 때)
     const cake = bday && v.cakeDay !== c.dayKey ? party.cake() : null;
