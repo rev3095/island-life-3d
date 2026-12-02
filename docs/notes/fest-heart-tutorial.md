@@ -30,3 +30,7 @@
 - `docs/notes/story.md` 트리거 표: `festival-heart` (festival:heart 의 first).
 - 스토리 편집기: `lines.festival` 묶음 이름표(`traits.js LINE_LABELS`)에 '축제 마음 열기' — 지금은 칸 이름(festival)이 그대로 보인다. 하위 칸 `need·have·give·left·ready·wait·announce·today` 이름표도 (SUB_LABELS.festival).
 - QA 봇(`tests/playthrough/scenario.js`): 축제 단계는 이제 🎉 없이도 주민이 먼저 꺼낸다 — 봇이 🎉 로 묻는 단계는 그대로 돌지만, 대화를 열자마자 축제 대화가 먼저 나오므로 확인 필요.
+
+## 합치기 (2026-12-03, 사용자 요청 「main에 합쳐줘」)
+- 합치기 전 후속: 스토리 편집기 이름표 `traits.js` — `LINE_LABELS.festival` '축제 마음 열기' + `SUB_LABELS.festival` (하위 칸 11개) · 편지 `letters.festival` 은 '첫 축제 축하' 로 따로 (안 그러면 편지 칸도 '축제 마음 열기' 로 보임). 위 「문서 세션」 목록의 이름표 항목은 끝남.
+- 남김: 주민 파일 `version` +1 은 fest-bond-gifts 가 합쳐질 때 같이 (아직 main 에 없음). CLAUDE.md·CONTRACTS 문장은 문서 세션. QA 봇 `festival-loop` 은 돌려 보지 않음 — 대화를 열면 축제 대화가 먼저 나오는 것에 봇이 맞는지 다음 자동 플레이 때 확인.
