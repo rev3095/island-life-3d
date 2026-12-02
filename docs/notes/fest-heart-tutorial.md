@@ -1,23 +1,32 @@
-# fest-heart-tutorial (브랜치 `fest-heart-tutorial`, 포트 4255) — 중간 (사용 한도로 멈춤)
+# fest-heart-tutorial — 축제 마음 열기 · 축제 튜토리얼 (브랜치 `fest-heart-tutorial`, 포트 4255)
+
+사용자 요청 (2026-11-18): "주민 호감도 채우면 축제 물품 받고 축제 열 수 있게 관련 대화와 축제 관련 튜토리얼 진행해줘".
+호감도 숫자(`tiers`·`parts.open`·`giftPoints`)는 바꾸지 않았다 → 「보통 5~7일」 그대로 (`festival-pace` 다시 안 돌림).
+
+## 점검 결과 (고치기 전 빈 곳)
+- 부품은 이모티콘 대화에서 🎉 를 보낼 때만(`fest.js ask`) — **글 대사 모드엔 축제 길이 없었다**.
+- 마음 열기에 닿아도 표시·알림이 없었다 (머리 위 💭 는 이사 묻기만).
+- 다 모았을 때 진행 주민 대화가 없었다. 첫 부품 장면은 이미 s05 (그대로 둠).
 
 ## 한 일
-- 주민 파일 7개(`chorong coco mochi pong dubu bori danpung`)에 `lines.festival` 칸만 더함 (version 은 안 올림 — 같은 파일을 고치는 fest-bond-gifts 와 충돌 줄이려고).
-  - 부품 주인 5명: `open`(먼저 말 걸기) · `need`({want}) · `remind` · `have`(줄게/아직) · `give`({item}) · `left`({n} 남은 수) · `ready` · `done`
-  - 보리: `wait` · `announce`(「다 모였어요, 내일 저녁 6시 광장 모닥불」) · `today` / 단풍: `wait` · `today`
+| 무엇 | 파일 | 내용 |
+|---|---|---|
+| 건네기 대화 | `festival/fest.js` `partTalk`·`roleTalk`·`greet`·`prep`·`partStatus` | 상태 locked → open(💭, 아직 안 말함) → waiting / ready(🎁 가방에 있음) → done. 대화를 열면 인사에 이어 **주민이 먼저** 꺼낸다: open = 축제 이야기 + 준비물, ready = 「가져왔어?」 줄게/아직 → 부품 → 「남은 부품 n개」(다 모으면 「보리한테 가 봐」). 🎉 로 물어도 같은 길. 글 = 주민 파일 `lines.festival`, 이모티콘 = 설정 `heart.emotes` |
+| 진행 역할 | 같은 파일 `roleTalk` | 보리(bell): 다 모은 뒤 첫 대화 `announce` 「내일 저녁 6시, 광장 모닥불 앞」 + 알림, 축제 날 `today`, 기다리는 동안 한 번 `wait`. 단풍(photo): `wait`·`today` |
+| 표시·부르기 | `festival/heart.js` (새) | 0.5초마다 상태 → 머리 위 💭/🎁 (보리는 알림 전 📢), 4.5칸 안에 오면 하루 한 번 「○○이 손을 흔들어요」, 처음 마음이 열리면 `festival:heart {slug, first, cast, x, z}` + 알림. 다섯 다 모으면 장면이 끝난 뒤 보리 알림 (글 모드 = 대화 창, 이모티콘 모드 = 알림) |
+| 대사 | `assets/villagers/{chorong,coco,mochi,pong,dubu,bori,danpung}.json` `lines.festival` 칸만 | 부품 주인: `open·need·remind·have·give·left·ready·done` ({want}·{item}·{n}), 보리 `wait·announce·today`, 단풍 `wait·today`. 주민 파일 `version` 은 안 올림 (선물·이모티콘 칸을 고치는 fest-bond-gifts 와 충돌 줄이려고 — 합칠 때 +1) |
+| 설정 | `assets/festival/config.json` `heart.emotes` (새 칸) | 주민별 이모티콘 순서 (`default` + 주민 덮어쓰기) |
+| town 고리 | `town/talk.js` 1줄 · `town/index.js` 1줄 | 인사 뒤 `festival.greet(V, E, {lines, emotes})` (인사를 첫 말에 붙임) · 이름표 말풍선 `?? festival.mark(slug)` |
+| 튜토리얼 | `intro/tips.js` `festHeart·festPart·festOpen·festFirst`·`FEST_STEPS`·`prepLine`, `intro/index.js`, `intro/guide.js` | `festival:started`(s04 뒤) → 단계 카드 ①친해지기 ②호감도 차면 물품 ③다섯이면 축제 를 하나씩, 첫 부품 때 카드. 섬폰 💡「안내」에 「🎪 축제 준비 n/5」 + 다음 할 일 한 줄 (가져다줄 것 > 들을 이야기 > 모을 것 > 친해질 주민 > 축제 날). 「친해진 정도」 글을 🎉 대신 「말을 걸어 봐요」로 |
+| 장면 | `assets/story/scenes/s73-heart-open.json`, `story/rules.js` 트리거 `festival-heart`, `index.json`·`files.js`·`editor-files.json` | 처음 마음이 열린 주민이 손 흔들며 💭 (배우 `chorong` 자리에 그 주민 — `vars.cast`, 자리 `event` = 그 주민). 연출안 A·B, status review. 예전에 🎉 로 이미 들은 저장엔 안 튼다. s74·s75 는 쓰지 않음 |
 
-## 점검 결과 (지금 흐름의 빈 곳)
-- 부품은 이모티콘 대화에서 🎉 를 보낼 때만(`fest.js ask`) — **글 대사 모드엔 축제 길이 없다**.
-- 마음 열기에 닿아도 알림·머리 위 표시가 없다 (town/index.js labels 의 bubble 은 이사 💭 만).
-- 다 모았을 때 알림은 토스트·팁뿐, 진행 주민 대화 없음. 첫 부품 장면은 이미 s05 가 있다.
-
-## 남은 일 (설계 정해 둠)
-1. `src/gameplay/festival/heart.js` 새로: 주민 상태 locked/open(💭)/ready(🎁 가방에 필요한 것 있음)/waiting/done, 0.5초마다 계산 → `festival:heart {slug, first}` · 가까이 가면 하루 한 번 「○○이 할 이야기가 있대요」. 서비스 `festival.mark(slug)` · `festival.greet(V, E, pre)`.
-2. `fest.js ask` 를 `partTalk(V, say, …)` 로 일반화 — 글 모드는 `speaker(ctx, V.person, {want,item,n})` + `lines.festival`, 이모티콘 모드는 `config.json heart.emotes[slug]` (새 칸) 순서. 받은 뒤 `left`/`ready` 줄.
-3. `festival:ready` 뒤 장면이 끝나면 보리 `announce` 대화(ui.dialog), 축제 날 보리·단풍 `today`.
-4. town 고리 두 줄: `talk.js` 인사 뒤 `festival.greet` · `town/index.js` labels bubble 에 `?? festival.mark(V.slug)`.
-5. intro: s04 뒤 단계 카드 ①친해지기 ②호감도 차면 물품 ③다섯이면 축제 (tips.js TIPS 셋), 섬폰 안내(guide.js)에 「축제 준비 n/5 · 다음 할 일」 칸.
-6. 장면 s73 = 처음 마음이 열린 주민이 먼저 부르는 장면(trigger manual, `story.play(id,{vars:{cast:{chorong:slug}}})`, place 없는 이름이면 플레이어 자리 — PLACES 검사 때문에 `plaza`/`event` 중 고를 것) → `index.json`·`story/files.js`·`m19-memories` 수.
-7. `build-web.mjs` 에 heart.js 가 묶이는지, `node --test tests/` 한 번.
+## 확인
+- `node --test tests/` 한 번 (아래 보고). 브라우저·자동 플레이는 안 함 — 장면 s73·머리 위 표시·보리 알림은 눈으로 못 봄.
+- 웹 빌드: `heart.js` 는 `festival/index.js` 정적 import 라 src 묶음에 들어간다. s73 은 `files.js` 글자로 묶인다.
 
 ## 문서 세션이 반영할 문장
-- (남은 일을 마친 뒤 채운다)
+- CLAUDE.md 「큰 구조」 축제 쪽(또는 z5 노트 링크 옆): **축제 마음 열기 (fest-heart-tutorial)**: 호감도가 `parts.open` 에 닿은 부품 주인은 머리 위 💭(가방에 준비물이 있으면 🎁)를 띄우고 가까이 가면 부르며, 말을 걸면 인사에 이어 먼저 축제 이야기·준비물을 꺼내고 건네받으면 부품을 준다 (`festival/fest.js partTalk`, 표시 `festival/heart.js`, 글 대사·이모티콘 모드 둘 다 — 대사 주민 파일 `lines.festival`, 이모티콘 `config.json heart.emotes`). 다섯 다 모으면 보리가 「내일 저녁 6시 광장」을 알린다. 축제 튜토리얼 카드(intro `FEST_STEPS`)·섬폰 안내 「축제 준비 n/5」. 첫 마음 열기 장면 s73 (트리거 `festival-heart`). 노트 `docs/notes/fest-heart-tutorial.md`.
+- CONTRACTS 「축제」: 이벤트 `festival:heart {slug, first, cast, x, z}` · `festival:told {slug, id, label}` · `festival:call {slug, mark}` 추가. 서비스 `festival.greet(V, E, pre)` · `mark(slug)` · `prep()`. 상태 `state.festival` 에 `heart {slug: day}` · `called {slug: day}` · `roleSaid {slug}` · `announcedBy`.
+- `docs/notes/story.md` 트리거 표: `festival-heart` (festival:heart 의 first).
+- 스토리 편집기: `lines.festival` 묶음 이름표(`traits.js LINE_LABELS`)에 '축제 마음 열기' — 지금은 칸 이름(festival)이 그대로 보인다. 하위 칸 `need·have·give·left·ready·wait·announce·today` 이름표도 (SUB_LABELS.festival).
+- QA 봇(`tests/playthrough/scenario.js`): 축제 단계는 이제 🎉 없이도 주민이 먼저 꺼낸다 — 봇이 🎉 로 묻는 단계는 그대로 돌지만, 대화를 열자마자 축제 대화가 먼저 나오므로 확인 필요.

@@ -192,6 +192,19 @@
       "danpung": "photo"
     }
   },
+  "heart": {
+    "note": "fest-heart-tutorial (2026-11-18): 마음이 열린 주민이 먼저 꺼내는 축제 대화의 이모티콘 순서 (이모티콘 대화 모드). 글 대사는 주민 파일 lines.festival. 키 = assets/emotes/emotes.json, 주민 칸이 없으면 default",
+    "emotes": {
+      "default": { "open": ["bubble", "party", "heart"], "give": ["love", "sparkle", "party"], "left": ["party", "look", "sparkle"], "wait": ["party", "wait", "smile"], "today": ["party", "moon", "smile"], "announce": ["party", "music", "moon"] },
+      "chorong": { "open": ["bang", "party", "bubble"], "give": ["love", "bug", "sparkle"] },
+      "coco": { "open": ["grin", "party", "music"], "give": ["cheer", "music", "party"] },
+      "mochi": { "open": ["smile", "flower", "heart"], "give": ["love", "flower", "sparkle"] },
+      "pong": { "open": ["yum", "party", "bang"], "give": ["yum", "fruit", "party"] },
+      "dubu": { "open": ["dots", "wait", "fish"], "give": ["good", "fish", "dots"], "left": ["dots", "wait", "good"] },
+      "bori": { "announce": ["wow", "party", "moon"], "wait": ["sleep", "party", "zz"], "today": ["party", "music", "moon"] },
+      "danpung": { "today": ["party", "look", "sparkle"], "wait": ["look", "think", "party"] }
+    }
+  },
   "booths": {
     "set": "play",
     "appear": "immediate",
