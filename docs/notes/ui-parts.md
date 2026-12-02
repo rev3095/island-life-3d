@@ -7,18 +7,19 @@
 | 파일 | 내용 | 게임이 읽는 곳 | 비었을 때 |
 |---|---|---|---|
 | `assets/ui/theme.json` | 색 21 (`colors` + 이름 `colorNames`) · 글꼴 2 (`display`·`body`, `google` = 웹 글꼴 이름) · 둥글기 4 (`radius` px) · 그림자 2 (`shadows.md/sm`, 겹마다 `{x,y,blur,spread,color,alpha}`) | `src/ui/skin.js applyTheme` → `<html>` 의 `--pk-<이름>` · `--pk-<이름>-rgb` · `--pk-radius-*` · `--pk-shadow(-sm)` | `src/ui/ui.css :root` 기본값 (= theme.json 과 같은 값, 테스트가 본다) |
-| `assets/ui/strings.json` | 문구 95 키 (`groups.hud·phone·loader.items`), `{이름}` 은 채울 자리 | `src/ui/text.js t(키, 기본 글, 자리)` — HUD(`hud.js`) · 섬폰 첫 화면·설정(`phone.js`) · 시작 화면(`web-loader.html`, 빌드 때 `CFG.ui.strings`) | 코드에 적힌 기본 글 |
-| `assets/ui/images.json` + `assets/ui/images/` | 칸 7: `logo` · `frame.bubble` · `frame.button` (9칸 늘이기, `slice`) · `icon.bag/phone/map/acorn` | HUD 단추·도토리 아이콘(`iconEl`), HUD 로고 `[data-ui=logo]`, 시작 화면 제목 자리(빌드가 data: 로 넣음), 틀은 `skin.js applyFrames` 가 `border-image` | 이모지·글자 제목·CSS 말풍선 그대로, 로고 요소는 만들지 않음 |
+| `assets/ui/strings.json` | 문구 148 키 (`groups.hud·phone·loader·bag·shop·map·dialog.items`), `{이름}` 은 채울 자리 | `src/ui/text.js t(키, 기본 글, 자리)` — HUD(`hud.js`) · 섬폰 첫 화면·설정(`phone.js`) · 시작 화면(`web-loader.html`, 빌드 때 `CFG.ui.strings`) · 2단계: 가방(`bag.js`) · 상점(`shop.js`) · 지도(`map.js`) · 대화창 틀(`dialog.js` 의 읽기 이름표만) | 코드에 적힌 기본 글 |
+| `assets/ui/images.json` + `assets/ui/images/` | 칸 26: `logo` · `frame.bubble` · `frame.button` (9칸 늘이기, `slice`) · `icon.bag/phone/map/acorn` · 섬폰 앱 19 `app.<앱 id>` (첫 화면 앱 칸 · 앱 제목, `createPhone` 의 `image`) | HUD 단추·도토리 아이콘(`iconEl`), HUD 로고 `[data-ui=logo]`, 시작 화면 제목 자리(빌드가 data: 로 넣음), 틀은 `skin.js applyFrames` 가 `border-image` | 이모지·글자 제목·CSS 말풍선 그대로, 로고 요소는 만들지 않음 |
 | `assets/ui/layout.json` | HUD 요소 9 (`logo clock acorns menu tool hint act toasts tray`) × 갈래 3 (`pc` · `portrait` 휴대폰 세로 ≤600px · `landscape` 휴대폰 가로 높이 ≤560px). 값 = `{anchor, x, y, scale, visible}` + 참고 `size` | `defaults` = 지금 ui.css 자리 설명(게임은 안 걸음). `overrides` 만 `layoutCss` → `<style data-pk-layout>` (`[data-ui=…]` 에 `!important`, 휴대폰 갈래는 `@media`) | 겹치기 CSS 없음 = 지금 모습 |
 
 - 색 옮기기: `src/ui/ui.css` 하드코딩 61곳 + JS 안 CSS 글(`album`·`clock`·`housing`·`hudclock`·`letter`·`report`·`transfer`, gameplay `decor/bar`·`lighthouse/ui`·`stars/view`·`visit/ui`) 24곳 → `var(--pk-…)`. JS·gameplay 쪽은 `var(--pk-ink, #4A3B32)` 처럼 **기본값을 같이** 적어 ui.css 없이 열리는 페이지에서도 같다. 반투명은 `rgb(var(--pk-ink-rgb) / .2)`.
-  - **일부러 안 건드린 것**: `src/gameplay/festival|story|intro/` 와 `src/ui/dialog.js` (fest-bond-gifts · story-editor-2 세션이 고치는 중 — 합친 뒤 같은 스크립트로 이어서), three.js 3D 색·캔버스 색·SVG 속성 색 (CSS 변수가 안 먹는 곳), 테마 표에 없는 한 번만 쓰는 색 (예 `#A9DBA9`·`#6FC0DC`).
+  - 2단계(같은 날, main 048cc23 뒤): `festival.css` 18 · `intro.css` 28 · `story.css` 15 곳도 `var(--pk-…, #기본)` 로 (intro 의 `--fd-*` 같은 자기 변수는 테마 변수를 가리키게). `dialog.js` 에는 CSS 글 속 테마 색이 없었다.
+  - **일부러 안 건드린 것**: three.js 3D 색·캔버스 색·SVG 속성 색 (CSS 변수가 안 먹는 곳), 테마 표에 없는 한 번만 쓰는 색 (예 `#A9DBA9`·`#6FC0DC`).
 - CSS 파일이 흩어진 것(`ui.css`·`intro.css`·`festival.css`·`story.css`)은 그대로 두었다 — 모두 같은 `:root` 변수를 쓰게 되어 테마 하나로 바뀐다. 합치기는 이득이 작고 다른 세션과 겹친다.
 - 빌드: `tools/build-web.mjs` 새 묶음 `ui` (boot), 그림 칸 파일 `uiImageFiles()` 를 따로 넣음, 시작 화면 설정 `uiLoaderConfig()` (`loader.*`·`phone.spec.*` 문구 · 로고 data: · 기본과 다른 색·글꼴만).
 
 ## UI 편집기 (`ui-editor.html`)
 
-https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC (slug `cabb0713-b7cc-4c26-bc90-4120c521fa6d`, seq 2, capabilities `db`(applied·history 쓰기 admin) · `assets` · `user`). 편집기 홈 목록 id `ui`, 바로 가기 「UI ↗」.
+https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC (slug `cabb0713-b7cc-4c26-bc90-4120c521fa6d`, seq 3 — 2단계 문구·앱 그림 칸 반영, capabilities `db`(applied·history 쓰기 admin) · `assets` · `user`). 편집기 홈 목록 id `ui`, 바로 가기 「UI ↗」.
 
 - 왼쪽 무대 = 게임 화면 흉내 (하늘·풀밭 위 HUD 9부품, 테마 변수 그대로). 화면 비율 단추 PC 16:10 · PC 16:9 · 태블릿 · 휴대폰 세로 · 휴대폰 가로 → 갈래가 저절로 정해짐 (게임 CSS 와 같은 경계).
 - 끌어 놓기 → 그 갈래 `overrides` (「놓은 칸으로 앵커 맞추기」 켜면 3×3 칸에 따라 앵커도 바뀜). 방향키 1px · Shift 10px. 패널에서 앵커 9칸·x·y·크기·보이기·「기본 자리로」.
@@ -64,6 +65,6 @@ https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC (slug `cabb0713-b7cc-4c26-bc90
 
 ## 문서 세션이 반영할 문장
 
-- CLAUDE.md 「UI 부품과 "UI 반영" 흐름」 절은 허브 테스트(홈 링크 = CLAUDE.md) 때문에 이 브랜치에서 바로 넣었다. `concept/README.md` 편집기 표·「"전체 요청 확인"」 순서에 UI 편집기(`drafts/ui`, 순서는 스타일 다음)를 더할 것.
+- CLAUDE.md 「UI 부품과 "UI 반영" 흐름」 절은 허브 테스트(홈 링크 = CLAUDE.md) 때문에 이 브랜치에서 바로 넣었다. `concept/README.md` 편집기 목록·status 칸·「"전체 요청 확인"」(모으기·처리 순서 = 스타일 다음)·편집기 id·반영 파일 표에 UI 를 더했다 (2단계).
 - `docs/CONTRACTS.md` ui 절: `ctx.services.ui.parts = { theme, strings, images, layout, image(slot), t, applyTheme, applyLayout }` · HUD 요소 `data-ui` 이름 9개 · 문구는 `src/ui/text.js t()`.
-- 다음 단계: 문구 범위를 가방·상점·지도·대화창으로 (`SCAN_FILES` 에 더하고 `--scan`), festival·story·intro CSS 색 옮기기 (그 세션들 합친 뒤 `scratchpad` 의 같은 방식), 섬폰 앱 아이콘도 그림 칸으로.
+- 다음 단계 (2단계에서 한 것: 가방·상점·지도·대화창 문구, festival·story·intro 색, 섬폰 앱 그림 칸): 문구를 섬폰 앱 안 화면(도감·레시피·저장)·박물관·옷장·만들기 창으로, 대사 본문은 스토리 편집기 몫이라 넣지 않는다. UI 편집기 무대에 섬폰 첫 화면 흉내를 더하면 앱 그림을 바로 볼 수 있다.

@@ -1,6 +1,6 @@
 {
   "//": "화면 문구 (ui-parts) — 키 → 글. 코드는 t(키, 기본 글) 로 찾고, 여기 없으면 기본 글 = 지금 모습. {이름} 은 채울 자리. 묶음(groups)은 편집기 탭. 새 키는 node tools/apply-ui.mjs --scan 이 코드에서 모아 더한다 (이미 있는 글은 안 바꿈). 범위: HUD · 섬폰 · 시작 화면 (단계적으로 늘림)",
-  "version": 1,
+  "version": 2,
   "groups": {
     "hud": {
       "name": "HUD",
@@ -110,6 +110,79 @@
         "phone.spec.min": "매우 낮음",
         "phone.spec.min.note": "가장 가볍게 — 물결·솜구름도 빼고 더 작게, 초당 30장으로 쉬어요.",
         "phone.title": "섬폰"
+      }
+    },
+    "bag": {
+      "name": "가방",
+      "items": {
+        "bag.cantSell": "팔 수 없는 물건이에요",
+        "bag.donate.hint": "박물관에 기증할 것을 골라 주세요",
+        "bag.donate.title": "기증",
+        "bag.donated": "이미 기증했어요",
+        "bag.empty": "빈 칸",
+        "bag.notMuseum": "박물관에는 물고기·곤충·화석·바다 생물·미술품만 받아요",
+        "bag.pick.hint": "물건을 하나 골라 주세요",
+        "bag.pick.title": "고르기",
+        "bag.sell.hint": "팔 물건을 골라 주세요",
+        "bag.sell.title": "팔기",
+        "bag.title": "가방"
+      }
+    },
+    "dialog": {
+      "name": "대화창",
+      "items": {
+        "dialog.aria": "대화",
+        "dialog.choices": "대답 고르기",
+        "dialog.says": "{name}의 말"
+      }
+    },
+    "map": {
+      "name": "지도",
+      "items": {
+        "map.aria": "섬을 위에서 본 지도",
+        "map.me": "나",
+        "map.north": "북 ▲",
+        "map.place.dock": "선착장",
+        "map.place.museum": "박물관",
+        "map.place.playerHouse": "우리 집",
+        "map.place.plaza": "광장",
+        "map.place.shop": "도토리상점",
+        "map.placeholder": "섬(world) 모듈이 아직 없어서 임시 지도를 보여줘요.",
+        "map.title": "섬 지도",
+        "map.villagerHouse": "{name}네 집"
+      }
+    },
+    "shop": {
+      "name": "상점",
+      "items": {
+        "shop.bagFull": "가방이 꽉 찼어요",
+        "shop.buy.apply": "사서 바로 붙일게요",
+        "shop.buy.only": "사기만 할게요",
+        "shop.buy.title": "사기",
+        "shop.buy.wear": "사서 바로 입을게요",
+        "shop.buy.yes": "살게요",
+        "shop.closed": "가게가 아직 문을 열지 않았어요.",
+        "shop.closed.note": "데이터(data) 모듈이 연결되면 사고팔 수 있어요.",
+        "shop.clothes.cant": "살 수 없는 옷이에요",
+        "shop.clothes.gift": "밤톨이 옷장을 덤으로 줬어요 — 집에 놓고 「갈아입기」 해 봐요",
+        "shop.clothes.head": "오늘의 옷",
+        "shop.clothes.note": " 문 옆 옷 진열대 · 날마다 바뀌어요",
+        "shop.clothes.owned": "옷장에 있어요",
+        "shop.decor.floor": "바닥",
+        "shop.decor.head": "오늘의 벽지·바닥",
+        "shop.decor.note": " 날마다 바뀌어요",
+        "shop.decor.only": "상점 한정",
+        "shop.decor.owned": "가지고 있어요",
+        "shop.decor.wallpaper": "벽지",
+        "shop.no": "그만둘래요",
+        "shop.sell.go": "🎒 팔 물건 고르기",
+        "shop.sell.intro": "가방에서 팔 물건을 고르면 값을 쳐 줄게요.",
+        "shop.sell.title": "팔기",
+        "shop.sell.yes": "팔게요",
+        "shop.short": "도토리가 모자라요",
+        "shop.soldOut": "오늘은 물건이 다 팔렸어요.",
+        "shop.soldOut.note": "내일 다시 와 주세요.",
+        "shop.tab.sell": "팔기"
       }
     }
   }

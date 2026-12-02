@@ -33,7 +33,9 @@ const GREETING = () => ({ dawn: t('phone.greet.dawn', '좋은 새벽이에요'),
 /** 앱 이름: phone.app.<id> (없으면 APPS 의 name) */
 export const appName = a => t(`phone.app.${a.id}`, a.name);
 
-export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }) {
+export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting, image = () => null }) {
+  // 앱 아이콘: 그림 칸 app.<id> 에 그림이 있으면 그 그림, 없으면 emoji (ui-parts)
+  const appIcon = a => image(`app.${a.id}`) ? iconEl(image(`app.${a.id}`), 'pk-app-img') : a.icon;
   let current = null;
   /** 내 이름·섬 이름 (intro 가 없으면 state, 그것도 없으면 빈 칸) */
   const names = () => {
@@ -71,7 +73,7 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }
             me.island && h('span', { class: 'pk-phone-me-island' }, h('span', { 'aria-hidden': 'true' }, '🏝️ '), me.island)),
           h('p', { class: 'pk-phone-greet' }, GREETING()[now?.part] ?? t('phone.greet.any', '오늘도 포근한 섬이에요')));
         const grid = h('div', { class: 'pk-apps' }, visibleApps(ctx.services.ui).map(a => h('button', { type: 'button', class: 'pk-app', dataset: { app: a.id }, onclick: () => launch(a.id) },
-          h('i', { style: { background: a.color }, 'aria-hidden': 'true' }, a.icon), h('span', null, appName(a)))));
+          h('i', { style: { background: a.color }, 'aria-hidden': 'true' }, appIcon(a)), h('span', null, appName(a)))));
         view.append(grid);
         const target = grid.querySelector(`[data-app="${lastApp}"]`) ?? grid.firstElementChild;
         target.focus({ preventScroll: true });
@@ -79,7 +81,7 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }
       }
       const app = APPS.find(a => a.id === id);
       top.replaceChildren(h('button', { type: 'button', class: 'pk-back', 'aria-label': t('phone.back', '첫 화면으로'), onclick: () => go('home') }, '‹'),
-        h('h2', { class: 'pk-phone-title', id: shell.titleId }, h('span', { 'aria-hidden': 'true' }, app.icon), ` ${appName(app)}`));
+        h('h2', { class: 'pk-phone-title', id: shell.titleId }, h('span', { 'aria-hidden': 'true' }, appIcon(app)), ` ${appName(app)}`));
       ({ dex: dexScreen, recipes: recipeScreen, settings: settingsScreen, save: saveScreen, access: accessScreen })[id]?.(view);
       (view.querySelector('[data-autofocus]') ?? view.querySelector('button, input') ?? top.querySelector('.pk-back')).focus({ preventScroll: true });
       ctx.events.emit('sfx', { name: 'menu' });
