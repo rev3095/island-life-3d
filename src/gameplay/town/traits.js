@@ -47,7 +47,7 @@ export const LINE_LABELS = {
   spring: '봄', summer: '여름', autumn: '가을', winter: '겨울', new: '처음', known: '아는 사이', friend: '친구', close: '단짝', best: '절친',
   ask: '부탁하기', accept: '들어줄게', decline: '다음에', remind: '다시 물을 때', notYet: '아직', thanks: '고마워', reward: '보상', done: '오늘은 끝',
   love: '아주 좋아함', like: '좋아함', normal: '보통', dislike: '싫어함', many: '너무 많이', back: '답례', surprise: '먼저 주기', pending: '못 준 것', full: '가방 꽉 참', cancel: '안 줄 때',
-  day: '낮', sleep: '잘 때', festivalAgain: '해마다 축제 축하', gift_: '선물 동봉', moving: '이사 전날', movein: '이사 온 날', playerBirthday: '내 생일', self: '자기 생일', door: '생일 문 너머', cake: '케이크', player: '내 생일 축하',
+  day: '낮', sleep: '잘 때', festival: '축제 마음 열기', festivalAgain: '해마다 축제 축하', gift_: '선물 동봉', moving: '이사 전날', movein: '이사 온 날', playerBirthday: '내 생일', self: '자기 생일', door: '생일 문 너머', cake: '케이크', player: '내 생일 축하',
   // 가게 주인 (밤톨 · 느루)
   hello: '인사', keys: '키보드 안내', touch: '터치 안내', after: '그다음', list: '할 일 목록', firstday: '첫날', sell: '팔기', visit: '찾아가기', again: '다시', nightAfter: '밤 첫날 판 뒤',
   today: '오늘 들어온 가구', closed: '문 닫은 때', early: '이른 아침', welcome: '환영 편지', lot: '집터 편지',
@@ -57,7 +57,10 @@ export const LINE_LABELS = {
 };
 /** M15 묶음 안 이름 (같은 칸 이름이 다른 뜻일 때) — 편지 답장 · 같이 하기 · 저녁 노래 */
 export const SUB_LABELS = {
-  letters: { gift: '선물 동봉', reply: '내 편지 답장', replyLove: '답장 (아주 좋은 선물)', replyDislike: '답장 (취향 아닌 선물)', together: '같이 논 다음 날' },
+  // fest-heart-tutorial 축제 마음 열기 (lines.festival)
+  festival: { open: '마음이 열려 먼저 꺼낼 때', need: '축제 준비물 알려 주기', remind: '아직 준비물이 없을 때', have: '가져왔어? (줄게/아직)', give: '부품 건네기', left: '남은 부품 {n}개', ready: '다 모였을 때', done: '부품을 준 뒤',
+    wait: '부품을 기다리는 동안', announce: '다 모였다 — 내일 저녁 광장 (진행 주민)', today: '축제 날' },
+  letters: { festival: '첫 축제 축하', gift: '선물 동봉', reply: '내 편지 답장', replyLove: '답장 (아주 좋은 선물)', replyDislike: '답장 (취향 아닌 선물)', together: '같이 논 다음 날' },
   together: { ask: '무엇을 할까', fishYes: '낚시 좋아', walkYes: '산책 좋아', busy: '오늘은 어려워', notYet: '아직 덜 친함', caught: '주민이 낚았을 때', cheer: '내가 낚았을 때',
     walking: '산책 중 말 걸 때', stop: '그만할 때', end: '헤어질 때', gift: '작은 선물', sleepy: '집에 갈 시간' },
   song: { sing: '노래 가사 (16자)', talk: '노래 중 말 걸 때' },

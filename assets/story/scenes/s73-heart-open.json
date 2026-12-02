@@ -1,0 +1,112 @@
+{
+  "id": "s73-heart-open",
+  "version": 1,
+  "status": "review",
+  "chapter": "축제 준비",
+  "title": "마음이 열린 날",
+  "summary": "호감도가 처음 기준에 닿은 주민이 손을 흔들며 플레이어를 부른다. 💭 를 띄우고 축제 이야기를 꺼낼 마음을 보인다 — 말을 걸면 축제 물품 이야기를 들려준다. (배우 chorong 자리에 그 주민을 끼워 넣는다)",
+  "trigger": {
+    "on": "festival-heart"
+  },
+  "place": "event",
+  "once": true,
+  "pick": "A",
+  "takes": [
+    {
+      "key": "A",
+      "title": "손 흔들며 부르기",
+      "recommended": true,
+      "desc": "주민이 플레이어를 보고 손을 흔듦 → 💭 → 함께 축제 광장 쪽을 바라봄.",
+      "shots": [
+        {
+          "id": "c1",
+          "note": "주민이 플레이어를 알아보고 손을 흔든다",
+          "dur": 2.5,
+          "cam": {
+            "size": "full",
+            "target": "group",
+            "angle": 15,
+            "move": "push"
+          },
+          "transition": "fade",
+          "actors": [
+            {
+              "who": "chorong",
+              "at": [
+                0,
+                0
+              ],
+              "face": "player",
+              "do": "happy",
+              "emote": "👋",
+              "text": ""
+            },
+            {
+              "who": "player",
+              "at": [
+                0.4,
+                2.2
+              ],
+              "face": "chorong"
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "note": "주민 머리 위 💭 — 할 이야기가 있다",
+          "dur": 3,
+          "cam": {
+            "size": "medium",
+            "target": "chorong",
+            "angle": -10,
+            "move": "static"
+          },
+          "caption": "💭 마음이 통했어요 · 말을 걸면 축제 이야기를 들려줘요",
+          "actors": [
+            {
+              "who": "chorong",
+              "face": "player",
+              "emote": "💭",
+              "text": ""
+            }
+          ],
+          "wait": true
+        }
+      ]
+    },
+    {
+      "key": "B",
+      "title": "한 컷",
+      "desc": "주민이 💭 를 띄우는 한 컷.",
+      "shots": [
+        {
+          "id": "c1",
+          "note": "주민 머리 위 💭",
+          "dur": 2.5,
+          "cam": {
+            "size": "medium",
+            "target": "chorong",
+            "angle": 0,
+            "move": "push"
+          },
+          "transition": "fade",
+          "caption": "💭 마음이 통했어요 · 말을 걸어 봐요",
+          "actors": [
+            {
+              "who": "chorong",
+              "at": [
+                0,
+                0
+              ],
+              "face": "camera",
+              "do": "happy",
+              "emote": "💭",
+              "text": ""
+            }
+          ],
+          "wait": true
+        }
+      ]
+    }
+  ]
+}

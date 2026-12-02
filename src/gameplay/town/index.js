@@ -420,7 +420,7 @@ export default {
     if (!solid) pushPlayer(ctx, [...villagers.map(V => V.actor), ...keepers.all.map(K => K.actor)]);
     const letters = mailbox ? mail.unread().length : 0;
     labels.update([
-      ...villagers.map(V => ({ actor: V.actor, name: V.person.name, color: V.person.color, show: V.talkable, bubble: V.bubble ?? (moving.asking(V.slug) ? '💭' : null) })),   // 10차: 떠나 볼까 물을 마음이면 💭
+      ...villagers.map(V => ({ actor: V.actor, name: V.person.name, color: V.person.color, show: V.talkable, bubble: V.bubble ?? (moving.asking(V.slug) ? '💭' : ctx.services.festival?.mark?.(V.slug) ?? null) })),   // 10차: 떠나 볼까 물을 마음이면 💭 · 축제 마음 열기 💭/🎁/📢 (festival/heart.js)
       ...keepers.all.map(K => ({ actor: K.actor, name: K.person.name, color: K.person.color })),
       ...(mailbox ? [{ actor: mailbox, bubble: letters ? `✉️ ${letters}` : null }] : []),
     ]);

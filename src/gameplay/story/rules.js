@@ -9,6 +9,7 @@ export const TRIGGERS = {
   'guide-done': { label: '밤톨 첫 안내 대화가 끝난 뒤 (안내를 짧게 고른 사람은 빼고 — B-09)', event: 'town:intro', test: p => !!p?.done && !p?.short },
   newday: { label: '다른 장면을 본 다음 날', event: 'data:newday' },
   'festival-part': { label: '축제 부품 n개째', event: 'festival:part', test: (p, t) => Number(p?.n) === Number(t.n) },
+  'festival-heart': { label: '주민 마음이 처음 열려 축제 이야기를 꺼낼 때 (fest-heart-tutorial — festival/heart.js 가 보내는 festival:heart 의 first, 배우 바꾸기 cast · 자리 x·z = 그 주민)', event: 'festival:heart', test: p => !!p?.first },
   festival: { label: '축제 시작', event: 'festival:start' },
   'event-start': { label: '계절 행사를 처음 할 때 (8차 — trigger.event = EV-01…)', event: 'events:start', test: (p, t) => p?.id === t.event && !!p?.first },
   'move-in': { label: '새 주민이 이사 온 날 저녁 (10차 — trigger.slug = 주민, town/moving.js 가 보내는 town:welcome)', event: 'town:welcome', test: (p, t) => !!t.slug && p?.slug === t.slug },
@@ -415,6 +416,7 @@ export function memoryHint(sc, nameOf = s => s) {
     case 'rating-five': return '섬 평가 별 다섯을 받으면';
     case 'lighthouse': return LIGHT_HINT[t.kind] ?? '등대를 한 단계 더 고치면';
     case 'festival-part': return `축제 부품 ${t.n ?? ''}개째를 찾으면`;
+    case 'festival-heart': return '주민과 마음이 통하면';
     case 'festival': return '섬 축제 날 저녁에';
     default: return '섬에서 지내다 보면';
   }
