@@ -4,8 +4,6 @@
 
 모든 편집기·보드 링크와 현황은 **편집기 홈** (https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv, `editors.html`) 에 모여 있다 — 아래 「편집기 홈」·「"전체 요청 확인"」·「반영 기록 공용 모양」. 편집기는 P36(2026-11-11)부터 셋으로 나뉘었다: **리소스 편집기** https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV ("리소스 요청 확인") · **스토리 편집기** https://claude.ai/artifact/NrmMmozFXQCdiw1oQMxCyF ("스토리 반영") · **요소 편집기** https://claude.ai/artifact/DcidJEY1VRNNJdCxwge3Sj ("요소 반영") + 곡 편집기 · 스타일 편집기 · **UI 편집기** https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC ("UI 반영", 2026-12-03 ui-parts — HUD 배치·색·글꼴·그림 칸·문구). 예전 캐릭터 편집기(https://claude.ai/artifact/FTCqiHtFPcACcQEULNbUX2) · 배경 편집기(https://claude.ai/artifact/LuEvzroBSW2RFhVWvm6tkh) · 섬 지도 편집기는 「예전」 — 링크와 저장소는 지우지 않는다.
 
-스토리 편집기 탭은 장면 · ⏱ 타임라인 · 🌅 프롤로그 · 🧭 튜토리얼 · 주민 · 호감도 반응 · 편지 · 그 밖의 글 (2026-12).
-
 | 보드 | 파일 | 링크 | 보드 id |
 |---|---|---|---|
 | 컨셉 보드 v0.1 (1차 계획, 저장 없음) | `concept-board.html` | https://claude.ai/artifact/6Z5WJmpKasDRyVANYbwauM | — |
@@ -172,7 +170,7 @@ https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv · 파일 `editors.html` (저�
 1. **목록 읽기**: `editors.html` 의 `editors-list` + 홈 저장소 `status/*` · **`manage` (`query where status == 'new'`)** · `marks/*` (`ArtifactData list`, 홈 링크는 위). `url` 이 없는 자리는 `status/<id>.url` 을 쓴다. `command` 가 없는 것(지난 보드)은 건너뛴다.
 2. **모으기** (읽기만): 항목마다 `reads` 대로 그 아티팩트 저장소를 읽는다.
    - 리소스 `res-requests`: `query where status == 'new'` (되돌리기 `kind: 'rollback'` · 확정/다시 열기 포함, `docs/notes/p36-res-editor.md`). 예전 캐릭터 `requests` · 배경 `env-requests` 도 남은 것이 있는지 같이 본다.
-   - 스토리: `drafts` 목록 · `timeline/main` · `storyline/main` · `tutorial/main` · `talk/*` (호감도 반응 `emote.bond` 포함) · `texts/*` · `applied/story` → `docs/notes/p36-story-editor.md` 「스토리 반영」.
+   - 스토리 (탭 장면 · ⏱ 타임라인 · 🌅 프롤로그 · 🧭 튜토리얼 · 주민 · 호감도 반응 · 편지 · 그 밖의 글): `drafts` 목록 · `timeline/main` · `storyline/main` · `tutorial/main` · `talk/*` (호감도 반응 `emote.bond` 포함) · `texts/*` · `applied/story` → `docs/notes/p36-story-editor.md` 「스토리 반영」.
    - 요소: `drafts/elem` · `applied/elem` → `docs/notes/p36-elem-editor.md` 「요소 반영」.
    - UI: `drafts/ui` · `applied/ui` (UI 편집기 저장소) → `docs/notes/ui-parts.md` 「"UI 반영" 순서」. 그림 칸은 `images.<칸>.asset` 을 `read_asset` 으로 받는다.
    - 보드: `boards/<id>` 와 `applied/<id>` 의 `picks`·`notes` 비교, `status == 'requested'`. `applied/<id>` 의 data 는 7번 목록 만들기의 `--boards` 파일로도 쓴다.
