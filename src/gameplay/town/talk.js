@@ -62,7 +62,7 @@ export function giveItem(ctx, id, n = 1, opts = {}) {
   return res.left;
 }
 
-export function createTalk(ctx, { lines, party = null, companion = null }) {
+export function createTalk(ctx, { lines, party = null, companion = null, keepsake = null }) {
   const data = () => ctx.services.data;
   const ui = () => ctx.services.ui;
   const itemName = id => data()?.items?.get?.(id)?.name ?? id;
@@ -145,6 +145,13 @@ export function createTalk(ctx, { lines, party = null, companion = null }) {
       for (const p of v.pending) { const e = entry(p); if (giveItem(ctx, e.id, 1, e) > 0) left.push(p); }
       v.pending = left;
     }
+    // fest-bond-gifts: 친밀도 단계에 닿은 다음 날 처음 말 걸면 그 주민만의 선물 (town/keepsake.js, 하루 하나)
+    if (daily.first && !first && keepsake) {
+      try {
+        const sayK = (a, b, e = []) => { const g = greet, g0 = gE[0]; greet = []; gE = []; return say([...g, ...[a].flat()], b, g0 ? [g0, ...e.slice(0, 2)] : e); };
+        await keepsake.step({ V, v, say: sayK, vars, lines: L });
+      } catch (e) { console.warn('[town] 주민 선물', e); }
+    }
     // 친해지면 가끔 먼저 선물
     if (daily.first && !first) {
       const id = surpriseGift(v, P, c.dayKey, r);
@@ -169,6 +176,9 @@ export function createTalk(ctx, { lines, party = null, companion = null }) {
 
     // 말 걸기만으로 친밀도가 꽉 찼으면 사진은 인사 때 준다
     if (v.friendship >= FRIEND_MAX && !v.photo) { await givePhoto(greet); greet = []; gE = []; }
+
+    // fest-heart-tutorial: 축제 마음이 열린 주민은 인사에 이어 먼저 축제 이야기를 꺼낸다 (festival/fest.js greet — 글·이모티콘 둘 다)
+    if (await ctx.services.festival?.greet?.(V, E, { lines: greet.map(l => fill(l, vars)), emotes: gE })) { greet = []; gE = []; }
 
     if (E) {
       // 이모티콘 대화: 인사 말풍선 뒤 플레이어가 자유롭게 보낸다 (🎁 하나 = 선물, ❓ 하나 = 부탁 있어?)

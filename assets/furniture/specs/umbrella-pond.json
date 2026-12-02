@@ -1,0 +1,68 @@
+{
+  "id": "FU-118",
+  "slug": "umbrella-pond",
+  "item": "furn.umbrella-pond",
+  "name": "초롱 우산 연못",
+  "category": "furniture",
+  "kind": "umbrella-pond",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "초롱와 절친이 된 기념으로 받는 선물. 돌로 두른 작은 연못 · 연잎 둘 · 꽂아 둔 작은 우산 · 개구리 모양 돌.",
+    "keywords": [
+      "돌로 두른 작은 연못",
+      "연잎 둘",
+      "꽂아 둔 작은 우산",
+      "개구리 모양 돌"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "fest-bond-gifts · 주민만의 선물 (절친 90, chorong) — town/keepsake.js"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "palette": {
+    "stone": "#9DA3A8",
+    "stoneLight": "#C4C9CC",
+    "water": "#7CC6E0",
+    "lily": "#6DB36A",
+    "lilyFlower": "#F7B7D2",
+    "handle": "#7A5634",
+    "canopy": "#F4D35E",
+    "canopyLine": "#D9A92E",
+    "frog": "#8BC34A"
+  },
+  "paletteLabels": {
+    "stone": "연못 테",
+    "stoneLight": "둘레 돌",
+    "water": "물",
+    "lily": "연잎",
+    "lilyFlower": "연꽃",
+    "handle": "우산 대",
+    "canopy": "우산",
+    "canopyLine": "우산 살",
+    "frog": "개구리 돌"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}

@@ -1,0 +1,64 @@
+{
+  "id": "FU-117",
+  "slug": "bread-oven",
+  "item": "furn.bread-oven",
+  "name": "퐁 빵 화덕",
+  "category": "furniture",
+  "kind": "bread-oven",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "퐁와 절친이 된 기념으로 받는 선물. 둥근 돔 돌 화덕 · 아치 입구 속 불빛 · 굴뚝 · 앞 나무판 위 둥근 빵 셋.",
+    "keywords": [
+      "둥근 돔 돌 화덕",
+      "아치 입구 속 불빛",
+      "굴뚝",
+      "앞 나무판 위 둥근 빵 셋"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "fest-bond-gifts · 주민만의 선물 (절친 90, pong) — town/keepsake.js"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "palette": {
+    "stone": "#D8C3A5",
+    "stoneDark": "#A98F72",
+    "arch": "#5A3E2B",
+    "glow": "#FFB347",
+    "board": "#C49A6C",
+    "bread": "#E0A458",
+    "breadLine": "#F6D7A7"
+  },
+  "paletteLabels": {
+    "stone": "돌 돔",
+    "stoneDark": "받침·줄눈·굴뚝",
+    "arch": "입구",
+    "glow": "불빛",
+    "board": "빵 판",
+    "bread": "빵",
+    "breadLine": "빵 칼집"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}

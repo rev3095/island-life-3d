@@ -1,0 +1,58 @@
+{
+  "id": "FU-122",
+  "slug": "sea-chest",
+  "item": "furn.sea-chest",
+  "name": "파도 바다 탐험 상자",
+  "category": "furniture",
+  "kind": "sea-chest",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 1018,
+  "parts": 4,
+  "materials": [
+    "glass",
+    "map",
+    "maskBand",
+    "metal",
+    "pearl",
+    "sand",
+    "shell",
+    "wood"
+  ],
+  "objects": [
+    "chest",
+    "inside",
+    "lid",
+    "mask"
+  ],
+  "animations": {},
+  "size": [
+    0.82,
+    0.71,
+    0.72
+  ],
+  "bounds": [
+    [
+      -0.36,
+      -0.42,
+      -0.005
+    ],
+    [
+      0.458,
+      0.286,
+      0.725
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 26556,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "sea-chest_front.png",
+    "sea-chest_main.png",
+    "sea-chest_thumb.png",
+    "sea-chest_top.png"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "FU-119",
+  "slug": "fossil-case",
+  "item": "furn.fossil-case",
+  "name": "단풍 화석 진열장",
+  "category": "furniture",
+  "kind": "fossil-case",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 2120,
+  "parts": 2,
+  "materials": [
+    "bone",
+    "cloth",
+    "fossil",
+    "glass",
+    "maple",
+    "wood",
+    "woodDark"
+  ],
+  "objects": [
+    "case",
+    "fossil"
+  ],
+  "animations": {},
+  "size": [
+    0.7,
+    0.5,
+    0.77
+  ],
+  "bounds": [
+    [
+      -0.35,
+      -0.25,
+      0.0
+    ],
+    [
+      0.35,
+      0.25,
+      0.774
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 45600,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "fossil-case_front.png",
+    "fossil-case_main.png",
+    "fossil-case_thumb.png",
+    "fossil-case_top.png"
+  ]
+}

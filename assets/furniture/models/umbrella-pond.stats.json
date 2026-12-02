@@ -1,0 +1,58 @@
+{
+  "id": "FU-118",
+  "slug": "umbrella-pond",
+  "item": "furn.umbrella-pond",
+  "name": "초롱 우산 연못",
+  "category": "furniture",
+  "kind": "umbrella-pond",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 1998,
+  "parts": 3,
+  "materials": [
+    "canopy",
+    "canopyLine",
+    "frog",
+    "handle",
+    "lily",
+    "lilyFlower",
+    "stone",
+    "stoneLight",
+    "water"
+  ],
+  "objects": [
+    "frog",
+    "pond",
+    "umbrella"
+  ],
+  "animations": {},
+  "size": [
+    0.96,
+    0.9,
+    0.82
+  ],
+  "bounds": [
+    [
+      -0.456,
+      -0.44,
+      0.0
+    ],
+    [
+      0.5,
+      0.46,
+      0.82
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 44704,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "umbrella-pond_front.png",
+    "umbrella-pond_main.png",
+    "umbrella-pond_thumb.png",
+    "umbrella-pond_top.png"
+  ]
+}

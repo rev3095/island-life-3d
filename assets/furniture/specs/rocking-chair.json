@@ -1,0 +1,60 @@
+{
+  "id": "FU-124",
+  "slug": "rocking-chair",
+  "item": "furn.rocking-chair",
+  "name": "보름 흔들의자",
+  "category": "furniture",
+  "kind": "rocking-chair",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "보름와 절친이 된 기념으로 받는 선물. 휜 흔들 다리 둘 · 살 등받이 · 뜨개 방석 · 팔걸이에 걸친 작은 담요.",
+    "keywords": [
+      "휜 흔들 다리 둘",
+      "살 등받이",
+      "뜨개 방석",
+      "팔걸이에 걸친 작은 담요"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "fest-bond-gifts · 주민만의 선물 (절친 90, boreum) — town/keepsake.js"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "palette": {
+    "wood": "#B07D52",
+    "woodDark": "#7E5636",
+    "cushion": "#E7B7C8",
+    "cushionLine": "#F7DDE6",
+    "blanket": "#9FC5A8"
+  },
+  "paletteLabels": {
+    "wood": "의자 나무",
+    "woodDark": "흔들 다리·등받이 테",
+    "cushion": "뜨개 방석",
+    "cushionLine": "방석 무늬",
+    "blanket": "담요"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}

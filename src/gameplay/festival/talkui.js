@@ -169,8 +169,9 @@ export function openTalkUI(ctx, emo, who) {
 
   return {
     /** 주민 말풍선을 보여 주고 넘길 때까지 기다린다. meter = 말풍선 아래 작은 글 (하트 칸) */
-    say(toks, { meter: m = '' } = {}) {
+    say(toks, { meter: m = '', big = false } = {}) {
       if (closed) return Promise.resolve(null);
+      bubble.classList.toggle('is-big', !!big);   // 호감도 구간에 처음 닿은 순간 (emote.bond reach)
       showBubble(toks, true, m);
       picker.hidden = true; choices.hidden = true;
       mode = 'say';
@@ -180,6 +181,7 @@ export function openTalkUI(ctx, emo, who) {
     /** 말풍선 + 대답 고르기 (options = 낱말 목록들) → 고른 번호 | null */
     choose(toks, options) {
       if (closed) return Promise.resolve(null);
+      bubble.classList.remove('is-big');
       showBubble(toks, false);
       picker.hidden = true;
       choices.replaceChildren(...options.map((o, i) => {
@@ -198,6 +200,7 @@ export function openTalkUI(ctx, emo, who) {
     compose({ things = [], keep } = {}) {
       if (closed) return Promise.resolve(null);
       extra = things;
+      bubble.classList.remove('is-big');
       if (keep) showBubble(keep, false);
       bubble.classList.remove('is-wait');
       choices.hidden = true; picker.hidden = false;

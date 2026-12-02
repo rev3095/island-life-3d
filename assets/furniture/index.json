@@ -513,6 +513,146 @@
       "status": "review"
     },
     {
+      "id": "FU-113",
+      "slug": "cat-tower",
+      "item": "furn.cat-tower",
+      "name": "코코 캣타워",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.82,
+        0.7,
+        1.06
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "FU-114",
+      "slug": "dog-house",
+      "item": "furn.dog-house",
+      "name": "보리 강아지 집",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.79,
+        0.89,
+        0.77
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "FU-115",
+      "slug": "flower-cart",
+      "item": "furn.flower-cart",
+      "name": "모찌 화단 수레",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.82,
+        0.67,
+        0.72
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "FU-116",
+      "slug": "fishing-chair",
+      "item": "furn.fishing-chair",
+      "name": "두부 낚시 의자",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.89,
+        0.7,
+        1.05
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "FU-117",
+      "slug": "bread-oven",
+      "item": "furn.bread-oven",
+      "name": "퐁 빵 화덕",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.8,
+        0.84,
+        0.78
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "FU-118",
+      "slug": "umbrella-pond",
+      "item": "furn.umbrella-pond",
+      "name": "초롱 우산 연못",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.96,
+        0.9,
+        0.82
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "FU-119",
+      "slug": "fossil-case",
+      "item": "furn.fossil-case",
+      "name": "단풍 화석 진열장",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.7,
+        0.5,
+        0.77
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
       "id": "FU-12",
       "slug": "wardrobe",
       "item": "furn.wardrobe",
@@ -531,6 +671,106 @@
       "animations": [],
       "version": "0.1",
       "status": "approved"
+    },
+    {
+      "id": "FU-120",
+      "slug": "sea-painting",
+      "item": "furn.sea-painting",
+      "name": "구름 바다 그림",
+      "place": "wall",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.86,
+        0.06,
+        1.8
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "FU-121",
+      "slug": "star-globe",
+      "item": "furn.star-globe",
+      "name": "달무리 별자리 지구본",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.52,
+        0.62,
+        1.18
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "FU-122",
+      "slug": "sea-chest",
+      "item": "furn.sea-chest",
+      "name": "파도 바다 탐험 상자",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.82,
+        0.71,
+        0.72
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "FU-123",
+      "slug": "seed-drawer",
+      "item": "furn.seed-drawer",
+      "name": "쌀알 해바라기씨 서랍장",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.7,
+        0.47,
+        1.2
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "FU-124",
+      "slug": "rocking-chair",
+      "item": "furn.rocking-chair",
+      "name": "보름 흔들의자",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.57,
+        0.83,
+        0.93
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
     },
     {
       "id": "FU-13",

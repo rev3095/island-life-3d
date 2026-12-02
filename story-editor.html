@@ -245,13 +245,202 @@ label.tx.changed > :is(input, textarea) { border-color: var(--warn); }
 .tray .slot { width: 40px; height: 40px; border-radius: 12px; border: 1px dashed var(--line); background: var(--bubble); display: grid; place-items: center; padding: 0; }
 .tray .slot.full { border-style: solid; border-color: var(--bubble-line); }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* ================= 섬 생활 앱 느낌 (2026-12 다듬기): 크림 종이 · 잎 초록 · 둥근 카드 · 통통한 버튼 ================= */
+:root {
+  --bg: #F7F1E1; --panel: #FFFDF5; --ink: #4A3B32; --muted: #7C6E62; --line: #E7DCC4; --line-deep: #D6C7A6;
+  --accent: #2FA57B; --accent-deep: #1F8562; --accent-ink: #FFFFFF; --chip: #F2E9D3; --live: #2F8F6A; --warn: #E0703F;
+  --sun: #FFD866; --leaf-soft: #E3F4E7; --sky: #CFEFF2; --ground: #D8EBC0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1C1A15; --panel: #26231C; --ink: #F1E9DC; --muted: #B3A797; --line: #3D372C; --line-deep: #514838;
+    --accent: #5CCB9F; --accent-deep: #3EA57E; --accent-ink: #10261C; --chip: #312C23; --live: #7CD3A6; --warn: #F2956A;
+    --sun: #E8C24E; --leaf-soft: #23362B; --sky: #3E5868; --ground: #4B5A3A;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1C1A15; --panel: #26231C; --ink: #F1E9DC; --muted: #B3A797; --line: #3D372C; --line-deep: #514838;
+  --accent: #5CCB9F; --accent-deep: #3EA57E; --accent-ink: #10261C; --chip: #312C23; --live: #7CD3A6; --warn: #F2956A;
+  --sun: #E8C24E; --leaf-soft: #23362B; --sky: #3E5868; --ground: #4B5A3A;
+}
+body { font-size: 15.5px; line-height: 1.62; letter-spacing: -.005em;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 12px 12px, color-mix(in srgb, var(--line-deep) 38%, transparent) 2px, transparent 2.6px);
+  background-size: 28px 28px; }
+header { background: var(--accent); color: var(--accent-ink); border-radius: 26px; padding: 18px 22px 20px; box-shadow: 0 5px 0 var(--accent-deep); position: relative; overflow: hidden; }
+header::after { content: ""; position: absolute; right: -40px; top: -50px; width: 190px; height: 190px; border-radius: 50%; background: color-mix(in srgb, #FFFFFF 14%, transparent); pointer-events: none; }
+header .mono { color: color-mix(in srgb, var(--accent-ink) 78%, transparent); }
+header .muted, header p { color: color-mix(in srgb, var(--accent-ink) 92%, transparent); }
+header .hub-home { color: var(--accent-ink) !important; background: color-mix(in srgb, #000 12%, transparent); padding: 3px 12px; border-radius: 999px; }
+.status, .box, .shot, .take { border: 2px solid var(--line); border-radius: 22px; box-shadow: 0 3px 0 var(--line); background: var(--panel); }
+.box { padding: 16px 18px; }
+.btn { border: 2px solid var(--line-deep); border-radius: 999px; padding: 6px 16px; box-shadow: 0 3px 0 var(--line-deep); transition: transform .08s, box-shadow .08s; background: var(--panel); }
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--line-deep); }
+.btn.primary { background: var(--accent); border-color: var(--accent-deep); box-shadow: 0 3px 0 var(--accent-deep); color: var(--accent-ink); }
+.btn.ghost { border-color: var(--line); box-shadow: 0 2px 0 var(--line); background: var(--panel); }
+.btn.tiny { padding: 3px 12px; font-size: 13px; }
+input[type=text], input[type=number], input[type=date], select, textarea { border: 2px solid var(--line); border-radius: 12px; padding: 5px 10px; background: var(--panel); }
+:is(input, select, textarea):focus-visible { border-color: var(--accent); outline: 3px solid color-mix(in srgb, var(--accent) 30%, transparent); outline-offset: 0; }
+.tabs { gap: 8px; border-bottom: 0; padding: 4px 2px 8px; }
+.tabs button { border: 2px solid var(--line); border-radius: 999px; background: var(--panel); padding: 6px 18px 7px; margin: 0; box-shadow: 0 3px 0 var(--line); color: var(--muted); font-size: 17px; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--sun); border-color: #E2B93B; box-shadow: 0 3px 0 #D3A72C; color: #4A3B32; }
+.subtabs button { border-width: 2px; padding: 4px 14px; }
+.subtabs button[aria-pressed="true"] { background: var(--leaf-soft); border-color: var(--accent); }
+.vbtn { border: 2px solid var(--line); border-radius: 18px; box-shadow: 0 2px 0 var(--line); }
+.vbtn[aria-pressed="true"] { border: 2px solid var(--accent); padding: 6px 4px; background: var(--leaf-soft); }
+.tl { border: 2px solid var(--line); border-radius: 18px; }
+.tl.sel { border-color: var(--accent); padding: 8px 10px 10px; background: var(--leaf-soft); }
+.empty { border-radius: 22px; background: var(--panel); }
+
+/* ================= 「호감도 반응」 탭 (story-editor/bond.js) ================= */
+.bd-intro { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr); gap: 16px 22px; align-items: center; background: var(--panel); border: 2px solid var(--line); border-radius: 24px; padding: 18px 20px; box-shadow: 0 3px 0 var(--line); }
+@media (max-width: 860px) { .bd-intro { grid-template-columns: minmax(0, 1fr); } }
+.bd-intro-text { display: grid; gap: 6px; }
+.bd-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .bd-flow { grid-template-columns: minmax(0, 1fr); } }
+.bd-flow li { display: grid; gap: 2px; background: var(--bg); border-radius: 18px; padding: 10px 12px; }
+.bd-flow li b { font-family: var(--display); font-weight: 400; font-size: 16px; }
+.bd-flow li small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.bd-step { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-family: var(--display); font-size: 14px; flex: none; }
+.bd-layout { display: grid; grid-template-columns: minmax(290px, 350px) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 960px) { .bd-layout { grid-template-columns: minmax(0, 1fr); } }
+.bd-side { display: grid; gap: 16px; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; scrollbar-width: thin; }
+@media (max-width: 960px) { .bd-side { position: static; max-height: none; overflow: visible; } }
+.bd-main { display: grid; gap: 18px; min-width: 0; }
+.bd-vlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.bd-vbtn { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 4px 5px; border: 2px solid var(--line); border-radius: 18px; background: var(--panel); font-size: 13px; box-shadow: 0 2px 0 var(--line); }
+.bd-vbtn img { width: 46px; height: 46px; object-fit: contain; border-radius: 50%; background: color-mix(in srgb, var(--c) 30%, var(--panel)); }
+.bd-vbtn[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--panel)); box-shadow: 0 3px 0 var(--c); }
+.bd-vbtn .dot { position: absolute; right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); border: 2px solid var(--panel); }
+.bd-hero { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 22%, var(--panel)), var(--panel) 70%); }
+.bd-hero img.face { width: 72px; height: 72px; border-radius: 50%; background: color-mix(in srgb, var(--c) 35%, var(--panel)); border: 3px solid var(--panel); box-shadow: 0 0 0 2px var(--c); }
+.bd-hero-text { flex: 1 1 260px; display: grid; gap: 3px; min-width: 0; }
+.bd-likes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.bd-mini { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--bubble); border: 1px solid var(--bubble-line); }
+.bd-mini .fe-emo { width: 22px; height: 22px; }
+.bd-card { gap: 12px; }
+.bd-head { display: flex; align-items: baseline; gap: 10px; }
+.bd-head h3 { font-size: 19px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.bd-head h3 .small { font-family: var(--body); }
+.bd-num { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--sun); color: #4A3B32; font-family: var(--display); font-size: 17px; box-shadow: 0 2px 0 #D3A72C; transform: translateY(4px); }
+/* 1 호감도 길 */
+.bd-track { position: relative; height: 74px; margin: 14px 4px 0; border-radius: 20px; background: var(--chip); }
+.bd-seg { position: absolute; top: 0; bottom: 0; border: 0; border-right: 2px solid var(--panel); background: var(--bc); color: #4A3B32; display: grid; align-content: center; justify-items: center; padding: 0 4px; overflow: hidden; min-width: 0; }
+.bd-seg[data-bband="0"] { border-radius: 20px 0 0 20px; }
+.bd-seg[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #4A3B32; z-index: 1; }
+.bd-seg-name { font-family: var(--display); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.bd-seg-range { font-family: var(--mono); font-size: 10.5px; opacity: .75; }
+.bd-seg-reach { position: absolute; right: 4px; top: 3px; }
+.bd-seg-reach .fe-emo { width: 18px; height: 18px; }
+.bd-handle { position: absolute; top: -11px; z-index: 3; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; border: 3px solid #4A3B32; background: #FFFDF5; color: #4A3B32; padding: 0; cursor: ew-resize; touch-action: none; display: grid; place-items: center; box-shadow: 0 2px 0 rgba(0, 0, 0, .18); }
+.bd-handle span { font-family: var(--mono); font-size: 10px; font-weight: 600; }
+.bd-handle.dragging, .bd-handle:focus-visible { background: var(--sun); transform: scale(1.12); }
+.bd-me { position: absolute; bottom: -14px; z-index: 2; transform: translateX(-50%); pointer-events: none; display: grid; justify-items: center; }
+.bd-me::before { content: ""; width: 2px; height: 10px; background: var(--accent); order: -1; }
+.bd-me b { font-family: var(--mono); font-size: 11px; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 0 7px; box-shadow: 0 2px 0 var(--accent-deep); }
+.bd-scale, .bd-tiers { position: relative; height: 18px; margin: 18px 4px 0; }
+.bd-scale span, .bd-tiers span { position: absolute; transform: translateX(-50%); font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.bd-tiers { height: 22px; margin-top: 4px; }
+.bd-tiers .bd-tier { font-family: var(--body); font-size: 11.5px; border: 1.5px dashed var(--line-deep); border-radius: 999px; padding: 0 7px; background: var(--panel); }
+/* 2 구간 카드 */
+.bd-band { border-color: color-mix(in srgb, var(--bc) 70%, var(--line)); box-shadow: 0 3px 0 color-mix(in srgb, var(--bc) 80%, var(--line-deep)); background: linear-gradient(180deg, color-mix(in srgb, var(--bc) 30%, var(--panel)), var(--panel) 120px); }
+.bd-band-grid { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 10px; }
+.bd-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 6px 14px; align-items: center; padding: 10px 0; border-top: 2px dotted var(--line); }
+@media (max-width: 620px) { .bd-row, .bd-band-grid { grid-template-columns: minmax(0, 1fr); } }
+.bd-label { display: grid; }
+.bd-label b { font-family: var(--display); font-weight: 400; font-size: 15.5px; }
+.bd-label small { color: var(--muted); font-size: 12px; }
+.bd-slots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.bd-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 3px; border-radius: 14px; background: var(--bubble); border: 1.5px solid var(--bubble-line); color: #4A3B32; font-size: 12.5px; }
+.bd-chip .fe-emo { width: 28px; height: 28px; }
+.bd-chip button { border: 0; background: none; color: inherit; opacity: .6; padding: 3px 5px; border-radius: 999px; font-size: 11px; }
+.bd-chip button:hover { opacity: 1; background: rgba(0, 0, 0, .06); }
+.bd-add { width: 36px; height: 36px; border-radius: 12px; border: 2px dashed var(--line-deep); background: transparent; color: var(--muted); font-size: 18px; }
+.bd-add:hover { border-color: var(--accent); color: var(--accent); }
+.bd-empty { font-size: 12.5px; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 3px 10px; }
+.bd-reach { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bd-big { width: 64px; height: 64px; border-radius: 20px; border: 2px solid var(--bubble-line); background: var(--bubble); display: grid; place-items: center; padding: 0; box-shadow: 0 3px 0 var(--bubble-line); }
+.bd-big .fe-emo { width: 48px; height: 48px; }
+.bd-switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.bd-switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+/* 3 결정표 */
+.bd-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.bd-rule { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.15fr) auto; gap: 10px 14px; align-items: start; border: 2px solid var(--line); border-radius: 20px; padding: 12px; background: var(--panel); box-shadow: 0 2px 0 var(--line); transition: box-shadow .2s, border-color .2s; }
+@media (max-width: 1100px) { .bd-rule { grid-template-columns: 40px minmax(0, 1fr) auto; } .bd-then { grid-column: 2 / 3; } }
+@media (max-width: 560px) { .bd-rule { grid-template-columns: minmax(0, 1fr); } .bd-then { grid-column: auto; } .bd-rowtools { flex-direction: row !important; } }
+.bd-rule.fired { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent), 0 2px 0 var(--accent-deep); }
+.bd-rule-no { display: grid; justify-items: center; gap: 2px; }
+.bd-rule-no span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--chip); font-family: var(--display); font-size: 18px; }
+.bd-rule.fired .bd-rule-no span { background: var(--accent); color: var(--accent-ink); }
+.bd-rule-no small { font-size: 11px; color: var(--accent); white-space: nowrap; }
+.bd-if, .bd-then { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.bd-tag { font-family: var(--display); font-weight: 400; font-size: 14px; padding: 1px 10px; border-radius: 999px; }
+.bd-tag.if { background: var(--sky); color: #2D4A55; }
+.bd-tag.then { background: var(--leaf-soft); color: var(--accent-deep); border: 1.5px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.bd-range { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; }
+.bd-range input { width: 58px; }
+.bd-minibar { position: relative; flex: 1 1 100%; height: 8px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.bd-minibar i { position: absolute; top: 0; bottom: 0; }
+.bd-kinds { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 100%; }
+.bd-kinds button { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 2px solid var(--line); background: var(--panel); color: var(--muted); }
+.bd-kinds button[aria-pressed="true"] { background: var(--sun); border-color: #E2B93B; color: #4A3B32; box-shadow: 0 2px 0 #D3A72C; }
+.bd-then-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; flex: 1 1 100%; }
+.bd-step-n { display: inline-flex; align-items: center; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
+.bd-step-n button { border: 0; background: var(--chip); width: 28px; height: 28px; font-size: 15px; }
+.bd-step-n output { min-width: 40px; text-align: center; font-family: var(--mono); font-size: 13px; color: var(--accent-deep); font-weight: 600; }
+.bd-gesture { margin-left: auto; }
+.bd-rowtools { display: flex; flex-direction: column; gap: 4px; }
+.bd-rowtools button { width: 30px; height: 28px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); font-size: 12px; color: var(--muted); }
+.bd-rowtools button:hover:not(:disabled) { color: var(--ink); border-color: var(--line-deep); }
+.bd-rowtools button:disabled { opacity: .35; }
+.bd-none { background: var(--bg); border-radius: 18px; padding: 14px 16px; font-size: 14px; color: var(--muted); }
+/* 4 오르는 길 */
+.bd-ways { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+.bd-ways div { display: grid; gap: 2px; background: var(--bg); border-radius: 16px; padding: 10px 12px; }
+.bd-ways b { font-family: var(--display); font-weight: 400; font-size: 15px; }
+.bd-ways span { font-size: 13px; color: var(--muted); }
+.bd-days td, .bd-days th { text-align: center; font-variant-numeric: tabular-nums; }
+.bd-days td:first-child, .bd-days th:first-child { text-align: left; }
+.bd-foot { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; background: var(--leaf-soft); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+/* 대화 시험 */
+.bd-sim { gap: 10px; }
+.bd-fslider { display: grid; gap: 4px; font-size: 14px; background: var(--bg); padding: 10px 12px; border-radius: 16px; }
+.bd-fslider b { font-family: var(--mono); font-size: 16px; color: var(--accent-deep); }
+.bd-fslider .chip { color: #4A3B32; }
+.bd-fslider input { width: 100%; accent-color: var(--accent); }
+.bd-log { max-height: 300px; background: var(--bg); border-radius: 18px; padding: 10px; }
+.bd-log .say .bub { border-radius: 16px; padding: 4px 7px; }
+.bd-log .bd-reachlog .bub.big { padding: 6px 10px; animation: bd-pop .6s cubic-bezier(.2, 1.6, .4, 1); }
+.bd-log .bd-reachlog .bub.big .fe-emo { width: 56px; height: 56px; }
+@keyframes bd-pop { 0% { transform: scale(.3); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.bd-trace { background: var(--leaf-soft); border-radius: 16px; padding: 10px 12px; display: grid; gap: 6px; font-size: 13.5px; }
+.bd-trace > b { font-family: var(--display); font-weight: 400; font-size: 15px; }
+.bd-trace ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bd-trace li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.bd-trace li .bd-step { width: 20px; height: 20px; font-size: 12px; }
+.bd-trace li.hit { font-weight: 600; }
+.bd-trace li.end { border-top: 2px dotted color-mix(in srgb, var(--accent) 35%, transparent); padding-top: 6px; }
+.bd-trace .fe-emo { width: 22px; height: 22px; display: inline-block; vertical-align: middle; }
+/* 이모티콘 고르기 판 */
+.bd-pop { position: fixed; z-index: 40; background: var(--panel); border: 2px solid var(--line-deep); border-radius: 20px; padding: 10px; display: grid; gap: 8px; box-shadow: 0 10px 30px rgba(60, 40, 20, .22); max-height: min(70vh, 520px); overflow-y: auto; }
+.bd-pop-cat { display: grid; gap: 4px; }
+.bd-pop-cat > span { font-size: 12px; color: var(--muted); }
+.bd-pop-cat > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 4px; }
+.bd-pop-cat button { display: grid; justify-items: center; padding: 4px 2px; border-radius: 12px; border: 1.5px solid var(--bubble-line); background: var(--bubble); color: #4A3B32; }
+.bd-pop-cat button:hover, .bd-pop-cat button:focus-visible { border-color: var(--accent); background: var(--leaf-soft); }
+.bd-pop-cat button small { font-size: 10px; line-height: 1.2; max-width: 52px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-pop-cat .fe-emo { width: 30px; height: 30px; }
+@media (prefers-reduced-motion: reduce) { .bd-log .bd-reachlog .bub.big { animation: none; } .btn { transition: none; } }
 </style>
 
 <div class="wrap" id="app">
   <header>
-    <p class="mono">STORY · 장면 · 주민 · 편지 · 그 밖의 글</p>
+    <p class="mono">STORY · 장면 · 주민 · 호감도 반응 · 편지 · 그 밖의 글</p>
     <h1>포근섬 스토리 편집기<a class="hub-home" href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv" target="_top" title="모든 편집기·보드·게임 링크" style="margin-left:10px;font-size:13px;font-weight:400;color:inherit;opacity:.75;white-space:nowrap">🏠 편집기 홈</a></h1>
-    <p class="muted" style="max-width:72ch">게임의 글과 이야기를 모두 여기서 고쳐요 — 장면(컷신) 연출안·컷, 주민 성격·말버릇·선물·이모티콘 반응·글 대사·생일, 우편함 편지와 밤톨 안내, 밤·행사·투어의 말. 칸마다 <b>언제 나오는지</b> 같이 보여요. 고친 내용은 바로 저장되고, 게임에 넣으려면 「반영 요청 표시」 뒤 채팅에 <b>"스토리 반영"</b>이라고 보내 주세요.</p>
+    <p class="muted" style="max-width:72ch">게임의 글과 이야기를 모두 여기서 고쳐요 — 장면(컷신) 연출안·컷, 주민 성격·말버릇·선물·이모티콘 반응·글 대사·생일, 주민마다 0~100 호감도에 따른 이모티콘 대화 설계(「호감도 반응」), 우편함 편지와 밤톨 안내, 밤·행사·투어의 말. 칸마다 <b>언제 나오는지</b> 같이 보여요. 고친 내용은 바로 저장되고, 게임에 넣으려면 「반영 요청 표시」 뒤 채팅에 <b>"스토리 반영"</b>이라고 보내 주세요.</p>
   </header>
 
   <section class="status" id="status" aria-live="polite"><p class="muted">저장소에 연결하는 중…</p></section>
@@ -262,6 +451,7 @@ label.tx.changed > :is(input, textarea) { border-color: var(--warn); }
     <button type="button" role="tab" id="tab-prologue" data-tab="prologue" aria-selected="false" aria-controls="pane-prologue">🌅 프롤로그<span class="n"></span></button>
     <button type="button" role="tab" id="tab-tutorial" data-tab="tutorial" aria-selected="false" aria-controls="pane-tutorial">🧭 튜토리얼<span class="n"></span></button>
     <button type="button" role="tab" id="tab-villager" data-tab="villager" aria-selected="false" aria-controls="pane-villager">주민<span class="n"></span></button>
+    <button type="button" role="tab" id="tab-bond" data-tab="bond" aria-selected="false" aria-controls="pane-bond">호감도 반응<span class="n"></span></button>
     <button type="button" role="tab" id="tab-letters" data-tab="letters" aria-selected="false" aria-controls="pane-letters">편지</button>
     <button type="button" role="tab" id="tab-texts" data-tab="texts" aria-selected="false" aria-controls="pane-texts">그 밖의 글<span class="n"></span></button>
   </nav>
@@ -285,6 +475,7 @@ label.tx.changed > :is(input, textarea) { border-color: var(--warn); }
   <div class="pane" id="pane-prologue" role="tabpanel" aria-labelledby="tab-prologue" hidden><div class="empty">프롤로그를 불러오는 중…</div></div>
   <div class="pane" id="pane-tutorial" role="tabpanel" aria-labelledby="tab-tutorial" hidden><div class="empty">튜토리얼을 불러오는 중…</div></div>
   <div class="pane" id="pane-villager" role="tabpanel" aria-labelledby="tab-villager" hidden><div class="empty">주민 데이터를 불러오는 중…</div></div>
+  <div class="pane" id="pane-bond" role="tabpanel" aria-labelledby="tab-bond" hidden><div class="empty">호감도 반응 설계를 불러오는 중…</div></div>
   <div class="pane" id="pane-letters" role="tabpanel" aria-labelledby="tab-letters" hidden><div class="empty">편지를 불러오는 중…</div></div>
   <div class="pane" id="pane-texts" role="tabpanel" aria-labelledby="tab-texts" hidden><div class="empty">글을 불러오는 중…</div></div>
 </div>
@@ -877,8 +1068,8 @@ $('plRe').onclick = () => startPlay(play.take);
 $('plClose').onclick = () => { cancelAnimationFrame(play?.raf); $('player').close(); };
 $('player').addEventListener('close', () => cancelAnimationFrame(play?.raf));
 
-/* ---------- 탭 (주소 끝 #villager · #villager/coco · #letters · #texts) ---------- */
-const TABS = ['scenes', 'timeline', 'prologue', 'tutorial', 'villager', 'letters', 'texts'];
+/* ---------- 탭 (주소 끝 #villager · #villager/coco · #bond · #bond/coco · #letters · #texts) ---------- */
+const TABS = ['scenes', 'timeline', 'prologue', 'tutorial', 'villager', 'bond', 'letters', 'texts'];
 let tab = 'scenes';
 function setTab(t, write = true) {
   if (!TABS.includes(t)) t = 'scenes';
@@ -894,7 +1085,7 @@ $('tabs').addEventListener('keydown', e => {
 });
 function fromHash() {
   const [t, slug] = location.hash.slice(1).split('/');
-  if (TABS.includes(t)) { setTab(t, false); if (slug) words.select(slug); }
+  if (TABS.includes(t)) { setTab(t, false); if (slug) (t === 'bond' ? words.selectBond(slug) : words.select(slug)); }
 }
 addEventListener('hashchange', fromHash);
 
@@ -909,7 +1100,7 @@ tl = createTimeline({ saveSoon, busy, writable: () => writable, onChange: () => 
   fromHash();
   words.start(document.querySelector('.wrap')).then(fromHash, e => {
     console.warn('[story-editor] 주민·글 탭을 불러오지 못했어요', e);
-    for (const k of ['villager', 'letters', 'texts']) $(`pane-${k}`).innerHTML = `<div class="empty">주민·글 데이터를 불러오지 못했어요 (${esc(e.message)}). 새로고침해 보시고, 계속되면 채팅으로 알려 주세요.</div>`;
+    for (const k of ['villager', 'bond', 'letters', 'texts']) $(`pane-${k}`).innerHTML = `<div class="empty">주민·글 데이터를 불러오지 못했어요 (${esc(e.message)}). 새로고침해 보시고, 계속되면 채팅으로 알려 주세요.</div>`;
   });
   const tlStart = () => tl.start({ timeline: $('pane-timeline'), prologue: $('pane-prologue'), tutorial: $('pane-tutorial') }).then(renderStatus, e => {
       console.warn('[story-editor] 타임라인 탭을 불러오지 못했어요', e);

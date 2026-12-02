@@ -1,0 +1,69 @@
+{
+  "id": "FU-116",
+  "slug": "fishing-chair",
+  "item": "furn.fishing-chair",
+  "name": "두부 낚시 의자",
+  "category": "furniture",
+  "kind": "fishing-chair",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "두부와 절친이 된 기념으로 받는 선물. 접이식 천 의자 · 옆에 세운 낚싯대 · 작은 물통 속 물고기 한 마리.",
+    "keywords": [
+      "접이식 천 의자",
+      "옆에 세운 낚싯대",
+      "작은 물통 속 물고기 한 마리"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "fest-bond-gifts · 주민만의 선물 (절친 90, dubu) — town/keepsake.js"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "palette": {
+    "metal": "#9AA4AE",
+    "cloth": "#5B8DB8",
+    "clothLine": "#F2E6C9",
+    "rod": "#7A5634",
+    "reel": "#C9CED3",
+    "string": "#EDEDED",
+    "float": "#E85C4A",
+    "bucket": "#7FB77E",
+    "water": "#8FD0E8",
+    "fish": "#F3A65A"
+  },
+  "paletteLabels": {
+    "metal": "의자 다리",
+    "cloth": "의자 천",
+    "clothLine": "천 줄",
+    "rod": "낚싯대",
+    "reel": "릴",
+    "string": "낚싯줄",
+    "float": "찌",
+    "bucket": "물통",
+    "water": "물",
+    "fish": "물고기"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}

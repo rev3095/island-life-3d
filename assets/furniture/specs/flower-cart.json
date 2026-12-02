@@ -1,0 +1,68 @@
+{
+  "id": "FU-115",
+  "slug": "flower-cart",
+  "item": "furn.flower-cart",
+  "name": "모찌 화단 수레",
+  "category": "furniture",
+  "kind": "flower-cart",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "모찌와 절친이 된 기념으로 받는 선물. 나무 상자 수레 · 큰 바퀴 둘 · 손잡이 · 흙 위 꽃 여섯.",
+    "keywords": [
+      "나무 상자 수레",
+      "큰 바퀴 둘",
+      "손잡이",
+      "흙 위 꽃 여섯"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "fest-bond-gifts · 주민만의 선물 (절친 90, mochi) — town/keepsake.js"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "palette": {
+    "wood": "#D8B27A",
+    "woodDark": "#9C7346",
+    "wheel": "#8B6240",
+    "soil": "#6B4A33",
+    "leaf": "#6DB36A",
+    "bloomA": "#F4A6C1",
+    "bloomB": "#C9A8F0",
+    "bloomC": "#FFF3A8",
+    "center": "#F6C453"
+  },
+  "paletteLabels": {
+    "wood": "수레 나무",
+    "woodDark": "손잡이·다리",
+    "wheel": "바퀴",
+    "soil": "흙",
+    "leaf": "잎",
+    "bloomA": "꽃 분홍",
+    "bloomB": "꽃 보라",
+    "bloomC": "꽃 노랑",
+    "center": "꽃술"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}

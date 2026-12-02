@@ -1,0 +1,66 @@
+{
+  "id": "FU-122",
+  "slug": "sea-chest",
+  "item": "furn.sea-chest",
+  "name": "파도 바다 탐험 상자",
+  "category": "furniture",
+  "kind": "sea-chest",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "파도와 절친이 된 기념으로 받는 선물. 둥근 뚜껑 나무 상자(반쯤 열림) · 쇠 띠 · 조개·지도 두루마리·진주 · 옆 잠수 마스크.",
+    "keywords": [
+      "둥근 뚜껑 나무 상자(반쯤 열림)",
+      "쇠 띠",
+      "조개·지도 두루마리·진주",
+      "옆 잠수 마스크"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "fest-bond-gifts · 주민만의 선물 (절친 90, pado) — town/keepsake.js"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "palette": {
+    "wood": "#9C6B43",
+    "metal": "#B9A26B",
+    "sand": "#EAD7A6",
+    "shell": "#F6C1B5",
+    "map": "#F3E3B8",
+    "pearl": "#F8F4FF",
+    "maskBand": "#2F6F8F",
+    "glass": "#BFE6F4"
+  },
+  "paletteLabels": {
+    "wood": "상자",
+    "metal": "쇠 띠",
+    "sand": "모래",
+    "shell": "조개",
+    "map": "지도",
+    "pearl": "진주",
+    "maskBand": "마스크 띠",
+    "glass": "마스크 유리"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}

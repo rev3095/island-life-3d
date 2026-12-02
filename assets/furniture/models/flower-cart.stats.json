@@ -1,0 +1,57 @@
+{
+  "id": "FU-115",
+  "slug": "flower-cart",
+  "item": "furn.flower-cart",
+  "name": "모찌 화단 수레",
+  "category": "furniture",
+  "kind": "flower-cart",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 2680,
+  "parts": 2,
+  "materials": [
+    "bloomA",
+    "bloomB",
+    "bloomC",
+    "center",
+    "leaf",
+    "soil",
+    "wheel",
+    "wood",
+    "woodDark"
+  ],
+  "objects": [
+    "cart",
+    "flowers"
+  ],
+  "animations": {},
+  "size": [
+    0.82,
+    0.67,
+    0.72
+  ],
+  "bounds": [
+    [
+      -0.41,
+      -0.205,
+      0.0
+    ],
+    [
+      0.41,
+      0.469,
+      0.724
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 58440,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "flower-cart_front.png",
+    "flower-cart_main.png",
+    "flower-cart_thumb.png",
+    "flower-cart_top.png"
+  ]
+}

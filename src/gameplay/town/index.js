@@ -8,7 +8,7 @@ import { createVillager } from './villager.js';
 import { RADIUS } from './actor.js';
 import { createKeepers } from './keepers.js';
 import { createLabels } from './labels.js';
-import { createTalk, context, createBondStories } from './talk.js';   // + M19-P2 사연 장면 답례·사진 (talk.js 끝)
+import { createTalk, context, createBondStories, giveItem } from './talk.js';   // + M19-P2 사연 장면 답례·사진 (talk.js 끝)
 import { createChatter } from './chatter.js';
 import { createMail } from './mail.js';
 import { villagerState, pickWeighted, ownerOf, isAsleep, setLateHook, addFriendship } from './rules.js';
@@ -20,6 +20,7 @@ import { createCompanion } from './companion.js';   // M15 같이 낚시·산책
 import { createSong } from './song.js';             // M15 저녁 광장 주민 노래 (s26)
 import { createUmbrellas } from './umbrella.js';   // M18-P2 장마·태풍 날 우산 쓴 주민
 import { createPairs } from './pairs.js';           // M19-P3 주민끼리 짝 · 다툼 날 · 화해 s53 (D202-A)
+import { createKeepsake } from './keepsake.js';   // fest-bond-gifts 주민만의 선물 (단계마다 다음 날)
 import { createAlbum } from '../../ui/album.js';    // M15 UI-27 추억 앨범 · 액자 FU-71–72
 
 const TALK_DIST = 1.3;
@@ -212,7 +213,8 @@ export default {
     if (ctx.services.ui?.panel && !ctx.services.ui.memories) ctx.services.ui.memories = { open: () => album.openMemories() };   // M19-P5 UI-36 🎬 추억 (앨범 창의 추억 칸)
     town.nav = nav;
     const companion = createCompanion(ctx, { town, lines: LINES, toast });
-    const talk = createTalk(ctx, { lines: LINES, party, companion });
+    const keepsake = createKeepsake(ctx, { give: giveItem, villagerState, dayKey: () => context(ctx).dayKey });   // fest-bond-gifts
+    const talk = createTalk(ctx, { lines: LINES, party, companion, keepsake });
     const art = createArtWish(ctx, { residents, people: PEOPLE, lines: LINES });
     const song = createSong(ctx, { town, lines: LINES, villagers: () => villagers, companion });
     const bondStories = createBondStories(ctx, { toast });   // M19-P2 주민 사연 장면 s33–s52: 앨범 사진 · ② 답례 (talk.js createBondStories)
@@ -420,7 +422,7 @@ export default {
     if (!solid) pushPlayer(ctx, [...villagers.map(V => V.actor), ...keepers.all.map(K => K.actor)]);
     const letters = mailbox ? mail.unread().length : 0;
     labels.update([
-      ...villagers.map(V => ({ actor: V.actor, name: V.person.name, color: V.person.color, show: V.talkable, bubble: V.bubble ?? (moving.asking(V.slug) ? '💭' : null) })),   // 10차: 떠나 볼까 물을 마음이면 💭
+      ...villagers.map(V => ({ actor: V.actor, name: V.person.name, color: V.person.color, show: V.talkable, bubble: V.bubble ?? (moving.asking(V.slug) ? '💭' : ctx.services.festival?.mark?.(V.slug) ?? null) })),   // 10차: 떠나 볼까 물을 마음이면 💭 · 축제 마음 열기 💭/🎁/📢 (festival/heart.js)
       ...keepers.all.map(K => ({ actor: K.actor, name: K.person.name, color: K.person.color })),
       ...(mailbox ? [{ actor: mailbox, bubble: letters ? `✉️ ${letters}` : null }] : []),
     ]);

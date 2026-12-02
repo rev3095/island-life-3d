@@ -331,7 +331,17 @@ export default {
       showTip({ id: 'heart', slug: V.slug, key: T.tipKey('heart', V.slug), step: 0 });
     }
     // 축제 흐름
-    events.on('festival:started', () => tip('festival'));
+    // fest-heart-tutorial: 축제 이야기가 시작되면(s04 뒤) 단계 카드 ①②③ 을 차례로 (떠 있는 카드·장면이 끝난 뒤 하나씩)
+    events.on('festival:started', () => {
+      for (const id of T.FEST_STEPS) {
+        const shown = T.miss(tipRec(), id);
+        if (!shown) continue;
+        T.markSeen(tipRec(), shown, dayKey(), Date.now());
+        later.push(tipView(id, shown.step));
+      }
+      saveSoon();
+    });
+    events.on('festival:part', ({ n } = {}) => { if (n === 1) { const shown = T.miss(tipRec(), 'festFirst'); if (shown) { T.markSeen(tipRec(), shown, dayKey(), Date.now()); later.push(tipView('festFirst', shown.step)); saveSoon(); } } });
     events.on('festival:ready', () => tip('ready'));
     events.on('festival:start', ({ day } = {}) => { tipRec().last.tonight = day ?? dayKey(); });
     /** 축제 날 저녁: 아직 안 열었으면 한 번 알려 준다 (해마다 축제 날도) */
@@ -441,6 +451,8 @@ export default {
         if (!F?.state?.started) return null;
         return (F.config?.parts?.list ?? []).map(x => ({ name: personName(x.who), ...heartOf(x.who), part: !!F.state.parts?.[x.id] }));
       },
+      /** 「축제 준비」 칸 (진행 n/5 · 다음 할 일 한 줄) */
+      prep: () => T.prepLine(fest()?.prep?.(), personName),
       tips: () => T.seenList(tipRec()).map(x => tipView(x.id, x.step, x.slug)).filter(Boolean),
       relisten,
     };

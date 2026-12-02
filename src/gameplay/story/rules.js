@@ -9,6 +9,7 @@ export const TRIGGERS = {
   'guide-done': { label: '밤톨 첫 안내 대화가 끝난 뒤 (안내를 짧게 고른 사람은 빼고 — B-09)', event: 'town:intro', test: p => !!p?.done && !p?.short },
   newday: { label: '다른 장면을 본 다음 날', event: 'data:newday' },
   'festival-part': { label: '축제 부품 n개째', event: 'festival:part', test: (p, t) => Number(p?.n) === Number(t.n) },
+  'festival-heart': { label: '주민 마음이 처음 열려 축제 이야기를 꺼낼 때 (fest-heart-tutorial — festival/heart.js 가 보내는 festival:heart 의 first, 배우 바꾸기 cast · 자리 x·z = 그 주민)', event: 'festival:heart', test: p => !!p?.first },
   festival: { label: '축제 시작', event: 'festival:start' },
   'event-start': { label: '계절 행사를 처음 할 때 (8차 — trigger.event = EV-01…)', event: 'events:start', test: (p, t) => p?.id === t.event && !!p?.first },
   'move-in': { label: '새 주민이 이사 온 날 저녁 (10차 — trigger.slug = 주민, town/moving.js 가 보내는 town:welcome)', event: 'town:welcome', test: (p, t) => !!t.slug && p?.slug === t.slug },
@@ -29,6 +30,8 @@ export const TRIGGERS = {
   'visit-first': { label: '친구 섬에 처음 구경 갔을 때 (M21-P4 — visit/guestbook.js 가 보내는 visit:arrive-seen 의 first, 자리 x·z = 내린 자리)', event: 'visit:arrive-seen', test: p => !!p?.first },
   'visit-stamp': { label: '친구 섬 방명록에 처음 도장을 찍을 때 (M21-P4 — visit:stamp 의 first, 자리 x·z = 받침 앞)', event: 'visit:stamp', test: p => !!p?.first },
   'visit-letter': { label: '친구 섬 편지를 처음 받았을 때 (M21-P4 — 우편함에 넣으며 보내는 visit:letter 의 first)', event: 'visit:letter', test: p => !!p?.first },
+  'keepsake-first': { label: '주민만의 선물을 처음 받았을 때 (fest-bond-gifts — town/keepsake.js 가 보내는 town:keepsake 의 first, 배우 바꾸기 cast · 자리 x·z = 그 주민)', event: 'town:keepsake', test: p => !!p?.first },
+  'home-grow': { label: '집 넓히기 안내 (home-housing — trigger.kind = hint · built · upstairs, house 가 보내는 house:tutorial)', event: 'house:tutorial', test: (p, t) => !!t.kind && p?.kind === t.kind },
   manual: { label: '직접 부를 때만 (story.play)', event: null },
 };
 /** bond-tier 트리거의 tier (rules.json town.tiers 의 이름 — 사연 ① 친구 · ② 단짝) */
@@ -57,6 +60,8 @@ export const TRIGGER_KINDS = Object.keys(TRIGGERS);
 /** night-first 트리거의 kind (밤 가게 둘) */
 export const NIGHT_KINDS = { moonshop: '달빛 가게 (22–3시)', tent: '새벽 천막 (3–5시)' };
 /** special-day 트리거의 kind (M18-P2 그날만 날씨 — 날짜 규칙 src/sky/special.js) */
+/** home-grow 트리거의 kind (home-housing 집 넓히기 안내) */
+export const HOME_GROW_KINDS = { hint: '밤톨이 집을 넓힐 수 있다고 먼저 알려 줄 때 (s79)', built: '처음 넓힌 집이 다 지어진 아침 (s80)', upstairs: '계단으로 2층에 처음 올라갔을 때 (s81 — 집을 나온 뒤 튼다)' };
 export const SPECIAL_KINDS = { monsoon: '장마 하루 (6월 셋째 수요일)', 'first-snow': '첫눈 하루 (12월 첫째 토요일, 눈이 오기 시작할 때)' };
 Object.assign(NIGHT_KINDS, { foxshop: '여우 상인 가게 (오는 밤 20–5시, P54)', oddtent: '이상한 천막 (오는 밤 21–5시, P54)', fortune: '운세 부스 (20–3시, P54)' });
 
@@ -283,6 +288,7 @@ export function validateScene(sc, { cast = null, ids = null } = {}) {
     if (t.on === 'event-start' && !/^EV-0[1-4]$/.test(t.event ?? '')) err.push(at('event-start 의 event 는 EV-01~04'));
     if (t.on === 'move-in' && !/^[a-z][a-z0-9-]*$/.test(t.slug ?? '')) err.push(at('move-in 의 slug 는 주민 slug'));
     if (t.on === 'night-first' && !NIGHT_KINDS[t.kind]) err.push(at(`night-first 의 kind 는 ${Object.keys(NIGHT_KINDS).join(' · ')}`));
+    if (t.on === 'home-grow' && !HOME_GROW_KINDS[t.kind]) err.push(at(`home-grow 의 kind 는 ${Object.keys(HOME_GROW_KINDS).join(' · ')}`));
     if (t.on === 'special-day' && !SPECIAL_KINDS[t.kind]) err.push(at(`special-day 의 kind 는 ${Object.keys(SPECIAL_KINDS).join(' · ')}`));
     if (t.on === 'bond-tier' && !/^[a-z][a-z0-9-]*$/.test(t.slug ?? '')) err.push(at('bond-tier 의 slug 는 주민 slug'));
     if (t.on === 'bond-tier' && !BOND_TIERS[t.tier]) err.push(at(`bond-tier 의 tier 는 ${Object.keys(BOND_TIERS).join(' · ')}`));
@@ -383,7 +389,7 @@ export function welcomeTake(take, slug, w, base = WELCOME_BASE.who) {
 
 /** 추억 칸 묶음: 이야기 · 주민 · 계절 */
 export const MEMORY_GROUPS = { story: '📖 이야기', folk: '🐾 주민', season: '🍂 계절' };
-const FOLK_ON = new Set(['bond-tier', 'move-in', 'pair-makeup', 'song-first', 'welcome']);
+const FOLK_ON = new Set(['bond-tier', 'move-in', 'pair-makeup', 'song-first', 'welcome', 'keepsake-first']);
 const SEASON_ON = new Set(['event-start', 'special-day', 'meteor-first', 'meteor-big', 'contest-first']);
 /** 장면(또는 첫 만남 칸 {trigger:{on:'welcome'}}) → 묶음 키 */
 export const memoryGroup = sc => (FOLK_ON.has(sc?.trigger?.on) ? 'folk' : SEASON_ON.has(sc?.trigger?.on) ? 'season' : 'story');
@@ -413,8 +419,11 @@ export function memoryHint(sc, nameOf = s => s) {
     case 'visit-letter': return '친구가 내 섬에 편지를 남기면';
     case 'peddler-first': return '수·일요일 낮 광장 행상 수레에 다가가 보면';
     case 'rating-five': return '섬 평가 별 다섯을 받으면';
+    case 'home-grow': return t.kind === 'hint' ? '섬 생활에 조금 익숙해지면' : t.kind === 'built' ? '집을 처음 넓힌 다음 날 아침에' : '넓힌 집 계단을 처음 올라가 보면';
     case 'lighthouse': return LIGHT_HINT[t.kind] ?? '등대를 한 단계 더 고치면';
     case 'festival-part': return `축제 부품 ${t.n ?? ''}개째를 찾으면`;
+    case 'festival-heart': return '주민과 마음이 통하면';
+    case 'keepsake-first': return '주민과 친구가 된 다음 날 말을 걸어 보면';
     case 'festival': return '섬 축제 날 저녁에';
     default: return '섬에서 지내다 보면';
   }

@@ -2112,6 +2112,7 @@ import contest_furniture; BUILDERS.update(contest_furniture.builders(globals()))
 import seasonal_furniture; BUILDERS.update(seasonal_furniture.builders(globals()))   # M18-P4 계절 가구 FU-92–104 (D196-A)
 import story_furniture; BUILDERS.update(story_furniture.builders(globals()))   # M19-P2 사연 답례 가구 FU-105–108 (D201-A)
 import visit_furniture; BUILDERS.update(visit_furniture.builders(globals()))   # M21-P1 친구 섬 구경 기념 가구 FU-109–112 (D287-A)
+import keepsake_furniture; BUILDERS.update(keepsake_furniture.builders(globals()))   # 주민만의 선물 절친 기념 가구 FU-113–124 (fest-bond-gifts)
 
 
 def build(palette, suffix='', offset=(0, 0, 0)):

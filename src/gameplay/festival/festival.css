@@ -120,3 +120,9 @@ body.story-on .fe-hud { visibility: hidden; }
 .fe-rh-hit { justify-self: center; min-width: 96px; min-height: 52px; border-radius: 14px; border: 3px solid #4A3B32; background: #F6C84C; cursor: pointer; display: grid; place-items: center; }
 .fe-rh-hit .fe-emo { width: 34px; height: 34px; }
 .fe-rh-hit:focus-visible { outline: 3px solid #2F86A6; outline-offset: 2px; }
+
+/* 호감도 구간에 처음 닿은 순간 — 머리 위 큰 이모티콘 (festival/talk.js reach, 주민 파일 emote.bond) */
+.fe-bubble.is-big .fe-emo { width: 72px; height: 72px; }
+.fe-bubble.is-big.is-pop .fe-bubble-emos { animation: fe-big .6s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes fe-big { 0% { transform: scale(.3); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .fe-bubble.is-big.is-pop .fe-bubble-emos { animation: none; } }

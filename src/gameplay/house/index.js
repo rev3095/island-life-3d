@@ -26,6 +26,9 @@ import { FIXTURE_BASE } from './placedata.js';
 import { HOME_FILE, DEFAULT_HOME, ROOM_FILES, FLOOR_NAME, ensureGrow, floorsFor, growShift, shiftRecs, fixtureBox, stairHeight, stairTrigger, fixtureBlockers, arrivalAt,
   offer, growTopic, startBuild, finishBuild, repay, repayChoices, stageOf, maxStage } from './home.js';
 import { seatSpec, seatsOf, nearestSeat } from '../decor/seats.js';   // 10차 앉기: 의자 자리 표
+import { HOUSING_FILE, DEFAULT_HOUSING } from './decorate/rules.js';   // home-housing 집 꾸미기 · 창고 · 집 넓히기 안내
+import { createHousing } from './decorate/index.js';
+import { createGrowTutorial } from './decorate/tutorial.js';
 
 const TELESCOPE_ITEM = 'furn.star-telescope';         // 10차 FU-53 별 망원경 — 집 안에선 가구 메뉴 「망원경 보기」(M17-P2)
 const WORKBENCH_INFO = { footprint: [2, 1], place: 'floor' };
@@ -86,6 +89,7 @@ export default {
     await fixKit.load().catch(e => console.warn('[house] 붙박이 목록을 못 읽었어요 (계단은 상자로)', e));
     const interior = await loadInterior(ctx.assets.loadJSON);
     const homeCfg = await ctx.assets.loadJSON(HOME_FILE).catch(e => (console.warn('[house] home.json 없음 — 기본 증축 단계', e), DEFAULT_HOME));
+    const housingCfg = await ctx.assets.loadJSON(HOUSING_FILE).catch(e => (console.warn('[house] housing.json 없음 — 기본값', e), DEFAULT_HOUSING));
     const homeRooms = Object.fromEntries((await Promise.all(ROOM_FILES.map(f => ctx.assets.loadJSON(f).catch(() => null)))).filter(Boolean).map(r => [r.slug, r]));
 
     const S = (state.house ||= { furniture: [] });
@@ -575,6 +579,7 @@ export default {
       const ui = ctx.services.ui, wallet = ctx.services.data?.wallet;
       if (!ui?.dialog || !wallet || (!sayIn && H.busy)) return;
       const own = !sayIn;
+      if (where === 'shop') H.tutorial?.heard();   // home-housing 집 넓히기 안내: 밤톨에게 들었다
       if (own) H.busy = true;
       const say = sayIn ?? ((lines, choices) => ui.dialog.open({ speaker: '밤톨', color: '#C98F52', lines, choices }));
       try {
@@ -792,7 +797,7 @@ export default {
       if (fl) rec.floor = fl;
       S.furniture.push(rec);
       spawn(rec);
-      if (!silent) { events.emit('sfx', { name: 'step-wood', volume: 1 }); saveSoon(); }
+      if (!silent) { events.emit('sfx', { name: 'step-wood', volume: 1 }); events.emit('house:place', { item, floor: fl }); saveSoon(); }
       return rec;
     }
 
@@ -923,7 +928,7 @@ export default {
         else opts.push(['radio-on', '라디오 켜기']);
       }
       if (it?.holds) opts.push(rec.holds ? ['take', `${nameOf(rec.holds)} 꺼내기`] : ['put', it.holds === 'fish' ? '물고기 넣기' : '곤충 넣기']);
-      opts.push(['store', '가방에 넣기'], ['cancel', '그만두기']);
+      opts.push(['store', '가방에 넣기'], ['storage', '창고에 넣기'], ['cancel', '그만두기']);   // home-housing 창고 (가방이 차도)
       let line = `${josa(name, '을/를')} 어떻게 할까요?`;
       if (opts[0]?.[0] === 'dress') line = '옷장이에요. 무엇을 할까요?';
       if (opts[0]?.[0] === 'scope') line = '별 망원경이에요. 창밖 밤하늘을 볼까요?';
@@ -969,6 +974,7 @@ export default {
       } else if (what === 'put') await putIn(rec, it);
       else if (what === 'take') takeOut(rec);
       else if (what === 'store') store(rec);
+      else if (what === 'storage') H.housing?.store(rec);
     }
 
     function nameOf(id) { return ctx.services.data?.items.get(id)?.name ?? id; }
@@ -1078,6 +1084,31 @@ export default {
     function saveSoon(sec = 1.5) { H.saveT = H.saveT > 0 ? Math.min(H.saveT, sec) : sec; }
     H.level0 = () => H.levels[0];
     H.cur = L;
+
+    // ── home-housing: 집 꾸미기 모드 (UI-41–44) · 창고 · 집 넓히기 안내 (UI-45) ──
+    H.housing = createHousing(ctx, {
+      H, kit, info, cfg: housingCfg, L, recsOn, pose, placeRec, removeRec, playerLocal, toast, saveSoon,
+      levels: () => H.levels,
+      addRec: rec => { if (!S.furniture.some(r => r.id === rec.id)) { S.furniture.push(rec); spawn(rec); saveSoon(); } return rec; },
+      storeToBag: rec => store(rec),
+      setBusy: v => { H.busy = !!v; },
+      applyDecor: (kind, slug) => applyDecor(kind, slug),
+      decorOf: () => decorOf(H.inside ? L() : H.levels[0]),
+      decorList: kind => listOf(interior.index, kind).filter(m => S.owned.includes(m.slug)).map(m => describe(m, { swatch: true })),
+      floorName: n => (H.levels.length > 1 ? FLOOR_NAME[n] : '내 방'),
+    });
+    H.tutorial = createGrowTutorial(ctx, { house: S, grow: () => G, cfg: housingCfg, afterIntro, isBusy: () => H.busy || doors.busy });
+    ctx.services.house.housing = {
+      open: () => H.housing.open(), close: () => H.housing.close(),
+      get active() { return H.housing.active; },
+      /** 층마다 가장 높은 「이 방 점수」 (섬 평가 「집 꾸미기」) */
+      bestScore: () => H.housing.bestScore(),
+      score: () => H.housing.score(),
+      get storage() { return H.housing.storage; },
+      tutorial: { get state() { return { ...H.tutorial.state }; }, hint: () => H.tutorial.hint() },
+    };
+    const ui = ctx.services.ui;
+    if (ui && !ui.housing) ui.housing = { open: () => H.housing.open() };   // 섬폰 🛋️ (ui/phone.js APPS 'housing')
   },
 
   update(dt, ctx) {
@@ -1106,6 +1137,7 @@ export default {
       }
     }
 
+    H.tutorial?.update(dt);
     if (H.inside) {
       if (H.moving) H.updateMoving(dt);
       const now = ctx.services.time?.now?.();
@@ -1120,6 +1152,7 @@ export default {
         f.x = cx; f.z = cz;
         ctx.materials.curve.uCurve.value *= CAMERA_CURVE;
       }
+      H.housing?.update(dt);   // 집 꾸미기: 커서 · 위에서 보는 카메라 (player 카메라 다음에 덮어쓴다)
     }
 
     if (H.saveT > 0 && (H.saveT -= dt) <= 0) {

@@ -1,0 +1,75 @@
+{
+  "id": "s76-first-keepsake",
+  "version": 1,
+  "status": "review",
+  "chapter": "주민과 더 가깝게",
+  "title": "처음 받은 주민 선물",
+  "summary": "친밀도 단계에 닿은 다음 날, 주민이 아껴 둔 선물을 처음 건넨다. 받은 선물은 가방에, 그 순간은 앨범 사진으로 남는다 — 단계마다(친구·단짝·절친) 주민만의 선물이 하나씩 있다는 걸 알려 준다. (배우 coco 자리에 그 주민을 끼워 넣는다)",
+  "trigger": {
+    "on": "keepsake-first"
+  },
+  "place": "event",
+  "once": true,
+  "pick": "A",
+  "takes": [
+    {
+      "key": "A",
+      "title": "건네고 기뻐하기",
+      "recommended": true,
+      "desc": "주민이 선물을 내밀며 🎁 → 플레이어가 받으면 주민이 폴짝 💖 → 안내 한 줄.",
+      "shots": [
+        {
+          "id": "c1",
+          "note": "주민이 쑥스러워하며 선물을 내민다",
+          "dur": 2.5,
+          "cam": { "size": "full", "target": "group", "angle": 15, "move": "push" },
+          "transition": "fade",
+          "actors": [
+            { "who": "coco", "at": [0, 0], "face": "player", "emote": "🎁", "text": "" },
+            { "who": "player", "at": [0.4, 1.8], "face": "coco" }
+          ]
+        },
+        {
+          "id": "c2",
+          "note": "받아 주자 주민이 폴짝 뛰며 기뻐한다",
+          "dur": 2.5,
+          "cam": { "size": "medium", "target": "coco", "angle": -10, "move": "static" },
+          "actors": [
+            { "who": "coco", "face": "player", "do": "happy", "emote": "💖", "text": "" },
+            { "who": "player", "face": "coco", "do": "happy" }
+          ]
+        },
+        {
+          "id": "c3",
+          "note": "안내 — 단계마다 주민만의 선물",
+          "dur": 3,
+          "cam": { "size": "full", "target": "group", "angle": 0, "move": "pull" },
+          "caption": "🎁 주민만의 선물 · 친구 · 단짝 · 절친이 될 때마다 하나씩 받아요 (📷 앨범에도 남아요)",
+          "actors": [
+            { "who": "coco", "face": "camera", "emote": "✨", "text": "" }
+          ],
+          "wait": true
+        }
+      ]
+    },
+    {
+      "key": "B",
+      "title": "한 컷",
+      "desc": "주민이 🎁 를 들고 웃는 한 컷.",
+      "shots": [
+        {
+          "id": "c1",
+          "note": "주민 머리 위 🎁",
+          "dur": 2.5,
+          "cam": { "size": "medium", "target": "coco", "angle": 0, "move": "push" },
+          "transition": "fade",
+          "caption": "🎁 주민만의 선물을 받았어요 · 친구 · 단짝 · 절친마다 하나씩",
+          "actors": [
+            { "who": "coco", "at": [0, 0], "face": "camera", "do": "happy", "emote": "🎁", "text": "" }
+          ],
+          "wait": true
+        }
+      ]
+    }
+  ]
+}

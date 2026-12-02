@@ -3,9 +3,9 @@
 // 장면 연출은 스토리 세션 재생기가 이벤트를 듣고 튼다 (docs/notes/z5-festival.md). 재생기가 없으면 짧게 알림으로 넘긴다.
 import { makeParts, festState, partCount, allParts, festivalDueOn, festivalYearOf } from './parts.js';
 import { partSvg } from './icons.js';
-import { villagerState, dayHour, josa, TIERS } from '../town/rules.js';
+import { villagerState, dayHour, josa, TIERS, pickLines } from '../town/rules.js';
 import { heartProgress, heartMeter } from '../intro/tips.js';
-import { giveItem } from '../town/talk.js';
+import { giveItem, speaker } from '../town/talk.js';
 
 const STORY_PART = n => `s0${4 + n}-part${n}`;
 const nextDay = key => new Date(Date.parse(`${key}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
@@ -86,25 +86,120 @@ export function createFestival(ctx, emo, cfg) {
       toast(`${josa(V.person.name, '와')} 더 친해지면 축제 이야기를 들려줄 거예요`, '💭');
       return true;
     }
-    const d = S().data;
-    const plan = d ? P.pick(d.inventory.slots, d.items, { nativeFruit: d.economy?.nativeFruit?.() }) : null;
-    if (!f.asked[slug]) {
+    await partTalk(V, E);
+    return true;
+  }
+
+  // ---- 마음 열기 대화 (fest-heart-tutorial): 마음이 열린 주민이 먼저 축제 이야기를 꺼내고 부품을 건넨다 ----
+  // 글 대사 = 주민 파일 lines.festival, 이모티콘 = 설정 heart.emotes (주민별 → default). 글 대화(E 없음)도 같은 길.
+  const HE = cfg.heart?.emotes ?? {};
+  const emotesOf = (slug, k, fb) => HE[slug]?.[k] ?? HE.default?.[k] ?? fb;
+  let LINES = null;
+  import('../town/people.js').then(m => { LINES = m.LINES; }).catch(() => {});
+  const linesOf = slug => LINES?.[slug]?.festival ?? {};
+  const planOf = P => { const d = S().data; return d ? P.pick(d.inventory.slots, d.items, { nativeFruit: d.economy?.nativeFruit?.() }) : null; };
+
+  /** 이 주민의 축제 상태: 'none' (부품·역할 없음) · 'locked' · 'open'(마음 열림, 아직 안 말함) · 'ready'(말했고 가방에 있음) · 'waiting' · 'done' */
+  function partStatus(slug) {
+    const P = PART_OF[slug];
+    if (!P || !f.started) return 'none';
+    if (f.parts[P.id]) return 'done';
+    if (!heartOpen(villagerState(ctx.state, slug))) return 'locked';
+    if (!f.asked[slug]) return 'open';
+    return planOf(P) ? 'ready' : 'waiting';
+  }
+
+  /** say 만들기: pre = 아직 안 한 인사 { lines, emotes } (첫 말에 붙인다) */
+  function sayerFor(V, E, vars, pre) {
+    const base = E ? E.say : speaker(ctx, V.person, vars);
+    let first = pre && ((pre.lines?.length ?? 0) || (pre.emotes?.length ?? 0)) ? pre : null;
+    return (lines, choices, emotes, ce, opts) => {
+      if (first) { const g = first; first = null; lines = [...(g.lines ?? []), ...[lines ?? []].flat()]; emotes = [g.emotes?.[0], ...(emotes ?? []).slice(0, 2)].filter(Boolean); }
+      return base(lines, choices, emotes, ce, opts);
+    };
+  }
+
+  /**
+   * 부품 주인과의 축제 대화. auto = 대화를 열자마자 주민이 먼저 꺼내는 경우 (할 말이 없으면 false 로 넘김).
+   * → 말했으면 true
+   */
+  async function partTalk(V, E, { auto = false, pre = null } = {}) {
+    const slug = V.slug, P = PART_OF[slug];
+    const st = partStatus(slug);
+    if (!P || st === 'none' || st === 'locked') return false;
+    if (auto && (st === 'waiting' || st === 'done')) return false;
+    const L = linesOf(slug), r = Math.random;
+    const vars = { want: P.label, item: P.name, n: PARTS.length - partCount(f) };
+    const say = sayerFor(V, E, vars, pre);
+    const gesture = g => E?.gesture?.(g);
+    if (st === 'done') { gesture('happy'); await say(pickLines(L.done, r), null, ['party', 'grin', 'sparkle']); return true; }
+    if (st === 'open') {
       f.asked[slug] = today();
-      E.gesture('nod');
-      await E.say(null, null, ['party', 'think']);
-      await E.say(null, null, P.hint);
+      gesture('nod');
+      await say(pickLines(L.open, r), null, emotesOf(slug, 'open', ['bubble', 'party', 'heart']));
+      await say(pickLines(L.need, r), null, P.hint);
       toast(`${V.person.name}의 축제 준비물: ${P.label}`, '📝');
-      if (!plan) return true;
+      events.emit('festival:told', { slug, id: P.id, label: P.label });
     }
-    if (!plan) { await E.say(null, null, P.hint); return true; }
-    const a = await E.say(null, ['줄게', '아직'], [...P.hint.slice(0, 2), 'ask'], [['good', P.hint[1]], ['wait']]);
-    if (a !== 0) { await E.say(null, null, ['smile', 'wait']); return true; }
+    const plan = planOf(P);
+    if (!plan) { if (st !== 'open') await say(pickLines(L.remind, r), null, P.hint); return true; }
+    const a = await say(pickLines(L.have, r), ['줄게', '아직'], [...P.hint.slice(0, 2), 'ask'], [['good', P.hint[1]], ['wait']]);
+    if (a !== 0) { await say(pickLines(L.remind, r), null, ['smile', 'wait']); return true; }
+    const d = S().data;
     for (const { slot, n } of [...plan].sort((x, y) => y.slot - x.slot)) d.inventory.remove(slot, n);
     events.emit('sfx', { name: 'pickup' });
-    E.gesture('happy');
-    await E.say(null, null, ['love', 'sparkle', 'party']);
+    gesture('happy');
+    await say(pickLines(L.give, r), null, emotesOf(slug, 'give', ['love', 'sparkle', 'party']));
     await givePart(P, V);
+    vars.n = PARTS.length - partCount(f);
+    await say(pickLines(vars.n ? L.left : L.ready, r), null, vars.n ? emotesOf(slug, 'left', ['party', 'look', 'sparkle']) : ['party', 'sparkle', 'moon']);
     return true;
+  }
+
+  /** 진행 역할 주민 (보리 = 개막 종·알림, 단풍 = 사진사): 축제 날 · 다 모은 뒤 · 기다리는 동안 한마디 */
+  async function roleTalk(V, E, { auto = false, pre = null } = {}) {
+    const slug = V.slug, role = ROLES[slug];
+    if (!role || !f.started) return false;
+    const L = linesOf(slug), r = Math.random, k = today();
+    const said = (f.roleSaid ??= {});
+    const say = sayerFor(V, E, {}, pre);
+    if (festivalDue()) {
+      if (auto && said[slug] === `today:${k}`) return false;
+      said[slug] = `today:${k}`;
+      await say(pickLines(L.today, r), null, emotesOf(slug, 'today', ['party', 'moon', 'smile']));
+      return true;
+    }
+    if (role === 'bell' && f.readyDay && !f.heldDay && !f.announcedBy) {
+      f.announcedBy = k;
+      await say(pickLines(L.announce, r), null, emotesOf(slug, 'announce', ['party', 'music', 'moon']));
+      toast(`축제는 내일 저녁 ${FESTIVAL_HOUR}시, 광장 모닥불 앞에서 열려요`, '📢');
+      return true;
+    }
+    if (!f.readyDay && !said[slug]) {
+      said[slug] = 'wait';
+      await say(pickLines(L.wait, r), null, emotesOf(slug, 'wait', ['party', 'wait', 'smile']));
+      return true;
+    }
+    return false;
+  }
+
+  /** 축제 준비 진행 (섬폰 「축제 준비」 칸 · 튜토리얼): 다음 할 일 하나 = 가져다줄 것 > 들을 이야기 > 모을 것 > 친해질 주민 */
+  function prep() {
+    const n = partCount(f), total = PARTS.length;
+    const order = ['ready', 'open', 'waiting', 'locked'];
+    let next = null;
+    for (const want of order) {
+      const P = PARTS.find(p => partStatus(p.who) === want);
+      if (P) { next = { slug: P.who, status: want, label: P.label, part: P.name }; break; }
+    }
+    return { started: !!f.started, n, total, next, ready: !!f.readyDay && !f.heldDay, due: festivalDue(), held: !!f.heldDay, hour: FESTIVAL_HOUR };
+  }
+
+  /** town/talk.js 가 대화를 열 때 (인사 다음): 주민이 먼저 꺼낼 축제 이야기가 있으면 말하고 true */
+  async function greet(V, E, pre) {
+    if (!f.started || (f.endedDay && !festivalDue())) return false;
+    try { return (await partTalk(V, E, { auto: true, pre })) || (await roleTalk(V, E, { auto: true, pre })); }
+    catch (e) { console.warn('[festival] 마음 열기 대화', e); return false; }
   }
 
   // ---- 부품 받기 → 부스가 선다 ----
@@ -237,7 +332,7 @@ export function createFestival(ctx, emo, cfg) {
 
   hud.draw();
   return {
-    state: f, parts: PARTS, ask, register, hud, openBooth, givePart, festivalDue, startFestival, ending,
+    state: f, parts: PARTS, ask, greet, prep, partStatus, linesOf, emotesOf, roles: ROLES, partOf: PART_OF, register, hud, openBooth, givePart, festivalDue, startFestival, ending,
     /** 개발용: 부품 하나 바로 받기 / 다 모으기 / 축제 날로 */
     debug: {
       part: id => givePart(PART_BY_ID[id] ?? PARTS.find(p => !f.parts[p.id]), null),
