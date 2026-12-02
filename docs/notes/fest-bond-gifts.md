@@ -23,7 +23,8 @@
 
 ## 게임 쪽
 - `festival/talk.js`: 판정·인사에 `friendship: v.friendship` 을 넘김. 대화 중 호감도가 구간 경계를 처음 넘으면 (이모티콘 대화·선물·부탁 모두) 머리 위 큰 이모티콘(`talkui say({ big: true })`, css `.fe-bubble.is-big`) + 효과음 + 이벤트 `festival:bandReach {slug, band, name, friendship}`.
-- `town/talk.js` 는 그대로 (E.greet 가 festival 쪽 greetOf 를 쓰므로 구간 인사가 저절로 걸린다).
+- `town/talk.js` 의 구간 인사는 E.greet 가 festival 쪽 greetOf 를 쓰므로 저절로 걸린다.
+- **놓친 큰 반응**: 큰 반응을 보여 준 데까지의 호감도를 `villagers[slug].bondSeen` 에 적는다. 글 대화·편지·답례로 오르거나 창이 닫혀 못 보여 준 구간은 다음 대화(글·이모티콘 어느 쪽이든) 인사 앞에서 한 번 보여 준다 — `town/talk.js` 가 대화를 열 때 `festival.bond.mark(V)`(예전 저장은 지금 값부터, 소급 안 함), 하루 첫 말 걸기 보너스 뒤 `festival.bond.missed(V, E)`. 판정은 순수 `judge.js missedReach(bond, seen, f)`. 이모티콘 대화면 머리 위 큰 이모티콘, 글 대화면 알림 「○○ 마음이 「구간」에 닿았어요」 + 기뻐하기 + 효과음. 이벤트 `festival:bandReach` 에 `missed: true`. 테스트 `tests/bond-reach.test.mjs`.
 
 ## 편집기 — 스토리 편집기 새 탭 「호감도 반응」 (`#bond`, `#bond/coco`)
 - 모듈 `story-editor/bond.js` (게시 목록 `assets/story/editor-files.json` 에 추가). words.js 가 만들고 같은 초안 `talk/<slug>` 에 저장 → 반영은 **"스토리 반영"** (`tools/apply-traits.mjs`, 경로 `emote/bond`).
@@ -34,7 +35,8 @@
 - 규칙 `src/gameplay/town/keepsake.js` (앞쪽 순수 함수 + `createKeepsake` 고리, town/index.js 가 만들고 town/talk.js 가 인사 뒤 · 깜짝 선물 앞에서 `step` 을 부른다). 설정 `rules.json town.keepsake = { tiers: ["friend","close","best"] }` (숫자는 `town.tiers` 30·60·90 그대로, rules.json version 4 → 5).
 - 단계에 닿은 날을 `villagers[slug].keepsake.seen` 에 적고 (대화 중 오르면 `town:bond` up → 그날, 편지 등 대화 밖에서 오른 것은 다음 대화 때 날 모름 `''` → 바로) **다음 날 처음 말 걸 때 하루 하나, 낮은 단계부터** 준다 (`got`). 예전 저장(이미 친구·단짝·절친)도 대화할 때마다 하나씩 받는다.
 - 선물 표 `KEEPSAKE`: 친구 · 단짝 = 있는 가구의 그 주민 색 변형 (가방 칸 `variant` — 사진 FU-17 과 같은 길, 새 아이템 없음), 절친 = 새 가구 **FU-113–124** (`src/data/album-items.js KEEPSAKE_FURN`, 출처 `keepsake` — 상점·나무 흔들기에 안 섞임, 모델 `assets/blender/keepsake_furniture.py`, 스펙 status review): 코코 캣타워 · 보리 강아지 집 · 모찌 화단 수레 · 두부 낚시 의자 · 퐁 빵 화덕 · 초롱 우산 연못 · 단풍 화석 진열장 · 구름 바다 그림(벽) · 달무리 별자리 지구본 · 파도 바다 탐험 상자 · 쌀알 해바라기씨 서랍장 · 보름 흔들의자.
-- 주는 말은 공용 `KEEPSAKE_LINES` (주민 파일 `lines.keepsake.<단계>` 가 있으면 그것 — 아직 아무 주민도 안 씀, 그래서 **주민 파일은 고치지 않았다 · version 그대로**). 이모티콘 대화는 `KEEPSAKE_EMOTES`.
+- 주는 말은 주민 파일 `lines.keepsake.<friend|close|best>` (고를 대사 목록 — 한 칸 = 이어지는 두 줄, `{item}` = 선물 이름, 주민마다 성격·말끝에 맞춰 단계마다 두 가지 · `keepsakeLines` 가 하나 고름, 비면 공용 `KEEPSAKE_LINES`). 이모티콘 대화 말풍선은 주민마다 `KEEPSAKE_EMOTES_OF` (없는 단계는 공용 `KEEPSAKE_EMOTES`). 주민 파일 12개 version +1 (코코~파도 4 → 5, 쌀알·보름 1 → 2 — fest-heart-tutorial 이 미뤄 둔 +1 도 이것으로 처리).
+- 스토리 편집기 「주민」 탭 글 대사에 「주민만의 선물 · 친구 선물 (친구 30 다음 날)」 처럼 보이고 고친다 (`town/traits.js LINE_LABELS·SUB_LABELS.keepsake`, 언제 나오나 `story-editor/words.js WHEN.keepsake`).
 - 가방이 꽉 차면 `v.pending` (다음 대화). 받은 순간 앨범 사진 (kind `keepsake` 「🎁 주민 선물」), 이벤트 `town:keepsake { slug, tier, item, variant, first, x, z, cast }`.
 - 장면 **s76-first-keepsake** (trigger `keepsake-first` = 처음 받은 선물, 배우 coco 자리에 그 주민 `cast`, 추억 묶음 🐾 주민). s77–s78 은 만들지 않았다.
 - 테스트: `tests/keepsake.test.mjs` (표·변형·하루 하나), 가구 개수 84 → 96 (`assets.test` · `items.test`), villagers 지문에서 `KEEPSAKE_FURN_IDS` 뺌.
@@ -45,13 +47,10 @@
 
 ## 남은 것
 - FU-113–124 모델 검수 (리소스 편집기에서 확정/다시 열기). 렌더는 열어 보지 않았다.
-- 주민마다 선물 주는 말 (`lines.keepsake`)은 스토리 편집기에서 채우면 좋다 (지금은 공용 문장).
-- fest-heart-tutorial 이 미뤄 둔 주민 파일 version +1 은 이 브랜치에서도 안 했다 (주민 파일을 고치지 않음).
-- 구간 「처음 닿을 때」는 이모티콘 대화 창이 열린 동안만 보인다 (글 대화·편지로 오른 것은 다음 대화에 안 보임).
 
 ## 문서 세션이 반영할 문장
 - CLAUDE.md 「스토리와 "스토리 반영" 흐름」의 스토리 편집기 탭 목록: **장면 · 주민 · 호감도 반응 · 편지 · 그 밖의 글** — 「호감도 반응」(`#bond`, `story-editor/bond.js`)은 주민 파일 `emote.bond` (0~100 구간 `bands` + 결정표 `rules`, 판정 `festival/judge.js bandOf·ruleFor·bandCross`)를 고친다. 저장은 `talk/<slug>` 그대로.
 - CLAUDE.md 「주민과 더 가깝게 (M15 …)」 끝에: **주민만의 선물** `town/keepsake.js` — 친구·단짝·절친에 닿은 다음 날 처음 말 걸 때 하루 하나 (친구·단짝 = 색 변형, 절친 = FU-113–124 `album-items.js KEEPSAKE_FURN`), 설정 `rules.json town.keepsake`, 저장 `villagers[slug].keepsake`, 장면 s76 (`keepsake-first`), 앨범 kind `keepsake`. 노트 `docs/notes/fest-bond-gifts.md`.
 - CLAUDE.md 「명령어」 개수 박은 테스트: 가구 96.
-- CONTRACTS 「town」: 이벤트 `town:keepsake`, 저장 칸 `villagers[slug].keepsake`.
-- CONTRACTS 「festival」: `judge(..., { friendship })` 결과에 `band`·`rule`·`trace`, 이벤트 `festival:bandReach`, `talkui.say(toks, { big })`.
+- CONTRACTS 「town」: 이벤트 `town:keepsake`, 저장 칸 `villagers[slug].keepsake`, 주민 파일 대사 `lines.keepsake.<friend|close|best>`.
+- CONTRACTS 「festival」: `judge(..., { friendship })` 결과에 `band`·`rule`·`trace`, 이벤트 `festival:bandReach` (`missed: true` = 놓쳤다가 다음 대화에서), `talkui.say(toks, { big })`, 서비스 `festival.bond = { mark(V), missed(V, E) }`, 저장 칸 `villagers[slug].bondSeen`.

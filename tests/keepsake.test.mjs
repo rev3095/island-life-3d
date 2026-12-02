@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as items from '../src/data/items.js';
 import { KEEPSAKE_FURN_IDS } from '../src/data/album-items.js';
-import { KEEPSAKE, KEEPSAKE_TIERS, noteReached, dueTier, keepsakeItem, keepsakeOf } from '../src/gameplay/town/keepsake.js';
+import { KEEPSAKE, KEEPSAKE_TIERS, KEEPSAKE_LINES, noteReached, dueTier, keepsakeItem, keepsakeOf, keepsakeLines, keepsakeEmotes } from '../src/gameplay/town/keepsake.js';
 import { VILLAGER_FILES } from '../src/gameplay/town/files.js';
 
 const spec = slug => JSON.parse(readFileSync(new URL(`../assets/furniture/specs/${slug}.json`, import.meta.url), 'utf8'));
@@ -37,4 +37,18 @@ test('주민 선물: 닿은 다음 날 · 하루 하나 · 낮은 단계부터 �
   assert.equal(dueTier(v, '2027-01-02'), 'close');
   keepsakeOf(v).got.close = '2027-01-02';
   assert.equal(dueTier(v, '2027-01-03'), 'best');
+});
+
+test('주민 선물: 열두 주민 모두 단계마다 자기 주는 말 · {item} 자리 · 말풍선 셋', () => {
+  for (const slug of Object.keys(KEEPSAKE)) {
+    const d = JSON.parse(readFileSync(new URL(`../assets/villagers/${slug}.json`, import.meta.url), 'utf8'));
+    for (const t of KEEPSAKE_TIERS) {
+      const pool = d.lines.keepsake?.[t];
+      assert.ok(pool?.length, `${slug} ${t}: lines.keepsake 없음`);
+      for (const e of pool) assert.ok([e].flat().join(' ').includes('{item}'), `${slug} ${t}: {item} 자리 없음`);
+      assert.deepEqual(keepsakeLines(pool, t, () => 0), [pool[0]].flat());
+      assert.equal(keepsakeEmotes(slug, t).length, 3);
+    }
+  }
+  assert.deepEqual(keepsakeLines(undefined, 'best'), KEEPSAKE_LINES.best);
 });
