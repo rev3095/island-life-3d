@@ -1,0 +1,142 @@
+{
+  "id": "s80-home-grow-built",
+  "version": 1,
+  "status": "review",
+  "chapter": "집이 자란다",
+  "title": "넓어진 집",
+  "summary": "처음 넓힌 집이 다 지어진 아침. 내 집 앞에서 주인공이 새 겉모양을 올려다보고 기뻐하고, 밤톨이 와서 「빚은 우편함에서 천천히」를 알려 준다 (home-housing).",
+  "trigger": {
+    "on": "home-grow",
+    "kind": "built"
+  },
+  "place": "playerHouse",
+  "once": true,
+  "pick": "A",
+  "takes": [
+    {
+      "key": "A",
+      "title": "집 앞 아침",
+      "recommended": true,
+      "desc": "새 겉모양을 보여 주고 밤톨이 우편함 갚기를 귀띔.",
+      "shots": [
+        {
+          "id": "c1",
+          "note": "넓어진 집 — 멀리서 천천히 다가가기",
+          "dur": 3.5,
+          "cam": {
+            "size": "wide",
+            "target": "place",
+            "angle": 0,
+            "move": "push"
+          },
+          "transition": "fade",
+          "music": "auto",
+          "caption": "집이 넓어졌어요!",
+          "actors": [
+            {
+              "who": "player",
+              "at": [
+                0,
+                2.2
+              ],
+              "face": 0,
+              "text": ""
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "note": "주인공이 기뻐한다",
+          "dur": 3,
+          "cam": {
+            "size": "full",
+            "target": "player",
+            "angle": 20,
+            "move": "static"
+          },
+          "actors": [
+            {
+              "who": "player",
+              "do": "happy",
+              "face": 180,
+              "emote": "🎉",
+              "text": ""
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "note": "밤톨이 우편함 쪽을 가리킨다",
+          "dur": 3.5,
+          "cam": {
+            "size": "group",
+            "target": "player",
+            "angle": -15,
+            "move": "static"
+          },
+          "wait": true,
+          "caption": "집 빚은 우편함에서 천천히 갚아요",
+          "actors": [
+            {
+              "who": "player",
+              "face": 90,
+              "emote": "😊",
+              "text": ""
+            },
+            {
+              "who": "bamtol",
+              "at": [
+                2.4,
+                2.6
+              ],
+              "to": [
+                1.2,
+                2.3
+              ],
+              "do": "walk",
+              "face": -90,
+              "emote": "📮",
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "B",
+      "title": "짧은 판",
+      "recommended": false,
+      "desc": "한 컷.",
+      "shots": [
+        {
+          "id": "c1",
+          "note": "집 앞에서 기뻐하기",
+          "dur": 3,
+          "cam": {
+            "size": "group",
+            "target": "player",
+            "angle": 0,
+            "move": "push"
+          },
+          "transition": "fade",
+          "music": "auto",
+          "wait": true,
+          "caption": "집이 넓어졌어요!",
+          "actors": [
+            {
+              "who": "player",
+              "at": [
+                0,
+                2.2
+              ],
+              "do": "happy",
+              "face": 180,
+              "emote": "🎉",
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
