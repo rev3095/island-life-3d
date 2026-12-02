@@ -6,6 +6,7 @@
     "src/gameplay/story/rules.js",
     "src/gameplay/story/files.js",
     "story-editor/words.js",
+    "story-editor/bond.js",
     "src/gameplay/festival/judge.js",
     "src/gameplay/festival/emotes.js",
     "src/gameplay/town/rules.js",

@@ -184,4 +184,41 @@ function checkEmote(E, env, no) {
   if (r.maxCalm != null && !(Number.isInteger(r.maxCalm) && r.maxCalm >= 1 && r.maxCalm <= 3)) no('emote/rule/maxCalm', '1~3');
   if (r.rainBonus != null && !(Number.isInteger(r.rainBonus) && r.rainBonus >= 1 && r.rainBonus <= 3)) no('emote/rule/rainBonus', '1~3');
   for (const k of ['happy', 'puzzled']) if (E.gesture?.[k] && !GESTURES[E.gesture[k]]) no(`emote/gesture/${k}`, `없는 몸짓: ${E.gesture[k]}`);
+  if (E.bond) checkBond(E.bond, { known, sendable }, no);
+}
+
+/** 판정 6단계 (festival/judge.js KINDS 와 같은 차례 — 여기서 import 하지 않는다) */
+export const BOND_KINDS = ['retreat', 'awkward', 'puzzled', 'okay', 'happy', 'delight'];
+/** 호감도 반응 설계 emote.bond 검사 (편집기 「호감도 반응」 탭 · festival/judge.js bandOf·ruleFor) */
+function checkBond(B, { known, sendable }, no) {
+  const emos = (p, list, max = 3, send = false) => {
+    if (!Array.isArray(list)) { no(p, '목록이 필요해요'); return; }
+    if (list.length > max) no(p, `${max}개까지`);
+    for (const k of list) if (!known(k)) no(p, `없는 이모티콘: ${k}`); else if (send && !sendable(k)) no(p, `플레이어가 보낼 수 없는 이모티콘: ${k}`);
+  };
+  const bands = B.bands;
+  if (!Array.isArray(bands) || !bands.length) no('emote/bond/bands', '구간이 하나는 있어야 해요');
+  else {
+    if (bands[0].from !== 0) no('emote/bond/bands', '첫 구간은 호감도 0 에서 시작해요');
+    bands.forEach((b, i) => {
+      const p = `emote/bond/bands/${i}`;
+      if (!Number.isInteger(b.from) || b.from < 0 || b.from > 100) no(`${p}/from`, '0~100 정수');
+      if (i && !(b.from > bands[i - 1].from)) no(`${p}/from`, '앞 구간보다 커야 해요');
+      if (!String(b.name ?? '').trim()) no(`${p}/name`, '이름이 비었어요');
+      emos(`${p}/greet`, b.greet ?? []);
+      emos(`${p}/joy`, b.joy ?? []);
+      if (b.reach && !known(b.reach.emote)) no(`${p}/reach`, `없는 이모티콘: ${b.reach.emote}`);
+    });
+  }
+  if (!Array.isArray(B.rules)) { no('emote/bond/rules', '목록이 필요해요'); return; }
+  B.rules.forEach((r, i) => {
+    const p = `emote/bond/rules/${i}`, w = r.when ?? {}, t = r.then ?? {};
+    emos(`${p}/when/keys`, w.keys ?? [], 3, true);
+    const min = w.min ?? 0, max = w.max ?? 100;
+    if (!(Number.isInteger(min) && Number.isInteger(max) && min >= 0 && max <= 100 && min <= max)) no(`${p}/when`, '호감도 범위는 0~100, 앞 ≤ 뒤');
+    if (!BOND_KINDS.includes(t.kind)) no(`${p}/then/kind`, '판정을 골라 주세요');
+    if (t.points != null && !(Number.isInteger(t.points) && t.points >= 0 && t.points <= 5)) no(`${p}/then/points`, '0~5');
+    emos(`${p}/then/reply`, t.reply ?? []);
+    if (t.gesture && !GESTURES[t.gesture]) no(`${p}/then/gesture`, `없는 몸짓: ${t.gesture}`);
+  });
 }

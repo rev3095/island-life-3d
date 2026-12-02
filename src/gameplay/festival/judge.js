@@ -44,6 +44,7 @@ export function judge(rules, slug, keys, c = {}) {
   const rule = R.rule ?? {};
   const want = c.want !== undefined ? c.want : wantOf(R, slug, c.dayKey);
   const flags = [];
+  const trace = [];   // 판정 과정 (편집기 「호감도 반응」 탭 대화 시험이 보여 준다)
   const has = k => msg.includes(k);
   const n = msg.length;
   const onlyWait = msg.every(k => k === 'wait');
@@ -51,10 +52,15 @@ export function judge(rules, slug, keys, c = {}) {
 
   // 점수: 좋아함 +2 · 싫어함 -2 · 오늘 원하는 것 +3
   let s = 0;
-  for (const k of msg) s += R.likes.includes(k) ? 2 : R.dislikes.includes(k) ? -2 : 0;
+  for (const k of msg) {
+    const d = R.likes.includes(k) ? 2 : R.dislikes.includes(k) ? -2 : 0;
+    if (d) trace.push({ step: 'score', key: k, d });
+    s += d;
+  }
   const matchedWant = !!want && has(want);
-  if (matchedWant) s += 3;
+  if (matchedWant) { s += 3; trace.push({ step: 'want', key: want, d: 3 }); }
   let kind = s >= 4 ? 'delight' : s >= 2 ? 'happy' : s >= 1 ? 'okay' : s === 0 ? (msg.some(k => rules.friendly.includes(k)) ? 'okay' : 'puzzled') : s >= -2 ? 'awkward' : 'retreat';
+  trace.push({ step: 'scoreKind', kind });
 
   // ⏳ 만 보내면 (두부가 아니면) 원하는 것을 다시 보여 준다
   if (onlyWait && !rule.waitFirst && !R.likes.includes('wait')) { kind = R.dislikes.includes('wait') ? 'puzzled' : 'okay'; hint = want ? [want] : null; flags.push('hint'); }
@@ -79,10 +85,66 @@ export function judge(rules, slug, keys, c = {}) {
   if (rule.rainBonus && c.weather === 'rain') { kind = bump(kind, rule.rainBonus); flags.push('rain'); }
   if (rule.echo && c.lastSaid?.length && msg.length === c.lastSaid.length && msg.every((k, i) => k === c.lastSaid[i])) { kind = 'delight'; flags.push('echo'); }   // 단풍
 
+  trace.push({ step: 'base', score: s, kind });
+
+  // 호감도 반응 설계 (주민 파일 emote.bond — 편집기 「호감도 반응」 탭): 지금 호감도 구간 + 결정표에서 처음 맞는 줄이 판정을 정한다
+  const bond = R.bond;
+  const f = Number.isFinite(c.friendship) ? c.friendship : null;
+  const band = bond && f != null ? bandOf(bond, f) : null;
+  const hit = bond && f != null ? ruleFor(bond, msg, f, matchedWant) : null;
+  if (band) trace.push({ step: 'band', band: band.id, name: band.name, f });
+  if (hit) { kind = KINDS.includes(hit.rule.then?.kind) ? hit.rule.then.kind : kind; flags.push('rule'); trace.push({ step: 'rule', index: hit.index, id: hit.rule.id, kind }); }
+  else if (bond?.rules?.length && f != null) trace.push({ step: 'norule' });
+
   if (!hint && rank(kind) <= rank('puzzled') && want) hint = [want];
-  const reply = replyOf(R, kind, { want, hint, matchedWant });
-  const gesture = (rank(kind) >= rank('happy') ? R.gesture?.happy : rank(kind) === rank('puzzled') ? R.gesture?.puzzled : null) ?? GESTURE[kind];
-  return { kind, points: rules.points[kind] ?? 0, keys: msg, want, matchedWant, hint, reply, gesture, gestureBase: GESTURE[kind], flags, greeted, waited };
+  const then = hit?.rule.then ?? {};
+  const joy = rank(kind) >= rank('happy') && band?.joy?.length ? band.joy.slice(0, MAX_SEND) : null;
+  const reply = then.reply?.length ? then.reply.slice(0, MAX_SEND) : joy ?? replyOf(R, kind, { want, hint, matchedWant });
+  const gesture = then.gesture || ((rank(kind) >= rank('happy') ? R.gesture?.happy : rank(kind) === rank('puzzled') ? R.gesture?.puzzled : null) ?? GESTURE[kind]);
+  const points = Number.isInteger(then.points) ? Math.max(0, Math.min(5, then.points)) : rules.points[kind] ?? 0;
+  return { kind, points, keys: msg, want, matchedWant, hint, reply, gesture, gestureBase: GESTURE[kind], flags, greeted, waited,
+    band: band?.id ?? null, rule: hit ? hit.index : -1, trace };
+}
+
+// ---------- 호감도 반응 설계 (emote.bond) ----------
+// bond = { bands: [{ id, name, from, greet: key[], joy: key[], reach: { emote, sfx } | null }], rules: [{ id, when: { keys, min, max, want }, then: { kind, reply, points, gesture } }] }
+// bands: 0~100 을 나눈 구간 (from 오름차순, 첫 칸 0). greet = 그 구간 인사 (비면 시간대·날씨 인사), joy = 기쁠 때 대답 (비면 대답 팔레트),
+//        reach = 그 구간에 처음 닿는 순간 머리 위 큰 이모티콘 + 효과음.
+// rules: 결정표 — 위에서부터 읽어 처음 맞는 줄. when.keys 를 모두 보냈고 · 호감도 min~max 안 · (want 면 오늘 원하는 것을 보냈을 때만).
+//        then = 판정(KINDS) · 대답 이모티콘(비면 구간·팔레트) · 호감도 +0~5 · 몸짓(비면 주민 몸짓). 맞는 줄이 없으면 위의 기본 판정 그대로.
+export const BAND_NAME = { new: '처음', known: '아는 사이', friend: '친구', close: '단짝', best: '절친' };
+
+/** 주민 파일에 bond 가 없을 때 편집기가 보여 주는 처음 값 — 친밀도 단계(rules.json town.tiers)로 나눈 구간, 결정표는 비어 있음 (게임 동작이 지금과 같다) */
+export function defaultBond(tiers) {
+  return {
+    bands: tiers.map(([id, from]) => ({ id, name: BAND_NAME[id] ?? id, from, greet: [], joy: [], reach: from > 0 ? { emote: 'heart', sfx: 'acorn' } : null })),
+    rules: [],
+  };
+}
+/** 호감도 f 가 든 구간 */
+export function bandOf(bond, f) {
+  let out = null;
+  for (const b of bond?.bands ?? []) if (f >= b.from && (!out || b.from >= out.from)) out = b;
+  return out;
+}
+/** 결정표에서 처음 맞는 줄 → { rule, index } | null */
+export function ruleFor(bond, msg, f, matchedWant = false) {
+  const list = bond?.rules ?? [];
+  for (let i = 0; i < list.length; i++) {
+    const w = list[i].when ?? {};
+    if ((w.keys ?? []).some(k => !msg.includes(k))) continue;
+    if (f < (w.min ?? 0) || f > (w.max ?? 100)) continue;
+    if (w.want && !matchedWant) continue;
+    return { rule: list[i], index: i };
+  }
+  return null;
+}
+/** 호감도가 before → after 로 오르며 처음 닿은 구간 중 가장 높은 것 (reach 가 있는 것만) */
+export function bandCross(bond, before, after) {
+  if (!(after > before)) return null;
+  let out = null;
+  for (const b of bond?.bands ?? []) if (b.reach && b.from > before && b.from <= after && (!out || b.from > out.from)) out = b;
+  return out;
 }
 
 /** 주민 대답 (이모티콘 1–3개) — 주민 대답 팔레트(reply)에서 고른다 */
@@ -100,7 +162,9 @@ export function replyOf(R, kind, { want, hint, matchedWant } = {}) {
 }
 
 /** 인사 말풍선 (시간대·날씨·친한 정도) */
-export function greetOf(rules, slug, { slot, weather, tier } = {}) {
+export function greetOf(rules, slug, { slot, weather, tier, friendship } = {}) {
+  const band = rules.villagers?.[slug]?.bond && Number.isFinite(friendship) ? bandOf(rules.villagers[slug].bond, friendship) : null;
+  if (band?.greet?.length) return band.greet.slice(0, MAX_SEND);   // 호감도 구간 인사 (편집기 「호감도 반응」)
   const g = rules.greet;
   const base = (weather === 'rain' || weather === 'snow') ? g[weather] : g[slot] ?? g.afternoon;
   const close = tier === 'close' || tier === 'best' || tier === 'friend';
