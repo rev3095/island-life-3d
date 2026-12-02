@@ -2,7 +2,7 @@
 
 새 리소스나 큰 결정이 필요한 차수는 **만들기 전에 검수 보드부터** 보여 주고, 사용자가 보드에서 고른 선택대로 진행한다. 결정이 바뀌거나 되돌릴 때도 사용자는 보드를 고친 뒤 채팅에 **"검수 보드 반영"** 이라고 한다.
 
-모든 편집기·보드 링크와 현황은 **편집기 홈** (https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv, `editors.html`) 에 모여 있다 — 아래 「편집기 홈」·「"전체 요청 확인"」·「반영 기록 공용 모양」. 편집기는 P36(2026-11-11)부터 셋으로 나뉘었다: **리소스 편집기** https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV ("리소스 요청 확인") · **스토리 편집기** https://claude.ai/artifact/NrmMmozFXQCdiw1oQMxCyF ("스토리 반영") · **요소 편집기** https://claude.ai/artifact/DcidJEY1VRNNJdCxwge3Sj ("요소 반영") + 곡 편집기 · 스타일 편집기. 예전 캐릭터 편집기(https://claude.ai/artifact/FTCqiHtFPcACcQEULNbUX2) · 배경 편집기(https://claude.ai/artifact/LuEvzroBSW2RFhVWvm6tkh) · 섬 지도 편집기는 「예전」 — 링크와 저장소는 지우지 않는다.
+모든 편집기·보드 링크와 현황은 **편집기 홈** (https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv, `editors.html`) 에 모여 있다 — 아래 「편집기 홈」·「"전체 요청 확인"」·「반영 기록 공용 모양」. 편집기는 P36(2026-11-11)부터 셋으로 나뉘었다: **리소스 편집기** https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV ("리소스 요청 확인") · **스토리 편집기** https://claude.ai/artifact/NrmMmozFXQCdiw1oQMxCyF ("스토리 반영") · **요소 편집기** https://claude.ai/artifact/DcidJEY1VRNNJdCxwge3Sj ("요소 반영") + 곡 편집기 · 스타일 편집기 · **UI 편집기** https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC ("UI 반영", 2026-12 ui-parts — 화면 배치·색·글꼴·그림·문구, `drafts/ui`). 스토리 편집기 탭은 장면 · ⏱ 타임라인 · 🌅 프롤로그 · 🧭 튜토리얼 · 주민 · 호감도 반응 · 편지 · 그 밖의 글 (2026-12). 예전 캐릭터 편집기(https://claude.ai/artifact/FTCqiHtFPcACcQEULNbUX2) · 배경 편집기(https://claude.ai/artifact/LuEvzroBSW2RFhVWvm6tkh) · 섬 지도 편집기는 「예전」 — 링크와 저장소는 지우지 않는다.
 
 | 보드 | 파일 | 링크 | 보드 id |
 |---|---|---|---|
@@ -32,16 +32,16 @@
 
 | 접두사 | 무엇 | 쓴 번호 |
 |---|---|---|
-| D | 결정 | D1–D7 (v0.1) · D8–D13 (wave5) · D14–D25 (z5) · D26–D35 (wave6) · D36–D48 (wave7) · D49–D57 (wave7 QA 결과) · D58–D66 (sky) · D67–D73 (interiors) · D74–D85 (wave8) · D86–D92 (wave9) · D93–D99 (wave10) · D100–D105 (wave11) · D106–D114 (night) · D120–D128 (tour) · D130–D139 (shader) · D140–D147 (wave13) · D150–D179 (M14–M16 트랙, 보드 없이 → wave14 에서 확정) · D180–D187 (wave14) · D190–D197 (wave15) · D200–D207 (wave16) · D210–D217 (newfolk) · D280–D287 (wave17) |
-| CH | 캐릭터 | CH-01–10 (+wave10 CH-11 구름 양 · CH-12 파도 펭귄 · CH-13 달무리 부엉이, M10-P3 검수 대기) (+night CH-14 별밤 박쥐 · CH-15 여명 나방 — 가게 주인, M12 검수 대기) |
+| D | 결정 | D1–D7 (v0.1) · D8–D13 (wave5) · D14–D25 (z5) · D26–D35 (wave6) · D36–D48 (wave7) · D49–D57 (wave7 QA 결과) · D58–D66 (sky) · D67–D73 (interiors) · D74–D85 (wave8) · D86–D92 (wave9) · D93–D99 (wave10) · D100–D105 (wave11) · D106–D114 (night) · D120–D128 (tour) · D130–D139 (shader) · D140–D147 (wave13) · D150–D179 (M14–M16 트랙, 보드 없이 → wave14 에서 확정) · D180–D187 (wave14) · D190–D197 (wave15) · D200–D207 (wave16) · D210–D217 (newfolk) · D220–D249 (M19-P2–P4 트랙, 보드 없이) · D265–D269 (m20-mobile) · D270–D274 (west-lighthouse) · D275–D279 (east-fishboat) · D280–D287 (wave17) — 2026-12 트랙(집 꾸미기·축제 마음 열기·호감도 반응·스토리 타임라인·UI 부품)은 결정 번호 없이 사용자 요청으로 |
+| CH | 캐릭터 | CH-01–10 (+wave10 CH-11 구름 양 · CH-12 파도 펭귄 · CH-13 달무리 부엉이, M10-P3 검수 대기) (+night CH-14 별밤 박쥐 · CH-15 여명 나방 — 가게 주인, M12 검수 대기) — 그 뒤 마지막 번호 **CH-21** (CH-16 행상 송이 · CH-17 여우 상인 살랑 · CH-18 쌀알 · CH-19 보름 · CH-20 윤슬 · CH-21 너울) |
 | EN · PR · BD · TI | 배경: 자연 · 소품 · 건물 · 타일 | EN-01–11 (+wave8 EN-12 벚나무) · PR-01–12 (+z5 PR-13–16) (+wave8 PR-17–23) (+wave9 PR-24–25 울타리 · PR-26–29 주민 행사 소품) (+night PR-30 등불 줄 · PR-31 노점 덮개 · PR-32 자는 중 쪽지) · BD-01–05 (+z5 BD-06–07) (+night BD-08 달빛 가게 · BD-09 새벽 천막, 검수 대기) · TI-01–07 (+z5 TI-08) (+wave9 TI-09–12 길) (+tour BD-10 여행 배 · EN-13 광석 바위, P35 검수 대기) |
-| FU | 가구 | FU-01–33 (+z5 FU-34) (+interiors FU-35–42 붙박이) (+wave8 FU-43–46 행사 보상) (+wave9 FU-47–50 야외) (+wave10 FU-51 그림 이젤 · FU-52 바다 지도 액자 · FU-53 별 망원경, M10-P5 검수 대기) (+night FU-55–58 밤 가구 · FU-59 수정 구슬, 검수 대기) |
+| FU | 가구 | FU-01–33 (+z5 FU-34) (+interiors FU-35–42 붙박이) (+wave8 FU-43–46 행사 보상) (+wave9 FU-47–50 야외) (+wave10 FU-51 그림 이젤 · FU-52 바다 지도 액자 · FU-53 별 망원경, M10-P5 검수 대기) (+night FU-55–58 밤 가구 · FU-59 수정 구슬, 검수 대기) — 그 뒤 쓴 번호는 CLAUDE.md 각 절, 마지막 **FU-124** (M21 기념 가구 FU-109–112 · fest-bond-gifts 주민만의 선물 절친 가구 FU-113–124, 검수 대기) — 가구 수 96 |
 | IC-xx | 아이템 아이콘 (TL MA SD FR SH FL FS BG FO, z5 FE) | 분류마다 01부터 (wave8 EV: IC-EV-01–04) (+night NT 밤 먹거리: IC-NT-01–04) (+tour IC-FR-07–08 · IC-MA-09–10 · IC-FS-21–22 · IC-BG-23–24 · IC-TR-01 여행 표(데이터 분류는 mat), 검수 대기) |
 | WP · FL · RM | 벽지 · 바닥 · 방 배치 | WP-01–08 · FL-01–08 · RM-01–07 (+interiors RM-08 상점 · RM-09 박물관) (+night RM-10 달빛 가게 · RM-11 천막) |
 | EM · TK · FP · FB · AN · ED · SF · UI | z5: 이모티콘 · 주민 읽기 규칙 · 축제 부품 · 부스 · 동작 · 엔딩 컷 · 이야기 흐름 · 화면 | EM-01–36 · TK-01–07 · FP-01–05 · FB-01–05 · AN-01–05 (+interiors AN-06 문 열기 · AN-07 걸어 들어가기) (+wave8 AN-08 손 불꽃 흔들기 · AN-09 눈덩이 밀기) (+wave9 AN-10 놓기 — AN-08–10 은 주인공 동작으로 M9-P1 에서 만듦) (+wave10 AN-11 앉기 `sit_down`·`sit`·`stand_up`, 캐릭터 13 모두) · ED-01–06 · SF-1–6 · UI-04–05 |
-| s01– | 장면 (스토리 편집기) | s01–s12 (+wave8 s13–s16 행사 장면) (+wave10 s17–s19 새 주민 첫 만남, 검수 대기) (+night 계획 s20 달빛 가게 · s21 새벽 천막) (+tour 계획 s22 첫 섬 여행) — s20–s22 는 `p39-scenes` 에서 |
+| s01– | 장면 (스토리 편집기) | s01–s12 (+wave8 s13–s16 행사 장면) (+wave10 s17–s19 새 주민 첫 만남, 검수 대기) (+night 계획 s20 달빛 가게 · s21 새벽 천막) (+tour 계획 s22 첫 섬 여행) — s20–s22 는 `p39-scenes` 에서. 그 뒤 마지막 번호 **s81**: … s70–s72 친구 섬 (M21) · s73 축제 마음 열기 (fest-heart-tutorial) · s76 첫 주민 선물 (fest-bond-gifts, s74–s75·s77–s78 은 비움) · s79–s81 집 넓히기 (home-housing). 스토리 타임라인 장면은 번호 없이 `tl-<마일스톤 id>` |
 | ET | 편집기 (wave6) | ET-01–11 (P36 리소스·스토리·요소 편집기는 ET 번호 없이 홈 id `res`·`story`·`elem`) |
-| UI · RC · QA | wave7: 새 화면 (UI-01–03 v0.1, UI-04–05 z5 다음) · 출시 점검표 · QA 결과 (`docs/qa/playthrough-2026-10-30.md` 의 버그 ID 그대로) | UI-06–11 (+interiors UI-12 원형 화면 전환) (+wave8 UI-13–15) (+wave9 UI-16 섬 꾸미기 칸 · UI-17 놓을 칸 미리 보기) (+wave10 UI-18 이사 편지·떠나기 묻기) (+night UI-20 카드 뽑기 창 · UI-21 오늘 운세 칸) · RC-01–12 · QA-01–19 (+tour UI-22 여행 묻기 창 · UI-23 투어 섬 표시) |
+| UI · RC · QA | wave7: 새 화면 (UI-01–03 v0.1, UI-04–05 z5 다음) · 출시 점검표 · QA 결과 (`docs/qa/playthrough-2026-10-30.md` 의 버그 ID 그대로) | UI-06–11 (+interiors UI-12 원형 화면 전환) (+wave8 UI-13–15) (+wave9 UI-16 섬 꾸미기 칸 · UI-17 놓을 칸 미리 보기) (+wave10 UI-18 이사 편지·떠나기 묻기) (+night UI-20 카드 뽑기 창 · UI-21 오늘 운세 칸) · RC-01–12 · QA-01–19 (+tour UI-22 여행 묻기 창 · UI-23 투어 섬 표시) — 그 뒤 UI-24–40 은 CLAUDE.md 각 절 (UI-38–40 친구 섬, M21), **2026-12 home-housing UI-41 집 꾸미기 모드 · UI-42 목록 패널 · UI-43 벽지·바닥 탭 · UI-44 이 방 점수 · UI-45 집 넓히기 안내 칸** — 마지막 UI-45 (UI 부품 `assets/ui/` 의 칸 이름은 UI 번호와 따로) |
 | SK | 하늘 층 (sky 보드): 그라데이션 · 안개 띠 · 해 빛무리·노을빛 · 빛살 · 툰 구름층 · 3D 솜구름 · 은하수 · 별·달 | SK-01–08 |
 | CL | 옷 (wave11 반영 v1, M11 main ba6a490): 모자 · 윗옷 · 신발 (CL-00 = 주인공 기본 옷 `player_top`) | **M11 검수 대기 CL-01–12 · FU-54 · UI-19 · AN-12** (리소스 편집기 「옷」 `#cloth-<slug>`) |
 | TA | 타로 카드 (night, 섬 이야기로 새로 그린 12장, 하루 운세) | TA-01–12 |
@@ -55,7 +55,7 @@
 3. 리소스마다 ID 를 붙이고(FU-34, PR-13 …, 이미 쓴 번호 다음부터) 카드에 `noteBox(ID, 이름)` 의견 칸을 둔다. 그림은 SVG 스케치.
 4. 페이지 스크립트 끝에 `window.BOARD = { id: 'wave<N>', decisions: DECISIONS };`, 그 뒤 `<script src="board-kit.js"></script>`, 머리에 `<div id="boardPanel" class="out board"></div>`.
 5. 게시: `file_path` = 보드 html, `files: {"board-kit.js": "concept/board-kit.js"}`, `capabilities: {"db": {"rules": [{"path":"applied","read":"view","write":"admin"},{"path":"history","read":"view","write":"admin"}]}, "user": {}}`. 첫 게시에 `icon: "palette"`.
-6. 이 표와 devlog 「게시물」, 그리고 편집기 홈 목록(`editors.html` 의 `editors-list`, group `board`)에 보드를 더한다 → 홈 다시 게시.
+6. 이 표와 devlog 「게시물」, 그리고 편집기 홈 목록(`editors.html` 의 `editors-list`, group `board`)에 보드를 더하고, 보관함 차례(`archive-index`)에 n차 한 줄을 더한다 → 홈 다시 게시.
 
 `board-kit.js` 가 하는 일: 선택·의견을 보드 저장소 `boards/<id>` 에 바로 저장(저장소를 못 쓰는 창은 브라우저에만), 마지막 반영 `applied/<id>` 와 비교해 바뀐 카드에 테두리, 반영 기록 `history/<id>-v<n>` 목록과 **이 선택으로 되돌리기**, **반영 요청 표시** 단추. 맨 위의 `window.ApplyLog` (반영 기록 머리 줄·목록 그리기·구독)는 `window.BOARD` 없이도 실려서 편집기·편집기 홈도 같이 쓴다 (아래 「반영 기록 공용 모양」).
 
@@ -70,7 +70,7 @@
 4. 평소처럼 세션·브랜치로 작업 → 테스트 → 사용자 승인 뒤 `main` 에 합친다.
 5. 반영이 끝나면 `applied/<id>` 를 `version + 1` 로 바꾸고, 같은 내용으로 `history/<id>-v<새 버전>` 을 만든다 (`{board, version, picks, notes, appliedAt, summary, commit}` — `commit` 은 반영 직전 `main` 해시). `boards/<id>` 의 `status` 는 `editing` 으로.
 6. 보드 내용(카드·ID)이 바뀌었으면 보드를 같은 파일로 다시 게시한다 (capabilities 는 생략하면 그대로). `board-kit.js` 를 바꿨으면 보드마다 `files: {"board-kit.js": "concept/board-kit.js"}` 로 다시 올린다 (게시본은 다시 올릴 때까지 예전 파일 그대로).
-7. 편집기 홈 `status/<보드 id>` 를 고친다 (`open: 0`, `applied`·`recent` 를 새 기록으로, `checkedAt`) — 아래 「편집기 홈」.
+7. 편집기 홈 `status/<보드 id>` 를 고친다 (`open: 0`, `applied`·`recent` 를 새 기록으로, `checkedAt`) — 아래 「편집기 홈」. 그리고 그 보드의 `applied`·`history` 로 `node tools/hub-archive.mjs --boards <파일>` → 홈 `archive/<n차 id>` 를 고친다.
 
 ## 편집기 홈 (ET-01)
 
@@ -91,6 +91,9 @@ https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv · 파일 `editors.html` (저�
 | `marks/<분류>` | 값 데이터(소리·지도·숫자·스타일·보드 결정)의 홈 쪽 상태 `{ group, items: { <id>: { state: 'review'|'approved', at, from: '<manage 문서 id>', note } } }` | Claude (쓰기 admin) |
 | `manage/<자동 id>` | 전체 관리에서 남긴 요청 (아래) | 홈 페이지 (쓰기 interact) · 처리 결과는 Claude |
 | `status/game` | 다른 `status` 칸 + 게임 저장소 요약 `open`·`openItems`·`reports`·`checks` (아래 「게임 저장소」) | Claude (쓰기 admin, `tools/hub-game.mjs`) |
+| `archive/<n차 id>` | 검수 보드 보관함 — 보드마다 `applied`·`history` 를 모은 기록 (`{ id, seq, cha, label, kind, board, name, url, made, decisions, source, applied, picks, picksSummary, notes, history, commits, builtAt, by: 'claude' }`, id = `<두 자리 차수>-<보드 id>`) | Claude (쓰기 admin, `tools/hub-archive.mjs`) |
+
+홈의 **검수 보드 보관함** (`#archive-boards`) 은 모든 보드를 n차 순서로 보여 준다 — 차례는 `editors.html` 의 `archive-index`, 기록은 홈 저장소 `archive/<n차 id>`. 차수 규칙: 결정 번호 순서대로, 마일스톤 N 을 정한 본 보드는 「N차」(wave<N>, M12 는 night), 그 사이 주제 보드는 바로 앞 본 보드의 차수에 붙여 「N차 · 주제」. 저장 없는 1차 컨셉 보드는 문서 기록(`fallback`). 홈 게시 capabilities 에 `{"path":"archive","read":"view","write":"admin"}` 도 (status·meta·catalog·marks·archive 쓰기 admin, manage 쓰기 interact). 자세히 `docs/notes/board-archive.md`.
 
 `status` 칸 (`<목록 id>` = `res` · `story` · `elem` · `sound` · `style` · 보드 id · `game`, 예전 `character` · `env` 도 남김): `open` = 아직 처리 안 한 것 수 (리소스: `res-requests` `status:'new'` · 예전 캐릭터·배경: `status:'new'` 요청 · 보드: `applied` 뒤 바뀐 결정·의견 · 스토리: 바뀐 장면·순서·의견 + `talk`·`texts` · 요소: `drafts/elem` 의 바뀐 칸 · 곡·스타일: 그 편집기 노트가 정한 것), `openItems` = 짧은 이름 최대 5개, `requested` = 편집기·보드에서 "반영 요청 표시"를 눌렀는지, `applied` = 그 편집기 `applied/<id>` 요약 `{version, appliedAt, summary, commit}` (없으면 `null`), `recent` = `history` 최근 3개 `{version, appliedAt, summary}` (새 것부터), `published` = 그 편집기 아티팩트 게시 버전, `note` = 한 줄 상황, `url` = 목록에 링크가 없는 새 편집기의 링크 (`https://claude.ai/artifact/…` 만 받아 줌 — 홈을 다시 게시하지 않고 자리를 채울 때). 목록에 없는 칸은 비워 둬도 된다.
 
@@ -162,19 +165,20 @@ https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv · 파일 `editors.html` (저�
 
 ## "전체 요청 확인" (Claude 가 하는 일, D27-A)
 
-편집기마다의 명령("리소스 요청 확인" · "스토리 반영" · "요소 반영" · "소리 반영" · "스타일 반영" · "검수 보드 반영", 예전 "요청 확인" · "배경 요청 확인" · "시나리오 반영" · "지도 반영" · "숫자 반영" 도 같은 뜻으로 받음)은 그대로 두고, 모든 편집기를 한 번에 도는 명령을 더한 것.
+편집기마다의 명령("리소스 요청 확인" · "스토리 반영" · "요소 반영" · "소리 반영" · "스타일 반영" · "UI 반영" · "검수 보드 반영", 예전 "요청 확인" · "배경 요청 확인" · "시나리오 반영" · "지도 반영" · "숫자 반영" 도 같은 뜻으로 받음)은 그대로 두고, 모든 편집기를 한 번에 도는 명령을 더한 것.
 
 1. **목록 읽기**: `editors.html` 의 `editors-list` + 홈 저장소 `status/*` · **`manage` (`query where status == 'new'`)** · `marks/*` (`ArtifactData list`, 홈 링크는 위). `url` 이 없는 자리는 `status/<id>.url` 을 쓴다. `command` 가 없는 것(지난 보드)은 건너뛴다.
 2. **모으기** (읽기만): 항목마다 `reads` 대로 그 아티팩트 저장소를 읽는다.
    - 리소스 `res-requests`: `query where status == 'new'` (되돌리기 `kind: 'rollback'` · 확정/다시 열기 포함, `docs/notes/p36-res-editor.md`). 예전 캐릭터 `requests` · 배경 `env-requests` 도 남은 것이 있는지 같이 본다.
-   - 스토리: `drafts` 목록 · `timeline/main` · `talk/*` · `texts/*` · `applied/story` → `docs/notes/p36-story-editor.md` 「스토리 반영」.
+   - 스토리: `drafts` 목록 · `timeline/main` · `storyline/main` · `tutorial/main` · `talk/*` (호감도 반응 `emote.bond` 포함) · `texts/*` · `applied/story` → `docs/notes/p36-story-editor.md` 「스토리 반영」.
    - 요소: `drafts/elem` · `applied/elem` → `docs/notes/p36-elem-editor.md` 「요소 반영」.
+   - UI: `drafts/ui` · `applied/ui` (그림은 저장소 asset) → `docs/notes/ui-parts.md` 「UI 반영」.
    - 보드: `boards/<id>` 와 `applied/<id>` 의 `picks`·`notes` 비교, `status == 'requested'`. `applied/<id>` 의 data 는 7번 목록 만들기의 `--boards` 파일로도 쓴다.
    - 새 편집기: 그 트랙 노트(`docs/notes/<트랙>.md`)가 정한 곳 — 정하지 않았으면 아래 공용 모양(`applied/<id>` + `requests` `status:'new'`).
    - **홈 전체 관리**: `manage` 의 `new` 문서마다 `kind` · 줄(`items` 의 `group`·`id`) · `note`. 채팅에 붙여 온 "전체 요청 확인 — 다시 열기 …" 글도 같은 것으로 본다.
    - **게임**: 게임 저장소 `reports` (`query where status == 'new'`) 와 `checks` 전부 (위 「게임 저장소」). 채팅에 붙여 온 "[포근섬 문제 알리기] r…" 글도 `reports` 한 줄로 본다.
 3. **먼저 보여 주기**: 편집기마다 새 것 수와 짧은 목록, 홈에서 남긴 요청(다시 열기·고쳐 주세요·확정 몇 개, 어느 편집기)을 표로 보여 준다. 아무것도 없으면 `status/*`·`meta/check` 의 `checkedAt`·`at` 만 고치고 7번 목록만 다시 만든 뒤 끝.
-4. **처리 순서**: 검수 보드(결정이 다른 일의 방향을 바꾼다) → 홈 「다시 열기」·「확정」 (status·marks 만 바꾸는 가벼운 일) → 게임 문제 (D47-A: 막힘·저장·오류는 고쳐 `'done'`, 보기·밸런스·불편은 7차 보드 QA 칸 `'board'` — 위 「게임 저장소」) → 리소스 → 스토리 → 요소 → 소리 · 스타일 (각 편집기 요청과 홈 「고쳐 주세요」를 같이). 각각 **그 편집기의 기존 흐름** 그대로 (CLAUDE.md 「편집기와 "요청 확인" 흐름」, 이 문서 「"검수 보드 반영"」·「전체 관리」, `docs/notes/p36-res-editor.md` · `p36-story-editor.md` · `p36-elem-editor.md` 와 곡·스타일 노트). 처리를 시작한 `manage` 문서는 `status: 'working'`. 트랙 하나만큼 큰 일(새 편집기·새 리소스 묶음, 보드 결정 변경)은 세션·브랜치로 나눠 제안하고, 나머지를 먼저 끝낸다. 되돌리기는 무엇을 되돌리는지 먼저 보여 준다. **확정이든 다시 열기든 편집기·요소·기록은 지우지 않는다.**
+4. **처리 순서**: 검수 보드(결정이 다른 일의 방향을 바꾼다) → 홈 「다시 열기」·「확정」 (status·marks 만 바꾸는 가벼운 일) → 게임 문제 (D47-A: 막힘·저장·오류는 고쳐 `'done'`, 보기·밸런스·불편은 7차 보드 QA 칸 `'board'` — 위 「게임 저장소」) → 리소스 → 스토리 → 요소 → 소리 · 스타일 · UI (각 편집기 요청과 홈 「고쳐 주세요」를 같이). 각각 **그 편집기의 기존 흐름** 그대로 (CLAUDE.md 「편집기와 "요청 확인" 흐름」, 이 문서 「"검수 보드 반영"」·「전체 관리」, `docs/notes/p36-res-editor.md` · `p36-story-editor.md` · `p36-elem-editor.md` 와 곡·스타일 노트). 처리를 시작한 `manage` 문서는 `status: 'working'`. 트랙 하나만큼 큰 일(새 편집기·새 리소스 묶음, 보드 결정 변경)은 세션·브랜치로 나눠 제안하고, 나머지를 먼저 끝낸다. 되돌리기는 무엇을 되돌리는지 먼저 보여 준다. **확정이든 다시 열기든 편집기·요소·기록은 지우지 않는다.**
 5. **테스트**: `node --test tests/` 한 번 (편집기마다 따로 돌리지 않아도 된다 — 마지막에 한 번은 꼭).
 6. **다시 게시**: 바뀐 편집기마다 바뀐 파일만, 게임 링크는 맨 끝에 한 번 (D35-A). status 만 바뀐 편집기는 목록 파일(`--index` 결과)만.
 7. **기록**: 편집기마다 `applied/<id>`·`history/<id>-v<n>` (아래 공용 모양), 요청은 `done` + `reply` + `doneVersion` (홈 `manage` 문서도). 그다음 **`node tools/hub-catalog.mjs --boards <보드 반영.json>`** 으로 목록을 다시 만들고, 홈 저장소에 `catalog/<분류>` 13개 + `meta/catalog` + 바뀐 `marks/<분류>` + `status/<id>` 전부 (`open`·`openItems`·`requested`·`applied`·`recent`·`published`·`checkedAt`; `status/game` 은 게임 저장소를 다시 받아 **`node tools/hub-game.mjs`** 결과로) + `meta/check` (`at`, `summary` = "새 요청 3 처리 · 보드 1 반영 · 홈 요청 2" 처럼, 남은 것 수 `open`) 를 `batch` 로 (한 번에 50개까지 — 먼저 `list` 로 각 문서 `version` 을 읽어 `if_version` 에, 처음 만드는 문서는 생략. 파일은 `file_path` 로).
