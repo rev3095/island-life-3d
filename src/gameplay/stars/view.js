@@ -22,12 +22,12 @@ const CSS = `
 .pk-scope-ring { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; pointer-events: none; }
 .pk-scope-ring circle { fill: none; stroke-width: 4; }
 .pk-scope-msg { position: absolute; left: 50%; top: calc(50% + 66px); transform: translateX(-50%); font-size: calc(14px * var(--pk-fs, 1)); text-shadow: 0 1px 3px #000; pointer-events: none; white-space: nowrap; }
-.pk-scope-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100% - 32px)); padding: 16px 16px 14px; border-radius: 18px; background: #FFF8EA; color: #4A3B32; box-shadow: 0 10px 30px rgba(0,0,0,.5); text-align: center; }
+.pk-scope-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100% - 32px)); padding: 16px 16px 14px; border-radius: 18px; background: #FFF8EA; color: var(--pk-ink, #4A3B32); box-shadow: 0 10px 30px rgba(0,0,0,.5); text-align: center; }
 .pk-scope-card canvas { position: static; width: 200px; height: 200px; border-radius: 14px; margin: 4px auto 8px; cursor: default; }
 .pk-scope-card h3 { margin: 2px 0 2px; font-size: calc(19px * var(--pk-fs, 1)); }
 .pk-scope-card .pk-scope-season { font-size: 13px; opacity: .75; }
 .pk-scope-card p { margin: 8px 0 12px; font-size: calc(14px * var(--pk-fs, 1)); line-height: 1.5; text-align: left; }
-.pk-scope-card button { padding: 9px 26px; border-radius: 20px; border: 0; background: #7FB069; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+.pk-scope-card button { padding: 9px 26px; border-radius: 20px; border: 0; background: #7FB069; color: var(--pk-white, #fff); font-size: 15px; font-weight: 700; cursor: pointer; }
 `;
 
 const el = (tag, attrs = {}, ...kids) => {

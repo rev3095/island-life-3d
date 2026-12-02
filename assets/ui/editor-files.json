@@ -1,0 +1,12 @@
+{
+  "//": "UI 편집기 게시 파일 (게시 경로 = 저장소 경로). 편집기가 import 하는 src 모듈 + assets/ui 파일 + 올린 그림 (assets/ui/images/*). tests/ui-parts.test.mjs 가 맞는지 본다",
+  "page": "ui-editor.html",
+  "artifact": "https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC",
+  "files": [
+    "src/ui/parts.js",
+    "assets/ui/theme.json",
+    "assets/ui/strings.json",
+    "assets/ui/images.json",
+    "assets/ui/layout.json"
+  ]
+}

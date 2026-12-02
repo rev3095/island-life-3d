@@ -127,6 +127,6 @@ test('시점: 오른쪽·가운데 끌기는 걷기(왼쪽)와 안 겹치고, �
   const look = keysOf('LOOK_KEYS');
   assert.deepEqual(look.sort(), ['KeyR', 'KeyV', 'PageDown', 'PageUp']);
   for (const k of [...keysOf('KEYS'), ...keysOf('MOVE'), 'Minus', 'Equal', 'KeyH', 'ShiftLeft']) assert.ok(!look.includes(k), k);
-  assert.match(read('src/ui/hud.js'), /\['우클릭 끌기 · R\/V', '올려다보기'\]/);
+  assert.match(read('src/ui/hud.js'), /\[t\('hud\.hint\.lookKey', '우클릭 끌기 · R\/V'\), t\('hud\.hint\.look', '올려다보기'\)\]/);
   assert.equal(BASE_FOV, 32);
 });

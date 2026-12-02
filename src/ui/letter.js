@@ -11,12 +11,12 @@ const CSS = `
 .pk-letter-to { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .pk-letter-who { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 2px solid transparent; background: #F4ECDD; font: inherit; cursor: pointer; }
 .pk-letter-who i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.pk-letter-who[aria-pressed="true"] { border-color: var(--pk-ink, #4A3B32); background: #fff; font-weight: 700; }
+.pk-letter-who[aria-pressed="true"] { border-color: var(--pk-ink, #4A3B32); background: var(--pk-white, #fff); font-weight: 700; }
 .pk-letter-who:disabled { opacity: .45; cursor: default; }
 .pk-letter-text { width: 100%; box-sizing: border-box; min-height: 84px; resize: none; border: none; background: repeating-linear-gradient(#FFF8EA 0 26px, #EBDDC2 26px 27px); line-height: 27px; font: inherit; font-size: calc(15px * var(--pk-fs, 1)); padding: 0 4px; color: var(--pk-ink, #4A3B32); outline: none; }
 .pk-letter-count { text-align: right; font-size: calc(12px * var(--pk-fs, 1)); color: var(--pk-ink-soft, #7A6A5C); margin: 2px 0 6px; }
 .pk-letter-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-.pk-letter-chip { font: inherit; font-size: calc(12px * var(--pk-fs, 1)); border: 1px solid #E3CFA8; background: #fff; border-radius: 999px; padding: 3px 9px; cursor: pointer; }
+.pk-letter-chip { font: inherit; font-size: calc(12px * var(--pk-fs, 1)); border: 1px solid #E3CFA8; background: var(--pk-white, #fff); border-radius: 999px; padding: 3px 9px; cursor: pointer; }
 .pk-letter-gift { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .pk-letter-gift .pk-icon { width: 34px; height: 34px; }
 .pk-letter-gift .pk-btn-small { padding: 4px 10px; min-height: 0; font-size: calc(13px * var(--pk-fs, 1)); }

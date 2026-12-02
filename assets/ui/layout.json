@@ -1,0 +1,17 @@
+{
+  "//": "HUD 배치 (ui-parts). 요소마다 앵커 9칸(top-left·top·top-right·left·center·right·bottom-left·bottom·bottom-right) + 오프셋 x·y(px, 안전 영역 안쪽에서, 앵커 쪽 가장자리로부터) + scale + visible. defaults = 지금 ui.css 자리를 적은 설명 (게임은 걸지 않음, 편집기·Unity 가 읽음). overrides = UI 편집기에서 옮긴 것만 — 게임이 그 갈래 화면에만 덮는다. 갈래 pc · portrait(휴대폰 세로 ≤600px) · landscape(휴대폰 가로 높이 ≤560px), 휴대폰 갈래는 pc 값 위에 덮인다",
+  "version": 1,
+  "reference": { "pc": [1280, 800], "portrait": [390, 844], "landscape": [844, 390] },
+  "defaults": {
+    "logo":   { "pc": { "anchor": "top", "x": 0, "y": 12, "scale": 1, "visible": true, "size": [160, 64] } },
+    "clock":  { "pc": { "anchor": "top-left", "x": 14, "y": 12, "scale": 1, "visible": true, "size": [170, 70] } },
+    "acorns": { "pc": { "anchor": "top-right", "x": 14, "y": 12, "scale": 1, "visible": true, "size": [110, 40] } },
+    "menu":   { "pc": { "anchor": "top-right", "x": 14, "y": 62, "scale": 1, "visible": true, "size": [160, 48] } },
+    "tool":   { "pc": { "anchor": "bottom-right", "x": 16, "y": 16, "scale": 1, "visible": true, "size": [72, 84] } },
+    "hint":   { "pc": { "anchor": "bottom-left", "x": 14, "y": 14, "scale": 1, "visible": true, "size": [560, 58] }, "portrait": { "visible": false }, "landscape": { "visible": false } },
+    "act":    { "pc": { "anchor": "bottom", "x": 0, "y": 84, "scale": 1, "visible": true, "size": [220, 34] }, "portrait": { "visible": false }, "landscape": { "visible": false } },
+    "toasts": { "pc": { "anchor": "top", "x": 0, "y": 14, "scale": 1, "visible": true, "size": [300, 42] } },
+    "tray":   { "pc": { "anchor": "bottom-right", "x": 12, "y": 148, "scale": 1, "visible": true, "size": [220, 48] }, "portrait": { "anchor": "top-left", "x": 10, "y": 96 }, "landscape": { "anchor": "top-left", "x": 10, "y": 96 } }
+  },
+  "overrides": { "pc": {}, "portrait": {}, "landscape": {} }
+}

@@ -20,7 +20,7 @@ const CSS = `
 .pk-decor-item b { font-weight: normal; font-size: 11px; color: var(--pk-ink-soft, #7A6656); }
 .pk-decor-sep { flex: 0 0 2px; align-self: stretch; background: var(--pk-ring, #E4D5B5); border-radius: 2px; margin: 4px 2px; }
 .pk-decor-acts { display: flex; gap: 6px; margin-top: 6px; }
-.pk-decor-acts button { flex: 1; min-height: 38px; border-radius: 12px; border: 2px solid var(--pk-ring, #E4D5B5); background: #fff;
+.pk-decor-acts button { flex: 1; min-height: 38px; border-radius: 12px; border: 2px solid var(--pk-ring, #E4D5B5); background: var(--pk-white, #fff);
   font: 14px var(--pk-display); color: inherit; cursor: pointer; }
 .pk-decor-acts button.is-main { background: var(--pk-accent, #F2B36B); border-color: var(--pk-accent-deep, #C9772E); }
 .pk-decor-acts button.is-on { background: #FFE9C9; border-color: var(--pk-accent-deep, #C9772E); }

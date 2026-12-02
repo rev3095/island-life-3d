@@ -1,0 +1,589 @@
+<title>포근섬 UI 편집기</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* VOICE: 게임 안 섬폰처럼 포근한 작업대 — 크림 종이 판, 갈색 잉크, 둥근 이름표.
+   IDEA: 게임 화면을 그대로 흉내 낸 무대 위에서 HUD 부품을 손으로 옮겨 놓는 「배치판」.
+   PICTURE: 왼쪽(휴대폰은 위) 화면 흉내 — 하늘·풀밭 위 HUD, 앵커 9칸 격자, 고른 부품 테두리.
+   COLOUR and TYPE: 게임 테마 색(--pk-*)과 Jua·Gowun Dodum, 편집기 판은 종이색, 강조는 살구.
+   LAYOUT: 위 띠(상태·요청) → 무대 | 조절판(배치·색·그림·문구·요청 탭). 900px 아래는 위아래로. */
+:root {
+  color-scheme: light;
+  --ink: #4A3B32; --soft: #7A6656; --paper: #F7EFDC; --cream: #FFF8E6; --edge: #E2D2AE; --ring: #E4D5B5;
+  --accent: #F2B36B; --deep: #C9772E; --focus: #E0663A; --ok: #4FA463; --bad: #B5523B; --bg: #EADFC6;
+  --display: "Jua", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --body: "Gowun Dodum", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+:root[data-theme=dark] { --bg: #2B231E; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --bg: #2B231E; } }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); overflow-x: clip; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px max(16px, env(safe-area-inset-left)) 10px; background: var(--paper); border-bottom: 3px solid var(--ring); }
+.top h1 { margin: 0; font: 400 24px/1.1 var(--display); }
+.top .tag { padding: 2px 12px; border-radius: 999px; background: var(--accent); font: 14px var(--display); transform: rotate(-2deg); }
+.top .grow { flex: 1; }
+.status { font-size: 13px; color: var(--soft); }
+.status b { color: var(--ink); font-weight: 400; font-family: var(--display); }
+.btn { min-height: 40px; padding: 6px 16px; border: 0; border-radius: 999px; background: var(--cream); box-shadow: 0 3px 0 var(--edge); font-family: var(--display); }
+.btn.primary { background: var(--accent); box-shadow: 0 3px 0 var(--deep); }
+.btn.small { min-height: 32px; padding: 3px 10px; font-size: 13px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 14px; padding: 14px max(16px, env(safe-area-inset-left)); align-items: start; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- 무대 ---------- */
+.bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: rgba(228, 213, 181, .8); border-radius: 999px; }
+.seg button { min-height: 34px; padding: 2px 12px; border: 0; border-radius: 999px; background: none; font: 14px var(--display); }
+.seg button[aria-pressed=true] { background: var(--cream); box-shadow: 0 2px 0 var(--edge); }
+.chip { padding: 2px 10px; border-radius: 999px; background: var(--cream); font-size: 13px; }
+.chk { display: inline-flex; gap: 4px; align-items: center; font-size: 13px; }
+.stage { position: relative; width: 100%; height: min(72vh, 720px); min-height: 320px; display: grid; place-items: center; overflow: hidden; border-radius: 22px; background: #3B2F28; box-shadow: inset 0 0 0 4px var(--ring); }
+.screen { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; overflow: hidden; border-radius: 10px; color: var(--pk-ink); font-family: var(--pk-body); font-size: 16px; line-height: 1.45;
+  background: linear-gradient(#BFE6F7 0 34%, #EAF7FC 34% 40%, #9CCB62 40% 100%); user-select: none; -webkit-user-select: none; }
+.screen::before { content: ""; position: absolute; left: 8%; right: 8%; top: 52%; height: 30%; border-radius: 50%; background: #F3DFA8; opacity: .55; }
+.screen .grid { position: absolute; inset: 0; pointer-events: none; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); }
+.screen .grid i { border: 1px dashed rgba(74, 59, 50, .28); }
+.screen .grid i.hot { background: rgba(242, 179, 107, .22); }
+.screen:not(.show-grid) .grid { display: none; }
+.el { position: absolute; cursor: grab; touch-action: none; }
+.el:active { cursor: grabbing; }
+.el.sel { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 12px; }
+.el.hidden { opacity: .28; }
+.el .lab { position: absolute; left: 0; top: -22px; padding: 0 6px; border-radius: 6px; background: var(--focus); color: #fff; font: 12px/18px var(--body); white-space: nowrap; display: none; }
+.el.sel .lab { display: block; }
+.el.moved::after { content: "옮김"; position: absolute; right: -6px; bottom: -8px; padding: 0 5px; border-radius: 6px; background: var(--deep); color: #fff; font: 11px/16px var(--body); }
+/* HUD 흉내 (게임 ui.css 와 같은 모양, 테마 변수로) */
+.bub { background: var(--pk-cream); border-radius: var(--pk-radius-bubble, 16px); box-shadow: var(--pk-shadow); }
+.m-clock { display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: center; padding: 7px 16px 9px; font-family: var(--pk-display); line-height: 1.15; }
+.m-dial { grid-row: 1 / span 2; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle, #FFF9EC 60%, #F2D9A6 61%); position: relative; }
+.m-dial::before, .m-dial::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3px; border-radius: 2px; background: var(--pk-ink); transform-origin: 50% 100%; }
+.m-dial::before { height: 14px; margin: -14px 0 0 -1.5px; transform: rotate(210deg); }
+.m-dial::after { height: 20px; margin: -20px 0 0 -1.5px; }
+.m-clock b { font-weight: 400; font-size: 28px; }
+.m-clock span { font-size: 15px; }
+.m-acorns { display: flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 16px; font: 21px var(--pk-display); }
+.m-menu { display: flex; gap: 8px; }
+.m-menu span { position: relative; width: 48px; height: 48px; border-radius: 50%; background: var(--pk-cream); box-shadow: var(--pk-shadow-sm); display: grid; place-items: center; font-size: 22px; }
+.m-menu kbd { position: absolute; right: -4px; bottom: -4px; font: 11px/1 var(--pk-display); background: var(--pk-ink); color: var(--pk-cream); border-radius: 6px; padding: 3px 5px; }
+.hud-img { width: 1.15em; height: 1.15em; object-fit: contain; }
+.m-tool { display: grid; justify-items: center; }
+.m-tool i { width: 72px; height: 72px; border-radius: 50%; background: var(--pk-cream); box-shadow: var(--pk-shadow); display: grid; place-items: center; font-style: normal; font-size: 36px; }
+.m-tag { margin-top: -10px; font: 14px var(--pk-display); background: var(--pk-accent); border-radius: 999px; padding: 2px 12px; transform: rotate(-3deg); }
+.m-hint { max-width: 560px; display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 12px; background: rgb(var(--pk-cream-rgb) / .9); border-radius: 14px; box-shadow: var(--pk-shadow-sm); font-size: 13px; }
+.m-hint kbd, .m-act kbd { font: 12px var(--pk-display); background: var(--pk-ink); color: var(--pk-cream); border-radius: 6px; padding: 1px 6px; margin-right: 4px; }
+.m-act { display: flex; gap: 14px; padding: 6px 14px; background: rgb(var(--pk-cream-rgb) / .92); border-radius: 999px; box-shadow: var(--pk-shadow-sm); font: 15px var(--pk-display); white-space: nowrap; }
+.m-toast { display: flex; gap: 8px; align-items: center; padding: 8px 18px; background: var(--pk-cream); border-radius: 999px; box-shadow: var(--pk-shadow); white-space: nowrap; }
+.m-tray { padding: 8px 14px; border-radius: 999px; background: #FFF6E6; box-shadow: var(--pk-shadow-sm); font: 14px var(--pk-display); white-space: nowrap; }
+.m-logo { min-width: 160px; min-height: 64px; display: grid; place-items: center; }
+.m-logo img { display: block; max-height: 64px; max-width: 320px; }
+.m-logo.empty { border: 2px dashed rgba(74, 59, 50, .45); border-radius: 12px; padding: 6px 12px; font: 14px var(--pk-display); color: var(--pk-ink-soft); background: rgba(255, 248, 230, .5); text-align: center; line-height: 1.3; }
+
+/* ---------- 조절판 ---------- */
+.panel { background: var(--paper); border-radius: 22px; box-shadow: 0 0 0 4px var(--ring), 0 10px 26px rgba(74, 59, 50, .2); overflow: hidden; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; background: var(--ring); }
+.tabs button { flex: 1; min-height: 38px; border: 0; border-radius: 999px; background: none; font: 15px var(--display); white-space: nowrap; }
+.tabs button[aria-selected=true] { background: var(--cream); box-shadow: 0 2px 0 var(--edge); }
+.pane { padding: 14px 16px 18px; max-height: calc(72vh + 60px); overflow: auto; }
+.pane h2 { margin: 0 0 8px; font: 400 19px var(--display); }
+.pane h3 { margin: 16px 0 6px; font: 400 16px var(--display); }
+.note { margin: 0 0 10px; font-size: 13px; color: var(--soft); }
+.row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.row > label { flex: 0 0 6.5em; font-size: 14px; }
+.row input[type=number], .row input[type=text], .row select { flex: 1; min-height: 36px; padding: 4px 8px; border: 2px solid var(--edge); border-radius: 10px; background: #fff; font-size: 15px; }
+.row input[type=range] { flex: 1; accent-color: var(--deep); }
+.list { display: flex; flex-wrap: wrap; gap: 6px; }
+.list button { min-height: 32px; padding: 2px 10px; border: 2px solid var(--edge); border-radius: 999px; background: var(--cream); font-size: 13px; }
+.list button[aria-pressed=true] { border-color: var(--focus); background: #fff; }
+.anchors { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
+.anchors button { width: 44px; height: 34px; border: 2px solid var(--edge); border-radius: 8px; background: var(--cream); font-size: 15px; }
+.anchors button[aria-pressed=true] { background: var(--accent); border-color: var(--deep); }
+.color { display: grid; grid-template-columns: 40px minmax(0, 1fr) 6.5em auto; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px dashed var(--edge); }
+.color input[type=color] { width: 40px; height: 34px; padding: 0; border: 2px solid var(--edge); border-radius: 8px; background: none; }
+.color input[type=text] { min-height: 32px; padding: 2px 6px; border: 2px solid var(--edge); border-radius: 8px; font: 13px var(--mono); }
+.color small { display: block; font: 11px var(--mono); color: var(--soft); }
+.changed { background: rgba(242, 179, 107, .25); border-radius: 8px; }
+.x { width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--soft); }
+.x:disabled { visibility: hidden; }
+.slot { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--edge); }
+.slot .pv { width: 72px; height: 72px; border-radius: 12px; background: var(--cream); box-shadow: inset 0 0 0 2px var(--edge); display: grid; place-items: center; font-size: 30px; overflow: hidden; }
+.slot .pv img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.slot b { font: 400 15px var(--display); }
+.slot p { margin: 2px 0 6px; font-size: 12px; color: var(--soft); }
+.str { padding: 6px 0; border-bottom: 1px dashed var(--edge); }
+.str code { font: 11px var(--mono); color: var(--soft); overflow-wrap: anywhere; }
+.str .row { margin: 2px 0 0; }
+.str input { flex: 1; min-height: 34px; padding: 3px 8px; border: 2px solid var(--edge); border-radius: 10px; background: #fff; font-size: 15px; }
+.str .def { font-size: 12px; color: var(--soft); }
+textarea { width: 100%; min-height: 80px; padding: 8px; border: 2px solid var(--edge); border-radius: 12px; background: #fff; font-size: 15px; }
+.changes { margin: 0; padding-left: 18px; font: 12px var(--mono); max-height: 180px; overflow: auto; }
+.log { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.log li { padding: 4px 0; border-bottom: 1px dashed var(--edge); }
+.toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 8px 18px; border-radius: 999px; background: var(--ink); color: var(--cream); font: 15px var(--display); opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 9; }
+.toast.on { opacity: 1; }
+.err { margin: 14px; padding: 12px 16px; border-radius: 14px; background: #FBE2C4; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+
+<header class="top">
+  <h1>UI 편집기</h1><span class="tag">포근섬 이야기</span>
+  <span class="status" id="store">저장소에 연결하는 중…</span>
+  <span class="grow"></span>
+  <span class="status">반영 <b id="appliedV">v0</b> · <span id="saveState">불러오는 중</span></span>
+  <button class="btn primary" id="askBtn" type="button">반영 요청</button>
+</header>
+<main class="wrap">
+  <section aria-label="게임 화면 흉내">
+    <div class="bar">
+      <div class="seg" id="sizes" role="group" aria-label="화면 비율"></div>
+      <span class="chip" id="profile">PC</span>
+      <label class="chk"><input type="checkbox" id="gridChk" checked> 9칸 격자</label>
+      <label class="chk"><input type="checkbox" id="snapChk" checked> 놓은 칸으로 앵커 맞추기</label>
+    </div>
+    <div class="stage" id="stage"><div class="screen show-grid" id="screen"><div class="grid" id="grid"></div></div></div>
+    <p class="note" style="margin-top:8px">부품을 끌어 옮기세요. 옮긴 값은 지금 고른 화면 갈래(PC · 휴대폰 세로 · 휴대폰 가로)에만 걸리고, 휴대폰 갈래는 PC 값 위에 덮여요. 저장은 바로 되고, 게임 파일에는 채팅에서 <b>"UI 반영"</b> 이라고 하면 들어가요.</p>
+  </section>
+  <aside class="panel">
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="layout" type="button">배치</button>
+      <button role="tab" data-tab="theme" type="button">색·글꼴</button>
+      <button role="tab" data-tab="images" type="button">그림</button>
+      <button role="tab" data-tab="strings" type="button">문구</button>
+      <button role="tab" data-tab="request" type="button">요청</button>
+    </div>
+    <div class="pane" id="pane"></div>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { UI_FILES, themeVars, placeCss, resolvePlace, applyDraft, flatStrings, makeT, LAYOUT_ELEMENTS, PROFILES, ANCHORS, googleFontsHref } from './src/ui/parts.js';
+{
+const $ = id => document.getElementById(id);
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs ?? {})) {
+    if (v == null || v === false) continue;
+    if (k === 'on') for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn);
+    else if (k === 'text') el.textContent = v;
+    else if (k in el && typeof v !== 'string') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+};
+const clone = o => JSON.parse(JSON.stringify(o ?? null));
+let toastT;
+const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); };
+
+/* ---------- 화면 크기 (갈래는 게임 CSS 와 같은 경계) ---------- */
+const SIZES = [
+  { id: 'pc', name: 'PC 16:10', w: 1280, h: 800 }, { id: 'wide', name: 'PC 16:9', w: 1600, h: 900 }, { id: 'tab', name: '태블릿', w: 1024, h: 768 },
+  { id: 'port', name: '휴대폰 세로', w: 390, h: 844 }, { id: 'land', name: '휴대폰 가로', w: 844, h: 390 },
+];
+const profileOf = (w, hh) => (hh > w && w <= 600 ? 'portrait' : w > hh && hh <= 560 ? 'landscape' : 'pc');
+const FONTS = ['Jua', 'Gowun Dodum', 'Do Hyeon', 'Gaegu', 'Gamja Flower', 'Hi Melody', 'Sunflower', 'Yeon Sung', 'Poor Story', 'Dongle', 'Black Han Sans', 'Nanum Pen Script', 'Noto Sans KR', 'IBM Plex Sans KR', 'Gowun Batang'];
+const ANCHOR_ICON = { 'top-left': '↖', top: '↑', 'top-right': '↗', left: '←', center: '·', right: '→', 'bottom-left': '↙', bottom: '↓', 'bottom-right': '↘' };
+
+/* ---------- 저장소 ---------- */
+function artifactStore(db, assets, user) {
+  return {
+    label: '저장소(웹)에 저장돼요', canUpload: !!assets,
+    watchDoc: (path, cb) => db.doc(path).onSnapshot(s => cb(s.exists ? s.data() : null), () => {}),
+    watchCol: (col, cb) => db.collection(col).onSnapshot(q => cb(q.docs.map(d => ({ _id: d.id, ...d.data() }))), () => {}),
+    set: (path, data) => db.doc(path).set(data),
+    upload: async file => { const r = await assets.upload(file); return { asset: r.id, url: r.url }; },
+    who: async () => (await user?.id?.().catch(() => null)) ?? null,
+  };
+}
+function localStore() {
+  const col = path => `ui-${path.split('/')[0]}`, did = path => path.split('/')[1];
+  const rows = c => fetch(`api/db/${c}`).then(r => r.json()).catch(() => []);
+  const subs = [];
+  setInterval(() => subs.forEach(f => f()), 4000);
+  return {
+    label: '로컬 프로젝트 폴더(assets/review/ui-*.json)에 저장돼요', canUpload: true,
+    watchDoc(path, cb) { const f = async () => cb((await rows(col(path))).find(x => x.docId === did(path)) ?? null); subs.push(f); f(); },
+    watchCol(c, cb) { const f = async () => cb((await rows(`ui-${c}`)).map(r => ({ ...r, _id: r.docId }))); subs.push(f); f(); },
+    async set(path, data) {
+      const c = col(path), id = did(path), hit = (await rows(c)).find(r => r.docId === id);
+      const r = await fetch(hit ? `api/db/${c}/${hit.id}` : `api/db/${c}`, { method: hit ? 'PATCH' : 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...data, docId: id }) });
+      if (!r.ok) throw new Error(`저장 실패 ${r.status}`);
+    },
+    upload: null,   // 로컬은 그림을 초안 안에 글(dataUrl)로
+    who: async () => 'local',
+  };
+}
+async function connectStore() {
+  const timeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+  if (window.claude?.use) {
+    const [db, assets, user] = await Promise.all(['db', 'assets', 'user'].map(n => timeout(Promise.resolve().then(() => window.claude.use(n)).catch(() => null), 12000)));
+    if (db) return artifactStore(db, assets, user);
+    return null;
+  }
+  try { if ((await fetch('api/ping')).ok) return localStore(); } catch {}
+  return null;
+}
+
+/* ---------- 파일 (게임에 든 값) ---------- */
+let files;
+try {
+  const loaded = await Promise.all(Object.values(UI_FILES).map(p => fetch(p).then(r => { if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); })));
+  files = Object.fromEntries(Object.keys(UI_FILES).map((k, i) => [k, loaded[i]]));
+} catch (e) {
+  document.querySelector('main').replaceChildren(h('p', { class: 'err', text: `UI 파일을 읽지 못했어요: ${e.message ?? e}` }));
+  throw e;
+}
+const fileStrings = flatStrings(files.strings);
+
+/* ---------- 초안 (파일과 다른 것만) ---------- */
+const empty = () => ({ theme: { colors: {}, fonts: {}, radius: {} }, strings: {}, layout: { pc: {}, portrait: {}, landscape: {} }, images: {} });
+let draft = empty(), note = '', status = 'editing';
+const mem = (() => { try { return JSON.parse(localStorage.getItem('ui-editor-mem') ?? '{}'); } catch { return {}; } })();
+const remember = () => { try { localStorage.setItem('ui-editor-mem', JSON.stringify({ size: size.id, sel, grid: $('gridChk').checked, snap: $('snapChk').checked })); } catch {} };
+let size = SIZES.find(s => s.id === mem.size) ?? SIZES[0];
+let sel = LAYOUT_ELEMENTS[mem.sel] ? mem.sel : 'clock';
+let tab = ['layout', 'theme', 'images', 'strings', 'request'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'layout';
+let strQuery = '', strGroup = Object.keys(files.strings.groups)[0];
+$('gridChk').checked = mem.grid ?? true; $('snapChk').checked = mem.snap ?? true;
+
+/** 지금 보이는 값들 */
+const themeNow = () => ({
+  ...files.theme,
+  colors: { ...files.theme.colors, ...draft.theme.colors },
+  fonts: Object.fromEntries(Object.entries(files.theme.fonts).map(([k, f]) => [k, { ...f, ...(draft.theme.fonts[k] ?? {}) }])),
+  radius: { ...files.theme.radius, ...draft.theme.radius },
+});
+const layoutNow = () => {
+  const L = clone(files.layout);
+  for (const [p, els] of Object.entries(draft.layout)) for (const [el, v] of Object.entries(els)) {
+    if (v === null) delete L.overrides[p]?.[el]; else (L.overrides[p] ??= {})[el] = v;
+  }
+  return L;
+};
+const t = (k, f, v) => makeT({ ...fileStrings, ...draft.strings })(k, f, v);
+const imageSrc = slot => {
+  const d = draft.images[slot];
+  if (d) return d.file === null && !d.url && !d.dataUrl ? null : (d.url ?? d.dataUrl ?? (d.file ? `assets/ui/images/${d.file}` : null));
+  const f = files.images.slots[slot]?.file;
+  return f ? `assets/ui/images/${f}` : null;
+};
+/** 반영 도구가 받는 모양 (그림은 file 이름 제안 + 저장소 id / dataUrl) */
+const draftForApply = () => {
+  const out = clone(draft);
+  for (const [slot, v] of Object.entries(out.images)) if (v && (v.asset || v.dataUrl) && !v.file) v.file = `${slot.replace(/\./g, '-')}.${(v.name?.split('.').pop() || 'png').toLowerCase()}`;
+  return out;
+};
+const changedList = () => applyDraft(files, draftForApply()).changed;
+
+/* ---------- 무대 ---------- */
+const screen = $('screen'), stage = $('stage');
+for (let i = 0; i < 9; i++) $('grid').append(h('i'));
+let scale = 1;
+function fit() {
+  const r = stage.getBoundingClientRect();
+  scale = Math.min((r.width - 24) / size.w, (r.height - 24) / size.h);
+  screen.style.width = `${size.w}px`; screen.style.height = `${size.h}px`;
+  screen.style.transform = `scale(${scale}) translate(-50%, -50%)`;
+}
+new ResizeObserver(fit).observe(stage);
+
+let fontLink = null;
+function applyThemeVars() {
+  const th = themeNow();
+  for (const [k, v] of Object.entries(themeVars(th))) screen.style.setProperty(k, v);
+  const want = [...new Set(Object.values(th.fonts).map(f => f.google).filter(Boolean))];
+  const href = googleFontsHref(want);
+  if (href && fontLink?.href !== href) { fontLink?.remove(); fontLink = h('link', { rel: 'stylesheet', href }); document.head.append(fontLink); }
+}
+
+function hudImg(slot, emoji) { const s = imageSrc(slot); return s ? h('img', { class: 'hud-img', src: s, alt: '' }) : emoji; }
+function mockOf(el) {
+  switch (el) {
+    case 'logo': { const s = imageSrc('logo'); return s ? h('div', { class: 'm-logo' }, h('img', { src: s, alt: t('loader.title', '포근섬 이야기') })) : h('div', { class: 'm-logo empty' }, '로고 자리', h('br'), h('small', { text: '그림이 없으면 게임엔 안 보여요' })); }
+    case 'clock': return h('div', { class: 'bub m-clock' }, h('span', { class: 'm-dial' }), h('b', { text: '오전 7:00' }), h('span', { text: '3월 2일 (월) ☀️' }));
+    case 'acorns': return h('div', { class: 'bub m-acorns' }, hudImg('icon.acorn', '🌰'), '1,230');
+    case 'menu': return h('div', { class: 'm-menu', title: t('hud.menu', '메뉴') }, [['icon.bag', '🎒', 'I', t('hud.bag', '가방')], ['icon.phone', '📱', 'P', t('hud.phone', '섬폰')], ['icon.map', '🗺️', 'M', t('hud.map', '지도')]].map(([s, e, k, name]) => h('span', { title: name }, hudImg(s, e), h('kbd', { text: k }))));
+    case 'tool': return h('div', { class: 'm-tool' }, h('i', { text: '🎣' }), h('span', { class: 'm-tag', text: '낚싯대' }));
+    case 'hint': return h('div', { class: 'm-hint' }, [['WASD', t('hud.hint.move', '이동')], ['Shift', t('hud.hint.run', '달리기')], ['Space', t('hud.hint.action', '행동')], ['F', t('hud.hint.pickup', '줍기')], ['Q/E', t('hud.hint.tool', '도구')], ['I', t('hud.bag', '가방')], ['P', t('hud.phone', '섬폰')], ['M', t('hud.map', '지도')], ['H', t('hud.hint.hide', '안내 숨기기')]].map(([k, v]) => h('span', null, h('kbd', { text: k }), v)));
+    case 'act': return h('div', { class: 'm-act' }, h('span', null, h('kbd', { text: 'Space' }), '말 걸기'), h('span', null, h('kbd', { text: 'F' }), '줍기'));
+    case 'toasts': return h('div', { class: 'm-toast' }, '🌰', '도토리 100개를 받았어요');
+    case 'tray': return h('div', { class: 'm-tray', text: '🌸 봄 꽃놀이 · 오늘까지' });
+  }
+  return h('div', { text: el });
+}
+
+function render() {
+  fit();
+  applyThemeVars();
+  screen.classList.toggle('show-grid', $('gridChk').checked);
+  const prof = profileOf(size.w, size.h);
+  $('profile').textContent = `갈래: ${PROFILES[prof].name}`;
+  const L = layoutNow();
+  for (const n of [...screen.querySelectorAll('.el')]) n.remove();
+  for (const [el, meta] of Object.entries(LAYOUT_ELEMENTS)) {
+    const place = resolvePlace(L, el, prof);
+    const css = placeCss({ ...place, visible: true });
+    const node = h('div', { class: 'el', 'data-el': el, tabindex: '0', 'aria-label': meta.name }, mockOf(el), h('span', { class: 'lab', text: meta.name }));
+    for (const [k, v] of Object.entries(css)) node.style.setProperty(k, v);
+    node.style.position = 'absolute';
+    for (const k of ['--sal', '--sar', '--sat', '--sab']) node.style.setProperty(k, '0px');
+    node.classList.toggle('hidden', place.visible === false);
+    node.classList.toggle('sel', el === sel);
+    node.classList.toggle('moved', !!L.overrides?.[prof]?.[el]);
+    node.addEventListener('pointerdown', e => startDrag(e, el, node));
+    node.addEventListener('focus', () => { if (sel !== el) { sel = el; remember(); renderPanel(); markSel(); } });
+    screen.append(node);
+  }
+  renderSizes();
+}
+const markSel = () => screen.querySelectorAll('.el').forEach(n => n.classList.toggle('sel', n.dataset.el === sel));
+
+function cellOf(cx, cy) {
+  const col = cx < size.w / 3 ? 0 : cx < size.w * 2 / 3 ? 1 : 2, row = cy < size.h / 3 ? 0 : cy < size.h * 2 / 3 ? 1 : 2;
+  return { i: row * 3 + col, anchor: ANCHORS[row * 3 + col] };
+}
+/** 화면 안 상자 → 앵커 기준 오프셋 */
+function offsetsFor(anchor, box) {
+  const [v, hz] = anchor === 'center' ? ['center', 'center'] : anchor.includes('-') ? anchor.split('-') : (anchor === 'top' || anchor === 'bottom') ? [anchor, 'center'] : ['center', anchor];
+  const x = hz === 'left' ? box.left : hz === 'right' ? size.w - box.right : (box.left + box.right) / 2 - size.w / 2;
+  const y = v === 'top' ? box.top : v === 'bottom' ? size.h - box.bottom : (box.top + box.bottom) / 2 - size.h / 2;
+  return { x: Math.round(x), y: Math.round(y) };
+}
+function boxOf(node) {
+  const s = screen.getBoundingClientRect(), r = node.getBoundingClientRect();
+  return { left: (r.left - s.left) / scale, top: (r.top - s.top) / scale, right: (r.right - s.left) / scale, bottom: (r.bottom - s.top) / scale };
+}
+function startDrag(e, el, node) {
+  if (e.button > 0) return;
+  e.preventDefault();
+  sel = el; remember(); markSel(); renderPanel();
+  node.setPointerCapture(e.pointerId);
+  const sx = e.clientX, sy = e.clientY;
+  let moved = false;
+  const cells = [...$('grid').children];
+  const move = ev => {
+    const dx = (ev.clientX - sx) / scale, dy = (ev.clientY - sy) / scale;
+    if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+    node.style.translate = `${dx}px ${dy}px`;
+    const b = boxOf(node);
+    cells.forEach((c, i) => c.classList.toggle('hot', i === cellOf((b.left + b.right) / 2, (b.top + b.bottom) / 2).i));
+  };
+  const up = () => {
+    node.removeEventListener('pointermove', move); node.removeEventListener('pointerup', up); node.removeEventListener('pointercancel', up);
+    cells.forEach(c => c.classList.remove('hot'));
+    if (!moved) { node.style.translate = ''; return; }
+    const b = boxOf(node);
+    const prof = profileOf(size.w, size.h);
+    const cur = resolvePlace(layoutNow(), el, prof);
+    const anchor = $('snapChk').checked ? cellOf((b.left + b.right) / 2, (b.top + b.bottom) / 2).anchor : cur.anchor;
+    setPlace(el, { ...cur, anchor, ...offsetsFor(anchor, b) });
+  };
+  node.addEventListener('pointermove', move); node.addEventListener('pointerup', up); node.addEventListener('pointercancel', up);
+}
+function setPlace(el, place) {
+  const prof = profileOf(size.w, size.h);
+  const clean = { anchor: place.anchor, x: Math.round(place.x ?? 0), y: Math.round(place.y ?? 0), scale: Math.round((place.scale ?? 1) * 100) / 100, visible: place.visible !== false };
+  draft.layout[prof][el] = clean;
+  changed();
+}
+function resetPlace(el) {
+  const prof = profileOf(size.w, size.h);
+  if (files.layout.overrides?.[prof]?.[el]) draft.layout[prof][el] = null; else delete draft.layout[prof][el];
+  changed();
+}
+screen.addEventListener('keydown', e => {
+  const node = e.target.closest?.('.el'); if (!node) return;
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return;
+  e.preventDefault();
+  const step = e.shiftKey ? 10 : 1, b = boxOf(node);
+  const cur = resolvePlace(layoutNow(), sel, profileOf(size.w, size.h));
+  setPlace(sel, { ...cur, ...offsetsFor(cur.anchor, { left: b.left + d[0] * step, right: b.right + d[0] * step, top: b.top + d[1] * step, bottom: b.bottom + d[1] * step }) });
+  screen.querySelector(`[data-el="${sel}"]`)?.focus();
+});
+
+function renderSizes() {
+  $('sizes').replaceChildren(...SIZES.map(s => h('button', { type: 'button', 'aria-pressed': String(s.id === size.id), text: s.name, on: { click: () => { size = s; remember(); render(); renderPanel(); } } })));
+}
+
+/* ---------- 조절판 ---------- */
+function renderPanel() {
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+  const pane = $('pane');
+  pane.replaceChildren(...({ layout: paneLayout, theme: paneTheme, images: paneImages, strings: paneStrings, request: paneRequest })[tab]());
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; window.history.replaceState(null, '', `#${tab}`); renderPanel(); });
+
+function paneLayout() {
+  const prof = profileOf(size.w, size.h);
+  const L = layoutNow(), place = resolvePlace(L, sel, prof);
+  const num = (label, key, min, max, stepv) => h('div', { class: 'row' }, h('label', { text: label }),
+    h('input', { type: key === 'scale' ? 'range' : 'number', min, max, step: stepv, value: place[key] ?? (key === 'scale' ? 1 : 0), on: { change: e => setPlace(sel, { ...place, [key]: +e.target.value }) } }),
+    key === 'scale' ? h('span', { text: `×${(place.scale ?? 1).toFixed(2)}` }) : null);
+  return [
+    h('h2', { text: '배치' }),
+    h('p', { class: 'note', text: `지금 갈래: ${PROFILES[prof].name}. 부품을 고르고 끌거나, 아래 값을 바꾸세요 (방향키 1px · Shift+방향키 10px).` }),
+    h('div', { class: 'list' }, Object.entries(LAYOUT_ELEMENTS).map(([el, m]) => h('button', { type: 'button', 'aria-pressed': String(el === sel), text: m.name, on: { click: () => { sel = el; remember(); markSel(); renderPanel(); } } }))),
+    h('h3', { text: `${LAYOUT_ELEMENTS[sel].name}${L.overrides?.[prof]?.[sel] ? ' · 옮김' : ' · 기본 자리'}` }),
+    h('div', { class: 'row' }, h('label', { text: '앵커' }), h('div', { class: 'anchors' }, ANCHORS.map(a => h('button', { type: 'button', title: a, 'aria-pressed': String(a === place.anchor), text: ANCHOR_ICON[a], on: { click: () => {
+      const node = screen.querySelector(`[data-el="${sel}"]`);
+      setPlace(sel, { ...place, anchor: a, ...(node ? offsetsFor(a, boxOf(node)) : {}) });
+    } } })))),
+    num('가로 x', 'x', -2000, 2000, 1), num('세로 y', 'y', -2000, 2000, 1), num('크기', 'scale', 0.5, 2, 0.05),
+    h('div', { class: 'row' }, h('label', { text: '보이기' }), h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: place.visible !== false, on: { change: e => setPlace(sel, { ...place, visible: e.target.checked }) } }), ' 이 갈래에서 보이기')),
+    sel === 'logo' && h('p', { class: 'note', text: '로고는 「그림」 탭에서 그림을 올려야 게임에 보여요. 시작 화면 제목 자리에도 같은 그림이 들어가요.' }),
+    h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', text: '이 갈래 기본 자리로', on: { click: () => resetPlace(sel) } })),
+    h('p', { class: 'note', text: '기본 자리 = 지금 게임 CSS 자리 (휴대폰은 게임이 알아서 접거나 옮기는 것까지). 옮긴 부품만 게임에 덮여요.' }),
+  ];
+}
+
+function paneTheme() {
+  const th = themeNow();
+  const colorRow = ([k, v]) => {
+    const isCh = k in draft.theme.colors;
+    const set = val => { if (!/^#[0-9a-f]{6}$/i.test(val)) return; if (val.toUpperCase() === files.theme.colors[k].toUpperCase()) delete draft.theme.colors[k]; else draft.theme.colors[k] = val.toUpperCase(); changed(); };
+    return h('div', { class: `color${isCh ? ' changed' : ''}` },
+      h('input', { type: 'color', value: v.length === 7 ? v : '#ffffff', 'aria-label': files.theme.colorNames?.[k] ?? k, on: { change: e => set(e.target.value) } }),
+      h('span', null, files.theme.colorNames?.[k] ?? k, h('small', { text: `--pk-${k.replace(/[A-Z]/g, m => `-${m.toLowerCase()}`)}` })),
+      h('input', { type: 'text', value: v, 'aria-label': `${k} 색 값`, on: { change: e => set(e.target.value.trim()) } }),
+      h('button', { class: 'x', type: 'button', title: '되돌리기', disabled: !isCh, text: '↺', on: { click: () => { delete draft.theme.colors[k]; changed(); } } }));
+  };
+  const fontRow = ([k, f]) => h('div', { class: `row${draft.theme.fonts[k] ? ' changed' : ''}` }, h('label', { text: f.name ?? k }),
+    h('select', { on: { change: e => { const v = e.target.value; if (v === files.theme.fonts[k].family) delete draft.theme.fonts[k]; else draft.theme.fonts[k] = { family: v, google: v }; changed(); } } },
+      FONTS.map(n => h('option', { value: n, selected: n === f.family, text: n }))));
+  const radRow = ([k, v]) => h('div', { class: `row${k in draft.theme.radius ? ' changed' : ''}` }, h('label', { text: { bubble: '말풍선', card: '창', phone: '섬폰', button: '단추' }[k] ?? k }),
+    h('input', { type: 'range', min: 0, max: k === 'button' ? 60 : 48, value: Math.min(v, k === 'button' ? 60 : 48), on: { change: e => { const n = +e.target.value; const val = k === 'button' && n >= 60 ? 999 : n; if (val === files.theme.radius[k]) delete draft.theme.radius[k]; else draft.theme.radius[k] = val; changed(); } } }),
+    h('span', { text: v >= 999 ? '끝까지' : `${v}px` }));
+  return [
+    h('h2', { text: '색·글꼴' }),
+    h('p', { class: 'note', text: '게임 화면의 모든 창·HUD 가 이 색 이름을 써요. 바꾸면 왼쪽 화면에 바로 보이고, 반영하면 assets/ui/theme.json 에 들어가요.' }),
+    h('h3', { text: '글꼴' }), ...Object.entries(th.fonts).map(fontRow),
+    h('h3', { text: '둥글기' }), ...Object.entries(th.radius).map(radRow),
+    h('h3', { text: '색' }), ...Object.entries(th.colors).map(colorRow),
+  ];
+}
+
+function paneImages() {
+  return [
+    h('h2', { text: '그림' }),
+    h('p', { class: 'note', text: '로고·단추 그림을 올리면 그 자리의 이모지·글자 대신 그림이 들어가요. 비워 두면 지금 모습 그대로예요. PNG·SVG·WebP, 권장 크기는 칸마다 적혀 있어요.' }),
+    ...Object.entries(files.images.slots).map(([slot, s]) => {
+      const src = imageSrc(slot), isCh = slot in draft.images;
+      const inp = h('input', { type: 'file', accept: 'image/png,image/svg+xml,image/webp,image/jpeg', hidden: true, on: { change: e => upload(slot, e.target.files[0]) } });
+      return h('div', { class: `slot${isCh ? ' changed' : ''}` },
+        h('div', { class: 'pv' }, src ? h('img', { src, alt: '' }) : (s.emoji ?? '—')),
+        h('div', null, h('b', { text: s.name }), h('p', { text: `${s.where ?? ''} · 권장 ${s.size?.join('×') ?? '-'}px${s.slice ? ` · 가장자리 ${s.slice}px 늘이지 않음` : ''}` }),
+          inp, h('button', { class: 'btn small', type: 'button', text: src ? '바꾸기' : '올리기', disabled: !store, on: { click: () => inp.click() } }), ' ',
+          src && h('button', { class: 'btn small', type: 'button', text: '비우기', on: { click: () => { draft.images[slot] = { file: null }; if (!files.images.slots[slot].file) delete draft.images[slot]; changed(); } } }), ' ',
+          isCh && h('button', { class: 'btn small', type: 'button', text: '되돌리기', on: { click: () => { delete draft.images[slot]; changed(); } } }),
+          slot.startsWith('frame.') && h('p', { text: '틀 그림은 반영 때 게임 CSS 에 9칸 늘이기(border-image)로 걸어요.' })));
+    }),
+  ];
+}
+async function upload(slot, file) {
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) return toast('2MB 아래 그림으로 올려 주세요');
+  try {
+    if (store.upload) { const r = await store.upload(file); draft.images[slot] = { name: file.name, type: file.type, ...r }; }
+    else {
+      const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(file); });
+      draft.images[slot] = { name: file.name, type: file.type, dataUrl };
+    }
+    toast('그림을 올렸어요'); changed();
+  } catch (e) { toast(`올리지 못했어요: ${e.message ?? e}`); }
+}
+
+function paneStrings() {
+  const groups = files.strings.groups;
+  const q = strQuery.trim();
+  const items = Object.entries(groups[strGroup]?.items ?? {}).filter(([k, v]) => !q || k.includes(q) || v.includes(q) || (draft.strings[k] ?? '').includes(q));
+  const search = h('input', { type: 'text', placeholder: '키나 글로 찾기', value: strQuery, 'aria-label': '문구 찾기', on: { input: e => { strQuery = e.target.value; const pos = e.target.selectionStart; renderPanel(); const n = $('pane').querySelector('input'); n.focus(); n.setSelectionRange(pos, pos); } } });
+  return [
+    h('h2', { text: '문구' }),
+    h('p', { class: 'note', text: '{이름} 은 게임이 채우는 자리라 그대로 두세요. HUD 문구는 왼쪽 화면에 바로 보여요.' }),
+    h('div', { class: 'seg', style: 'margin-bottom:8px' }, Object.entries(groups).map(([g, v]) => h('button', { type: 'button', 'aria-pressed': String(g === strGroup), text: `${v.name} ${Object.keys(v.items).length}`, on: { click: () => { strGroup = g; renderPanel(); } } }))),
+    h('div', { class: 'row' }, search),
+    ...items.map(([k, v]) => {
+      const cur = draft.strings[k] ?? v, isCh = k in draft.strings;
+      return h('div', { class: `str${isCh ? ' changed' : ''}` }, h('code', { text: k }),
+        h('div', { class: 'row' }, h('input', { type: 'text', value: cur, 'aria-label': k, on: { change: e => { const val = e.target.value; if (val === v) delete draft.strings[k]; else draft.strings[k] = val; changed(false); } } }),
+          h('button', { class: 'x', type: 'button', title: '되돌리기', disabled: !isCh, text: '↺', on: { click: () => { delete draft.strings[k]; changed(); } } })),
+        isCh && h('div', { class: 'def', text: `지금 게임: ${v}` }));
+    }),
+    !items.length && h('p', { class: 'note', text: '맞는 문구가 없어요.' }),
+  ];
+}
+
+let applied = null, hist = [];
+function paneRequest() {
+  const ch = changedList();
+  return [
+    h('h2', { text: '반영 요청' }),
+    h('p', { class: 'note', text: '고친 것은 저장소에 바로 저장돼요. 다 고쳤으면 「반영 요청」을 누르고 채팅에 "UI 반영" 이라고 써 주세요 — Claude 가 assets/ui/ 파일에 넣고 게임을 다시 게시해요.' }),
+    h('h3', { text: `바뀐 것 ${ch.length}` }),
+    ch.length ? h('ul', { class: 'changes' }, ch.map(c => h('li', { text: c }))) : h('p', { class: 'note', text: '아직 바꾼 것이 없어요.' }),
+    h('h3', { text: '의견' }),
+    h('textarea', { placeholder: '예: 로고는 조금 더 크게, 휴대폰에선 키 안내를 숨겨 주세요', value: note, on: { change: e => { note = e.target.value; save(); } } }),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn primary', type: 'button', text: status === 'requested' ? '요청 보냄 ✓' : '반영 요청 보내기', disabled: !store || (!ch.length && !note.trim()), on: { click: ask } }),
+      h('button', { class: 'btn small', type: 'button', text: '초안 비우기', disabled: !ch.length, on: { click: () => { draft = empty(); changed(); toast('초안을 비웠어요 (게임 값으로)'); } } })),
+    h('h3', { text: '반영 기록' }),
+    h('p', { class: 'note', text: applied ? `지금 게임: v${applied.version ?? 0}${applied.appliedAt ? ` · ${String(applied.appliedAt).slice(0, 10)}` : ''}` : '아직 반영한 적 없어요 (파일 그대로).' }),
+    h('ul', { class: 'log' }, hist.slice().sort((a, b) => (b.version ?? 0) - (a.version ?? 0)).slice(0, 8).map(r => h('li', { text: `v${r.version} · ${String(r.appliedAt ?? '').slice(0, 10)} · ${r.summary ?? ''}` }))),
+  ];
+}
+
+/* ---------- 저장 ---------- */
+let store = null, saveT = null, lastSaved = '';
+function changed(redrawPanel = true) {
+  if (status === 'requested') status = 'editing';
+  render(); if (redrawPanel) renderPanel();
+  save();
+}
+function save() {
+  if (!store) { $('saveState').textContent = '저장소 없음 (보기만)'; return; }
+  clearTimeout(saveT);
+  $('saveState').textContent = '저장 대기…';
+  saveT = setTimeout(async () => {
+    const body = JSON.stringify({ draft, note, status });
+    if (body === lastSaved) { $('saveState').textContent = '저장됨'; return; }
+    try {
+      await store.set('drafts/ui', { board: 'ui', draft: clone(draft), note, status, changed: changedList(), updatedAt: new Date().toISOString(), by: await store.who() });
+      lastSaved = body; $('saveState').textContent = '저장됨';
+    } catch (e) { $('saveState').textContent = `저장 실패: ${e.message ?? e}`; }
+  }, 700);
+}
+async function ask() {
+  status = 'requested'; save(); renderPanel();
+  toast('요청을 남겼어요 — 채팅에 "UI 반영" 이라고 써 주세요');
+}
+$('askBtn').addEventListener('click', () => { tab = 'request'; window.history.replaceState?.(null, '', '#request'); renderPanel(); });
+$('gridChk').addEventListener('change', () => { remember(); render(); });
+$('snapChk').addEventListener('change', remember);
+
+render(); renderPanel();
+store = await connectStore();
+$('store').textContent = store ? store.label : '저장소가 없어요 — 바꿔 볼 수는 있지만 저장되지 않아요';
+if (store) {
+  store.watchDoc('drafts/ui', d => {
+    if (!d || JSON.stringify({ draft: d.draft, note: d.note, status: d.status }) === lastSaved) { $('saveState').textContent = d ? '저장됨' : '초안 없음'; return; }
+    if (saveT) return;   // 고치는 중이면 내 것을 먼저
+    const e = empty();
+    draft = { ...e, ...clone(d.draft ?? {}), theme: { ...e.theme, ...(d.draft?.theme ?? {}) }, layout: { ...e.layout, ...(d.draft?.layout ?? {}) } };
+    note = d.note ?? ''; status = d.status ?? 'editing';
+    lastSaved = JSON.stringify({ draft, note, status });
+    $('saveState').textContent = '저장됨'; render(); renderPanel();
+  });
+  store.watchDoc('applied/ui', d => { applied = d; $('appliedV').textContent = `v${d?.version ?? 0}`; if (tab === 'request') renderPanel(); });
+  store.watchCol('history', rows => { hist = (rows ?? []).filter(r => r.board === 'ui'); if (tab === 'request') renderPanel(); });
+} else $('saveState').textContent = '저장소 없음';
+window.addEventListener('hashchange', () => { const h2 = location.hash.slice(1); if (['layout', 'theme', 'images', 'strings', 'request'].includes(h2)) { tab = h2; renderPanel(); } });
+}
+</script>
