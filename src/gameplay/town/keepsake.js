@@ -28,14 +28,36 @@ export const KEEPSAKE = {
   boreum: { friend: ['furn.plant-pot', 'terracotta'], close: ['furn.floor-lamp', 'cream'], best: ['furn.rocking-chair'] },
 };
 
-/** 주는 말 (주민 파일 lines.keepsake.<단계> 가 있으면 그것, 없으면 이것). {item} = 선물 이름 */
+/** 주는 말 — 주민 파일 lines.keepsake.<단계> (고를 대사 목록, 한 칸 = 이어지는 여러 줄)에서 하나, 없으면 이것. {item} = 선물 이름 */
 export const KEEPSAKE_LINES = {
   friend: ['있잖아, 우리 이제 친구지? 이거… 너 주려고 아껴 뒀어.', '{item}! 집에 두고 가끔 내 생각 해 줘.'],
   close: ['단짝한테만 주는 거야. 아무한테나 안 줘!', '{item}, 소중히 써 줘.'],
   best: ['우리가 절친이 된 기념이야.', '나한테 제일 소중한 {item}… 너라면 줄 수 있어!'],
 };
-/** 이모티콘 대화일 때 말풍선 */
+/** 이모티콘 대화일 때 말풍선 (공용) */
 export const KEEPSAKE_EMOTES = { friend: ['gift', 'smile', 'heart'], close: ['gift', 'heart', 'sparkle'], best: ['love', 'gift', 'sparkle'] };
+/** 주민마다 다른 말풍선 (없는 단계는 공용) — 주민 성격·선물에 맞춘 이모티콘 (assets/emotes/emotes.json 키) */
+export const KEEPSAKE_EMOTES_OF = {
+  coco: { friend: ['gift', 'grin', 'run'], best: ['love', 'gift', 'zz'] },
+  bori: { friend: ['gift', 'zz', 'smile'], close: ['gift', 'sleep', 'heart'] },
+  mochi: { friend: ['flower', 'gift', 'smile'], close: ['flower', 'heart', 'sparkle'], best: ['love', 'flower', 'sparkle'] },
+  dubu: { friend: ['dots', 'gift', 'fish'], close: ['dots', 'music', 'heart'], best: ['fish', 'gift', 'love'] },
+  pong: { friend: ['yum', 'gift', 'grin'], close: ['yum', 'heart', 'party'], best: ['love', 'yum', 'party'] },
+  chorong: { friend: ['rain', 'gift', 'grin'], close: ['shout', 'gift', 'heart'], best: ['love', 'rain', 'sparkle'] },
+  danpung: { friend: ['maple', 'gift', 'smile'], close: ['maple', 'heart', 'sparkle'], best: ['love', 'look', 'sparkle'] },
+  gureum: { friend: ['sweat', 'gift', 'smile'], close: ['sweat', 'heart', 'sparkle'], best: ['love', 'rainbow', 'gift'] },
+  dalmuri: { friend: ['moon', 'gift', 'smile'], close: ['moon', 'heart', 'sparkle'], best: ['love', 'moon', 'sparkle'] },
+  pado: { friend: ['bang', 'gift', 'grin'], close: ['fish', 'gift', 'heart'], best: ['love', 'wow', 'sparkle'] },
+  ssalal: { friend: ['gift', 'good', 'smile'], close: ['gift', 'cheer', 'heart'], best: ['love', 'gift', 'party'] },
+  boreum: { friend: ['smile', 'gift', 'heart'], close: ['think', 'gift', 'heart'], best: ['love', 'music', 'sparkle'] },
+};
+/** 그 주민·단계 말풍선 */
+export const keepsakeEmotes = (slug, tier) => KEEPSAKE_EMOTES_OF[slug]?.[tier] ?? KEEPSAKE_EMOTES[tier];
+/** 그 주민·단계 주는 말 (주민 파일 pool 에서 하나 → 줄 목록) */
+export function keepsakeLines(pool, tier, r = Math.random) {
+  if (!Array.isArray(pool) || !pool.length) return KEEPSAKE_LINES[tier];
+  return [pool[Math.floor(r() * pool.length) % pool.length]].flat();
+}
 export const TIER_LABEL = { friend: '친구', close: '단짝', best: '절친' };
 
 /** 상태 칸 (없으면 만든다) */
@@ -92,10 +114,9 @@ export function createKeepsake(ctx, { give, villagerState, dayKey }) {
     keepsakeOf(v).got[tier] = today;
     const item = data.items.get(it.id);
     vars.item = item.name;
-    const own = lines?.keepsake?.[tier];
     V.happy?.();
     ctx.events.emit('sfx', { name: 'acorn' });
-    await say(own?.length ? own : KEEPSAKE_LINES[tier], null, KEEPSAKE_EMOTES[tier]);
+    await say(keepsakeLines(lines?.keepsake?.[tier], tier, r), null, keepsakeEmotes(V.slug, tier));
     const left = give(ctx, it.id, 1, it.variant ? { variant: it.variant } : {});
     if (left > 0) {
       v.pending.push(it.variant ? { id: it.id, variant: it.variant } : it.id);
