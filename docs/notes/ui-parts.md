@@ -57,7 +57,12 @@ https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC (slug `cabb0713-b7cc-4c26-bc90
 | 갈래 `pc·portrait·landscape` | `@media` (세로 ≤600px · 가로 높이 ≤560px) | 화면 크기·방향을 C# 에서 보고 USS 클래스 `.pk-portrait` / `.pk-landscape` 를 루트에 붙였다 떼기 (USS 엔 미디어 쿼리 없음). 값은 `resolvePlace` 와 같게 pc 위에 덮기 |
 | `defaults` | 설명만 | 처음 UXML 을 만들 때의 자리 (가져오기 스크립트가 defaults + overrides 로 HUD.uxml 인라인 스타일을 만든다) |
 
-가져오기 스크립트(나중, C# Editor): `assets/ui/*.json` → `Theme.uss` · `HUD.uxml` · String Table · Sprite 가져오기 설정. 웹 편집기에서 고친 뒤 같은 스크립트를 다시 돌리면 Unity 도 따라온다.
+### 가져오기 도구 (5단계, 2026-12-03)
+
+- **`unity/Editor/PogeunUiImporter.cs`** — 메뉴 Pogeun ▸ UI 가져오기. 저장소 폴더를 한 번 고르면(EditorPrefs `Pogeun.UiRepoPath`) `assets/ui/` 를 읽어 `Assets/UI/Generated/` 에 `Theme.uss` · `HUD.uss` · `HUD.uxml` · `Strings.csv` 를 쓰고, 그림 칸 파일을 `Assets/UI/Sprites/` 로 복사해 Sprite (2D and UI) + `spriteBorder` = `slice` 로 설정. `ProfileOf(w, h, dpi)` = 웹 미디어 쿼리와 같은 경계 → 게임 HUD 스크립트가 루트 `#pk-root` 에 `.pk-portrait`/`.pk-landscape` 를 붙인다. 필요 패키지 `com.unity.nuget.newtonsoft-json`. **Unity 프로젝트가 없어 컴파일은 확인하지 않았다.**
+- **`tools/ui-to-unity.mjs`** — 같은 변환을 node 로: `node tools/ui-to-unity.mjs` → `dist/unity-ui/` (위 네 파일 + `Sprites.json` 그림 칸 목록 + `README.md` 둘 곳). Unity 없이 결과를 본다. 두 쪽을 같이 고칠 것 — `tests/ui-parts.test.mjs` 가 요소 9개·앵커 9칸 이름이 C# 에도 있는지 본다.
+- 바꿔 쓴 규칙: 반투명 색은 `--pk-<색>-a10|20|35|50|70|85` (USS 에 `rgb(var() / a)` 없음), 글꼴은 `resource("Fonts/<이름> SDF")` (한글 글리프 Font Asset 을 Resources 에), 둥글기 999 → 9999px, 그림자는 첫 겹의 `-color`·`-y` 변수만 (USS 에 box-shadow 없음 — 아래에 겹친 VisualElement 로), 문구 CSV 는 `Key, Shared Comments(묶음), Korean(ko)` — Localization ▸ Import CSV. 휴대폰 갈래는 pc 와 다를 때만 `.pk-<갈래> #<요소>` 규칙.
+- 웹 편집기에서 고치고 "UI 반영" → 같은 메뉴를 다시 누르면 Unity 도 따라온다 (Generated 폴더는 손으로 고치지 않는다).
 
 ## 확인
 
@@ -68,6 +73,7 @@ https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC (slug `cabb0713-b7cc-4c26-bc90
 
 - CLAUDE.md 「UI 부품과 "UI 반영" 흐름」 절은 허브 테스트(홈 링크 = CLAUDE.md) 때문에 이 브랜치에서 바로 넣었다. `concept/README.md` 편집기 목록·status 칸·「"전체 요청 확인"」(모으기·처리 순서 = 스타일 다음)·편집기 id·반영 파일 표에 UI 를 더했다 (2단계).
 - `docs/CONTRACTS.md` ui 절: `ctx.services.ui.parts = { theme, strings, images, layout, image(slot), t, applyTheme, applyLayout }` · HUD 요소 `data-ui` 이름 9개 · 문구는 `src/ui/text.js t()`.
+- (5단계) CLAUDE.md 「UI 부품」 절에 한 줄: Unity 가져오기 = `unity/Editor/PogeunUiImporter.cs` (메뉴 Pogeun ▸ UI 가져오기) · 미리 보기 `node tools/ui-to-unity.mjs` → `dist/unity-ui/`. Unity 이식 노트(`docs/notes/unity-port*.md` 가 있으면)에 이 노트 「가져오기 도구」 링크.
 - (4단계) CLAUDE.md 「UI 부품」 절 문구 범위에 편지·앨범·집 꾸미기·저장 옮기기·문제 알리기·시계를 더하고, 키 규칙(이름 키 또는 `<묶음>.sNN`)을 한 줄.
 - (2·3단계, CLAUDE.md·CONTRACTS 는 손대지 않음 — 문서 세션이 옮길 것) CLAUDE.md 「UI 부품」 절: 문구 범위 = HUD·섬폰(앱 안 화면 포함)·시작 화면·가방·상점·지도·대화창 이름표·박물관·옷장·작업대 (`tools/apply-ui.mjs SCAN_FILES`), 그림 칸 26 (섬폰 앱 19 `app.<id>`), UI 편집기 「섬폰 열어 보기」. CONTRACTS ui 절: `createPhone(ctx, panels, { …, image })` — `image(slot)` 은 `parts.image`, 앱 아이콘은 `app.<id>` 그림이 있으면 그것. 문구 키 묶음 = 키 첫 칸 (`hud·phone·loader·bag·shop·map·dialog·museum·closet·craft`).
 - 한 것: 2단계 = 가방·상점·지도·대화창 문구, festival·story·intro 색, 섬폰 앱 그림 칸 · 3단계 = 섬폰 앱 안 화면·박물관·옷장·작업대 문구, UI 편집기 「섬폰 열어 보기」.
