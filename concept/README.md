@@ -2,7 +2,9 @@
 
 새 리소스나 큰 결정이 필요한 차수는 **만들기 전에 검수 보드부터** 보여 주고, 사용자가 보드에서 고른 선택대로 진행한다. 결정이 바뀌거나 되돌릴 때도 사용자는 보드를 고친 뒤 채팅에 **"검수 보드 반영"** 이라고 한다.
 
-모든 편집기·보드 링크와 현황은 **편집기 홈** (https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv, `editors.html`) 에 모여 있다 — 아래 「편집기 홈」·「"전체 요청 확인"」·「반영 기록 공용 모양」. 편집기는 P36(2026-11-11)부터 셋으로 나뉘었다: **리소스 편집기** https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV ("리소스 요청 확인") · **스토리 편집기** https://claude.ai/artifact/NrmMmozFXQCdiw1oQMxCyF ("스토리 반영") · **요소 편집기** https://claude.ai/artifact/DcidJEY1VRNNJdCxwge3Sj ("요소 반영") + 곡 편집기 · 스타일 편집기 · **UI 편집기** https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC ("UI 반영", 2026-12 ui-parts — 화면 배치·색·글꼴·그림·문구, `drafts/ui`). 스토리 편집기 탭은 장면 · ⏱ 타임라인 · 🌅 프롤로그 · 🧭 튜토리얼 · 주민 · 호감도 반응 · 편지 · 그 밖의 글 (2026-12). 예전 캐릭터 편집기(https://claude.ai/artifact/FTCqiHtFPcACcQEULNbUX2) · 배경 편집기(https://claude.ai/artifact/LuEvzroBSW2RFhVWvm6tkh) · 섬 지도 편집기는 「예전」 — 링크와 저장소는 지우지 않는다.
+모든 편집기·보드 링크와 현황은 **편집기 홈** (https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv, `editors.html`) 에 모여 있다 — 아래 「편집기 홈」·「"전체 요청 확인"」·「반영 기록 공용 모양」. 편집기는 P36(2026-11-11)부터 셋으로 나뉘었다: **리소스 편집기** https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV ("리소스 요청 확인") · **스토리 편집기** https://claude.ai/artifact/NrmMmozFXQCdiw1oQMxCyF ("스토리 반영") · **요소 편집기** https://claude.ai/artifact/DcidJEY1VRNNJdCxwge3Sj ("요소 반영") + 곡 편집기 · 스타일 편집기 · **UI 편집기** https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC ("UI 반영", 2026-12-03 ui-parts — HUD 배치·색·글꼴·그림 칸·문구). 예전 캐릭터 편집기(https://claude.ai/artifact/FTCqiHtFPcACcQEULNbUX2) · 배경 편집기(https://claude.ai/artifact/LuEvzroBSW2RFhVWvm6tkh) · 섬 지도 편집기는 「예전」 — 링크와 저장소는 지우지 않는다.
+
+스토리 편집기 탭은 장면 · ⏱ 타임라인 · 🌅 프롤로그 · 🧭 튜토리얼 · 주민 · 호감도 반응 · 편지 · 그 밖의 글 (2026-12).
 
 | 보드 | 파일 | 링크 | 보드 id |
 |---|---|---|---|
@@ -172,13 +174,13 @@ https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv · 파일 `editors.html` (저�
    - 리소스 `res-requests`: `query where status == 'new'` (되돌리기 `kind: 'rollback'` · 확정/다시 열기 포함, `docs/notes/p36-res-editor.md`). 예전 캐릭터 `requests` · 배경 `env-requests` 도 남은 것이 있는지 같이 본다.
    - 스토리: `drafts` 목록 · `timeline/main` · `storyline/main` · `tutorial/main` · `talk/*` (호감도 반응 `emote.bond` 포함) · `texts/*` · `applied/story` → `docs/notes/p36-story-editor.md` 「스토리 반영」.
    - 요소: `drafts/elem` · `applied/elem` → `docs/notes/p36-elem-editor.md` 「요소 반영」.
-   - UI: `drafts/ui` · `applied/ui` (그림은 저장소 asset) → `docs/notes/ui-parts.md` 「UI 반영」.
+   - UI: `drafts/ui` · `applied/ui` (UI 편집기 저장소) → `docs/notes/ui-parts.md` 「"UI 반영" 순서」. 그림 칸은 `images.<칸>.asset` 을 `read_asset` 으로 받는다.
    - 보드: `boards/<id>` 와 `applied/<id>` 의 `picks`·`notes` 비교, `status == 'requested'`. `applied/<id>` 의 data 는 7번 목록 만들기의 `--boards` 파일로도 쓴다.
    - 새 편집기: 그 트랙 노트(`docs/notes/<트랙>.md`)가 정한 곳 — 정하지 않았으면 아래 공용 모양(`applied/<id>` + `requests` `status:'new'`).
    - **홈 전체 관리**: `manage` 의 `new` 문서마다 `kind` · 줄(`items` 의 `group`·`id`) · `note`. 채팅에 붙여 온 "전체 요청 확인 — 다시 열기 …" 글도 같은 것으로 본다.
    - **게임**: 게임 저장소 `reports` (`query where status == 'new'`) 와 `checks` 전부 (위 「게임 저장소」). 채팅에 붙여 온 "[포근섬 문제 알리기] r…" 글도 `reports` 한 줄로 본다.
 3. **먼저 보여 주기**: 편집기마다 새 것 수와 짧은 목록, 홈에서 남긴 요청(다시 열기·고쳐 주세요·확정 몇 개, 어느 편집기)을 표로 보여 준다. 아무것도 없으면 `status/*`·`meta/check` 의 `checkedAt`·`at` 만 고치고 7번 목록만 다시 만든 뒤 끝.
-4. **처리 순서**: 검수 보드(결정이 다른 일의 방향을 바꾼다) → 홈 「다시 열기」·「확정」 (status·marks 만 바꾸는 가벼운 일) → 게임 문제 (D47-A: 막힘·저장·오류는 고쳐 `'done'`, 보기·밸런스·불편은 7차 보드 QA 칸 `'board'` — 위 「게임 저장소」) → 리소스 → 스토리 → 요소 → 소리 · 스타일 · UI (각 편집기 요청과 홈 「고쳐 주세요」를 같이). 각각 **그 편집기의 기존 흐름** 그대로 (CLAUDE.md 「편집기와 "요청 확인" 흐름」, 이 문서 「"검수 보드 반영"」·「전체 관리」, `docs/notes/p36-res-editor.md` · `p36-story-editor.md` · `p36-elem-editor.md` 와 곡·스타일 노트). 처리를 시작한 `manage` 문서는 `status: 'working'`. 트랙 하나만큼 큰 일(새 편집기·새 리소스 묶음, 보드 결정 변경)은 세션·브랜치로 나눠 제안하고, 나머지를 먼저 끝낸다. 되돌리기는 무엇을 되돌리는지 먼저 보여 준다. **확정이든 다시 열기든 편집기·요소·기록은 지우지 않는다.**
+4. **처리 순서**: 검수 보드(결정이 다른 일의 방향을 바꾼다) → 홈 「다시 열기」·「확정」 (status·marks 만 바꾸는 가벼운 일) → 게임 문제 (D47-A: 막힘·저장·오류는 고쳐 `'done'`, 보기·밸런스·불편은 7차 보드 QA 칸 `'board'` — 위 「게임 저장소」) → 리소스 → 스토리 → 요소 → 소리 · 스타일 → UI (스타일 다음 — 같은 화면 색을 만지면 UI 가 마지막에 덮는다) (각 편집기 요청과 홈 「고쳐 주세요」를 같이). 각각 **그 편집기의 기존 흐름** 그대로 (CLAUDE.md 「편집기와 "요청 확인" 흐름」, 이 문서 「"검수 보드 반영"」·「전체 관리」, `docs/notes/p36-res-editor.md` · `p36-story-editor.md` · `p36-elem-editor.md` 와 곡·스타일 노트). 처리를 시작한 `manage` 문서는 `status: 'working'`. 트랙 하나만큼 큰 일(새 편집기·새 리소스 묶음, 보드 결정 변경)은 세션·브랜치로 나눠 제안하고, 나머지를 먼저 끝낸다. 되돌리기는 무엇을 되돌리는지 먼저 보여 준다. **확정이든 다시 열기든 편집기·요소·기록은 지우지 않는다.**
 5. **테스트**: `node --test tests/` 한 번 (편집기마다 따로 돌리지 않아도 된다 — 마지막에 한 번은 꼭).
 6. **다시 게시**: 바뀐 편집기마다 바뀐 파일만, 게임 링크는 맨 끝에 한 번 (D35-A). status 만 바뀐 편집기는 목록 파일(`--index` 결과)만.
 7. **기록**: 편집기마다 `applied/<id>`·`history/<id>-v<n>` (아래 공용 모양), 요청은 `done` + `reply` + `doneVersion` (홈 `manage` 문서도). 그다음 **`node tools/hub-catalog.mjs --boards <보드 반영.json>`** 으로 목록을 다시 만들고, 홈 저장소에 `catalog/<분류>` 13개 + `meta/catalog` + 바뀐 `marks/<분류>` + `status/<id>` 전부 (`open`·`openItems`·`requested`·`applied`·`recent`·`published`·`checkedAt`; `status/game` 은 게임 저장소를 다시 받아 **`node tools/hub-game.mjs`** 결과로) + `meta/check` (`at`, `summary` = "새 요청 3 처리 · 보드 1 반영 · 홈 요청 2" 처럼, 남은 것 수 `open`) 를 `batch` 로 (한 번에 50개까지 — 먼저 `list` 로 각 문서 `version` 을 읽어 `if_version` 에, 처음 만드는 문서는 생략. 파일은 `file_path` 로).

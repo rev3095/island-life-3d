@@ -610,6 +610,7 @@ stats() → { ms, passes }
 - 상태 `state.festival` 에 `heart {slug: day}` · `called {slug: day}` · `roleSaid {slug}` · `announcedBy`.
 - 판정 `judge(…, { friendship })` — 주민 파일 `emote.bond` 가 있으면 구간·결정표를 거치고 결과에 `band`·`rule`(줄 번호, 없으면 −1)·`trace` 를 더한다. `friendship` 이 없거나 `bond` 가 없으면 예전과 같다.
 - `talkui.say(toks, { big })` — 머리 위 큰 이모티콘 (`.fe-bubble.is-big`).
+- 놓친 구간 반응: 서비스 `festival.bond = { mark(V), missed(V, E) }` (town/talk.js 가 대화를 열 때 `mark`, 하루 첫 말 걸기 보너스 뒤 `missed`), 저장 칸 `villagers[slug].bondSeen`, `festival:bandReach` 에 `missed: true` (놓쳤다가 다음 대화에서). 순수 판정 `judge.js missedReach(bond, seen, f)`.
 
 ### town — 주민만의 선물 (`docs/notes/fest-bond-gifts.md`)
 - 이벤트 `town:keepsake { slug, tier, item, variant, first, x, z, cast }` (장면 트리거 `keepsake-first`).
@@ -622,7 +623,8 @@ stats() → { ms, passes }
 
 ### ui — UI 부품 (`docs/notes/ui-parts.md`)
 - `ctx.services.ui.parts = { theme, strings, images, layout, image(slot), t, applyTheme, applyLayout }`.
-- HUD 요소 `data-ui` 이름 9개 (`layout.json` 의 앵커 대상). 화면 문구는 `src/ui/text.js t(키, 기본 글)` 로 — 새 키를 더하면 `node tools/apply-ui.mjs --scan`.
+- HUD 요소 `data-ui` 이름 9개 (`layout.json` 의 앵커 대상). 화면 문구는 `src/ui/text.js t(키, 기본 글)` 로 — 새 키를 더하면 `node tools/apply-ui.mjs --scan`. 문구 키 묶음 = 키 첫 칸 (`hud·phone·loader·bag·shop·map·dialog·museum·closet·craft`).
+- 섬폰 `createPhone(ctx, panels, { …, image })` — `image(slot)` 은 `parts.image`, 앱 아이콘은 `app.<id>` 그림이 있으면 그것 (그림 칸 26, 앱 19).
 
 ## 예전 트랙 노트에서 옮긴 약속 (2026-12-03 문서 세션 — M13–M21 노트 「문서 세션이 반영할 문장」 중 빠졌던 것)
 
