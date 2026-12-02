@@ -1,0 +1,64 @@
+{
+  "id": "FU-121",
+  "slug": "star-globe",
+  "item": "furn.star-globe",
+  "name": "달무리 별자리 지구본",
+  "category": "furniture",
+  "kind": "star-globe",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "달무리와 절친이 된 기념으로 받는 선물. 나무 다리 셋 받침 · 놋쇠 고리 · 남색 구 위 별 점과 별자리 선 · 위 달 장식.",
+    "keywords": [
+      "나무 다리 셋 받침",
+      "놋쇠 고리",
+      "남색 구 위 별 점과 별자리 선",
+      "위 달 장식"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "fest-bond-gifts · 주민만의 선물 (절친 90, dalmuri) — town/keepsake.js"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "palette": {
+    "wood": "#8C6440",
+    "woodDark": "#5E4129",
+    "globe": "#24345E",
+    "brass": "#D4A94A",
+    "star": "#FFF1A8",
+    "starLine": "#A9B8E8",
+    "moon": "#FBE7A1"
+  },
+  "paletteLabels": {
+    "wood": "다리",
+    "woodDark": "받침 목",
+    "globe": "구",
+    "brass": "놋쇠",
+    "star": "별",
+    "starLine": "별자리 선",
+    "moon": "달"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}

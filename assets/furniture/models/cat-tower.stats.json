@@ -1,0 +1,56 @@
+{
+  "id": "FU-113",
+  "slug": "cat-tower",
+  "item": "furn.cat-tower",
+  "name": "코코 캣타워",
+  "category": "furniture",
+  "kind": "cat-tower",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 4124,
+  "parts": 2,
+  "materials": [
+    "base",
+    "box",
+    "cushion",
+    "hole",
+    "rope",
+    "ropeLine",
+    "string",
+    "yarn"
+  ],
+  "objects": [
+    "house",
+    "tower"
+  ],
+  "animations": {},
+  "size": [
+    0.82,
+    0.7,
+    1.06
+  ],
+  "bounds": [
+    [
+      -0.4,
+      -0.35,
+      0.0
+    ],
+    [
+      0.42,
+      0.35,
+      1.06
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 81364,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "cat-tower_front.png",
+    "cat-tower_main.png",
+    "cat-tower_thumb.png",
+    "cat-tower_top.png"
+  ]
+}

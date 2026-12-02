@@ -17,3 +17,22 @@ export const STORY_FURN = [
   ['lighthouse-painting', '등대 그림', '벽', '구름과 단짝이 된 날 답례 (사연 s48)', '🖼️', 1500, 0, 'story', 'FU-108'],
 ];
 export const STORY_FURN_IDS = STORY_FURN.map(([slug]) => `furn.${slug}`);
+
+// ---- 주민만의 선물 (fest-bond-gifts): 친밀도 단계마다 그 주민이 다음 날 처음 말 걸 때 하나씩 준다 (town/keepsake.js KEEPSAKE).
+// 친구 30 · 단짝 60 = 이미 있는 가구의 그 주민 색 변형, 절친 90 = 주민마다 새 가구 FU-113–124 (모델 assets/blender/keepsake_furniture.py).
+// 출처 'keepsake' (상점·나무 흔들기 가구에 안 섞인다).
+export const KEEPSAKE_FURN = [
+  ['cat-tower', '코코 캣타워', '1×1', '코코와 절친이 된 기념 선물', '🐱', 2000, 0, 'keepsake', 'FU-113'],
+  ['dog-house', '보리 강아지 집', '1×1', '보리와 절친이 된 기념 선물', '🏠', 2000, 0, 'keepsake', 'FU-114'],
+  ['flower-cart', '모찌 화단 수레', '1×1', '모찌와 절친이 된 기념 선물', '🌷', 2000, 0, 'keepsake', 'FU-115'],
+  ['fishing-chair', '두부 낚시 의자', '1×1', '두부와 절친이 된 기념 선물', '🎣', 2000, 0, 'keepsake', 'FU-116'],
+  ['bread-oven', '퐁 빵 화덕', '1×1', '퐁과 절친이 된 기념 선물', '🍞', 2000, 0, 'keepsake', 'FU-117'],
+  ['umbrella-pond', '초롱 우산 연못', '1×1', '초롱과 절친이 된 기념 선물', '☂️', 2000, 0, 'keepsake', 'FU-118'],
+  ['fossil-case', '단풍 화석 진열장', '1×1', '단풍과 절친이 된 기념 선물', '🦴', 2000, 0, 'keepsake', 'FU-119'],
+  ['sea-painting', '구름 바다 그림', '벽', '구름과 절친이 된 기념 선물', '🖼️', 2000, 0, 'keepsake', 'FU-120'],
+  ['star-globe', '달무리 별자리 지구본', '1×1', '달무리와 절친이 된 기념 선물', '🌌', 2000, 0, 'keepsake', 'FU-121'],
+  ['sea-chest', '파도 바다 탐험 상자', '1×1', '파도와 절친이 된 기념 선물', '🧭', 2000, 0, 'keepsake', 'FU-122'],
+  ['seed-drawer', '쌀알 해바라기씨 서랍장', '1×1', '쌀알과 절친이 된 기념 선물', '🌻', 2000, 0, 'keepsake', 'FU-123'],
+  ['rocking-chair', '보름 흔들의자', '1×1', '보름과 절친이 된 기념 선물', '🪑', 2000, 0, 'keepsake', 'FU-124'],
+];
+export const KEEPSAKE_FURN_IDS = KEEPSAKE_FURN.map(([slug]) => `furn.${slug}`);

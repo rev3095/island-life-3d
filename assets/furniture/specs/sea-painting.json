@@ -1,0 +1,65 @@
+{
+  "id": "FU-120",
+  "slug": "sea-painting",
+  "item": "furn.sea-painting",
+  "name": "구름 바다 그림",
+  "category": "furniture",
+  "kind": "sea-painting",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "구름와 절친이 된 기념으로 받는 선물. 둥근 모서리 나무 테 · 파란 바다 · 흰 구름 셋 · 돛단배 · 갈매기 둘.",
+    "keywords": [
+      "둥근 모서리 나무 테",
+      "파란 바다",
+      "흰 구름 셋",
+      "돛단배",
+      "갈매기 둘"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "fest-bond-gifts · 주민만의 선물 (절친 90, gureum) — town/keepsake.js"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "palette": {
+    "frame": "#A0785A",
+    "sky": "#A9D6F5",
+    "sea": "#3F88C5",
+    "cloud": "#FFFFFF",
+    "wave": "#D6EEFA",
+    "boat": "#C0504D",
+    "sail": "#FFF4D6"
+  },
+  "paletteLabels": {
+    "frame": "테·갈매기",
+    "sky": "하늘",
+    "sea": "바다",
+    "cloud": "구름",
+    "wave": "물결",
+    "boat": "배",
+    "sail": "돛"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "wall",
+  "animations": []
+}

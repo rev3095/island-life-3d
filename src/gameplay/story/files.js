@@ -74,4 +74,5 @@ export const SCENE_FILES = [
   'assets/story/scenes/s71-first-guestbook.json',   // M21-P4 친구 섬 구경 (trigger visit-stamp)
   'assets/story/scenes/s72-first-friend-letter.json',   // M21-P4 친구 섬 구경 (trigger visit-letter)
   'assets/story/scenes/s73-heart-open.json',   // fest-heart-tutorial 주민 마음이 처음 열린 날 (trigger festival-heart, 배우 바꾸기)
+  'assets/story/scenes/s76-first-keepsake.json',   // fest-bond-gifts 주민만의 선물을 처음 받은 날 (trigger keepsake-first, 배우 바꾸기)
 ];

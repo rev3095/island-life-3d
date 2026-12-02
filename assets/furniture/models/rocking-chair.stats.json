@@ -1,0 +1,53 @@
+{
+  "id": "FU-124",
+  "slug": "rocking-chair",
+  "item": "furn.rocking-chair",
+  "name": "보름 흔들의자",
+  "category": "furniture",
+  "kind": "rocking-chair",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 1912,
+  "parts": 2,
+  "materials": [
+    "blanket",
+    "cushion",
+    "cushionLine",
+    "wood",
+    "woodDark"
+  ],
+  "objects": [
+    "chair",
+    "cushion"
+  ],
+  "animations": {},
+  "size": [
+    0.57,
+    0.83,
+    0.93
+  ],
+  "bounds": [
+    [
+      -0.265,
+      -0.407,
+      -0.022
+    ],
+    [
+      0.301,
+      0.428,
+      0.93
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 39604,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "rocking-chair_front.png",
+    "rocking-chair_main.png",
+    "rocking-chair_thumb.png",
+    "rocking-chair_top.png"
+  ]
+}

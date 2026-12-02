@@ -1,0 +1,65 @@
+{
+  "id": "FU-114",
+  "slug": "dog-house",
+  "item": "furn.dog-house",
+  "name": "보리 강아지 집",
+  "category": "furniture",
+  "kind": "dog-house",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "보리와 절친이 된 기념으로 받는 선물. 나무 벽 · 박공지붕 · 둥근 문 · 문 위 뼈다귀 간판(글자 없음) · 앞 밥그릇.",
+    "keywords": [
+      "나무 벽",
+      "박공지붕",
+      "둥근 문",
+      "문 위 뼈다귀 간판(글자 없음)",
+      "앞 밥그릇"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "fest-bond-gifts · 주민만의 선물 (절친 90, bori) — town/keepsake.js"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "palette": {
+    "wall": "#D9A066",
+    "wallLine": "#B07D48",
+    "roof": "#C0504D",
+    "hole": "#4A3628",
+    "bone": "#FFF8EC",
+    "bowl": "#6FA8DC",
+    "food": "#B8864B"
+  },
+  "paletteLabels": {
+    "wall": "나무 벽",
+    "wallLine": "벽 줄",
+    "roof": "지붕",
+    "hole": "문 구멍",
+    "bone": "뼈다귀",
+    "bowl": "밥그릇",
+    "food": "사료"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}
