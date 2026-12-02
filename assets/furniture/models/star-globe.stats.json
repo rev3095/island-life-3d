@@ -1,0 +1,55 @@
+{
+  "id": "FU-121",
+  "slug": "star-globe",
+  "item": "furn.star-globe",
+  "name": "달무리 별자리 지구본",
+  "category": "furniture",
+  "kind": "star-globe",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 1988,
+  "parts": 2,
+  "materials": [
+    "brass",
+    "globe",
+    "moon",
+    "star",
+    "starLine",
+    "wood",
+    "woodDark"
+  ],
+  "objects": [
+    "globe",
+    "stand"
+  ],
+  "animations": {},
+  "size": [
+    0.52,
+    0.62,
+    1.18
+  ],
+  "bounds": [
+    [
+      -0.26,
+      -0.31,
+      -0.009
+    ],
+    [
+      0.263,
+      0.31,
+      1.185
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 42544,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "star-globe_front.png",
+    "star-globe_main.png",
+    "star-globe_thumb.png",
+    "star-globe_top.png"
+  ]
+}

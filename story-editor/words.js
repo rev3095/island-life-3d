@@ -24,7 +24,8 @@ const GROUP_OF = { name: 'traits', traits: 'traits', color: 'traits', pace: 'tra
 const TOP_LABEL = { name: '이름', traits: '성격', color: '이름표 색', pace: '움직임', schedule: '시간표', roam: '자주 가는 곳', gifts: '선물', requests: '부탁', emote: '이모티콘', lines: '글 대사', linesOff: '꺼 둔 대사' };
 const SUB_LABEL = { species: '종족', personality: '성격', speech: '말투', ending: '말끝', walk: '걷기', run: '달리기', runChance: '뛰는 정도', idle: '가만히 있는 시간',
   wake: '나오는 시각', sleep: '들어가는 시각', rainStay: '비 오면 집에', snowStay: '눈 오면 집에', range: '멀리 가는 한계', haunts: '자주 가는 곳',
-  loves: '아주 좋아함', likes: '좋아함', dislikes: '싫어함', wants: '원하는 것', rewards: '보상 가구', reply: '대답 팔레트', rule: '읽는 법', gesture: '몸짓' };
+  loves: '아주 좋아함', likes: '좋아함', dislikes: '싫어함', wants: '원하는 것', rewards: '보상 가구', reply: '대답 팔레트', rule: '읽는 법', gesture: '몸짓',
+  bond: '호감도 반응', bands: '구간', rules: '결정표', greet: '인사', joy: '기쁠 때 대답', reach: '처음 닿을 때', from: '시작 호감도', when: '만약', then: '그러면', keys: '보낸 이모티콘', min: '최소', max: '최대', points: '호감도', kind: '판정' };
 const CAT_EMO = { fish: '🐟', bug: '🦋', fossil: '🦴', fruit: '🍎', shell: '🐚', flower: '🌷', mat: '🪵', tool: '🧰', furn: '🪑', seed: '🌱', festival: '🎪' };
 const REACT_LABEL = { love: '아주 좋아함', like: '좋아함', normal: '보통', dislike: '싫어함' };
 const FLAG_TEXT = { more: '이어 말해서 신났어요', 'want-more': '하나만 보내서 더 듣고 싶어 해요', 'too-many': '한꺼번에 너무 많았어요', 'greet-first': '인사를 먼저 기다려요',
@@ -104,6 +105,8 @@ export function textLeaves(o, prefix = '') {
 export const textDiff = (a, b) => Object.fromEntries(textLeaves(a).filter(p => getIn(a, p) !== getIn(b, p)).map(p => [p, getIn(b, p)]));
 
 /* ================================================================== */
+import { createBondTab } from './bond.js';   // 「호감도 반응」 탭 (주민 파일 emote.bond)
+
 export function createWords({ saveSoon, busy, writable, onChange }) {
   let TK = null;
   const V = new Map();       // slug → { doc, draft, bday0, bday, note }
@@ -868,7 +871,8 @@ export function createWords({ saveSoon, busy, writable, onChange }) {
     }
   }
 
-  function renderAll() { renderVill(); renderLetters(); renderTexts(); }
+  let bondTab = null;
+  function renderAll() { renderVill(); renderLetters(); renderTexts(); bondTab?.render(); }
   function bind(root) {
     root.addEventListener('input', onInput);
     root.addEventListener('change', onChangeEv);
@@ -881,7 +885,10 @@ export function createWords({ saveSoon, busy, writable, onChange }) {
       await load();
       bind(root);
       renderAll();
+      bondTab = createBondTab({ tk: () => TK, vs, save: st => { saveV(st); if (st === cur()) refreshVMeta(); }, writable });
+      if ($('pane-bond')) bondTab.start($('pane-bond'));
     },
+    selectBond(slug) { bondTab?.select(slug); },
     select(slug) { if (TK?.docs.has(slug)) { vsel = slug; renderVill(); } },
     fromStore, changes, renderAll,
     get ready() { return !!TK; },

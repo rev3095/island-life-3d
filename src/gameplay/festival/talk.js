@@ -1,7 +1,7 @@
 // 이모티콘 대화 (검수 보드 z5 D14-A · D15-A · D17-A · D18-A). town/talk.js 가 대화를 열 때 session(V) 을 받아
 // 글 대신 말풍선(say)·고르기(choose)·자유롭게 보내기(chat)로 쓴다. 친밀도·부탁·선물 규칙은 town/rules.js 그대로.
 // 섬폰 설정 '주민 글 대사 보기'(settings.textLines)를 켜면 예전 글 대화로 돌아간다.
-import { judge, greetOf, tutorialOk, countPoints, wantOf } from './judge.js';
+import { judge, greetOf, tutorialOk, countPoints, wantOf, bandCross } from './judge.js';
 import { openTalkUI } from './talkui.js';
 import { CAT_TOKEN } from './emotes.js';
 import { villagerState, addFriendship, tierOf, slotOf } from '../town/rules.js';
@@ -65,7 +65,7 @@ export function createEmoteTalk(ctx, emo, cfg = {}) {
       greet({ first, bday } = {}) {
         const c = c0();
         const v = villagerState(ctx.state, V.slug);
-        const g = greetOf(rules, V.slug, { slot: c.slot, weather: c.weather, tier: tierOf(v.friendship) });
+        const g = greetOf(rules, V.slug, { slot: c.slot, weather: c.weather, tier: tierOf(v.friendship), friendship: v.friendship });
         if (first) return ['wave', 'smile', rules.villagers[V.slug]?.likes?.find(k => k !== 'wave' && k !== 'smile') ?? 'heart'];
         if (bday) return ['party', 'grin', 'gift'];
         return g;
@@ -80,7 +80,20 @@ export function createEmoteTalk(ctx, emo, cfg = {}) {
         if (!talkable) { await ui.say(['smile', 'wave']); return; }
         if (!fest().talkTutorial) await tutorial(h);
         const v = villagerState(ctx.state, V.slug);
+        // 호감도 반응 설계 (emote.bond): 대화 중 호감도가 구간 경계를 처음 넘으면 머리 위 큰 이모티콘 + 효과음 (선물·부탁으로 오른 것도)
+        let fPrev = v.friendship;
+        const reach = async () => {
+          const b = bandCross(rules.villagers[V.slug]?.bond, fPrev, v.friendship);
+          fPrev = v.friendship;
+          if (!b || ui.closed) return;
+          gesture(V, 'happy');
+          ctx.events.emit('sfx', { name: b.reach.sfx || 'acorn' });
+          ctx.events.emit('festival:bandReach', { slug: V.slug, band: b.id, name: b.name, friendship: v.friendship });
+          await ui.say([b.reach.emote || 'heart'], { big: true });
+        };
         for (let turn = 0; turn < 12 && !ui.closed; turn++) {
+          await reach();
+          if (ui.closed) break;
           const c = c0();
           const e = v.emote ?? {};
           const want = wantOf(rules.villagers[V.slug], V.slug, c.dayKey);
@@ -95,7 +108,7 @@ export function createEmoteTalk(ctx, emo, cfg = {}) {
           const sp = one && h.special ? await h.special(one) : null;   // M15 같이 하기 (town/talk.js) — 'end' 면 대화를 끝낸다
           if (sp === 'end') break;
           if (sp) continue;
-          const res = judge(rules, V.slug, keys.filter(k => !String(k).startsWith('item:')), { dayKey: c.dayKey, weather: c.weather, want: wantDone ? null : want, ...st });
+          const res = judge(rules, V.slug, keys.filter(k => !String(k).startsWith('item:')), { dayKey: c.dayKey, weather: c.weather, want: wantDone ? null : want, friendship: v.friendship, ...st });
           st.greeted = res.greeted; st.waited = res.waited;
           const pts = countPoints(rules, v, c.dayKey, res.points);
           if (pts > 0) h.note?.(addFriendship(v, pts).up);
@@ -105,6 +118,7 @@ export function createEmoteTalk(ctx, emo, cfg = {}) {
           if (res.kind === 'delight') ctx.events.emit('sfx', { name: 'acorn', volume: 0.5 });
           await S.say(null, null, res.reply);
         }
+        await reach();
         if (!ui.closed) { gesture(V, 'nod'); await ui.say(['wave']); }
       },
       close() { ui.close(); if (active?.ui === ui) active = null; },

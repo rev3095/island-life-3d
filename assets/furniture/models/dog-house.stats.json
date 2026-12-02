@@ -1,0 +1,55 @@
+{
+  "id": "FU-114",
+  "slug": "dog-house",
+  "item": "furn.dog-house",
+  "name": "보리 강아지 집",
+  "category": "furniture",
+  "kind": "dog-house",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 1024,
+  "parts": 2,
+  "materials": [
+    "bone",
+    "bowl",
+    "food",
+    "hole",
+    "roof",
+    "wall",
+    "wallLine"
+  ],
+  "objects": [
+    "bowl",
+    "house"
+  ],
+  "animations": {},
+  "size": [
+    0.79,
+    0.89,
+    0.77
+  ],
+  "bounds": [
+    [
+      -0.386,
+      -0.48,
+      0.0
+    ],
+    [
+      0.4,
+      0.41,
+      0.768
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 24468,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "dog-house_front.png",
+    "dog-house_main.png",
+    "dog-house_thumb.png",
+    "dog-house_top.png"
+  ]
+}

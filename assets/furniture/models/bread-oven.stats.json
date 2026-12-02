@@ -1,0 +1,55 @@
+{
+  "id": "FU-117",
+  "slug": "bread-oven",
+  "item": "furn.bread-oven",
+  "name": "퐁 빵 화덕",
+  "category": "furniture",
+  "kind": "bread-oven",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 2312,
+  "parts": 2,
+  "materials": [
+    "arch",
+    "board",
+    "bread",
+    "breadLine",
+    "glow",
+    "stone",
+    "stoneDark"
+  ],
+  "objects": [
+    "bread",
+    "oven"
+  ],
+  "animations": {},
+  "size": [
+    0.8,
+    0.84,
+    0.78
+  ],
+  "bounds": [
+    [
+      -0.4,
+      -0.45,
+      -0.12
+    ],
+    [
+      0.4,
+      0.39,
+      0.78
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 48224,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "bread-oven_front.png",
+    "bread-oven_main.png",
+    "bread-oven_thumb.png",
+    "bread-oven_top.png"
+  ]
+}

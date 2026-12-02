@@ -1,0 +1,68 @@
+{
+  "id": "FU-123",
+  "slug": "seed-drawer",
+  "item": "furn.seed-drawer",
+  "name": "쌀알 해바라기씨 서랍장",
+  "category": "furniture",
+  "kind": "seed-drawer",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "쌀알와 절친이 된 기념으로 받는 선물. 작은 서랍 아홉 칸 장 · 둥근 손잡이 · 해바라기 한 송이 꽂은 병 · 씨앗 그릇.",
+    "keywords": [
+      "작은 서랍 아홉 칸 장",
+      "둥근 손잡이",
+      "해바라기 한 송이 꽂은 병",
+      "씨앗 그릇"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "fest-bond-gifts · 주민만의 선물 (절친 90, ssalal) — town/keepsake.js"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "palette": {
+    "wood": "#C99C6B",
+    "front": "#E3C190",
+    "knob": "#7E5636",
+    "jar": "#BFE3D8",
+    "leaf": "#6DB36A",
+    "petal": "#FFD23F",
+    "seedHead": "#6B4423",
+    "bowl": "#E9EEF2",
+    "seed": "#3E3A36"
+  },
+  "paletteLabels": {
+    "wood": "장",
+    "front": "서랍",
+    "knob": "손잡이",
+    "jar": "병",
+    "leaf": "줄기·잎",
+    "petal": "꽃잎",
+    "seedHead": "꽃 가운데",
+    "bowl": "그릇",
+    "seed": "씨앗"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}

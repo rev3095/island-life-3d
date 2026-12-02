@@ -1,0 +1,64 @@
+{
+  "id": "FU-119",
+  "slug": "fossil-case",
+  "item": "furn.fossil-case",
+  "name": "단풍 화석 진열장",
+  "category": "furniture",
+  "kind": "fossil-case",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "단풍와 절친이 된 기념으로 받는 선물. 나무 받침 위 유리 상자 · 암모나이트 · 작은 뼈 · 단풍잎 장식.",
+    "keywords": [
+      "나무 받침 위 유리 상자",
+      "암모나이트",
+      "작은 뼈",
+      "단풍잎 장식"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "fest-bond-gifts · 주민만의 선물 (절친 90, danpung) — town/keepsake.js"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "palette": {
+    "wood": "#B5835A",
+    "woodDark": "#7E5636",
+    "glass": "#CFEAF2",
+    "cloth": "#8E3B46",
+    "fossil": "#C8B08A",
+    "bone": "#EFE6D2",
+    "maple": "#E2672E"
+  },
+  "paletteLabels": {
+    "wood": "받침",
+    "woodDark": "기둥",
+    "glass": "유리",
+    "cloth": "받침 천",
+    "fossil": "암모나이트",
+    "bone": "뼈",
+    "maple": "단풍잎"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}

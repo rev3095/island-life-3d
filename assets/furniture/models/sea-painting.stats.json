@@ -1,0 +1,54 @@
+{
+  "id": "FU-120",
+  "slug": "sea-painting",
+  "item": "furn.sea-painting",
+  "name": "구름 바다 그림",
+  "category": "furniture",
+  "kind": "sea-painting",
+  "version": "0.1",
+  "place": "wall",
+  "triangles": 1212,
+  "parts": 1,
+  "materials": [
+    "boat",
+    "cloud",
+    "frame",
+    "sail",
+    "sea",
+    "sky",
+    "wave"
+  ],
+  "objects": [
+    "frame"
+  ],
+  "animations": {},
+  "size": [
+    0.86,
+    0.06,
+    1.8
+  ],
+  "bounds": [
+    [
+      -0.43,
+      -0.07,
+      1.2
+    ],
+    [
+      0.43,
+      -0.01,
+      1.8
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 27944,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "sea-painting_front.png",
+    "sea-painting_main.png",
+    "sea-painting_thumb.png",
+    "sea-painting_top.png"
+  ]
+}

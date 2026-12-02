@@ -1,0 +1,57 @@
+{
+  "id": "FU-123",
+  "slug": "seed-drawer",
+  "item": "furn.seed-drawer",
+  "name": "쌀알 해바라기씨 서랍장",
+  "category": "furniture",
+  "kind": "seed-drawer",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 3128,
+  "parts": 2,
+  "materials": [
+    "bowl",
+    "front",
+    "jar",
+    "knob",
+    "leaf",
+    "petal",
+    "seed",
+    "seedHead",
+    "wood"
+  ],
+  "objects": [
+    "drawer",
+    "top"
+  ],
+  "animations": {},
+  "size": [
+    0.7,
+    0.47,
+    1.2
+  ],
+  "bounds": [
+    [
+      -0.35,
+      -0.202,
+      0.03
+    ],
+    [
+      0.35,
+      0.27,
+      1.2
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 65688,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "seed-drawer_front.png",
+    "seed-drawer_main.png",
+    "seed-drawer_thumb.png",
+    "seed-drawer_top.png"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "FU-116",
+  "slug": "fishing-chair",
+  "item": "furn.fishing-chair",
+  "name": "두부 낚시 의자",
+  "category": "furniture",
+  "kind": "fishing-chair",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 768,
+  "parts": 3,
+  "materials": [
+    "bucket",
+    "cloth",
+    "clothLine",
+    "fish",
+    "float",
+    "metal",
+    "reel",
+    "rod",
+    "string",
+    "water"
+  ],
+  "objects": [
+    "bucket",
+    "chair",
+    "rod"
+  ],
+  "animations": {},
+  "size": [
+    0.89,
+    0.7,
+    1.05
+  ],
+  "bounds": [
+    [
+      -0.43,
+      -0.41,
+      -0.01
+    ],
+    [
+      0.459,
+      0.286,
+      1.051
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 22248,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "fishing-chair_front.png",
+    "fishing-chair_main.png",
+    "fishing-chair_thumb.png",
+    "fishing-chair_top.png"
+  ]
+}

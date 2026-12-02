@@ -30,6 +30,7 @@ export const TRIGGERS = {
   'visit-first': { label: '친구 섬에 처음 구경 갔을 때 (M21-P4 — visit/guestbook.js 가 보내는 visit:arrive-seen 의 first, 자리 x·z = 내린 자리)', event: 'visit:arrive-seen', test: p => !!p?.first },
   'visit-stamp': { label: '친구 섬 방명록에 처음 도장을 찍을 때 (M21-P4 — visit:stamp 의 first, 자리 x·z = 받침 앞)', event: 'visit:stamp', test: p => !!p?.first },
   'visit-letter': { label: '친구 섬 편지를 처음 받았을 때 (M21-P4 — 우편함에 넣으며 보내는 visit:letter 의 first)', event: 'visit:letter', test: p => !!p?.first },
+  'keepsake-first': { label: '주민만의 선물을 처음 받았을 때 (fest-bond-gifts — town/keepsake.js 가 보내는 town:keepsake 의 first, 배우 바꾸기 cast · 자리 x·z = 그 주민)', event: 'town:keepsake', test: p => !!p?.first },
   'home-grow': { label: '집 넓히기 안내 (home-housing — trigger.kind = hint · built · upstairs, house 가 보내는 house:tutorial)', event: 'house:tutorial', test: (p, t) => !!t.kind && p?.kind === t.kind },
   manual: { label: '직접 부를 때만 (story.play)', event: null },
 };
@@ -388,7 +389,7 @@ export function welcomeTake(take, slug, w, base = WELCOME_BASE.who) {
 
 /** 추억 칸 묶음: 이야기 · 주민 · 계절 */
 export const MEMORY_GROUPS = { story: '📖 이야기', folk: '🐾 주민', season: '🍂 계절' };
-const FOLK_ON = new Set(['bond-tier', 'move-in', 'pair-makeup', 'song-first', 'welcome']);
+const FOLK_ON = new Set(['bond-tier', 'move-in', 'pair-makeup', 'song-first', 'welcome', 'keepsake-first']);
 const SEASON_ON = new Set(['event-start', 'special-day', 'meteor-first', 'meteor-big', 'contest-first']);
 /** 장면(또는 첫 만남 칸 {trigger:{on:'welcome'}}) → 묶음 키 */
 export const memoryGroup = sc => (FOLK_ON.has(sc?.trigger?.on) ? 'folk' : SEASON_ON.has(sc?.trigger?.on) ? 'season' : 'story');
@@ -422,6 +423,7 @@ export function memoryHint(sc, nameOf = s => s) {
     case 'lighthouse': return LIGHT_HINT[t.kind] ?? '등대를 한 단계 더 고치면';
     case 'festival-part': return `축제 부품 ${t.n ?? ''}개째를 찾으면`;
     case 'festival-heart': return '주민과 마음이 통하면';
+    case 'keepsake-first': return '주민과 친구가 된 다음 날 말을 걸어 보면';
     case 'festival': return '섬 축제 날 저녁에';
     default: return '섬에서 지내다 보면';
   }
