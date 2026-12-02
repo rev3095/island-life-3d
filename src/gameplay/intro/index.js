@@ -27,6 +27,16 @@ export default {
     const S = () => ctx.services;
     state.player ??= {};
     state.island ??= {};
+    // 스토리 편집기 「🧭 튜토리얼」 탭의 설계 (assets/intro/tutorial.json — 없으면 코드 기본값 그대로)
+    let tutorial = null;
+    try { tutorial = await (ctx.assets?.loadJSON ? ctx.assets.loadJSON(R.TUTORIAL_FILE) : fetch(R.TUTORIAL_FILE).then(r => (r.ok ? r.json() : null))); } catch {}
+    if (new URLSearchParams(location.search).get('storyline') === 'draft') {
+      try { const d = (await fetch('api/db/story-tutorial').then(r => r.json())).find(r => r.docId === 'main'); if (d?.steps) tutorial = d; } catch {}
+    }
+    if (tutorial) {
+      R.applyTutorial(tutorial);
+      if (Array.isArray(tutorial.cards)) T.INTRO_CARDS.splice(0, T.INTRO_CARDS.length, ...tutorial.cards.filter(c => c?.id && !c.off));
+    }
     // 목록은 ui 층 밑에 (알림·창이 위로 덮는다), 이름 정하기 창은 맨 위에 (휴대폰 조이스틱보다도 위)
     const root = el('div', { class: `fd-root${ctx.input?.touch ? ' fd-touch' : ''}` });
     const top = el('div', { class: 'fd-root fd-top' });
@@ -214,6 +224,8 @@ export default {
     });
     events.on('museum:changed', ({ id } = {}) => { if (id) complete('donate'); });
     events.on('house:enter', () => complete('home'));
+    // 튜토리얼 탭에서 더한 단계: 고른 이벤트가 오면 끝 (done = { event, field?, value? })
+    for (const s of R.STEPS.filter(x => x.done?.event)) events.on(s.done.event, p => { if (R.customDone(s, p)) complete(s.id); });
 
     // ---- 힌트 (7차 M7-P5): 막힌 것을 보고 카드로 알려 주고, 본 것은 섬폰 「안내」에 남긴다 ----
     const card = createTipCard(top);

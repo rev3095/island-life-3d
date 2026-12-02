@@ -258,6 +258,9 @@ label.tx.changed > :is(input, textarea) { border-color: var(--warn); }
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="고칠 것">
     <button type="button" role="tab" id="tab-scenes" data-tab="scenes" aria-selected="true" aria-controls="pane-scenes">장면<span class="n"></span></button>
+    <button type="button" role="tab" id="tab-timeline" data-tab="timeline" aria-selected="false" aria-controls="pane-timeline">⏱ 타임라인<span class="n"></span></button>
+    <button type="button" role="tab" id="tab-prologue" data-tab="prologue" aria-selected="false" aria-controls="pane-prologue">🌅 프롤로그<span class="n"></span></button>
+    <button type="button" role="tab" id="tab-tutorial" data-tab="tutorial" aria-selected="false" aria-controls="pane-tutorial">🧭 튜토리얼<span class="n"></span></button>
     <button type="button" role="tab" id="tab-villager" data-tab="villager" aria-selected="false" aria-controls="pane-villager">주민<span class="n"></span></button>
     <button type="button" role="tab" id="tab-letters" data-tab="letters" aria-selected="false" aria-controls="pane-letters">편지</button>
     <button type="button" role="tab" id="tab-texts" data-tab="texts" aria-selected="false" aria-controls="pane-texts">그 밖의 글<span class="n"></span></button>
@@ -278,6 +281,9 @@ label.tx.changed > :is(input, textarea) { border-color: var(--warn); }
 
   <section class="scene" id="scene"><div class="empty">장면을 불러오는 중…</div></section>
   </div>
+  <div class="pane" id="pane-timeline" role="tabpanel" aria-labelledby="tab-timeline" hidden><div class="empty">타임라인을 불러오는 중…</div></div>
+  <div class="pane" id="pane-prologue" role="tabpanel" aria-labelledby="tab-prologue" hidden><div class="empty">프롤로그를 불러오는 중…</div></div>
+  <div class="pane" id="pane-tutorial" role="tabpanel" aria-labelledby="tab-tutorial" hidden><div class="empty">튜토리얼을 불러오는 중…</div></div>
   <div class="pane" id="pane-villager" role="tabpanel" aria-labelledby="tab-villager" hidden><div class="empty">주민 데이터를 불러오는 중…</div></div>
   <div class="pane" id="pane-letters" role="tabpanel" aria-labelledby="tab-letters" hidden><div class="empty">편지를 불러오는 중…</div></div>
   <div class="pane" id="pane-texts" role="tabpanel" aria-labelledby="tab-texts" hidden><div class="empty">글을 불러오는 중…</div></div>
@@ -303,6 +309,7 @@ label.tx.changed > :is(input, textarea) { border-color: var(--warn); }
 import * as R from './src/gameplay/story/rules.js';
 import { INDEX_FILE, SCENE_FILES } from './src/gameplay/story/files.js';
 import { createWords } from './story-editor/words.js';
+import { createTimeline } from './story-editor/timeline.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -419,7 +426,7 @@ function changes() {
 
 /* ---------- 상태 칸 ---------- */
 function renderStatus() {
-  const ch = changes(), wch = words.changes(), n = Object.keys(ch).length + wch.length;
+  const ch = changes(), wch = [...words.changes(), ...(tl?.changes() ?? [])], n = Object.keys(ch).length + wch.length;
   const req = tlDoc?.status === 'requested';
   const head = applied ? `<b>게임에 들어간 스토리 v${applied.version}</b> · ${esc(when(applied.appliedAt))}${applied.summary ? ` · <span class="muted">${esc(applied.summary)}</span>` : ''}` : '<b>게임에 들어간 스토리 v0 (첫 초안)</b> <span class="muted">· 아직 반영 기록이 없어요</span>';
   const diff = n ? `반영 뒤 바뀐 것 <b>${n}</b>: ${Object.entries(ch).map(([id, c]) => `<span class="chip changed">${esc(id === '_order' ? '장면 순서' : (work.scenes[id]?.title ?? id))} · ${esc(c.join('·'))}</span>`).join(' ')} ${wch.map(w => `<span class="chip changed">${esc(w.label)} · ${esc(w.what)}</span>`).join(' ')}` : '<span class="muted small">반영한 뒤로 바뀐 것이 없어요.</span>';
@@ -427,7 +434,7 @@ function renderStatus() {
       <li><span><b>v${h.version}</b> · ${esc(when(h.appliedAt))} · ${esc(h.summary ?? '')}</span>
       <button type="button" class="btn ghost tiny edit-only" data-rollback="${h.version}" ${applied && h.version === applied.version ? 'disabled' : ''}>이 버전으로 되돌리기 요청</button></li>`).join('')}</ol></details>` : '';
   const rb = tlDoc?.rollback ? `<p class="small"><b>v${tlDoc.rollback} 로 되돌리기를 요청했어요.</b> 채팅에 "스토리 반영"이라고 보내 주세요.</p>` : '';
-  const tabN = { scenes: Object.keys(ch).length, villager: wch.filter(w => w.key.startsWith('talk/')).length, texts: wch.filter(w => w.key.startsWith('texts/')).length };
+  const tabN = { scenes: Object.keys(ch).length, villager: wch.filter(w => w.key.startsWith('talk/')).length, texts: wch.filter(w => w.key.startsWith('texts/')).length, timeline: wch.filter(w => w.tab === 'timeline').length, prologue: wch.filter(w => w.tab === 'prologue').length, tutorial: wch.filter(w => w.tab === 'tutorial').length };
   for (const [k, v] of Object.entries(tabN)) { const e = document.querySelector(`#tab-${k} .n`); if (e) e.textContent = v || ''; }
   $('status').innerHTML = `<div class="row">${head}</div><div class="row">${diff}</div>
     <div class="row"><button type="button" class="btn ${n || tlDoc?.rollback ? 'primary' : 'ghost'} edit-only" id="markReq">${req ? '반영 요청 표시됨 ✓' : '반영 요청 표시'}</button>
@@ -871,7 +878,7 @@ $('plClose').onclick = () => { cancelAnimationFrame(play?.raf); $('player').clos
 $('player').addEventListener('close', () => cancelAnimationFrame(play?.raf));
 
 /* ---------- 탭 (주소 끝 #villager · #villager/coco · #letters · #texts) ---------- */
-const TABS = ['scenes', 'villager', 'letters', 'texts'];
+const TABS = ['scenes', 'timeline', 'prologue', 'tutorial', 'villager', 'letters', 'texts'];
 let tab = 'scenes';
 function setTab(t, write = true) {
   if (!TABS.includes(t)) t = 'scenes';
@@ -893,6 +900,9 @@ addEventListener('hashchange', fromHash);
 
 const busy = () => document.activeElement?.matches?.('input[type=text], textarea') || pending.size;
 const words = createWords({ saveSoon, busy, writable: () => writable, onChange: () => renderStatus() });
+// ⏱ 타임라인 · 🌅 프롤로그 · 🧭 튜토리얼 (story-editor/timeline.js — 저장 storyline/main · tutorial/main)
+let tl = null;
+tl = createTimeline({ saveSoon, busy, writable: () => writable, onChange: () => renderStatus(), scenes: () => work.scenes });
 
 /* ---------- 시작 ---------- */
 (async () => {
@@ -901,8 +911,12 @@ const words = createWords({ saveSoon, busy, writable: () => writable, onChange: 
     console.warn('[story-editor] 주민·글 탭을 불러오지 못했어요', e);
     for (const k of ['villager', 'letters', 'texts']) $(`pane-${k}`).innerHTML = `<div class="empty">주민·글 데이터를 불러오지 못했어요 (${esc(e.message)}). 새로고침해 보시고, 계속되면 채팅으로 알려 주세요.</div>`;
   });
-  try { await loadBase(); }
-  catch (e) { $('scene').innerHTML = `<div class="empty">장면 파일을 읽지 못했어요 (${esc(e.message)}).</div>`; return; }
+  const tlStart = () => tl.start({ timeline: $('pane-timeline'), prologue: $('pane-prologue'), tutorial: $('pane-tutorial') }).then(renderStatus, e => {
+      console.warn('[story-editor] 타임라인 탭을 불러오지 못했어요', e);
+      for (const k of ['timeline', 'prologue', 'tutorial']) $(`pane-${k}`).innerHTML = `<div class="empty">타임라인 데이터를 불러오지 못했어요 (${esc(e.message)}).</div>`;
+    });
+  try { await loadBase(); tlStart(); }
+  catch (e) { tlStart(); $('scene').innerHTML = `<div class="empty">장면 파일을 읽지 못했어요 (${esc(e.message)}).</div>`; return; }
   let first = null;
   try { first = localStorage.getItem('story-editor-sel'); } catch {}
   sel = work.scenes[first] ? first : sceneIds()[0];
@@ -944,6 +958,9 @@ const words = createWords({ saveSoon, busy, writable: () => writable, onChange: 
   const later = (col, rows) => (words.ready ? words.fromStore(col, rows) : setTimeout(() => later(col, rows), 300));
   store.watchCol('talk', rows => later('talk', rows));
   store.watchCol('texts', rows => later('texts', rows));
+  const tlLater = (path, d) => (tl.ready ? (tl.fromStore(path, d), renderStatus()) : setTimeout(() => tlLater(path, d), 300));
+  store.watchDoc('storyline/main', d => tlLater('storyline/main', d));
+  store.watchDoc('tutorial/main', d => tlLater('tutorial/main', d));
   store.watchDoc('applied/story', d => { applied = d; renderStatus(); renderTimeline(); });
   store.watchCol('history', rows => { history = rows.filter(r => r.board === 'story' || r.version).sort((a, b) => b.version - a.version); renderStatus(); });
 })();

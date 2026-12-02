@@ -7,6 +7,7 @@ const PARTS = [
   ['house', './house/index.js'],
   ['intro', './intro/index.js'],   // 3차 X3 첫날 흐름 (이름 정하기·첫날 할 일)
   ['story', './story/index.js'],   // 5차 스토리 장면 재생기 (assets/story/)
+  ['storyline', './storyline/index.js'],   // 스토리 타임라인: 경과 시간 마일스톤 · 프롤로그 칸 · VN 씬 스텝 → story 재생기 + 퀘스트·아이템 (assets/storyline/)
   ['festival', './festival/index.js'],   // 5차 Z5 축제·이모티콘 대화·엔딩
   ['events', './events/index.js'],       // 8차 M8 계절 행사 (assets/events/, 보드 wave8)
   ['decor', './decor/index.js'],         // 9차 M9 섬 꾸미기 (assets/decor/, 보드 wave9 D86-A)

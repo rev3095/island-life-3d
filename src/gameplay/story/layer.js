@@ -22,8 +22,11 @@ export function createLayer(ctx) {
   const bubbles = h('div', 'st-bubbles');
   const choice = h('div', 'st-choice');
   const photo = h('div', 'st-photo', '<div class="st-photo-frame"></div><p class="st-photo-cap"></p>');
+  // 타임라인 VN 대사 상자 (이름 · 표정 · 글) — storyline 이 만든 장면의 shot.say
+  const sayBox = h('div', 'st-say', '<div class="st-say-name"><span class="st-say-face"></span><b></b></div><p class="st-say-text"></p>');
+  sayBox.hidden = true;
   bottom.append(cap, tap, skipBtn);
-  root.append(bubbles, photo, top, bottom, choice, fadeEl);
+  root.append(bubbles, photo, top, bottom, sayBox, choice, fadeEl);
   ctx.uiRoot.append(root);
 
   const marks = new Map();       // 배우 → 말풍선
@@ -53,9 +56,21 @@ export function createLayer(ctx) {
 
   return {
     begin() { root.classList.add('is-on'); },
-    end() { root.classList.remove('is-on'); this.clearBubbles(); },
+    end() { root.classList.remove('is-on'); this.clearBubbles(); this.say(null); },
     fade(a, color) { fadeEl.style.opacity = String(a); fadeEl.style.background = color; },
     caption(text) { cap.textContent = text; cap.hidden = !text; },
+    /** VN 대사 상자: say = { name, text, face(이모티콘), color } | null */
+    say(say) {
+      sayBox.hidden = !say?.text;
+      if (!say?.text) return;
+      sayBox.querySelector('b').textContent = say.name ?? '';
+      sayBox.querySelector('.st-say-name').hidden = !say.name;
+      sayBox.querySelector('.st-say-face').textContent = say.face ?? '';
+      sayBox.style.setProperty('--say', say.color ?? '#C98F52');
+      const t = sayBox.querySelector('.st-say-text');
+      t.textContent = say.text;
+      sayBox.classList.remove('is-pop'); void sayBox.offsetWidth; sayBox.classList.add('is-pop');
+    },
     tapHint(on) { tap.classList.toggle('is-on', !!on); },
     onSkip(fn) { onSkip = fn; },
     onTap(fn) { onTap = fn; },
@@ -88,6 +103,7 @@ export function createLayer(ctx) {
           const b = h('button', 'st-opt');
           b.type = 'button';
           b.textContent = e;
+          if ([...String(e)].length > 2) b.classList.add('is-text');   // 글 선택지 (타임라인 고르기)
           b.setAttribute('aria-label', `${i + 1}번 ${e}`);
           b.addEventListener('click', ev => { ev.stopPropagation(); done(i); });
           choice.append(b);

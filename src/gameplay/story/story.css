@@ -56,3 +56,13 @@ body.story-on #touch-controls .tc-a { opacity: .5; }
   .st-bar, .st-choice, .st-photo { transition: none; }
   .st-bubble.is-pop .st-emo, .st-tap.is-on { animation: none; }
 }
+/* 타임라인 VN 대사 상자 · 글 선택지 (storyline) */
+.st-say { position: absolute; left: 50%; bottom: calc(13vh + 10px); transform: translateX(-50%); width: min(760px, calc(100% - 32px)); background: rgba(255, 251, 242, .96); color: #3B2F28; border: 3px solid #3B2F28; border-radius: 18px; padding: 14px 20px 16px; box-shadow: 0 6px 0 rgba(59, 47, 40, .25); pointer-events: none; }
+.st-say[hidden] { display: none; }
+.st-say.is-pop { animation: st-say-in .22s ease-out; }
+@keyframes st-say-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+.st-say-name { position: absolute; top: -18px; left: 18px; display: flex; align-items: center; gap: 6px; background: var(--say, #C98F52); color: #FFF; border: 3px solid #3B2F28; border-radius: 999px; padding: 2px 14px 2px 8px; font-size: 15px; }
+.st-say-name[hidden] { display: none; }
+.st-say-face { font-size: 18px; }
+.st-say-text { margin: 6px 0 0; font-size: clamp(16px, 2.2vw, 21px); line-height: 1.5; white-space: pre-wrap; }
+.st-opt.is-text { width: auto; min-width: 120px; height: auto; border-radius: 16px; padding: 12px 20px; font-size: 18px; font-weight: 700; }

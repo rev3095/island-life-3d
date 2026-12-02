@@ -1,0 +1,424 @@
+{
+  "version": 1,
+  "about": "스토리 타임라인 — 플레이 시작 후 경과 시간(분) 축. baseline = 지금 게임 흐름을 코드에서 뽑은 어림 시점(읽기 전용, est = 어림), prologue = 프롤로그 칸(전면 개정용, 칸에 스텝을 쓰면 그 자리의 옛 컷신 대신 튼다), milestones = 편집기에서 직접 등록한 마일스톤(시점 + 발동 조건 + 씬 스텝). 시간 빠르기 ×12 기준(게임 1시간 = 실제 5분, 시작 07:00 → 다음 날 05:00 = 약 110분). 모양: docs/notes/story-timeline.md",
+  "lanes": [
+    {
+      "id": "tutorial",
+      "label": "튜토리얼",
+      "icon": "🧭"
+    },
+    {
+      "id": "scene",
+      "label": "컷신",
+      "icon": "🎬"
+    },
+    {
+      "id": "cast",
+      "label": "등장인물",
+      "icon": "🧑‍🤝‍🧑"
+    },
+    {
+      "id": "unlock",
+      "label": "놀이 열림",
+      "icon": "🔓"
+    }
+  ],
+  "baseline": [
+    {
+      "lane": "tutorial",
+      "at": 0,
+      "label": "이름·섬 이름 정하기",
+      "ref": "intro/naming.js"
+    },
+    {
+      "lane": "scene",
+      "at": 0.5,
+      "label": "s01 섬에 도착",
+      "ref": "s01-arrival",
+      "est": true
+    },
+    {
+      "lane": "cast",
+      "at": 1,
+      "label": "밤톨 (선착장)",
+      "ref": "bamtol",
+      "est": true
+    },
+    {
+      "lane": "tutorial",
+      "at": 1.5,
+      "label": "밤톨 첫 안내 대화",
+      "ref": "town/keepers.js introFlow",
+      "est": true
+    },
+    {
+      "lane": "scene",
+      "at": 3,
+      "label": "s02 오늘 할 일 시작",
+      "ref": "s02-guide-after",
+      "est": true
+    },
+    {
+      "lane": "tutorial",
+      "at": 3.5,
+      "label": "① 밤톨 이야기 듣기",
+      "ref": "intro",
+      "est": true
+    },
+    {
+      "lane": "tutorial",
+      "at": 4.5,
+      "label": "② 도구 들어 보기",
+      "ref": "tool",
+      "est": true
+    },
+    {
+      "lane": "tutorial",
+      "at": 6,
+      "label": "③ 나무 흔들기·줍기",
+      "ref": "gather",
+      "est": true
+    },
+    {
+      "lane": "cast",
+      "at": 6,
+      "label": "첫 주민들 (코코·모찌·두부·보리·퐁·초롱·단풍)",
+      "ref": "coco",
+      "est": true
+    },
+    {
+      "lane": "tutorial",
+      "at": 9,
+      "label": "④ 물고기·곤충 잡기",
+      "ref": "catch",
+      "est": true
+    },
+    {
+      "lane": "tutorial",
+      "at": 13,
+      "label": "⑤ 상점에서 팔기",
+      "ref": "sell",
+      "est": true
+    },
+    {
+      "lane": "cast",
+      "at": 16,
+      "label": "느루 (박물관)",
+      "ref": "neuru",
+      "est": true
+    },
+    {
+      "lane": "tutorial",
+      "at": 17,
+      "label": "⑥ 박물관 기증",
+      "ref": "donate",
+      "est": true
+    },
+    {
+      "lane": "tutorial",
+      "at": 20,
+      "label": "⑦ 내 집 들어가기",
+      "ref": "home",
+      "est": true
+    },
+    {
+      "lane": "tutorial",
+      "at": 24,
+      "label": "밤톨 선물 (라디오 + 🌰1,000)",
+      "ref": "reward",
+      "est": true
+    },
+    {
+      "lane": "scene",
+      "at": 25,
+      "label": "s03 첫날을 마치고",
+      "ref": "s03-firstday-done",
+      "est": true
+    },
+    {
+      "lane": "unlock",
+      "at": 26,
+      "label": "섬 별점 ⭐ · 투어 배 · 망원경 (스스로 찾을 때)",
+      "est": true
+    },
+    {
+      "lane": "scene",
+      "at": 55,
+      "label": "s26 저녁 광장 노래 (18시, 첫날 할 일 뒤)",
+      "ref": "s26-evening-song",
+      "est": true
+    },
+    {
+      "lane": "scene",
+      "at": 110,
+      "label": "s04 멈춘 축제 (2일째 아침)",
+      "ref": "s04-stopped-festival",
+      "est": true
+    },
+    {
+      "lane": "unlock",
+      "at": 112,
+      "label": "축제 준비 카드 · 📔 섬 일지 · 🍾 유리병",
+      "est": true
+    },
+    {
+      "lane": "tutorial",
+      "at": 114,
+      "label": "🚧 축제 튜토리얼 단계 카드 + s73 (진행 중)",
+      "ref": "track:fest-heart-tutorial",
+      "est": true,
+      "wip": "fest-heart-tutorial",
+      "memo": "다른 트랙이 만드는 중 — 장면 번호·튜토리얼 파일을 여기서 겹쳐 고치지 않는다"
+    },
+    {
+      "lane": "unlock",
+      "at": 230,
+      "label": "3일째: 🎈 풍선 · 🧺 행상 · 🌙 밤 가게",
+      "est": true
+    },
+    {
+      "lane": "cast",
+      "at": 240,
+      "label": "별밤 · 여명 · 송이 (3일째 밤·행상)",
+      "ref": "byeolbam",
+      "est": true
+    },
+    {
+      "lane": "tutorial",
+      "at": 260,
+      "label": "🚧 집 증축 튜토리얼 + s79–s81 (진행 중)",
+      "ref": "track:home-housing",
+      "est": true,
+      "wip": "home-housing",
+      "memo": "다른 트랙이 만드는 중 — 장면 번호·튜토리얼 파일을 여기서 겹쳐 고치지 않는다"
+    },
+    {
+      "lane": "unlock",
+      "at": 350,
+      "label": "4일째: 🌠 유성우",
+      "est": true
+    },
+    {
+      "lane": "scene",
+      "at": 400,
+      "label": "s33–s52 주민 사연 (친구가 되면, 3–5일째)",
+      "est": true
+    },
+    {
+      "lane": "scene",
+      "at": 700,
+      "label": "s05–s12 축제 부품 → 엔딩 (보통 5–7일째)",
+      "est": true
+    },
+    {
+      "lane": "cast",
+      "at": 1500,
+      "label": "이사 주민 (엔딩 뒤 7일마다 — 파도·구름·달무리…)",
+      "ref": "pado",
+      "est": true
+    }
+  ],
+  "prologue": {
+    "on": false,
+    "about": "프롤로그 칸. 칸에 스텝을 하나라도 쓰고 on 을 켜면, 그 칸의 옛 컷신(replaces)은 건너뛰고 이 씬을 튼다. 스텝이 빈 칸은 옛 컷신 그대로.",
+    "beats": [
+      {
+        "id": "p1-arrival",
+        "title": "섬에 도착",
+        "slot": "named",
+        "replaces": "s01-arrival",
+        "place": "dock",
+        "memo": "이름을 정한 직후. 지금은 s01 (배에서 내려 밤톨이 마중).",
+        "steps": []
+      },
+      {
+        "id": "p2-guide",
+        "title": "밤톨의 첫 안내 뒤",
+        "slot": "guide-done",
+        "replaces": "s02-guide-after",
+        "place": "dock",
+        "memo": "밤톨 첫 안내 대화(주민 탭 밤톨 lines)가 끝난 뒤. 지금은 s02 (섬을 한눈에).",
+        "steps": []
+      },
+      {
+        "id": "p3-firstday",
+        "title": "첫날을 마치고",
+        "slot": "firstday-done",
+        "replaces": "s03-firstday-done",
+        "place": "shop",
+        "memo": "첫날 할 일을 다 하고 밤톨 선물을 받은 뒤. 지금은 s03 (주민들의 박수).",
+        "steps": []
+      },
+      {
+        "id": "p4-festival",
+        "title": "멈춘 축제",
+        "slot": "next-day",
+        "after": "p3-firstday",
+        "replaces": "s04-stopped-festival",
+        "place": "plaza",
+        "memo": "첫날을 마친 다음 날 아침 — 본편(축제 준비) 시작. 지금은 s04 (아침 광장 모임).",
+        "steps": []
+      }
+    ]
+  },
+  "milestones": [
+    {
+      "id": "dubu-rod-lesson",
+      "title": "두부의 낚시 한 수",
+      "at": 7,
+      "when": [
+        {
+          "kind": "tutorial",
+          "step": "gather"
+        }
+      ],
+      "place": "dock",
+      "once": true,
+      "status": "draft",
+      "memo": "예시 마일스톤 — 잡기 단계 앞에서 두부가 낚시 요령을 알려 주고 미끼를 준다. 편집기에서 고치거나 지워도 된다.",
+      "steps": [
+        {
+          "id": "a1",
+          "kind": "effect",
+          "transition": "fade",
+          "music": "morning"
+        },
+        {
+          "id": "a2",
+          "kind": "camera",
+          "size": "wide",
+          "target": "place",
+          "angle": 0,
+          "move": "push"
+        },
+        {
+          "id": "a3",
+          "kind": "actor",
+          "who": "player",
+          "at": [
+            0,
+            1.6
+          ],
+          "face": 0
+        },
+        {
+          "id": "a4",
+          "kind": "actor",
+          "who": "dubu",
+          "at": [
+            4.5,
+            -1.5
+          ],
+          "to": [
+            0.6,
+            -0.8
+          ],
+          "do": "walk",
+          "face": "player"
+        },
+        {
+          "id": "a5",
+          "kind": "effect",
+          "wait": 2.4
+        },
+        {
+          "id": "a6",
+          "kind": "camera",
+          "size": "medium",
+          "target": "dubu",
+          "angle": 25,
+          "move": "static"
+        },
+        {
+          "id": "a7",
+          "kind": "say",
+          "who": "dubu",
+          "face": "smile",
+          "text": "{player}, 낚싯대 들고 왔구나. 바다 낚시는 처음이지?"
+        },
+        {
+          "id": "a8",
+          "kind": "choice",
+          "prompt": "",
+          "options": [
+            {
+              "label": "처음이에요!",
+              "to": "a9"
+            },
+            {
+              "label": "조금 해 봤어요",
+              "to": "a11"
+            }
+          ]
+        },
+        {
+          "id": "a9",
+          "kind": "say",
+          "who": "dubu",
+          "face": "laugh",
+          "text": "그럼 이거 하나만 기억해. 찌가 '쏙' 들어갈 때 당기는 거야."
+        },
+        {
+          "id": "a10",
+          "kind": "jump",
+          "to": "a12"
+        },
+        {
+          "id": "a11",
+          "kind": "say",
+          "who": "dubu",
+          "face": "surprise",
+          "text": "오, 제법인걸? 그래도 이 섬 물고기는 꽤 예민하다고."
+        },
+        {
+          "id": "a12",
+          "kind": "camera",
+          "size": "group",
+          "target": "group",
+          "angle": -20,
+          "move": "orbit"
+        },
+        {
+          "id": "a13",
+          "kind": "say",
+          "who": "dubu",
+          "face": "smile",
+          "text": "자, 첫 물고기 잡으면 나한테 보여 줘. 선물 줄게."
+        },
+        {
+          "id": "a14",
+          "kind": "give",
+          "item": "mat.wood",
+          "n": 3
+        },
+        {
+          "id": "a15",
+          "kind": "quest",
+          "op": "start",
+          "quest": {
+            "id": "q-dubu-first-fish",
+            "title": "두부에게 첫 물고기 보여 주기",
+            "goal": {
+              "type": "catch",
+              "target": "fish",
+              "n": 1
+            },
+            "reward": {
+              "acorns": 300
+            }
+          }
+        },
+        {
+          "id": "a16",
+          "kind": "memo",
+          "text": "퀘스트를 끝내면 도토리 300. 나무 3개는 낚시터 의자 재료라는 설정."
+        },
+        {
+          "id": "a17",
+          "kind": "effect",
+          "transition": "fade"
+        }
+      ]
+    }
+  ]
+}

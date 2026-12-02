@@ -149,6 +149,10 @@
     "assets/story/scenes/s71-first-guestbook.json",
     "assets/story/scenes/s72-first-friend-letter.json",
     "assets/town/pairs.json",
-    "assets/lighthouse/lighthouse.json"
+    "assets/lighthouse/lighthouse.json",
+    "story-editor/timeline.js",
+    "src/gameplay/storyline/rules.js",
+    "assets/storyline/storyline.json",
+    "assets/intro/tutorial.json"
   ]
 }

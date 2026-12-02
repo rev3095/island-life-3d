@@ -222,3 +222,32 @@ export function viewOf(p, { blocked = [] } = {}) {
     ahead: !!cur && cur.id !== currentStep(p)?.id,
   };
 }
+
+// ---------- 튜토리얼 편집 (스토리 편집기 「🧭 튜토리얼」 탭 → assets/intro/tutorial.json) ----------
+
+export const TUTORIAL_FILE = 'assets/intro/tutorial.json';
+/** 코드에 들어 있는 기본값 (편집기 「처음 값으로」 · 테스트) */
+export const TUTORIAL_DEFAULT = {
+  steps: STEPS.map(s => ({ ...s, hint: { ...HINTS[s.id] } })),
+  stuck: { ...STUCK },
+};
+/** 코드가 완료를 알아채는 단계 (그 밖의 단계는 done.event 로 끝난다) */
+export const BUILTIN_STEPS = ['intro', 'tool', 'gather', 'catch', 'sell', 'donate', 'home'];
+/**
+ * tutorial.json 을 지금 규칙에 얹는다 (STEPS · STEP_IDS · HINTS · STUCK 을 그 자리에서 바꿈 — 가져간 참조가 그대로 따라온다).
+ * cfg = { steps: [{ id, label, icon, where, target?, off?, hint: {keys, touch}, done?: {event, field?, value?} }], stuck }
+ * 'intro'(밤톨 이야기)는 늘 첫 단계로 남긴다 (첫 안내 대화와 묶여 있음). → 실제로 쓰인 단계 수
+ */
+export function applyTutorial(cfg) {
+  if (!cfg || !Array.isArray(cfg.steps) || !cfg.steps.length) return 0;
+  const list = cfg.steps.filter(s => s?.id && /^[a-z0-9-]+$/.test(s.id) && !s.off && (BUILTIN_STEPS.includes(s.id) || s.done?.event));
+  if (!list.some(s => s.id === 'intro')) list.unshift(TUTORIAL_DEFAULT.steps[0]);
+  else list.sort((a, b) => (a.id === 'intro' ? -1 : b.id === 'intro' ? 1 : 0));
+  STEPS.splice(0, STEPS.length, ...list.map(({ id, label, icon, where, target, done }) => ({ id, label: label || id, icon: icon || '⭐', where: where || '', ...(target ? { target } : {}), ...(done?.event ? { done } : {}) })));
+  STEP_IDS.splice(0, STEP_IDS.length, ...STEPS.map(s => s.id));
+  for (const s of list) if (s.hint?.keys || s.hint?.touch) HINTS[s.id] = { keys: s.hint.keys || s.hint.touch, touch: s.hint.touch || s.hint.keys };
+  if (cfg.stuck) for (const k of ['after', 'again', 'max']) if (Number(cfg.stuck[k]) > 0) STUCK[k] = Number(cfg.stuck[k]);
+  return STEPS.length;
+}
+/** 편집기 단계 하나가 이벤트 payload 로 끝나는가 */
+export const customDone = (step, payload = {}) => !!step?.done?.event && (!step.done.field || String(payload?.[step.done.field]) === String(step.done.value));
