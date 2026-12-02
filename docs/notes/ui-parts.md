@@ -68,5 +68,6 @@ https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC (slug `cabb0713-b7cc-4c26-bc90
 
 - CLAUDE.md 「UI 부품과 "UI 반영" 흐름」 절은 허브 테스트(홈 링크 = CLAUDE.md) 때문에 이 브랜치에서 바로 넣었다. `concept/README.md` 편집기 목록·status 칸·「"전체 요청 확인"」(모으기·처리 순서 = 스타일 다음)·편집기 id·반영 파일 표에 UI 를 더했다 (2단계).
 - `docs/CONTRACTS.md` ui 절: `ctx.services.ui.parts = { theme, strings, images, layout, image(slot), t, applyTheme, applyLayout }` · HUD 요소 `data-ui` 이름 9개 · 문구는 `src/ui/text.js t()`.
+- (2·3단계, CLAUDE.md·CONTRACTS 는 손대지 않음 — 문서 세션이 옮길 것) CLAUDE.md 「UI 부품」 절: 문구 범위 = HUD·섬폰(앱 안 화면 포함)·시작 화면·가방·상점·지도·대화창 이름표·박물관·옷장·작업대 (`tools/apply-ui.mjs SCAN_FILES`), 그림 칸 26 (섬폰 앱 19 `app.<id>`), UI 편집기 「섬폰 열어 보기」. CONTRACTS ui 절: `createPhone(ctx, panels, { …, image })` — `image(slot)` 은 `parts.image`, 앱 아이콘은 `app.<id>` 그림이 있으면 그것. 문구 키 묶음 = 키 첫 칸 (`hud·phone·loader·bag·shop·map·dialog·museum·closet·craft`).
 - 한 것: 2단계 = 가방·상점·지도·대화창 문구, festival·story·intro 색, 섬폰 앱 그림 칸 · 3단계 = 섬폰 앱 안 화면·박물관·옷장·작업대 문구, UI 편집기 「섬폰 열어 보기」.
 - 다음 단계: 남은 창 문구 (편지 `letter.js` · 앨범 `album.js` · 집 꾸미기 `housing.js` · 저장 옮기기 `transfer.js` · 문제 알리기 `report.js` · 시계 `clock.js` · 보기 편하게 `access.js`), 글에 조사·숫자가 섞인 토스트(`${이름}을/를 …`)는 `{name}` 자리 + 조사 함수가 필요해 그대로 두었다. 대사 본문은 스토리 편집기 몫.
