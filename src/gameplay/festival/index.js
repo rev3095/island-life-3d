@@ -34,6 +34,8 @@ export default {
     ctx.services.festival = {
       emotes: emo, config: cfg,
       emote: { on: () => talk.on(), session: V => talk.session(V) },
+      /** 호감도 반응 놓친 큰 반응 (town/talk.js): mark(V) 대화 열 때 · missed(V, E) 인사 앞에서 한 번 */
+      bond: talk.bond,
       ask: (V, E) => fest.ask(V, E),
       /** fest-heart-tutorial: 대화를 열 때 주민이 먼저 꺼낼 축제 이야기 (town/talk.js) — 말했으면 true. pre = 아직 안 한 인사 { lines, emotes } */
       greet: (V, E, pre) => fest.greet(V, E, pre),

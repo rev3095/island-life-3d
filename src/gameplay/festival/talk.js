@@ -1,7 +1,7 @@
 // 이모티콘 대화 (검수 보드 z5 D14-A · D15-A · D17-A · D18-A). town/talk.js 가 대화를 열 때 session(V) 을 받아
 // 글 대신 말풍선(say)·고르기(choose)·자유롭게 보내기(chat)로 쓴다. 친밀도·부탁·선물 규칙은 town/rules.js 그대로.
 // 섬폰 설정 '주민 글 대사 보기'(settings.textLines)를 켜면 예전 글 대화로 돌아간다.
-import { judge, greetOf, tutorialOk, countPoints, wantOf, bandCross } from './judge.js';
+import { judge, greetOf, tutorialOk, countPoints, wantOf, bandCross, missedReach } from './judge.js';
 import { openTalkUI } from './talkui.js';
 import { CAT_TOKEN } from './emotes.js';
 import { villagerState, addFriendship, tierOf, slotOf } from '../town/rules.js';
@@ -36,6 +36,31 @@ export function createEmoteTalk(ctx, emo, cfg = {}) {
     motions.push({ m, M, t: 0 });
   }
 
+  /** 큰 반응을 보여 준 데까지 적는다 (bondSeen — 놓친 반응은 다음 대화 처음에 missed 가 보여 준다) */
+  const markSeen = v => { v.bondSeen = Math.max(v.bondSeen ?? 0, v.friendship); };
+  /** 구간 「처음 닿을 때」 보여 주기: 이모티콘 대화 창이 열려 있으면 머리 위 큰 이모티콘, 글 대화면 알림 + 기뻐하기 */
+  async function showReach(V, b, ui, { missed = false } = {}) {
+    const v = villagerState(ctx.state, V.slug);
+    gesture(V, 'happy');
+    ctx.events.emit('sfx', { name: b.reach.sfx || 'acorn' });
+    ctx.events.emit('festival:bandReach', { slug: V.slug, band: b.id, name: b.name, friendship: v.friendship, ...(missed ? { missed: true } : {}) });
+    markSeen(v);
+    if (ui && !ui.closed) await ui.say([b.reach.emote || 'heart'], { big: true });
+    else ctx.services.ui?.toast?.(`${V.person?.name ?? ''} 마음이 「${b.name}」에 닿았어요`, '💗');
+  }
+  const bond = {
+    /** 대화를 열 때 맨 먼저 (town/talk.js): 예전 저장이면 지금 호감도부터 센다 */
+    mark(V) { const v = villagerState(ctx.state, V.slug); if (v.bondSeen == null) markSeen(v); },
+    /** 놓친 큰 반응을 한 번 보여 준다 (E = 이모티콘 대화 session, 글 대화면 null) → 보여 줬으면 true */
+    async missed(V, E) {
+      const v = villagerState(ctx.state, V.slug);
+      const b = missedReach(rules.villagers[V.slug]?.bond, v.bondSeen, v.friendship);
+      if (!b) { if (v.bondSeen != null) markSeen(v); return false; }
+      await showReach(V, b, E?.ui, { missed: true });
+      return true;
+    },
+  };
+
   /** 지금 대화 상대에게 말을 거는 도구 묶음. town/talk.js 가 쓴다 */
   function session(V) {
     const P = V.person;
@@ -51,6 +76,7 @@ export function createEmoteTalk(ctx, emo, cfg = {}) {
     const st = { greeted: false, waited: false, lastSaid: [] };
 
     const S = {
+      ui,
       /** 글 대화의 say 자리: lines 는 무시하고 emotes 를 말풍선으로. choices 가 있으면 choiceEmotes 로 고르기. opts.meter = 말풍선 아래 하트 칸 */
       say(lines, choices, emotes, choiceEmotes, opts) {
         const toks = emotes?.length ? emotes : ['dots'];
@@ -85,11 +111,8 @@ export function createEmoteTalk(ctx, emo, cfg = {}) {
         const reach = async () => {
           const b = bandCross(rules.villagers[V.slug]?.bond, fPrev, v.friendship);
           fPrev = v.friendship;
-          if (!b || ui.closed) return;
-          gesture(V, 'happy');
-          ctx.events.emit('sfx', { name: b.reach.sfx || 'acorn' });
-          ctx.events.emit('festival:bandReach', { slug: V.slug, band: b.id, name: b.name, friendship: v.friendship });
-          await ui.say([b.reach.emote || 'heart'], { big: true });
+          if (!b || ui.closed) return;   // 창이 닫혀 못 보여 준 것은 bondSeen 이 그대로라 다음 대화 처음에 bond.missed 가 보여 준다
+          await showReach(V, b, ui);
         };
         for (let turn = 0; turn < 12 && !ui.closed; turn++) {
           await reach();
@@ -146,6 +169,7 @@ export function createEmoteTalk(ctx, emo, cfg = {}) {
     /** 이모티콘 대화를 쓰나 (섬폰 '주민 글 대사 보기' 가 꺼져 있으면) */
     on: () => MODE !== 'text' && ctx.state.settings?.textLines !== true,
     session,
+    bond,
     update(dt) {
       for (let i = motions.length - 1; i >= 0; i--) {
         const g = motions[i];
