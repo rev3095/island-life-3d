@@ -7,6 +7,7 @@ import { h } from './dom.js';
 import { panelShell, button } from './panels.js';
 import { SAVE_VERSION } from '../data/save.js';
 import { STATE_VERSION } from '../core/state.js';
+import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
 
 /** 무엇이 문제였나요 — 고르는 칸 (id → 글). 저장소 `kind` 값 */
 export const REPORT_KINDS = [
@@ -126,8 +127,8 @@ const localTime = ms => { const d = new Date(ms); return `${d.getFullYear()}-${p
 export function reportText(doc, id) {
   const lines = [`[포근섬 문제 알리기] ${id ?? ''}`.trim(), `무엇: ${KIND_NAME[doc.kind] ?? doc.kind}`, `글: ${doc.text || '(없음)'}`,
     `판: ${doc.game.build} · 저장 v${doc.game.saveVersion} · ${localTime(doc.createdAt)}`];
-  if (doc.place) lines.push(`자리: ${doc.place.indoor ? '집 안' : '섬'} (${doc.place.x}, ${doc.place.z}) · ${doc.place.time ?? ''} · ${doc.place.weather ?? ''}${doc.place.story ? ` · 장면 ${doc.place.story}` : ''}`);
-  if (doc.device) lines.push(`기기: ${doc.device.view ? `${doc.device.view.w}×${doc.device.view.h}@${doc.device.view.dpr}` : ''} ${doc.device.touch ? '터치' : ''} · ${doc.device.quality ?? ''} · ${doc.device.gpu ?? ''}`, `브라우저: ${doc.device.ua}`);
+  if (doc.place) lines.push(`자리: ${doc.place.indoor ? t('report.s01', '집 안') : t('report.s02', '섬')} (${doc.place.x}, ${doc.place.z}) · ${doc.place.time ?? ''} · ${doc.place.weather ?? ''}${doc.place.story ? ` · 장면 ${doc.place.story}` : ''}`);
+  if (doc.device) lines.push(`기기: ${doc.device.view ? `${doc.device.view.w}×${doc.device.view.h}@${doc.device.view.dpr}` : ''} ${doc.device.touch ? t('report.s03', '터치') : ''} · ${doc.device.quality ?? ''} · ${doc.device.gpu ?? ''}`, `브라우저: ${doc.device.ua}`);
   if (doc.errors?.length) {
     lines.push(`최근 오류 ${doc.errors.length}개 (모두 ${doc.errorTotal}번):`);
     for (const e of doc.errors) lines.push(`- [${e.kind}] ${e.message}${e.count > 1 ? ` ×${e.count}` : ''}${e.source ? ` (${e.source})` : ''}`);
@@ -161,7 +162,7 @@ export async function sendReport(doc, { id = reportId(doc.createdAt), claude = g
       await db.doc(`reports/${id}`).set(doc);
       return { ok: true, where: 'db', id };
     } catch (e) {
-      return { ok: false, reason: e?.code === 'invalid_argument' ? '이 창에서는 보낼 권한이 없어요.' : `보내지 못했어요 (${e?.code ?? '오류'}).` };
+      return { ok: false, reason: e?.code === 'invalid_argument' ? t('report.s04', '이 창에서는 보낼 권한이 없어요.') : `보내지 못했어요 (${e?.code ?? t('report.s05', '오류')}).` };
     }
   }
   if (fetchFn && !claude && await hasLocalApi(fetchFn)) {
@@ -170,7 +171,7 @@ export async function sendReport(doc, { id = reportId(doc.createdAt), claude = g
       if (r.ok) return { ok: true, where: 'local', id };
     } catch { /* 아래로 */ }
   }
-  return { ok: false, reason: '이 창에서는 게임 저장소에 보낼 수 없어요.' };
+  return { ok: false, reason: t('report.s06', '이 창에서는 게임 저장소에 보낼 수 없어요.') };
 }
 
 // ---------- 창 ----------
@@ -229,18 +230,18 @@ export function createReport(ctx) {
     let sentId = null;
 
     let p;
-    const shell = panelShell({ cls: 'pk-report', title: '문제 알리기', onClose: () => p.close(null), onOutside: () => p.close(null) });
-    const seg = h('div', { class: 'pk-seg', role: 'group', 'aria-label': '무엇이 문제였나요' });
+    const shell = panelShell({ cls: 'pk-report', title: t('report.s07', '문제 알리기'), onClose: () => p.close(null), onOutside: () => p.close(null) });
+    const seg = h('div', { class: 'pk-seg', role: 'group', 'aria-label': t('report.s08', '무엇이 문제였나요') });
     const kindBtns = REPORT_KINDS.map(([k, label]) => h('button', {
       type: 'button', class: 'pk-seg-btn', 'aria-pressed': String(k === picked), dataset: { kind: k },
       onclick: () => { picked = k; kindBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === k))); refresh(); },
     }, label));
     seg.append(...kindBtns);
-    const area = h('textarea', { class: 'pk-report-text', maxlength: String(REPORT_TEXT_MAX), rows: '4', 'aria-label': '무슨 일이 있었나요',
-      placeholder: '무슨 일이 있었나요? 어디서 무엇을 하다가 그랬는지 적어 주면 고치기 쉬워요.' });
+    const area = h('textarea', { class: 'pk-report-text', maxlength: String(REPORT_TEXT_MAX), rows: '4', 'aria-label': t('report.s09', '무슨 일이 있었나요'),
+      placeholder: t('report.s10', '무슨 일이 있었나요? 어디서 무엇을 하다가 그랬는지 적어 주면 고치기 쉬워요.') });
     area.value = text;
     const withInfo = h('input', { type: 'checkbox', checked: true, id: 'pk-report-info' });
-    const preview = h('textarea', { class: 'pk-report-copy', readonly: true, rows: '6', 'aria-label': '보낼 내용 미리 보기' });
+    const preview = h('textarea', { class: 'pk-report-copy', readonly: true, rows: '6', 'aria-label': t('report.s11', '보낼 내용 미리 보기') });
     const result = h('p', { class: 'pk-report-result', 'aria-live': 'polite' });
     const errCount = ctx.errors?.count ?? 0;
 
@@ -248,40 +249,40 @@ export function createReport(ctx) {
     const refresh = () => { preview.value = reportText(build(), sentId); sendBtn.disabled = !picked && !area.value.trim(); };
     const say = (msg, warn = false) => { result.textContent = msg; result.classList.toggle('is-warn', warn); };
 
-    const sendBtn = button('보내기', { primary: true, onclick: async () => {
+    const sendBtn = button(t('report.s12', '보내기'), { primary: true, onclick: async () => {
       if (sendBtn.disabled) return;
       sendBtn.disabled = true;
-      say('보내는 중…');
+      say(t('report.s13', '보내는 중…'));
       const doc = build();
       const r = await sendReport(doc).catch(e => ({ ok: false, reason: String(e?.message ?? e) }));
       if (r.ok) {
         sentId = r.id;
         say(`보냈어요! 고마워요. (번호 ${r.id})`);
-        ui.toast?.('문제를 알려 줘서 고마워요', '📮');
+        ui.toast?.(t('report.s14', '문제를 알려 줘서 고마워요'), '📮');
         ctx.events?.emit('report:sent', { id: r.id, where: r.where, kind: doc.kind });
-        sendBtn.textContent = '보냄';
+        sendBtn.textContent = t('report.s15', '보냄');
         refresh();
         sendBtn.disabled = true;
       } else {
         details.open = true;
         const copied = await copyText(reportText(doc, null), preview);
-        say(`${r.reason} ${copied ? '내용을 복사해 두었어요 — 만든 사람에게 붙여 넣어 보내 주세요.' : '아래 글을 복사해 만든 사람에게 보내 주세요.'}`, true);
+        say(`${r.reason} ${copied ? t('report.s16', '내용을 복사해 두었어요 — 만든 사람에게 붙여 넣어 보내 주세요.') : t('report.s17', '아래 글을 복사해 만든 사람에게 보내 주세요.')}`, true);
         sendBtn.disabled = false;
       }
     } });
-    const copyBtn = button('글 복사', { onclick: async () => {
+    const copyBtn = button(t('report.s18', '글 복사'), { onclick: async () => {
       const ok = await copyText(reportText(build(), sentId), preview);
       details.open = true;
-      say(ok ? '복사했어요. 채팅이나 메시지에 붙여 넣으면 돼요.' : '복사가 막힌 창이에요. 아래 글을 길게 눌러(또는 Ctrl+C) 복사해 주세요.', !ok);
+      say(ok ? t('report.s19', '복사했어요. 채팅이나 메시지에 붙여 넣으면 돼요.') : t('report.s20', '복사가 막힌 창이에요. 아래 글을 길게 눌러(또는 Ctrl+C) 복사해 주세요.'), !ok);
     } });
     const details = h('details', null,
       h('summary', null, `보낼 내용 보기${errCount ? ` (최근 오류 ${errCount}개)` : ''}`),
       preview);
 
     shell.body.append(
-      h('p', { class: 'pk-muted pk-small', text: '무엇이 문제였나요? 고르고 한 줄만 적어도 돼요.' }),
+      h('p', { class: 'pk-muted pk-small', text: t('report.s21', '무엇이 문제였나요? 고르고 한 줄만 적어도 돼요.') }),
       seg, area,
-      h('label', { class: 'pk-report-check', for: 'pk-report-info' }, withInfo, '최근 오류 · 기기 · 판 · 지금 자리도 같이 보내기'),
+      h('label', { class: 'pk-report-check', for: 'pk-report-info' }, withInfo, t('report.s22', '최근 오류 · 기기 · 판 · 지금 자리도 같이 보내기')),
       details, result);
     shell.foot.append(h('div', { class: 'pk-btn-row' }, copyBtn, sendBtn));
     area.addEventListener('input', refresh);

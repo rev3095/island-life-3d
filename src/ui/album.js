@@ -8,6 +8,7 @@ import { panelShell, button, confirmBox } from './panels.js';
 import { BOND, albumOf, addPhoto, frameVariant, photoOfVariant } from '../gameplay/town/bond.js';
 import { VILLAGERS as FOLK } from '../gameplay/town/people.js';
 import { MEMORY_GROUPS } from '../gameplay/story/rules.js';
+import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
 
 export const FRAMES = {
   desk: { item: 'furn.album-frame', slug: 'album-frame', name: '추억 액자', price: 300 },        // FU-71
@@ -75,7 +76,7 @@ export function createAlbum(ctx, { toast = () => {} } = {}) {
   async function snap({ kind = 'snap', who = [], title = '', quiet = false } = {}) {
     const img = capture();
     if (!img) return null;
-    const rec = addPhoto(ctx.state, { img, day: dayKey(), kind, who, title: title || KIND[kind] || '추억' });
+    const rec = addPhoto(ctx.state, { img, day: dayKey(), kind, who, title: title || KIND[kind] || t('album.s01', '추억') });
     if (!quiet) { flash(); ctx.events.emit('sfx', { name: 'menu', volume: 0.5 }); toast(`추억 앨범에 남겼어요 · ${rec.title}`, '📷'); }
     ctx.events.emit('album:snap', { id: rec.id, kind });
     return rec;
@@ -140,9 +141,9 @@ export function createAlbum(ctx, { toast = () => {} } = {}) {
     const P = town.villagers?.find(V => V.slug === slug)?.person;
     later(1600, { kind: 'birthday', who: [slug], title: `${P?.name ?? ''} 생일 파티` }, `bd:${slug}:${dayKey()}`);
   });
-  ctx.events.on('festival:end', ({ day } = {}) => later(900, { kind: 'festival', title: '섬 축제' }, `fest:${day ?? dayKey()}`));
+  ctx.events.on('festival:end', ({ day } = {}) => later(900, { kind: 'festival', title: t('album.s02', '섬 축제') }, `fest:${day ?? dayKey()}`));
   ctx.events.on('events:stamp', ({ id, year } = {}) => {
-    const name = S().events?.config?.list?.find?.(x => x.id === id)?.name ?? '계절 행사';
+    const name = S().events?.config?.list?.find?.(x => x.id === id)?.name ?? t('album.s03', '계절 행사');
     later(700, { kind: 'event', title: name }, `ev:${id}:${year}`);
   });
 
@@ -159,7 +160,7 @@ export function createAlbum(ctx, { toast = () => {} } = {}) {
     S().ui?.closeAll?.();
     setTimeout(() => {
       const r = st.replay(m.scene, m.vars ?? {});
-      if (!r) { toast('지금은 다시 볼 수 없어요 (집 안·바닷속·무인도에서는 안 돼요)', '🎬'); open({ tab: 'memories' }); return; }
+      if (!r) { toast(t('album.s04', '지금은 다시 볼 수 없어요 (집 안·바닷속·무인도에서는 안 돼요)'), '🎬'); open({ tab: 'memories' }); return; }
       Promise.resolve(r).catch(e => console.error('[album] 다시 보기', e)).finally(() => setTimeout(() => open({ tab: 'memories', group: m.group }), 120));
     }, 60);
     return true;
@@ -169,28 +170,28 @@ export function createAlbum(ctx, { toast = () => {} } = {}) {
     if (current) return current.result;
     style();
     let p = null, view = tab === 'memories' ? 'memories' : 'grid', sel = null, memGroup = group;
-    const shell = panelShell({ cls: 'pk-album', title: '📷 추억 앨범', tagColor: '#E8B4A8', onClose: () => p?.close(null), onOutside: () => p?.close(null) });
+    const shell = panelShell({ cls: 'pk-album', title: t('album.s05', '📷 추억 앨범'), tagColor: '#E8B4A8', onClose: () => p?.close(null), onOutside: () => p?.close(null) });
     const body = h('div', { class: 'pk-album-body' });
-    const tabs = h('div', { class: 'pk-album-tabs', role: 'group', 'aria-label': '앨범 칸' });
+    const tabs = h('div', { class: 'pk-album-tabs', role: 'group', 'aria-label': t('album.s06', '앨범 칸') });
     shell.body.append(tabs, body);
     const foot = shell.foot;
     function drawTabs() {
       const on = view === 'memories' ? 'memories' : 'photos';
-      tabs.replaceChildren(...[['photos', '📷 사진'], ['memories', '🎬 추억']].map(([k, label]) => h('button', { type: 'button', 'aria-pressed': String(on === k), dataset: { albumTab: k }, onclick: () => { view = k === 'memories' ? 'memories' : 'grid'; draw(); } }, label)));
+      tabs.replaceChildren(...[['photos', t('album.s07', '📷 사진')], ['memories', t('album.s08', '🎬 추억')]].map(([k, label]) => h('button', { type: 'button', 'aria-pressed': String(on === k), dataset: { albumTab: k }, onclick: () => { view = k === 'memories' ? 'memories' : 'grid'; draw(); } }, label)));
     }
     function drawMemories() {
       const all = memories();
       const list = all.filter(m => m.group === memGroup);
       const seenN = all.filter(m => m.seen).length;
       body.replaceChildren(
-        h('div', { class: 'pk-mem-groups', role: 'group', 'aria-label': '추억 묶음' }, Object.entries(MEMORY_GROUPS).map(([k, label]) => {
+        h('div', { class: 'pk-mem-groups', role: 'group', 'aria-label': t('album.s09', '추억 묶음') }, Object.entries(MEMORY_GROUPS).map(([k, label]) => {
           const n = all.filter(m => m.group === k), s = n.filter(m => m.seen).length;
           return h('button', { type: 'button', 'aria-pressed': String(memGroup === k), dataset: { memGroup: k }, onclick: () => { memGroup = k; draw(); } }, `${label} ${s}/${n.length}`);
         })),
         list.length ? h('div', { class: 'pk-mem-grid' }, list.map(m => (m.seen
-          ? h('button', { type: 'button', class: 'pk-mem-cell', dataset: { memory: m.id }, title: '다시 보기', onclick: () => replay(m) }, h('b', null, `🎬 ${m.title}`), h('span', null, `${m.day ?? ''} · ▶ 다시 보기`))
+          ? h('button', { type: 'button', class: 'pk-mem-cell', dataset: { memory: m.id }, title: t('album.s10', '다시 보기'), onclick: () => replay(m) }, h('b', null, `🎬 ${m.title}`), h('span', null, `${m.day ?? ''} · ▶ 다시 보기`))
           : h('div', { class: 'pk-mem-cell is-unseen', dataset: { memory: m.id }, 'aria-label': `아직 못 본 이야기 — ${m.hint}` }, h('b', null, '?'), h('span', null, m.hint)))))
-          : h('p', { class: 'pk-muted' }, '아직 이야기가 없어요.'));
+          : h('p', { class: 'pk-muted' }, t('album.s11', '아직 이야기가 없어요.')));
       foot.append(h('span', { class: 'pk-muted pk-small', style: { marginRight: 'auto' } }, `본 이야기 ${seenN} / ${all.length} · 다시 봐도 시간·친밀도·선물은 그대로예요`));
     }
     function draw() {
@@ -206,26 +207,26 @@ export function createAlbum(ctx, { toast = () => {} } = {}) {
           h('figcaption', null, h('b', null, sel.title), h('p', { class: 'pk-album-meta' }, `${KIND[sel.kind] ?? ''} · ${sel.day ?? ''}${who ? ` · ${who}` : ''}${sel.framed ? ` · 액자 ${sel.framed}개` : ''}`))),
         h('div', { class: 'pk-album-acts' },
           ...Object.entries(FRAMES).map(([k, F]) => button(`${F.name}로 만들기 · 🌰${F.price}`, { disabled: wallet < F.price || null, 'data-album-frame': k, onclick: () => doFrame(k) })),
-          !sel.framed && button('지우기', { 'data-album-del': '', onclick: () => del() })));
-        foot.append(button('← 앨범', { onclick: () => { view = 'grid'; draw(); } }));
+          !sel.framed && button(t('album.s12', '지우기'), { 'data-album-del': '', onclick: () => del() })));
+        foot.append(button(t('album.s13', '← 앨범'), { onclick: () => { view = 'grid'; draw(); } }));
         return;
       }
       view = 'grid';
       body.replaceChildren(list.length
         ? h('div', { class: 'pk-album-grid' }, list.map((ph, i) => h('button', { type: 'button', class: 'pk-album-cell', style: { '--tilt': `${((ph.id * 37) % 5) - 2}deg` }, dataset: { albumPhoto: String(ph.id) }, onclick: () => { sel = ph; view = 'one'; draw(); } },
           h('img', { src: ph.img, alt: '' }), h('b', null, ph.title), h('span', null, `${ph.day ?? ''}${ph.framed ? ' · 🖼️' : ''}`))))
-        : h('p', { class: 'pk-muted' }, '아직 사진이 없어요. 주민과 같이 낚시·산책을 하거나 저녁 광장 노래를 들으면 저절로 남아요. 아래 「지금 찍기」로 직접 찍을 수도 있어요.'));
+        : h('p', { class: 'pk-muted' }, t('album.s14', '아직 사진이 없어요. 주민과 같이 낚시·산책을 하거나 저녁 광장 노래를 들으면 저절로 남아요. 아래 「지금 찍기」로 직접 찍을 수도 있어요.')));
       foot.append(h('span', { class: 'pk-muted pk-small', style: { marginRight: 'auto' } }, `${list.filter(x => !x.framed).length} / ${BOND.album.max}장 (액자 사진 빼고)`),
-        button('📷 지금 찍기', { 'data-album-snap': '', onclick: async () => { const r = await snap({ kind: 'snap', title: '찰칵' }); if (r) { sel = r; view = 'one'; } draw(); } }));
+        button(t('album.s15', '📷 지금 찍기'), { 'data-album-snap': '', onclick: async () => { const r = await snap({ kind: 'snap', title: t('album.s16', '찰칵') }); if (r) { sel = r; view = 'one'; } draw(); } }));
     }
     async function doFrame(k) {
       const r = frame(sel.id, k), F = FRAMES[k];
-      toast({ ok: `${F.name}를 가방에 넣었어요 · 집에 놓아 보세요`, money: '도토리가 모자라요', full: '가방이 꽉 찼어요', none: '사진을 찾지 못했어요' }[r], r === 'ok' ? '🖼️' : '⚠️');
+      toast({ ok: `${F.name}를 가방에 넣었어요 · 집에 놓아 보세요`, money: t('album.s17', '도토리가 모자라요'), full: t('album.s18', '가방이 꽉 찼어요'), none: t('album.s19', '사진을 찾지 못했어요') }[r], r === 'ok' ? '🖼️' : '⚠️');
       if (r === 'ok') ctx.events.emit('sfx', { name: 'pickup' });
       draw();
     }
     async function del() {
-      const ok = await confirmBox({ open: (n, root, o) => S().ui.panel(n, root, o) }, { title: '사진 지우기', text: `「${sel.title}」 사진을 지울까요?\n지우면 되돌릴 수 없어요.` });
+      const ok = await confirmBox({ open: (n, root, o) => S().ui.panel(n, root, o) }, { title: t('album.s20', '사진 지우기'), text: `「${sel.title}」 사진을 지울까요?\n지우면 되돌릴 수 없어요.` });
       if (!ok) return;
       const L = A().list;
       L.splice(L.indexOf(sel), 1);

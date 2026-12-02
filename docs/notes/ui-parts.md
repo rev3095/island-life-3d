@@ -7,7 +7,7 @@
 | 파일 | 내용 | 게임이 읽는 곳 | 비었을 때 |
 |---|---|---|---|
 | `assets/ui/theme.json` | 색 21 (`colors` + 이름 `colorNames`) · 글꼴 2 (`display`·`body`, `google` = 웹 글꼴 이름) · 둥글기 4 (`radius` px) · 그림자 2 (`shadows.md/sm`, 겹마다 `{x,y,blur,spread,color,alpha}`) | `src/ui/skin.js applyTheme` → `<html>` 의 `--pk-<이름>` · `--pk-<이름>-rgb` · `--pk-radius-*` · `--pk-shadow(-sm)` | `src/ui/ui.css :root` 기본값 (= theme.json 과 같은 값, 테스트가 본다) |
-| `assets/ui/strings.json` | 문구 235 키 (`groups.hud·phone·loader·bag·shop·map·dialog·museum·closet·craft.items`), `{이름}` 은 채울 자리 | `src/ui/text.js t(키, 기본 글, 자리)` — HUD(`hud.js`) · 섬폰 첫 화면·설정(`phone.js`) · 시작 화면(`web-loader.html`, 빌드 때 `CFG.ui.strings`) · 2단계: 가방(`bag.js`) · 상점(`shop.js`) · 지도(`map.js`) · 대화창 틀(`dialog.js` 의 읽기 이름표만) · 3단계: 섬폰 앱 안 화면(도감·레시피·설정·저장·내 섬 보여 주기 `phone.dex|recipe|set|share|save.*`) · 박물관(`museum.js`) · 옷장(`closet.js`) · 작업대(`craft.js`) | 코드에 적힌 기본 글 |
+| `assets/ui/strings.json` | 문구 378 키 (`groups.<묶음>.items`, 묶음 = 키 첫 칸), `{이름}` 은 채울 자리 | `src/ui/text.js t(키, 기본 글, 자리)` — HUD(`hud.js`) · 섬폰 첫 화면·설정(`phone.js`) · 시작 화면(`web-loader.html`, 빌드 때 `CFG.ui.strings`) · 2단계: 가방(`bag.js`) · 상점(`shop.js`) · 지도(`map.js`) · 대화창 틀(`dialog.js` 의 읽기 이름표만) · 3단계: 섬폰 앱 안 화면(도감·레시피·설정·저장·내 섬 보여 주기 `phone.dex|recipe|set|share|save.*`) · 박물관(`museum.js`) · 옷장(`closet.js`) · 작업대(`craft.js`) · 4단계: 편지 · 앨범 · 집 꾸미기 · 저장 옮기기 · 문제 알리기 · 시계 — 키는 `<묶음>.s01…` 차례 번호 (글이 길고 많아서 이름 대신 번호, 편집기 문구 탭에서 글로 찾는다) | 코드에 적힌 기본 글 |
 | `assets/ui/images.json` + `assets/ui/images/` | 칸 26: `logo` · `frame.bubble` · `frame.button` (9칸 늘이기, `slice`) · `icon.bag/phone/map/acorn` · 섬폰 앱 19 `app.<앱 id>` (첫 화면 앱 칸 · 앱 제목, `createPhone` 의 `image`) | HUD 단추·도토리 아이콘(`iconEl`), HUD 로고 `[data-ui=logo]`, 시작 화면 제목 자리(빌드가 data: 로 넣음), 틀은 `skin.js applyFrames` 가 `border-image` | 이모지·글자 제목·CSS 말풍선 그대로, 로고 요소는 만들지 않음 |
 | `assets/ui/layout.json` | HUD 요소 9 (`logo clock acorns menu tool hint act toasts tray`) × 갈래 3 (`pc` · `portrait` 휴대폰 세로 ≤600px · `landscape` 휴대폰 가로 높이 ≤560px). 값 = `{anchor, x, y, scale, visible}` + 참고 `size` | `defaults` = 지금 ui.css 자리 설명(게임은 안 걸음). `overrides` 만 `layoutCss` → `<style data-pk-layout>` (`[data-ui=…]` 에 `!important`, 휴대폰 갈래는 `@media`) | 겹치기 CSS 없음 = 지금 모습 |
 
@@ -19,7 +19,7 @@
 
 ## UI 편집기 (`ui-editor.html`)
 
-https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC (slug `cabb0713-b7cc-4c26-bc90-4120c521fa6d`, seq 4 — 3단계 문구 · 「섬폰 열어 보기」, capabilities `db`(applied·history 쓰기 admin) · `assets` · `user`). 편집기 홈 목록 id `ui`, 바로 가기 「UI ↗」.
+https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC (slug `cabb0713-b7cc-4c26-bc90-4120c521fa6d`, seq 5 — 4단계 문구, capabilities `db`(applied·history 쓰기 admin) · `assets` · `user`). 편집기 홈 목록 id `ui`, 바로 가기 「UI ↗」.
 
 - 왼쪽 무대 = 게임 화면 흉내 (하늘·풀밭 위 HUD 9부품, 테마 변수 그대로). 화면 비율 단추 PC 16:10 · PC 16:9 · 태블릿 · 휴대폰 세로 · 휴대폰 가로 → 갈래가 저절로 정해짐 (게임 CSS 와 같은 경계).
 - 「섬폰 열어 보기」 켜면 무대 오른쪽에 섬폰 첫 화면 흉내 (앱 = 그림 칸 `app.<id>`, 이름 = 문구 `phone.app.<id>`, 끌지 않음).
@@ -68,6 +68,8 @@ https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC (slug `cabb0713-b7cc-4c26-bc90
 
 - CLAUDE.md 「UI 부품과 "UI 반영" 흐름」 절은 허브 테스트(홈 링크 = CLAUDE.md) 때문에 이 브랜치에서 바로 넣었다. `concept/README.md` 편집기 목록·status 칸·「"전체 요청 확인"」(모으기·처리 순서 = 스타일 다음)·편집기 id·반영 파일 표에 UI 를 더했다 (2단계).
 - `docs/CONTRACTS.md` ui 절: `ctx.services.ui.parts = { theme, strings, images, layout, image(slot), t, applyTheme, applyLayout }` · HUD 요소 `data-ui` 이름 9개 · 문구는 `src/ui/text.js t()`.
+- (4단계) CLAUDE.md 「UI 부품」 절 문구 범위에 편지·앨범·집 꾸미기·저장 옮기기·문제 알리기·시계를 더하고, 키 규칙(이름 키 또는 `<묶음>.sNN`)을 한 줄.
 - (2·3단계, CLAUDE.md·CONTRACTS 는 손대지 않음 — 문서 세션이 옮길 것) CLAUDE.md 「UI 부품」 절: 문구 범위 = HUD·섬폰(앱 안 화면 포함)·시작 화면·가방·상점·지도·대화창 이름표·박물관·옷장·작업대 (`tools/apply-ui.mjs SCAN_FILES`), 그림 칸 26 (섬폰 앱 19 `app.<id>`), UI 편집기 「섬폰 열어 보기」. CONTRACTS ui 절: `createPhone(ctx, panels, { …, image })` — `image(slot)` 은 `parts.image`, 앱 아이콘은 `app.<id>` 그림이 있으면 그것. 문구 키 묶음 = 키 첫 칸 (`hud·phone·loader·bag·shop·map·dialog·museum·closet·craft`).
 - 한 것: 2단계 = 가방·상점·지도·대화창 문구, festival·story·intro 색, 섬폰 앱 그림 칸 · 3단계 = 섬폰 앱 안 화면·박물관·옷장·작업대 문구, UI 편집기 「섬폰 열어 보기」.
-- 다음 단계: 남은 창 문구 (편지 `letter.js` · 앨범 `album.js` · 집 꾸미기 `housing.js` · 저장 옮기기 `transfer.js` · 문제 알리기 `report.js` · 시계 `clock.js` · 보기 편하게 `access.js`), 글에 조사·숫자가 섞인 토스트(`${이름}을/를 …`)는 `{name}` 자리 + 조사 함수가 필요해 그대로 두었다. 대사 본문은 스토리 편집기 몫.
+- 4단계: 편지·앨범·집 꾸미기·저장 옮기기·문제 알리기·시계 문구 143 키. 그대로 둔 것 — 모듈 맨 위 데이터 표(편지 고정 문구 `PHRASES`, 앨범 액자 이름·`KIND`, 문제 종류 `KIND_NAME`, 시계 `PART_NAME`, 보기 편하게 글자 크기·소리 자막 표 — 모듈을 읽을 때 정해져 문구 파일보다 먼저라서; 바꾸려면 getter 로), 만든 사람에게 보내는 문제 알리기 복사 글, console 글. `tests/m19-memories.test.mjs` 의 앨범 탭 검사를 t() 감싼 꼴도 받게 고쳤다.
+- 다음 단계: 위 데이터 표를 getter(`get name() { return t(…) }`)로 바꿔 편집기에 열기, 글에 조사·숫자가 섞인 토스트(`${이름}을/를 …`)는 `{name}` 자리 + 조사 함수가 필요해 그대로 두었다. 대사 본문은 스토리 편집기 몫.

@@ -92,7 +92,7 @@ test('재생 전용: story.replay 는 본 기록·이벤트·시계를 건드리
   assert.ok(read('src/ui/phone.js').includes("{ id: 'memories', name: '추억', icon: '🎬'"));
   assert.ok(read('src/gameplay/town/index.js').includes('ctx.services.ui.memories = { open: () => album.openMemories() }'));
   const al = read('src/ui/album.js');
-  assert.ok(al.includes("['memories', '🎬 추억']") && al.includes('st.replay(m.scene, m.vars'));
+  assert.ok(/\['memories', (t\('[\w.]+', )?'🎬 추억'\)?\]/.test(al) && al.includes('st.replay(m.scene, m.vars'));
 });
 
 test('스토리 편집기 「그 밖의 글」: 짝(pairs.json) · 등대(lighthouse.json) 글을 고치고 apply-texts 가 얹는다', () => {

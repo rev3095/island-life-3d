@@ -8,6 +8,7 @@ import { h } from './dom.js';
 import { panelShell, button } from './panels.js';
 import { injectCss } from './report.js';
 import { dayKeyOf, dayDiff, partOf, todayRange, DAY_JUMPS, TOMORROW_HOUR, msAtDayHour } from '../sky/clock.js';
+import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
 
 const MIN = 60e3;
 export const KEY_STEP = { ArrowLeft: -15, ArrowRight: 15, ArrowDown: -60, ArrowUp: 60, PageDown: -180, PageUp: 180 };
@@ -45,27 +46,27 @@ export function labelOf(ms, baseDayKey) {
   const part = partOf(hour + minute / 60, DAY_PARTS);
   const h12 = hour % 12 === 0 ? 12 : hour % 12;
   const mm = String(minute).padStart(2, '0');
-  const dayLabel = days === 0 ? '오늘' : days === 1 ? '내일' : days === 2 ? '모레' : days > 0 ? `${days}일 뒤` : `${-days}일 전`;
-  const ampm = hour < 12 ? '오전' : '오후';
+  const dayLabel = days === 0 ? t('clock.s01', '오늘') : days === 1 ? t('clock.s02', '내일') : days === 2 ? t('clock.s03', '모레') : days > 0 ? `${days}일 뒤` : `${-days}일 전`;
+  const ampm = hour < 12 ? t('clock.s04', '오전') : t('clock.s05', '오후');
   return { ampm, h12, mm, hour, minute, days, dayLabel, part, partName: PART_NAME[part], icon: PART_ICON[part], text: `${ampm} ${h12}:${mm}` };
 }
 /** 실제 시각과 차이 → '실제 시각보다 3시간 20분 빠름' 같은 글 */
 export function offsetText(offsetMs) {
   const m = Math.round(offsetMs / MIN);
-  if (Math.abs(m) < 1) return '실제 시각 그대로예요';
+  if (Math.abs(m) < 1) return t('clock.s06', '실제 시각 그대로예요');
   const a = Math.abs(m), d = Math.floor(a / 1440), hh = Math.floor((a % 1440) / 60), mm = a % 60;
   const parts = [d && `${d}일`, hh && `${hh}시간`, mm && `${mm}분`].filter(Boolean).join(' ');
-  return `실제 시각보다 ${parts} ${m > 0 ? '빨라요' : '느려요'}`;
+  return `실제 시각보다 ${parts} ${m > 0 ? t('clock.s07', '빨라요') : t('clock.s08', '느려요')}`;
 }
 /** 그 시각에 할 수 있는 것 (짧은 안내) */
 export function activityHints(hour, { shopOpen, phase = null } = {}) {   // phase (실내 전수): 상점이 늘 열 때 'day' 낮 매장 | 'night' 밤 매장
   const hh = hour < 5 ? hour + 24 : hour;
   const out = [];
-  out.push(phase === 'night' ? '🛒 상점 밤 매장 (지하 밤 코너)' : phase === 'day' ? '🛒 상점 낮 매장 (정원 코너)' : shopOpen ? '🛒 상점 열림' : '🛒 상점 닫힘');
-  if (hh >= 19) out.push('🔭 별 보기', '🦗 밤 곤충');
-  else if (hh >= 17) out.push('🔥 저녁 모임');
-  else if (hh < 8) out.push('🌅 아침 산책');
-  else out.push('🦋 낮 곤충', '🏡 주민 나들이');
+  out.push(phase === 'night' ? t('clock.s09', '🛒 상점 밤 매장 (지하 밤 코너)') : phase === 'day' ? t('clock.s10', '🛒 상점 낮 매장 (정원 코너)') : shopOpen ? t('clock.s11', '🛒 상점 열림') : t('clock.s12', '🛒 상점 닫힘'));
+  if (hh >= 19) out.push(t('clock.s13', '🔭 별 보기'), t('clock.s14', '🦗 밤 곤충'));
+  else if (hh >= 17) out.push(t('clock.s15', '🔥 저녁 모임'));
+  else if (hh < 8) out.push(t('clock.s16', '🌅 아침 산책'));
+  else out.push(t('clock.s17', '🦋 낮 곤충'), t('clock.s18', '🏡 주민 나들이'));
   return out;
 }
 
@@ -246,11 +247,11 @@ export function createClock(ctx) {
     const n0 = time?.now?.() ?? { ms: Date.now(), dayKey: dayKeyOf(Date.now()) };
     const baseDay = n0.dayKey;
 
-    const shell = panelShell({ cls: 'pk-tclock', title: '🕰 시계', onClose: () => p.close(null), onOutside: () => p.close(null) });
+    const shell = panelShell({ cls: 'pk-tclock', title: t('clock.s19', '🕰 시계'), onClose: () => p.close(null), onOutside: () => p.close(null) });
     const dayEl = h('div', { class: 'pk-tclock-day' });
     const timeEl = h('div', { class: 'pk-tclock-time', 'aria-hidden': 'true' });
     const partEl = h('div', { class: 'pk-tclock-part', 'aria-hidden': 'true' });
-    const hints = h('ul', { class: 'pk-tclock-hints', 'aria-label': '이 시각에 할 수 있는 것' });
+    const hints = h('ul', { class: 'pk-tclock-hints', 'aria-label': t('clock.s20', '이 시각에 할 수 있는 것') });
     const note = h('p', { class: 'pk-tclock-note', 'aria-live': 'polite' });
 
     const say = (msg, warn = false) => { note.textContent = msg; note.classList.toggle('is-warn', warn); };
@@ -260,7 +261,7 @@ export function createClock(ctx) {
       getRange: () => todayRange(baseDay, time?.range?.() ?? {}),   // P47: 바늘은 오늘 안에서만 — 내일은 「내일 아침으로」
       onChange: (L, { hit, low }) => {
         drawExtra(L);
-        if (hit) say(low ? '오늘 새벽 5시보다 앞으로는 돌릴 수 없어요 (지난 날은 다시 오지 않아요)' : '바늘은 오늘 밤(새벽 5시 전)까지 — 내일로는 「내일 아침으로 ▶」', true);
+        if (hit) say(low ? t('clock.s21', '오늘 새벽 5시보다 앞으로는 돌릴 수 없어요 (지난 날은 다시 오지 않아요)') : t('clock.s22', '바늘은 오늘 밤(새벽 5시 전)까지 — 내일로는 「내일 아침으로 ▶」'), true);
         else say('');
       },
       onEnd: () => ctx.events.emit('sfx', { name: 'menu' }),
@@ -269,7 +270,7 @@ export function createClock(ctx) {
     dial.setAttribute('data-autofocus', '');
     const target = () => dw.target();
     function drawExtra(L) {
-      dayEl.textContent = `${L.dayLabel}${L.days !== 0 ? ` (${dayKeyOf(target()).slice(5).replace('-', '월 ')}일)` : ''}`;
+      dayEl.textContent = `${L.dayLabel}${L.days !== 0 ? ` (${dayKeyOf(target()).slice(5).replace('-', t('clock.s23', '월 '))}일)` : ''}`;
       timeEl.replaceChildren(h('small', null, L.ampm), `${L.h12}:${L.mm}`);
       partEl.textContent = `${L.icon} ${L.partName}`;
       const shopOpen = ctx.services.data?.economy?.isOpen?.(L.hour) ?? (L.hour >= 8 && L.hour < 22);
@@ -279,8 +280,8 @@ export function createClock(ctx) {
     }
 
     // ---- 단추 ----
-    const apply = button('적용', { primary: true, onclick: () => doApply() });
-    const reset = button('지금 시각으로 돌아가기', { onclick: () => doReset() });
+    const apply = button(t('clock.s24', '적용'), { primary: true, onclick: () => doApply() });
+    const reset = button(t('clock.s25', '지금 시각으로 돌아가기'), { onclick: () => doReset() });
     const offsetEl = h('p', { class: 'pk-tclock-help' });
     const showOffset = () => { offsetEl.textContent = offsetText(time?.offset ?? 0); reset.disabled = !time?.resetOffset || Math.abs(time?.offset ?? 0) < MIN; };
 
@@ -301,8 +302,8 @@ export function createClock(ctx) {
     }
 
     // P47 낮·밤 바로 가기: 바늘을 그 시각으로 옮겨 미리 보기 (적용을 눌러야 간다)
-    const hh = x => { const v = x % 24; return `${v < 12 ? '오전' : '오후'} ${v % 12 || 12}시`; };
-    const jumpRow = h('div', { class: 'pk-btn-row pk-tclock-jumps', role: 'group', 'aria-label': '낮·밤 바로 가기' },
+    const hh = x => { const v = x % 24; return `${v < 12 ? t('clock.s04', '오전') : t('clock.s05', '오후')} ${v % 12 || 12}시`; };
+    const jumpRow = h('div', { class: 'pk-btn-row pk-tclock-jumps', role: 'group', 'aria-label': t('clock.s26', '낮·밤 바로 가기') },
       ...DAY_JUMPS.map(j => button(`${j.icon} ${j.name}`, { cls: 'pk-tclock-jump', onclick: () => { dw.set(msAtDayHour(baseDay, j.hour)); say(`${j.name} ${hh(j.hour)} — 「적용」을 누르면 가요`); } })));
     let armed = 0;
     const tomorrow = button(`내일 아침 ${TOMORROW_HOUR}시로 ▶`, { cls: 'pk-tclock-next', onclick: () => {
@@ -315,8 +316,8 @@ export function createClock(ctx) {
     tomorrow.disabled = !time?.shiftTo;
     shell.body.append(h('div', { class: 'pk-tclock-read' }, dayEl, timeEl, partEl), dial, jumpRow, hints, note);
     shell.foot.append(h('div', { class: 'pk-btn-row' }, apply, reset), h('div', { class: 'pk-btn-row' }, tomorrow), offsetEl,
-      h('p', { class: 'pk-tclock-help' }, '바늘을 끌어 오늘 안에서 앞뒤로 자유롭게 · 새벽 5시에 날이 바뀌어요 (내일로는 아래 단추)'));
-    if (!time?.jumpTo) say('시간(sky) 모듈이 없어 돌릴 수 없어요', true);
+      h('p', { class: 'pk-tclock-help' }, t('clock.s27', '바늘을 끌어 오늘 안에서 앞뒤로 자유롭게 · 새벽 5시에 날이 바뀌어요 (내일로는 아래 단추)')));
+    if (!time?.jumpTo) say(t('clock.s28', '시간(sky) 모듈이 없어 돌릴 수 없어요'), true);
     drawExtra(dw.label());
     showOffset();
 
