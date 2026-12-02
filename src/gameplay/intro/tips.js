@@ -53,6 +53,23 @@ export const TIPS = {
     icon: '🎉', title: '축제 준비',
     steps: [{ after: 1, text: '축제 이야기가 시작됐어요! 주민과 친해진 뒤 대화에서 🎉 하나만 보내면 축제 준비물을 알려 줘요. 부품 다섯을 모으면 광장에서 축제가 열려요.' }],
   },
+  // fest-heart-tutorial: 축제 이야기가 시작될 때(s04 뒤) 차례로 띄우는 단계 카드 셋 (FEST_STEPS 순서)
+  festHeart: {
+    icon: '💗', title: '축제 준비 ① 주민과 친해지기',
+    steps: [{ after: 1, text: '말 걸기 · 좋아하는 선물 · 부탁 들어주기로 주민과 친해지면 호감도가 올라요. 섬폰 💡「안내」의 「축제 준비」에서 얼마나 찼는지 볼 수 있어요.' }],
+  },
+  festPart: {
+    icon: '🎁', title: '축제 준비 ② 호감도가 차면 축제 물품',
+    steps: [{ after: 1, text: '호감도가 차면 그 주민 머리 위에 💭 가 떠요. 말을 걸면 축제 물품 이야기를 먼저 꺼내고, 부탁한 것을 가져가면(🎁) 축제 부품을 건네줘요.' }],
+  },
+  festOpen: {
+    icon: '🎪', title: '축제 준비 ③ 다섯 개 모으면 축제',
+    steps: [{ after: 1, text: '부품 다섯을 다 모으면 보리가 알려 줘요. 다음 날 저녁 6시, 광장 모닥불 앞에서 축제를 열 수 있어요.' }],
+  },
+  festFirst: {
+    icon: '🧩', title: '첫 축제 부품',
+    steps: [{ after: 1, text: '첫 부품을 받았어요! 부스 하나가 섰어요. 남은 부품은 위쪽 진행판과 섬폰 💡「안내」 「축제 준비」에서 봐요.' }],
+  },
   ready: {
     icon: '🌙', title: '축제 날',
     steps: [{ after: 1, text: '부품 다섯을 다 모았어요! 다음 날 저녁 6시부터 광장 가운데 모닥불 앞에서 축제를 시작할 수 있어요.' }],
@@ -73,6 +90,28 @@ export const TIPS = {
     steps: [{ after: 1, text: '도토리상점 앞의 밤톨에게 말을 걸면 환영 선물을 줘요. 조작과 할 일은 섬폰 💡「안내」에 다 있어요.' }],
   },
 };
+
+/** 축제 튜토리얼 단계 카드 순서 (fest-heart-tutorial) */
+export const FEST_STEPS = ['festHeart', 'festPart', 'festOpen'];
+
+/**
+ * 섬폰 「축제 준비」 칸 글: p = festival.prep() → { title, line } (다음 할 일 한 줄)
+ * nameOf = slug → 이름
+ */
+export function prepLine(p, nameOf = s => s) {
+  if (!p?.started) return null;
+  const title = `축제 준비 ${p.n}/${p.total}`;
+  if (p.held) return { title, line: '축제를 열었어요! 해마다 같은 날 다시 열려요.' };
+  if (p.due) return { title, line: `오늘 저녁 ${p.hour}시부터 광장 모닥불 앞에서 축제를 열 수 있어요.` };
+  if (p.ready) return { title, line: `다 모았어요! 다음 날 저녁 ${p.hour}시, 광장 모닥불 앞으로.` };
+  const x = p.next;
+  if (!x) return { title, line: '주민과 친해져 봐요.' };
+  const n = nameOf(x.slug);
+  if (x.status === 'ready') return { title, line: `🎁 ${josa(n, '에게')} 말을 걸어 「${x.label}」을 건네요.` };
+  if (x.status === 'open') return { title, line: `💭 ${josa(n, '이')} 축제 이야기를 들려주고 싶어 해요. 말을 걸어 봐요.` };
+  if (x.status === 'waiting') return { title, line: `📝 ${n}의 준비물: ${x.label}` };
+  return { title, line: `💗 ${josa(n, '와')} 더 친해져요 (말 걸기 · 선물 · 부탁).` };
+}
 
 /**
  * M20-S1 처음 소개 카드: 첫날 안내를 들은 날 + day 일째부터, 하루에 하나씩 (장면·창·다른 힌트가 끝난 뒤).
@@ -224,7 +263,7 @@ export function heartText(name, p) {
   const left = [];
   if (p.friendship < p.need) left.push(`친밀도 ${p.friendship}/${p.need}`);
   if (p.wins < p.needWins) left.push(`${winsLabel(p.ways)} ${p.wins}/${p.needWins}`);
-  if (!left.length) return `${josa(name, '와')} 마음이 통했어요! 🎉 를 보내 축제 이야기를 들어 봐요.`;
+  if (!left.length) return `${josa(name, '와')} 마음이 통했어요! 말을 걸면 축제 이야기를 먼저 꺼내요.`;
   const how = (p.ways?.length ?? 1) > 1 ? ` (${p.ways.map(w => WAY_NAME[w] ?? w).join(' · ')} 모두 세요)` : '';
   return `${josa(name, '와')} 축제 이야기까지 — ${left.join(' · ')}${how}. 이모티콘 대화는 하루 3번까지 친해지고, 선물도 도와줘요.`;
 }

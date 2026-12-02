@@ -170,6 +170,9 @@ export function createTalk(ctx, { lines, party = null, companion = null }) {
     // 말 걸기만으로 친밀도가 꽉 찼으면 사진은 인사 때 준다
     if (v.friendship >= FRIEND_MAX && !v.photo) { await givePhoto(greet); greet = []; gE = []; }
 
+    // fest-heart-tutorial: 축제 마음이 열린 주민은 인사에 이어 먼저 축제 이야기를 꺼낸다 (festival/fest.js greet — 글·이모티콘 둘 다)
+    if (await ctx.services.festival?.greet?.(V, E, { lines: greet.map(l => fill(l, vars)), emotes: gE })) { greet = []; gE = []; }
+
     if (E) {
       // 이모티콘 대화: 인사 말풍선 뒤 플레이어가 자유롭게 보낸다 (🎁 하나 = 선물, ❓ 하나 = 부탁 있어?)
       if (gE.length) await say(greet, null, gE);
