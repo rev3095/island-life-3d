@@ -155,6 +155,10 @@
     "assets/story/scenes/s80-home-grow-built.json",
     "assets/story/scenes/s81-home-grow-upstairs.json",
     "assets/town/pairs.json",
-    "assets/lighthouse/lighthouse.json"
+    "assets/lighthouse/lighthouse.json",
+    "story-editor/timeline.js",
+    "src/gameplay/storyline/rules.js",
+    "assets/storyline/storyline.json",
+    "assets/intro/tutorial.json"
   ]
 }

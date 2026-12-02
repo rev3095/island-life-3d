@@ -280,6 +280,12 @@ export default {
       if (shot.music != null && shot.music !== '') { events.emit('bgm', { name: shot.music === 'stop' ? null : shot.music }); P.music = true; }
       if (shot.sfx) events.emit('sfx', { name: shot.sfx });
       layer.caption(shot.photo ? '' : fill(shot.caption ?? ''));
+      // 타임라인 VN 대사 (storyline 이 만든 장면): 이름표 · 표정 · 글 상자
+      if (shot.say?.text) {
+        const who = shot.say.who, faceEmo = (shot.actors ?? []).find(a => a.who === who)?.emote ?? '';
+        const color = shot.say.color ?? (who === 'player' ? '#5C8FD6' : undefined);
+        layer.say({ name: fill(shot.say.name ?? ''), text: fill(shot.say.text), face: faceEmo, color });
+      } else layer.say(null);
       P.cam = camNow(0);
       for (const a of shot.actors ?? []) { const s = P.st[a.who]; if (s && !s.walk) faceActor(a.who, s.face); }
     }
