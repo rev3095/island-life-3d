@@ -16,10 +16,10 @@ const CSS = `
 .pk-hs-meter i { display: block; height: 100%; background: var(--pk-accent, #F2B36B); }
 .pk-hs-views, .pk-hs-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
 .pk-hs-views button, .pk-hs-tabs button { flex: 1 0 auto; min-height: 32px; padding: 0 8px; border-radius: 10px; border: 2px solid var(--pk-ring, #E4D5B5);
-  background: #fff; font: 13px var(--pk-display); color: inherit; cursor: pointer; }
+  background: var(--pk-white, #fff); font: 13px var(--pk-display); color: inherit; cursor: pointer; }
 .pk-hs-tabs button { min-height: 26px; font: 12px var(--pk-body); }
 .pk-hs-views button.is-on, .pk-hs-tabs button.is-on { background: #FFE9C9; border-color: var(--pk-accent-deep, #C9772E); }
-.pk-hs-search { min-height: 32px; border-radius: 10px; border: 2px solid var(--pk-ring, #E4D5B5); padding: 0 10px; font: 14px var(--pk-body); background: #fff; color: inherit; }
+.pk-hs-search { min-height: 32px; border-radius: 10px; border: 2px solid var(--pk-ring, #E4D5B5); padding: 0 10px; font: 14px var(--pk-body); background: var(--pk-white, #fff); color: inherit; }
 .pk-hs-list { flex: 1; min-height: 80px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; align-content: start; padding: 2px; }
 .pk-hs-item { display: grid; justify-items: center; gap: 2px; padding: 6px 4px 4px; border-radius: 12px; border: 2px solid var(--pk-ring, #E4D5B5);
   background: var(--pk-slot, #FFF9EC); font: 12px/1.2 var(--pk-body); color: inherit; cursor: pointer; text-align: center; }
@@ -32,7 +32,7 @@ const CSS = `
 .pk-hs-status { min-height: 18px; font-size: 12px; color: var(--pk-ink-soft, #7A6656); }
 .pk-hs-status.is-bad { color: #C2553F; }
 .pk-hs-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-.pk-hs-acts button { min-height: 36px; border-radius: 11px; border: 2px solid var(--pk-ring, #E4D5B5); background: #fff; font: 13px var(--pk-display); color: inherit; cursor: pointer; }
+.pk-hs-acts button { min-height: 36px; border-radius: 11px; border: 2px solid var(--pk-ring, #E4D5B5); background: var(--pk-white, #fff); font: 13px var(--pk-display); color: inherit; cursor: pointer; }
 .pk-hs-acts button.is-main { background: var(--pk-accent, #F2B36B); border-color: var(--pk-accent-deep, #C9772E); }
 .pk-hs-acts button:disabled { opacity: .45; cursor: default; }
 .pk-hs-acts kbd { font: 10px var(--pk-body); opacity: .65; margin-left: 3px; }

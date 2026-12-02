@@ -1,5 +1,6 @@
 // 섬폰: 도감·지도·레시피·가방·설정·저장·보기 편하게 앱 (+ P4 의 저장 옮기기·문제 알리기 창이 있으면 그 줄). 앱 화면에서 Esc(B) 는 첫 화면으로, 첫 화면에서는 닫기.
 import { h, fmt, itemInfo, iconEl, recipeNeeds, clockText, nowFromDate, CATEGORY_NAME, DEX_CATEGORIES, isNightOnly } from './dom.js';
+import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json — 키 phone.*)
 import { panelShell, gridMove, button } from './panels.js';
 import { birthdayLabel, mmdd } from '../data/birthdays.js';
 import { TEXT_SIZES } from './access.js';
@@ -28,7 +29,9 @@ export const APPS = [
 ];
 /** 지금 보일 앱 (P4 창이 아직 없으면 그 줄을 뺀다) */
 export const visibleApps = ui => APPS.filter(a => !a.panel || typeof ui?.[a.panel]?.open === 'function');
-const GREETING = { dawn: '좋은 새벽이에요', day: '좋은 하루예요', dusk: '노을이 예뻐요', night: '포근한 밤이에요' };
+const GREETING = () => ({ dawn: t('phone.greet.dawn', '좋은 새벽이에요'), day: t('phone.greet.day', '좋은 하루예요'), dusk: t('phone.greet.dusk', '노을이 예뻐요'), night: t('phone.greet.night', '포근한 밤이에요') });
+/** 앱 이름: phone.app.<id> (없으면 APPS 의 name) */
+export const appName = a => t(`phone.app.${a.id}`, a.name);
 
 export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }) {
   let current = null;
@@ -41,13 +44,13 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }
   function open() {
     if (current) return current.p.result;
     let p, screen = 'home', lastApp = null;
-    const shell = panelShell({ cls: 'pk-phone', label: '섬폰', onOutside: () => p.close(null) });
+    const shell = panelShell({ cls: 'pk-phone', label: t('phone.title', '섬폰'), onOutside: () => p.close(null) });
     shell.head.remove();
     const status = h('div', { class: 'pk-phone-status', 'aria-hidden': 'true' });
     const top = h('div', { class: 'pk-phone-top' });
     const view = h('div', { class: 'pk-phone-view' });
     shell.body.append(status, top, view);
-    shell.foot.append(h('button', { type: 'button', class: 'pk-phone-home', 'aria-label': '섬폰 닫기', onclick: () => p.cancel() }));
+    shell.foot.append(h('button', { type: 'button', class: 'pk-phone-home', 'aria-label': t('phone.close', '섬폰 닫기'), onclick: () => p.cancel() }));
 
     function setStatus() {
       const now = ctx.services.time?.now?.() ?? nowFromDate();
@@ -62,21 +65,21 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }
       if (id === 'home') {
         const now = ctx.services.time?.now?.();
         const me = names();
-        top.replaceChildren(h('h2', { class: 'pk-phone-title', id: shell.titleId }, '섬폰'),
+        top.replaceChildren(h('h2', { class: 'pk-phone-title', id: shell.titleId }, t('phone.title', '섬폰')),
           (me.player || me.island) && h('p', { class: 'pk-phone-me' },
             me.player && h('b', { class: 'pk-phone-me-name' }, me.player),
             me.island && h('span', { class: 'pk-phone-me-island' }, h('span', { 'aria-hidden': 'true' }, '🏝️ '), me.island)),
-          h('p', { class: 'pk-phone-greet' }, GREETING[now?.part] ?? '오늘도 포근한 섬이에요'));
+          h('p', { class: 'pk-phone-greet' }, GREETING()[now?.part] ?? t('phone.greet.any', '오늘도 포근한 섬이에요')));
         const grid = h('div', { class: 'pk-apps' }, visibleApps(ctx.services.ui).map(a => h('button', { type: 'button', class: 'pk-app', dataset: { app: a.id }, onclick: () => launch(a.id) },
-          h('i', { style: { background: a.color }, 'aria-hidden': 'true' }, a.icon), h('span', null, a.name))));
+          h('i', { style: { background: a.color }, 'aria-hidden': 'true' }, a.icon), h('span', null, appName(a)))));
         view.append(grid);
         const target = grid.querySelector(`[data-app="${lastApp}"]`) ?? grid.firstElementChild;
         target.focus({ preventScroll: true });
         return;
       }
       const app = APPS.find(a => a.id === id);
-      top.replaceChildren(h('button', { type: 'button', class: 'pk-back', 'aria-label': '첫 화면으로', onclick: () => go('home') }, '‹'),
-        h('h2', { class: 'pk-phone-title', id: shell.titleId }, h('span', { 'aria-hidden': 'true' }, app.icon), ` ${app.name}`));
+      top.replaceChildren(h('button', { type: 'button', class: 'pk-back', 'aria-label': t('phone.back', '첫 화면으로'), onclick: () => go('home') }, '‹'),
+        h('h2', { class: 'pk-phone-title', id: shell.titleId }, h('span', { 'aria-hidden': 'true' }, app.icon), ` ${appName(app)}`));
       ({ dex: dexScreen, recipes: recipeScreen, settings: settingsScreen, save: saveScreen, access: accessScreen })[id]?.(view);
       (view.querySelector('[data-autofocus]') ?? view.querySelector('button, input') ?? top.querySelector('.pk-back')).focus({ preventScroll: true });
       ctx.events.emit('sfx', { name: 'menu' });
@@ -92,7 +95,7 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }
       if (app?.panel) {
         // P4 창은 섬폰 위에 쌓아 연다 (닫으면 섬폰으로 돌아온다). 실패해도 섬폰은 그대로
         try { Promise.resolve(ctx.services.ui?.[app.panel]?.open?.()).catch(e => console.error(`[ui] ${app.panel}`, e)); }
-        catch (e) { console.error(`[ui] ${app.panel}`, e); toast(`${app.name} 창을 열지 못했어요`, '⚠️'); }
+        catch (e) { console.error(`[ui] ${app.panel}`, e); toast(t('phone.openFail', '{name} 창을 열지 못했어요', { name: appName(app) }), '⚠️'); }
         return;
       }
       go(id);
@@ -268,8 +271,8 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }
     drawStyle();
     // 그래픽 사양 (매우 낮음 · 낮음 · 적정 · 높음, render/quality.js): 고르면 state.settings.spec 로 저장되고 render 가 settings:changed 로 따라간다.
     // 안 골랐으면 자동 — 적정으로 시작해 느리면 render 가 한 칸씩 낮춘다. 눌린 단추 = 지금 사양, 「자동으로」 = 고른 것 지우기
-    const SPEC = [['min', '매우 낮음'], ['low', '낮음'], ['mid', '적정'], ['high', '높음']];
-    const SPEC_NOTE = { high: '그림자·빛 효과·구름 그림자·해 렌즈 빛까지 모두 그려요.', mid: '그림자·빛 효과 없이, 구름 그림자·해 렌즈 빛은 그려요.', low: '외곽선·구름 그림자도 빼고, 큰 화면은 작게 그려 늘려요.', min: '가장 가볍게 — 물결·솜구름도 빼고 더 작게, 초당 30장으로 쉬어요.' };
+    const SPEC = [['min', t('phone.spec.min', '매우 낮음')], ['low', t('phone.spec.low', '낮음')], ['mid', t('phone.spec.mid', '적정')], ['high', t('phone.spec.high', '높음')]];
+    const SPEC_NOTE = { high: t('phone.spec.high.note', '그림자·빛 효과·구름 그림자·해 렌즈 빛까지 모두 그려요.'), mid: t('phone.spec.mid.note', '그림자·빛 효과 없이, 구름 그림자·해 렌즈 빛은 그려요.'), low: t('phone.spec.low.note', '외곽선·구름 그림자도 빼고, 큰 화면은 작게 그려 늘려요.'), min: t('phone.spec.min.note', '가장 가볍게 — 물결·솜구름도 빼고 더 작게, 초당 30장으로 쉬어요.') };
     const specRow = h('div', { class: 'pk-seg pk-seg-spec', role: 'group', 'aria-label': '그래픽 사양' });
     const specNote = h('p', { class: 'pk-muted pk-small' });
     const drawSpec = () => {
@@ -289,12 +292,12 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }
     view.append(...[
       nameRows(),
       birthdayRows(),
-      h('h3', { class: 'pk-set-head' }, '소리'), slider('bgm', '배경음'), slider('sfx', '효과음'), slider('voice', '목소리'),
-      h('h3', { class: 'pk-set-head' }, '시간 빠르기'), timeRow, timeNote,
+      h('h3', { class: 'pk-set-head' }, t('phone.set.head.sound', '소리')), slider('bgm', t('phone.set.bgm', '배경음')), slider('sfx', t('phone.set.sfx', '효과음')), slider('voice', t('phone.set.voice', '목소리')),
+      h('h3', { class: 'pk-set-head' }, t('phone.set.head.speed', '시간 빠르기')), timeRow, timeNote,
       !time?.setMode && h('p', { class: 'pk-muted pk-small' }, '시간(sky) 모듈이 연결되면 바꿀 수 있어요.'),
-      h('h3', { class: 'pk-set-head' }, '화면'), style && styleRow, style && h('h3', { class: 'pk-set-head' }, '그래픽 사양'), style && specRow, style && specNote, toggle('outline', '외곽선'), fullscreenRow(),
-      !ctx.input?.touch && toggle('keyHint', '키 안내 보기'),   // 휴대폰엔 키 안내가 없다
-      h('h3', { class: 'pk-set-head' }, '대화'), toggle('textLines', '주민 글 대사 보기', false),   // 5차 Z5: 끄면 이모티콘으로만 (검수 보드 z5 D14-A)
+      h('h3', { class: 'pk-set-head' }, t('phone.set.head.screen', '화면')), style && styleRow, style && h('h3', { class: 'pk-set-head' }, t('phone.set.head.spec', '그래픽 사양')), style && specRow, style && specNote, toggle('outline', t('phone.set.outline', '외곽선')), fullscreenRow(),
+      !ctx.input?.touch && toggle('keyHint', t('phone.set.keyHint', '키 안내 보기')),   // 휴대폰엔 키 안내가 없다
+      h('h3', { class: 'pk-set-head' }, t('phone.set.head.talk', '대화')), toggle('textLines', t('phone.set.textLines', '주민 글 대사 보기'), false),   // 5차 Z5: 끄면 이모티콘으로만 (검수 보드 z5 D14-A)
       ...visitRows(),
     ].filter(Boolean));
   }
@@ -326,7 +329,7 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }
     });
     const off = ctx.events.on?.('visit:changed', () => { if (b.isConnected) draw(); else off?.(); });
     draw();
-    return [h('h3', { class: 'pk-set-head' }, '친구 섬 구경'), h('div', { class: 'pk-set-row' }, h('span', { id }, '내 섬 보여 주기'), b), note];
+    return [h('h3', { class: 'pk-set-head' }, t('phone.set.head.visit', '친구 섬 구경')), h('div', { class: 'pk-set-row' }, h('span', { id }, '내 섬 보여 주기'), b), note];
   }
 
   // ---------- 보기 편하게 (7차 UI-10, D42-A 기본 묶음) ----------
@@ -353,13 +356,13 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }
     };
     view.append(
       h('p', { class: 'pk-muted pk-small' }, '바꾸면 바로 걸리고, 저장할 때 같이 남아요.'),
-      h('h3', { class: 'pk-set-head' }, '글자 크기'), sizeRow,
-      h('h3', { class: 'pk-set-head' }, '보기'),
-      toggle('shapes', '모양으로도 보기', '켬·끔, 고른 것, 모자란 것을 색 말고 ✓·글자로도 보여 줘요'),
-      toggle('calm', '흔들림 줄이기', '튀는 움직임을 끄고 카메라를 덜 움직여요'),
-      h('h3', { class: 'pk-set-head' }, '대화·소리'),
-      toggle('emoteText', '이모티콘 뜻 보기', '이모티콘 밑에 뜻을 글자로 적어 줘요'),
-      toggle('soundText', '소리를 글자로', '입질·벌 같은 소리 신호를 화면에 글자로 보여 줘요'),
+      h('h3', { class: 'pk-set-head' }, t('phone.set.head.fontSize', '글자 크기')), sizeRow,
+      h('h3', { class: 'pk-set-head' }, t('phone.set.head.view', '보기')),
+      toggle('shapes', t('phone.set.shapes', '모양으로도 보기'), t('phone.set.shapes.note', '켬·끔, 고른 것, 모자란 것을 색 말고 ✓·글자로도 보여 줘요')),
+      toggle('calm', t('phone.set.calm', '흔들림 줄이기'), t('phone.set.calm.note', '튀는 움직임을 끄고 카메라를 덜 움직여요')),
+      h('h3', { class: 'pk-set-head' }, t('phone.set.head.talkSound', '대화·소리')),
+      toggle('emoteText', t('phone.set.emoteText', '이모티콘 뜻 보기'), t('phone.set.emoteText.note', '이모티콘 밑에 뜻을 글자로 적어 줘요')),
+      toggle('soundText', t('phone.set.soundText', '소리를 글자로'), t('phone.set.soundText.note', '입질·벌 같은 소리 신호를 화면에 글자로 보여 줘요')),
     );
   }
 
@@ -375,7 +378,7 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }
       setTimeout(() => intro.rename(), 0);
     } });
     return h('div', { class: 'pk-set-names' },
-      h('h3', { class: 'pk-set-head' }, '이름'),
+      h('h3', { class: 'pk-set-head' }, t('phone.set.head.name', '이름')),
       h('div', { class: 'pk-set-row' }, h('span', null, '내 이름'), h('b', { class: 'pk-set-val' }, me.player || '아직 없어요')),
       h('div', { class: 'pk-set-row' }, h('span', null, '섬 이름'), h('b', { class: 'pk-set-val' }, me.island || '아직 없어요')),
       h('div', { class: 'pk-set-row pk-set-action' }, go));
@@ -403,7 +406,7 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting }
       const clear = cur && button('지우기', { onclick: () => { bd.setPlayer(null); toast('내 생일을 지웠어요', '🎂'); draw(); } });
       const todays = (bd.today?.() ?? []).map(slug => ctx.services.town?.villagers?.find(V => V.slug === slug)?.person?.name ?? slug);
       box.replaceChildren(...[
-        h('h3', { class: 'pk-set-head' }, '생일'),
+        h('h3', { class: 'pk-set-head' }, t('phone.set.head.birthday', '생일')),
         h('div', { class: 'pk-set-row' }, h('span', null, '내 생일'), h('b', { class: 'pk-set-val' }, cur ? `${birthdayLabel(cur)}${bd.isPlayerToday?.() ? ' 🎂' : ''}` : '아직 없어요')),
         h('div', { class: 'pk-set-row pk-set-action', style: { display: 'flex', flexWrap: 'wrap', gap: '6px', justifyContent: 'flex-end' } }, m, d, set, clear),
         todays.length > 0 && h('p', { class: 'pk-muted pk-small' }, `🎈 오늘은 ${todays.join(', ')}의 생일이에요`),

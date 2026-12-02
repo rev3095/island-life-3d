@@ -14,7 +14,7 @@ const CSS = `
 .lh-dots { margin-left: auto; display: flex; gap: 3px; }
 .lh-dots i { width: 9px; height: 9px; border-radius: 50%; background: #D6DDD2; display: block; }
 .lh-dots i.is-done { background: #F2C14E; box-shadow: 0 0 0 1px #C9963A inset; }
-.lh-dots i.is-now { background: #fff; box-shadow: 0 0 0 2px #2F86A6 inset; }
+.lh-dots i.is-now { background: var(--pk-white, #fff); box-shadow: 0 0 0 2px #2F86A6 inset; }
 .lh-stage { margin: 3px 0 0; color: #3F5A66; }
 .lh-list { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 1px; }
 .lh-list li { display: flex; gap: 6px; }

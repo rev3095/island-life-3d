@@ -14,6 +14,8 @@ import { createMuseum } from './museum.js';
 import { createCraft } from './craft.js';
 import { createToolRing } from './toolring.js';
 import { createTray } from './tray.js';   // M20 D267 알림 칸 묶음 (행사·밤 운세·등대)
+import { loadUiParts, applyTheme, applyLayout } from './skin.js';   // ui-parts: assets/ui/ 테마·문구·그림·배치
+import { t } from './text.js';
 import { ACCESS_KEYS, resolveAccess, applyAccess, captionFor, createCaptions } from './access.js';
 
 /**
@@ -54,6 +56,7 @@ export default {
 
   async init(ctx) {
     await loadCss();
+    const parts = await loadUiParts(ctx);   // 문구는 HUD·섬폰을 만들기 전에
     const { events, state } = ctx;
     state.settings ??= {};
     state.settings.keyHint ??= true;
@@ -130,13 +133,15 @@ export default {
       setTimeout(res, s * 1000 + 30);
     });
     dialog = createDialog(ctx, panels);
-    hud = createHud(ctx, { openBag: () => bag.open({ mode: 'view' }), openPhone: () => phone.open(), openMap: () => map.open(), openTools: () => tools.open(), setHint: v => setSetting('keyHint', v) });
+    hud = createHud(ctx, { parts, openBag: () => bag.open({ mode: 'view' }), openPhone: () => phone.open(), openMap: () => map.open(), openTools: () => tools.open(), setHint: v => setSetting('keyHint', v) });
     hud.showHint(state.settings.keyHint !== false);
     // p41: 왼쪽 위 시계 칸에 원형 시계 + 그 밑 시간 조정 칸
     const hudClock = createHudClock(ctx, { toast: (t, i) => ctx.services.ui?.toast?.(t, i), blocking: () => panels.blocking() });
     hudClock.mount(hud.root.querySelector('.pk-clock'));
 
     const tray = createTray(ctx.uiRoot);
+    tray.root.dataset.ui = 'tray';
+    toasts.root.dataset.ui = 'toasts';
     root.append(hud.root, tray.root, captions.root, fadeEl, irisEl, stackEl, toasts.root);
     ctx.uiRoot.prepend(root);
     // 소리 신호 글자: 켜 두었을 때만 sfx 를 자막으로 (장면·창이 열려 있어도 — 소리는 그대로 나니까)
@@ -195,6 +200,8 @@ export default {
 
     uiCtx = ctx;
     ctx.services.ui = {
+      /** ui-parts: 읽은 UI 부품과 다시 걸기 (UI 편집기·미리 보기용) */
+      parts: { ...parts, t, applyTheme, applyLayout },
       hud: {
         setClock: now => hud.setClock(now),
         setAcorns: n => hud.setAcorns(n),

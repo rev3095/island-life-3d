@@ -19,7 +19,7 @@ const CSS = `
 .pk-transfer .pk-btn-row { justify-content: flex-start; }
 .pk-transfer-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .pk-transfer-result { min-height: 1.4em; margin: 0; font-size: 15px; line-height: 1.5; word-break: keep-all; white-space: pre-line; }
-.pk-transfer-result.is-warn { color: #B4532A; }
+.pk-transfer-result.is-warn { color: var(--pk-warn, #B4532A); }
 `;
 
 const p2 = n => String(n).padStart(2, '0');

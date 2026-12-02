@@ -188,7 +188,7 @@ const CSS = `
 .pk-report summary { cursor: pointer; padding: 4px 0; }
 .pk-report-copy { width: 100%; box-sizing: border-box; min-height: 120px; max-height: 30vh; padding: 8px 10px; border: 2px dashed var(--pk-edge); border-radius: 12px; background: var(--pk-cream); font: 12px/1.45 ui-monospace, Consolas, monospace; color: var(--pk-ink); white-space: pre; }
 .pk-report-result { min-height: 1.4em; margin: 0; font-size: 15px; word-break: keep-all; }
-.pk-report-result.is-warn { color: #B4532A; }
+.pk-report-result.is-warn { color: var(--pk-warn, #B4532A); }
 `;
 export function injectCss(id, css) {
   if (globalThis.document?.querySelector(`style[data-pk-${id}]`)) return;

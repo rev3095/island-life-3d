@@ -88,7 +88,7 @@ const CSS = `
 .pk-tclock-hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--pk-ink-soft); }
 .pk-tclock-hints li { background: var(--pk-slot); border: 2px solid var(--pk-edge); border-radius: 999px; padding: 1px 8px; }
 .pk-tclock-note { margin: 0; font-size: 13px; color: var(--pk-ink-soft); text-align: center; word-break: keep-all; min-height: 1.3em; }
-.pk-tclock-note.is-warn { color: #B4532A; }
+.pk-tclock-note.is-warn { color: var(--pk-warn, #B4532A); }
 .pk-tclock .pk-card-foot { flex-direction: column; align-items: center; gap: 6px; }
 .pk-tclock .pk-btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .pk-tclock-help { margin: 0; font-size: 12px; color: var(--pk-ink-soft); text-align: center; }

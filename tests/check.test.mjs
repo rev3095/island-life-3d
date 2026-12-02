@@ -160,7 +160,7 @@ test('점검: 켜는 주소 — 로컬 ?check, claude.ai 게시본 #check', () =
 
 test('시작 단추: 로딩 화면 끝에 「소리 켜고 시작」·「소리 없이 시작」과 iPhone 무음 안내 (UI-11)', () => {
   const html = read('tools/web-loader.html');
-  assert.match(html, /id="ld-sound"[^>]*>[\s\S]*?소리 켜고 시작<\/button>/);
+  assert.match(html, /id="ld-sound"[^>]*>[\s\S]*?소리 켜고 시작(<\/span>)?<\/button>/);
   assert.match(html, /id="ld-mute"[^>]*>소리 없이 시작<\/button>/);
   assert.match(html, /iPhone[^<]*무음/);
   // 첫 누름에 audio 가 깨기 전에 크기를 정한다 (창 capture)
@@ -230,7 +230,7 @@ test('사양: main.js 는 처음 사양을 주소 또는 적정으로, 그림자
 
 test('사양: 섬폰 설정·로딩 화면에 네 단추, 고르면 settings.spec 으로', () => {
   const phone = read('src/ui/phone.js');
-  assert.match(phone, /\['min', '매우 낮음'\], \['low', '낮음'\], \['mid', '적정'\], \['high', '높음'\]/);
+  assert.match(phone, /\['min', t\('phone\.spec\.min', '매우 낮음'\)\], \['low', t\('phone\.spec\.low', '낮음'\)\], \['mid', t\('phone\.spec\.mid', '적정'\)\], \['high', t\('phone\.spec\.high', '높음'\)\]/);
   assert.match(phone, /setSetting\('spec', m\)/);
   const loader = read('tools/web-loader.html');
   for (const q of ['min', 'low', 'mid', 'high']) assert.match(loader, new RegExp(`data-q="${q}"`));

@@ -9,7 +9,7 @@ const CSS = `
 .pk-friends .pk-card-body { display: flex; flex-direction: column; gap: 10px; }
 .pk-fr-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .pk-fr-tab { font: inherit; border: 2px solid transparent; background: #F4ECDD; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
-.pk-fr-tab[aria-selected="true"] { border-color: var(--pk-ink, #4A3B32); background: #fff; font-weight: 700; }
+.pk-fr-tab[aria-selected="true"] { border-color: var(--pk-ink, #4A3B32); background: var(--pk-white, #fff); font-weight: 700; }
 .pk-fr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 52vh; overflow: auto; }
 .pk-fr-item { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 14px; background: #FFF8EA; border: 1px solid #EBDDC2; }
 .pk-fr-item.is-hidden { opacity: .55; }
@@ -25,7 +25,7 @@ const CSS = `
 .pk-fr-rewards span.is-got { background: #CFE8C4; }
 .pk-fr-lines { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
 .pk-fr-line { text-align: left; font: inherit; padding: 8px 12px; border-radius: 14px; border: 2px solid #EBDDC2; background: #FFF8EA; cursor: pointer; }
-.pk-fr-line[aria-pressed="true"] { border-color: var(--pk-ink, #4A3B32); background: #fff; }
+.pk-fr-line[aria-pressed="true"] { border-color: var(--pk-ink, #4A3B32); background: var(--pk-white, #fff); }
 `;
 let styled = false;
 function style() {

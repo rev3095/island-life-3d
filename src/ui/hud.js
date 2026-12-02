@@ -1,38 +1,45 @@
 // HUD: 왼쪽 위 시계·날짜·날씨, 오른쪽 위 도토리와 메뉴 단추, 오른쪽 아래 지금 든 도구, 왼쪽 아래 키 안내,
 // 아래 가운데 '지금 Space·F 를 누르면' 안내 (키보드만 — 휴대폰은 A·B 버튼 글자가 바뀐다).
+import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
 import { h, fmt, clockText, nowFromDate, toolSvg, TOOL_NAME, WEATHER_ICON, WEATHER_NAME, iconEl } from './dom.js';
 
-const HINT_KEYS = [['WASD', '이동'], ['클릭', '그 자리로'], ['우클릭 끌기 · R/V', '올려다보기'], ['Shift', '달리기'], ['Space', '행동'], ['F', '줍기'], ['Q/E', '도구'], ['I', '가방'], ['P', '섬폰'], ['M', '지도'], ['H', '안내 숨기기']];
+// 키 안내 (글은 hud.hint.<키 이름> — 키 글자 자체는 바꾸지 않는다)
+const HINT_KEYS = () => [['WASD', t('hud.hint.move', '이동')], ['클릭', t('hud.hint.click', '그 자리로')], [t('hud.hint.lookKey', '우클릭 끌기 · R/V'), t('hud.hint.look', '올려다보기')], ['Shift', t('hud.hint.run', '달리기')], ['Space', t('hud.hint.action', '행동')], ['F', t('hud.hint.pickup', '줍기')], ['Q/E', t('hud.hint.tool', '도구')], ['I', t('hud.bag', '가방')], ['P', t('hud.phone', '섬폰')], ['M', t('hud.map', '지도')], ['H', t('hud.hint.hide', '안내 숨기기')]];
 
-export function createHud(ctx, { openBag, openPhone, openMap, openTools, setHint }) {
+export function createHud(ctx, { parts, openBag, openPhone, openMap, openTools, setHint }) {
   const time = h('b', { class: 'pk-clock-time' });
   const date = h('span', { class: 'pk-clock-date' });
   const wx = h('span', { class: 'pk-clock-wx', role: 'img' });
-  const clock = h('div', { class: 'pk-bubble pk-clock' }, time, h('span', { class: 'pk-clock-row' }, date, wx));
+  const clock = h('div', { class: 'pk-bubble pk-clock', 'data-ui': 'clock' }, time, h('span', { class: 'pk-clock-row' }, date, wx));
 
   const acornN = h('span', { class: 'pk-acorns-n' }, '0');
-  const acorns = h('div', { class: 'pk-bubble pk-acorns' }, h('span', { 'aria-hidden': 'true' }, '🌰'), acornN);
+  const img = slot => parts?.image?.(slot) ?? null;   // ui-parts 그림 칸 (없으면 이모지)
+  const acorns = h('div', { class: 'pk-bubble pk-acorns', 'data-ui': 'acorns' }, img('icon.acorn') ? iconEl(img('icon.acorn'), 'pk-icon pk-hud-img') : h('span', { 'aria-hidden': 'true' }, '🌰'), acornN);
   acorns.addEventListener('animationend', () => acorns.classList.remove('is-bump'));
 
-  const quick = (icon, label, key, fn) => h('button', { type: 'button', class: 'pk-quick-btn', 'aria-label': `${label} 열기 (${key})`, title: `${label} (${key})`, onclick: () => fn() },
-    h('span', { 'aria-hidden': 'true' }, icon), h('kbd', { class: 'pk-quick-key', 'aria-hidden': 'true' }, key));
-  const quickRow = h('nav', { class: 'pk-quick', 'aria-label': '메뉴' }, quick('🎒', '가방', 'I', openBag), quick('📱', '섬폰', 'P', openPhone), quick('🗺️', '지도', 'M', openMap));
+  const quick = (icon, label, key, fn, slot) => h('button', { type: 'button', class: 'pk-quick-btn', 'aria-label': t('hud.openKey', '{name} 열기 ({key})', { name: label, key }), title: `${label} (${key})`, onclick: () => fn() },
+    img(slot) ? iconEl(img(slot), 'pk-icon pk-hud-img') : h('span', { 'aria-hidden': 'true' }, icon), h('kbd', { class: 'pk-quick-key', 'aria-hidden': 'true' }, key));
+  const quickRow = h('nav', { class: 'pk-quick', 'data-ui': 'menu', 'aria-label': t('hud.menu', '메뉴') }, quick('🎒', t('hud.bag', '가방'), 'I', openBag, 'icon.bag'), quick('📱', t('hud.phone', '섬폰'), 'P', openPhone, 'icon.phone'), quick('🗺️', t('hud.map', '지도'), 'M', openMap, 'icon.map'));
+  // 로고 (ui-parts): 그림을 올렸을 때만 (지금은 없음 = 지금 모습). 자리는 layout logo
+  const logoSrc = img('logo');
+  const logo = logoSrc && parts?.layout?.defaults?.logo && h('div', { class: 'pk-logo', 'data-ui': 'logo' }, iconEl(logoSrc, 'pk-logo-img'));
+  if (logo) logo.firstChild.alt = t('loader.title', '포근섬 이야기');
 
   // 도구 단추: 누르면 도구 고르기 고리 (없으면 다음 도구 — 키보드 E 와 같다)
   const toolRing = h('span', { class: 'pk-tool-ring' });
   const toolName = h('span', { class: 'pk-tag pk-tool-name' });
-  const tool = h('button', { type: 'button', class: 'pk-tool', onclick: () => (openTools ? openTools() : ctx.input.press?.('toolNext')) }, toolRing, toolName);
+  const tool = h('button', { type: 'button', class: 'pk-tool', 'data-ui': 'tool', onclick: () => (openTools ? openTools() : ctx.input.press?.('toolNext')) }, toolRing, toolName);
 
-  const hint = h('div', { class: 'pk-hint', role: 'note', 'aria-label': '키 안내' },
-    h('span', { class: 'pk-hint-keys' }, HINT_KEYS.map(([k, t]) => h('span', { class: 'pk-hint-item' }, h('kbd', null, k), t))),
-    h('button', { type: 'button', class: 'pk-hint-x', 'aria-label': '키 안내 숨기기', onclick: () => setHint(false) }, '✕'));
+  const hint = h('div', { class: 'pk-hint', 'data-ui': 'hint', role: 'note', 'aria-label': t('hud.hint', '키 안내') },
+    h('span', { class: 'pk-hint-keys' }, HINT_KEYS().map(([k, t]) => h('span', { class: 'pk-hint-item' }, h('kbd', null, k), t))),
+    h('button', { type: 'button', class: 'pk-hint-x', 'aria-label': t('hud.hint.close', '키 안내 숨기기'), onclick: () => setHint(false) }, '✕'));
 
   // 지금 누르면 할 일: 빈 글자면 그 키는 숨긴다. 사라질 때는 글자를 남긴 채 흐려지게 해서 깜빡이지 않는다
   const actItem = key => { const t = h('span', { class: 'pk-act-text' }); return { t, el: h('span', { class: 'pk-act-item', hidden: true }, h('kbd', null, key), t) }; };
   const act = { action: actItem('Space'), pickup: actItem('F') };
-  const actRoot = h('div', { class: 'pk-act', 'aria-hidden': 'true' }, act.action.el, act.pickup.el);
+  const actRoot = h('div', { class: 'pk-act', 'data-ui': 'act', 'aria-hidden': 'true' }, act.action.el, act.pickup.el);
 
-  const root = h('div', { class: 'pk-hud' }, clock, h('div', { class: 'pk-top-right' }, acorns, quickRow), tool, hint, actRoot);
+  const root = h('div', { class: 'pk-hud' }, logo, clock, h('div', { class: 'pk-top-right' }, acorns, quickRow), tool, hint, actRoot);
 
   let lastAcorns = null, gotTick = false, lastMinute = -1, isNight = false, curW = null;
   const api = {
@@ -55,7 +62,7 @@ export function createHud(ctx, { openBag, openPhone, openMap, openTools, setHint
     setAcorns(n) {
       const v = Number(n) || 0;
       acornN.textContent = fmt(v);
-      acorns.setAttribute('aria-label', `도토리 ${fmt(v)}개`);
+      acorns.setAttribute('aria-label', t('hud.acorns', '도토리 {n}개', { n: fmt(v) }));
       if (lastAcorns != null && v !== lastAcorns) { acorns.classList.remove('is-bump'); void acorns.offsetWidth; acorns.classList.add('is-bump'); }
       lastAcorns = v;
     },
@@ -63,7 +70,7 @@ export function createHud(ctx, { openBag, openPhone, openMap, openTools, setHint
       const key = id && TOOL_NAME[id] ? id : 'none';
       toolRing.innerHTML = toolSvg(key);
       toolName.textContent = TOOL_NAME[key];
-      tool.setAttribute('aria-label', `지금 든 도구: ${TOOL_NAME[key]}. 눌러서 도구 고르기`);
+      tool.setAttribute('aria-label', t('hud.tool', '지금 든 도구: {name}. 눌러서 도구 고르기', { name: TOOL_NAME[key] }));
       tool.classList.remove('is-swap'); void tool.offsetWidth; tool.classList.add('is-swap');
     },
     show(on = true) { root.hidden = !on; },

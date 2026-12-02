@@ -124,6 +124,7 @@ export const VISIT_FILES = (() => {
 // 묶을 때 모델 줄이기 (tools/glb-quantize.mjs). --no-quantize 로 끄면 원본 그대로 (비교용)
 const QUANTIZE = !process.argv.includes('--no-quantize');
 export const PACKS = [
+  { name: 'ui', boot: true, test: p => p.startsWith('assets/ui/') },   // ui-parts: 테마·문구·그림 자리·배치 + 올린 UI 그림 (시작할 때 — HUD 가 바로 씀)
   { name: 'clothes', test: p => p.startsWith('assets/clothes/') && p !== 'assets/clothes/index.json' },   // 11차 옷 모델·썸네일 (처음에 받지 않고 상점·옷장·입은 옷이 있을 때 — 목록만 섬 묶음)
   { name: 'icons', test: p => !!imageType(p) },                                     // 그림: 아이템 아이콘·가구 썸네일 (가방·상점·박물관을 처음 열 때)
   ...seasonPacks,                                                                   // 계절 행사 모델 (그 행사 때)
@@ -216,6 +217,41 @@ function resolveBare(spec, map) {
   return prefix ? map[prefix] + spec.slice(prefix.length) : null;
 }
 
+/** ui-parts: images.json 칸의 파일 경로들 */
+export function uiImageFiles() {
+  if (!exists('assets/ui/images.json')) return [];
+  const slots = JSON.parse(read('assets/ui/images.json')).slots ?? {};
+  return Object.values(slots).filter(v => v?.file).map(v => `assets/ui/images/${v.file}`);
+}
+/** ui-parts → 시작 화면(web-loader) 설정: 문구(loader.* · phone.spec.*), 로고 그림(data: 주소), 색·글꼴 (기본과 다른 것만) */
+export function uiLoaderConfig() {
+  const out = {};
+  const j = p => (exists(p) ? JSON.parse(read(p)) : null);
+  const strings = j('assets/ui/strings.json');
+  if (strings) {
+    const flat = { ...(strings.strings ?? {}) };
+    for (const g of Object.values(strings.groups ?? {})) Object.assign(flat, g.items ?? {});
+    out.strings = Object.fromEntries(Object.entries(flat).filter(([k]) => /^(loader\.|phone\.spec\.(min|low|mid|high)$)/.test(k)));
+  }
+  const theme = j('assets/ui/theme.json');
+  if (theme) {
+    const LD = { ink: ['--ld-ink', '#4A3B32'], cream: ['--ld-cream', '#FFF8E6'], edge: ['--ld-edge', '#E2D2AE'] };
+    const vars = {};
+    for (const [k, [v, def]] of Object.entries(LD)) if (theme.colors?.[k] && theme.colors[k].toUpperCase() !== def) vars[v] = theme.colors[k];
+    for (const [k, v] of [['display', '--ld-display'], ['body', '--ld-body']]) {
+      const f = theme.fonts?.[k];
+      if (f?.family && !['Jua', 'Gowun Dodum'].includes(f.family)) vars[v] = [f.family, ...(f.fallback ?? [])].map(x => (/\s/.test(x) || /^[A-Z]/.test(x) ? `"${x}"` : x)).join(', ');
+    }
+    if (Object.keys(vars).length) out.vars = vars;
+  }
+  const logo = j('assets/ui/images.json')?.slots?.logo?.file;
+  if (logo && exists(`assets/ui/images/${logo}`)) {
+    const type = imageType(logo) ?? 'image/png';
+    out.logo = `data:${type};base64,${readFileSync(join(ROOT, `assets/ui/images/${logo}`)).toString('base64')}`;
+  }
+  return out;
+}
+
 /** 빌드 계획: 게시할 파일·묶음·페이지와 문제 목록. 쓰지는 않는다 (테스트도 이걸 부른다)
  *  files = 게임이 읽는 원본 파일 전부 (빌드에 든 것), publish = 게시할 파일 (모듈·css + 묶음, 페이지 빼고), packs = 에셋 묶음 */
 export function planWeb() {
@@ -274,6 +310,9 @@ export function planWeb() {
       }
     }
   }
+
+  // 2-1) ui-parts 그림: assets/ui/images.json 의 칸이 가리키는 파일 (JS 글자로 안 적혀 있어서 따로)
+  for (const p of uiImageFiles()) { if (exists(p)) files.add(p); else errors.push(`ui 그림 칸: 없는 파일 ${p}`); }
 
   // 3) 정리: 묶음 순서 → 경로 순. 크기 재기, 제한 확인
   const order = GROUPS.map(([g]) => g);
@@ -692,6 +731,7 @@ function buildPage({ html, srcPacks, external, modules, manifest }) {
     stages: Object.fromEntries(modules.map(m => [m, { service: STAGES[m]?.[0] ?? m, label: STAGES[m]?.[1] ?? '준비하는 중', name: STAGES[m]?.[2] ?? m }])),
     js: srcPacks.length,   // M20-S3: 받는 같은 출처 .js = 모듈 묶음 수
     assets: bootAssets,
+    ui: uiLoaderConfig(),   // ui-parts: 시작 화면 문구·로고·색
   };
   const loader = read('tools/web-loader.html').replace('/*CONFIG*/{}', () => JSON.stringify(config));
   // 묶음 목록: src/core/packs.js 가 읽는다. 실행되지 않는 JSON 글자 ('<' 는 \u003c 로 적어 </script> 가 끼지 않게)
