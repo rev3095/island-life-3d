@@ -2,13 +2,15 @@
 import { h, fmt, itemInfo, iconEl, josa, MUSEUM_CATEGORIES, BAG_TABS } from './dom.js';
 import { panelShell, gridMove } from './panels.js';
 import { createVariants } from './variants.js';
+import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
 
 const COLS = 5, SIZE = 20;
 const MODES = {
-  view: { title: '가방', hint: '' },
-  sell: { title: '팔기', hint: '팔 물건을 골라 주세요' },
-  donate: { title: '기증', hint: '박물관에 기증할 것을 골라 주세요' },
-  pick: { title: '고르기', hint: '물건을 하나 골라 주세요' },
+  // 글은 열 때 읽는다 (문구 파일은 모듈을 읽은 뒤에 들어온다)
+  view: { get title() { return t('bag.title', '가방'); }, hint: '' },
+  sell: { get title() { return t('bag.sell.title', '팔기'); }, get hint() { return t('bag.sell.hint', '팔 물건을 골라 주세요'); } },
+  donate: { get title() { return t('bag.donate.title', '기증'); }, get hint() { return t('bag.donate.hint', '박물관에 기증할 것을 골라 주세요'); } },
+  pick: { get title() { return t('bag.pick.title', '고르기'); }, get hint() { return t('bag.pick.hint', '물건을 하나 골라 주세요'); } },
 };
 
 export function createBag(ctx, panels) {
@@ -27,8 +29,8 @@ export function createBag(ctx, panels) {
     return true;
   }
   function whyNot(mode, info) {
-    if (mode === 'sell') return '팔 수 없는 물건이에요';
-    if (mode === 'donate') return MUSEUM_CATEGORIES.includes(info.category) ? '이미 기증했어요' : '박물관에는 물고기·곤충·화석·바다 생물·미술품만 받아요';
+    if (mode === 'sell') return t('bag.cantSell', '팔 수 없는 물건이에요');
+    if (mode === 'donate') return MUSEUM_CATEGORIES.includes(info.category) ? t('bag.donated', '이미 기증했어요') : t('bag.notMuseum', '박물관에는 물고기·곤충·화석·바다 생물·미술품만 받아요');
     return '';
   }
 
@@ -92,7 +94,7 @@ export function createBag(ctx, panels) {
 
     function detail(i) {
       const slot = slots()[i];
-      if (!slot) { info.replaceChildren(h('span', { class: 'pk-muted' }, i >= 0 ? '빈 칸' : '')); return; }
+      if (!slot) { info.replaceChildren(h('span', { class: 'pk-muted' }, i >= 0 ? t('bag.empty', '빈 칸') : '')); return; }
       const it = itemInfo(ctx, slot.id);
       const ok = pickable(slot, it);
       const v = variants.of(slot);

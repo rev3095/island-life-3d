@@ -3,12 +3,13 @@
 import { h, itemInfo, iconEl, recipeNeeds, josa } from './dom.js';
 import { panelShell, button } from './panels.js';
 import { notice } from './phone.js';
+import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
 
 export function createCraft(ctx, panels, { toast }) {
   let current = null;
 
   /** opts: { title, color, onCraft(recipeId) } → Promise<string[]> 만든 레시피 id 들 (창을 닫을 때) */
-  function open({ title = '작업대', color = '#C99B68', onCraft } = {}) {
+  function open({ title = t('craft.title', '작업대'), color = '#C99B68', onCraft } = {}) {
     if (current) return current.p.result;
     const data = ctx.services.data;
     const recipes = data?.recipes?.list?.() ?? [];
@@ -16,9 +17,9 @@ export function createCraft(ctx, panels, { toast }) {
     let p, sel = null;
 
     const shell = panelShell({ cls: 'pk-craft', title, tagColor: color, onClose: () => p.close(made), onOutside: () => p.close(made) });
-    const list = h('ul', { class: 'pk-craft-list', 'aria-label': '레시피' });
+    const list = h('ul', { class: 'pk-craft-list', 'aria-label': t('craft.list', '레시피') });
     const detail = h('div', { class: 'pk-craft-detail', 'aria-live': 'polite' });
-    if (!recipes.length) shell.body.append(notice('🔨', '아직 아는 레시피가 없어요.', '주민에게 얘기를 들어 보세요.'));
+    if (!recipes.length) shell.body.append(notice('🔨', t('craft.empty', '아직 아는 레시피가 없어요.'), t('craft.empty.note', '주민에게 얘기를 들어 보세요.')));
     else shell.body.append(list, detail);
 
     const status = r => {
@@ -36,11 +37,11 @@ export function createCraft(ctx, panels, { toast }) {
         const out = itemInfo(ctx, r.result ?? r.id), st = status(r);
         return h('li', null, h('button', {
           type: 'button', class: `pk-craft-item${st.can ? ' is-can' : ''}${sel === r.id ? ' is-selected' : ''}`, dataset: { id: r.id },
-          'aria-label': `${out.name}, ${st.can ? '만들 수 있어요' : st.short.length ? `${shortText(st)} 모자라요` : '가방에 자리가 없어요'}`,
+          'aria-label': `${out.name}, ${st.can ? t('craft.can', '만들 수 있어요') : st.short.length ? `${shortText(st)} 모자라요` : t('craft.bagFull', '가방에 자리가 없어요')}`,
           onclick: () => { select(r.id); detail.querySelector('.pk-craft-go:not(:disabled)')?.focus({ preventScroll: true }); },
           onfocus: () => select(r.id),
         }, iconEl(out.icon, 'pk-craft-icon'), h('span', { class: 'pk-craft-name' }, out.name),
-        st.can ? h('span', { class: 'pk-badge' }, '✔') : h('span', { class: 'pk-craft-short' }, st.short.length ? `${st.short.length}가지 모자람` : '가방 가득')));
+        st.can ? h('span', { class: 'pk-badge' }, '✔') : h('span', { class: 'pk-craft-short' }, st.short.length ? `${st.short.length}가지 모자람` : t('craft.bagFullShort', '가방 가득'))));
       }));
       drawDetail();
       (focusSel && shell.card.querySelector(focusSel))?.focus({ preventScroll: true });
@@ -55,13 +56,13 @@ export function createCraft(ctx, panels, { toast }) {
 
     function drawDetail() {
       const r = recipes.find(x => x.id === sel);
-      if (!r) { detail.replaceChildren(h('p', { class: 'pk-muted' }, '만들 것을 골라 주세요')); return; }
+      if (!r) { detail.replaceChildren(h('p', { class: 'pk-muted' }, t('craft.pick', '만들 것을 골라 주세요'))); return; }
       const out = itemInfo(ctx, r.result ?? r.id), st = status(r);
       detail.replaceChildren(
         h('div', { class: 'pk-craft-head' }, iconEl(out.icon, 'pk-craft-big'), h('b', null, out.name)),
-        h('ul', { class: 'pk-mats pk-craft-mats', 'aria-label': '재료' }, st.needs.map(x => h('li', { class: x.have >= x.n ? 'is-ok' : 'is-short' }, iconEl(x.icon), `${x.name} ${Math.min(x.have, x.n)}/${x.n}`))),
-        h('p', { class: 'pk-muted pk-small' }, st.can ? '재료가 다 있어요' : st.short.length ? `${shortText(st)} 더 있어야 해요` : '가방에 자리가 없어요'),
-        button('🔨 만들기', { primary: true, cls: 'pk-craft-go', disabled: !st.can, onclick: () => craft(r) }));
+        h('ul', { class: 'pk-mats pk-craft-mats', 'aria-label': t('craft.mats', '재료') }, st.needs.map(x => h('li', { class: x.have >= x.n ? 'is-ok' : 'is-short' }, iconEl(x.icon), `${x.name} ${Math.min(x.have, x.n)}/${x.n}`))),
+        h('p', { class: 'pk-muted pk-small' }, st.can ? t('craft.matsOk', '재료가 다 있어요') : st.short.length ? `${shortText(st)} 더 있어야 해요` : t('craft.bagFull', '가방에 자리가 없어요')),
+        button(t('craft.go', '🔨 만들기'), { primary: true, cls: 'pk-craft-go', disabled: !st.can, onclick: () => craft(r) }));
     }
 
     function craft(r) {

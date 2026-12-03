@@ -6,8 +6,9 @@ import { h, fmt, itemInfo, iconEl, josa } from './dom.js';
 import { panelShell, button, confirmBox } from './panels.js';
 import { itemPhrase } from './bag.js';
 import { notice } from './phone.js';
+import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
 
-const DECOR_NAME = { wallpaper: '벽지', floor: '바닥' };
+const DECOR_NAME = { get wallpaper() { return t('shop.decor.wallpaper', '벽지'); }, get floor() { return t('shop.decor.floor', '바닥'); } };
 const DECOR_ICON = { wallpaper: '🖼️', floor: '🟫' };
 // 받침 맞춘 조사: 벽지를·벽지로·벽지예요 / 바닥을·바닥으로·바닥이에요
 const DECOR_JOSA = { wallpaper: { obj: '를', to: '로', is: '예요' }, floor: { obj: '을', to: '으로', is: '이에요' } };
@@ -31,18 +32,18 @@ export function createShop(ctx, panels, { bag, toast }) {
     function draw(focusSel) {
       wallet.textContent = `🌰 ${fmt(acorns())}`;
       wallet.setAttribute('aria-label', `가진 도토리 ${fmt(acorns())}개`);
-      tabs.replaceChildren(...[['buy', buyLabel], ['sell', '팔기']].filter(([id]) => !only || id === only).map(([id, t]) => h('button', {
+      tabs.replaceChildren(...[['buy', buyLabel], ['sell', t('shop.tab.sell', '팔기')]].filter(([id]) => !only || id === only).map(([id, t]) => h('button', {
         type: 'button', role: 'tab', class: 'pk-tab', 'aria-selected': String(tab === id), tabindex: tab === id ? '0' : '-1',
         onclick: () => { tab = id; draw('[role="tab"][aria-selected="true"]'); },
       }, t)));
       view.replaceChildren();
-      if (!data()?.wallet) view.append(notice('🏪', '가게가 아직 문을 열지 않았어요.', '데이터(data) 모듈이 연결되면 사고팔 수 있어요.'));
+      if (!data()?.wallet) view.append(notice('🏪', t('shop.closed', '가게가 아직 문을 열지 않았어요.'), t('shop.closed.note', '데이터(data) 모듈이 연결되면 사고팔 수 있어요.')));
       else if (tab === 'buy') {
         const corner = decorCorner();   // 날마다 바뀌는 것이라 맨 위에
         if (corner) view.append(corner);
         const cl = clothes ? clothesCorner() : null;
         if (cl) view.append(cl);
-        if (!stock.length) view.append(notice('📦', '오늘은 물건이 다 팔렸어요.', '내일 다시 와 주세요.'));
+        if (!stock.length) view.append(notice('📦', t('shop.soldOut', '오늘은 물건이 다 팔렸어요.'), t('shop.soldOut.note', '내일 다시 와 주세요.')));
         else view.append(h('ul', { class: 'pk-stock' }, stock.map(id => {
           const it = itemInfo(ctx, id);
           const short = it.buy > acorns();
@@ -51,8 +52,8 @@ export function createShop(ctx, panels, { bag, toast }) {
           iconEl(it.icon, 'pk-stock-icon'), h('span', { class: 'pk-stock-name' }, it.name), h('span', { class: 'pk-price' }, `🌰 ${fmt(it.buy)}`)));
         })));
       } else {
-        view.append(h('div', { class: 'pk-sell' }, h('p', null, '가방에서 팔 물건을 고르면 값을 쳐 줄게요.'),
-          button('🎒 팔 물건 고르기', { primary: true, cls: 'pk-sell-go', onclick: sellLoop })));
+        view.append(h('div', { class: 'pk-sell' }, h('p', null, t('shop.sell.intro', '가방에서 팔 물건을 고르면 값을 쳐 줄게요.')),
+          button(t('shop.sell.go', '🎒 팔 물건 고르기'), { primary: true, cls: 'pk-sell-go', onclick: sellLoop })));
       }
       (focusSel && shell.card.querySelector(focusSel))?.focus({ preventScroll: true });
     }
@@ -61,14 +62,14 @@ export function createShop(ctx, panels, { bag, toast }) {
       if (p.fresh()) return;
       const d = data();
       const it = itemInfo(ctx, id);
-      if (it.buy > acorns()) { toast('도토리가 모자라요', '🌰'); return; }
+      if (it.buy > acorns()) { toast(t('shop.short', '도토리가 모자라요'), '🌰'); return; }
       // 빈칸이 없어도 같은 물건 칸에 겹쳐 담을 수 있으면 산다 (가진 씨앗 봉투 등 — 예전엔 빈칸만 봐서 못 샀다)
       const fits = d.inventory?.canFit ? d.inventory.canFit(id, 1) > 0 : !d.inventory?.isFull?.();
-      if (!fits) { toast('가방이 꽉 찼어요', '🎒'); return; }
-      const ok = await confirmBox(panels, { title: '사기', icon: it.icon, text: `${itemPhrase(it.name)} 🌰 ${fmt(it.buy)}에 살까요?`, buttons: [{ label: '살게요', value: true, primary: true }, { label: '그만둘래요', value: false }] });
+      if (!fits) { toast(t('shop.bagFull', '가방이 꽉 찼어요'), '🎒'); return; }
+      const ok = await confirmBox(panels, { title: t('shop.buy.title', '사기'), icon: it.icon, text: `${itemPhrase(it.name)} 🌰 ${fmt(it.buy)}에 살까요?`, buttons: [{ label: t('shop.buy.yes', '살게요'), value: true, primary: true }, { label: t('shop.no', '그만둘래요'), value: false }] });
       if (!ok || p.closed) return;
-      if (!d.wallet.spend(it.buy)) { toast('도토리가 모자라요', '🌰'); return; }
-      if (!(d.inventory.add(id, 1) > 0)) { d.wallet.add(it.buy); toast('가방이 꽉 찼어요', '🎒'); return; }
+      if (!d.wallet.spend(it.buy)) { toast(t('shop.short', '도토리가 모자라요'), '🌰'); return; }
+      if (!(d.inventory.add(id, 1) > 0)) { d.wallet.add(it.buy); toast(t('shop.bagFull', '가방이 꽉 찼어요'), '🎒'); return; }
       ctx.events.emit('sfx', { name: 'acorn' });
       toast(`${it.name} 샀어요!`, it.icon);
       draw(`[data-id="${CSS.escape(id)}"]`);
@@ -81,15 +82,15 @@ export function createShop(ctx, panels, { bag, toast }) {
       try { today = decor()?.today?.() ?? []; } catch (e) { console.warn('[shop] 오늘의 벽지·바닥', e); }
       if (!today.length) return null;
       return h('section', { class: 'pk-shop-decor', 'aria-label': '오늘의 벽지·바닥', style: { marginBottom: '14px' } },
-        h('p', { class: 'pk-keeper', style: { margin: '0 0 8px' } }, h('b', null, '오늘의 벽지·바닥'), ' 날마다 바뀌어요'),
+        h('p', { class: 'pk-keeper', style: { margin: '0 0 8px' } }, h('b', null, t('shop.decor.head', '오늘의 벽지·바닥')), t('shop.decor.note', ' 날마다 바뀌어요')),
         h('ul', { class: 'pk-stock' }, today.map(d => {
           const short = !d.owned && d.price > acorns();
           const kind = DECOR_NAME[d.kind] ?? '';
           return h('li', null, h('button', { type: 'button', class: `pk-stock-item${short ? ' is-short' : ''}${d.owned ? ' is-owned' : ''}`, dataset: { decor: d.slug }, onclick: () => buyDecor(d),
             'aria-label': `${kind} ${d.name}${d.shopOnly ? ', 상점 한정' : ''}, ${d.owned ? '이미 가지고 있어요' : `${fmt(d.price)}도토리${short ? ', 도토리가 모자라요' : ''}`}` },
           d.swatch ? h('img', { class: 'pk-stock-icon', src: d.swatch, alt: '', style: { borderRadius: '10px', boxShadow: 'inset 0 0 0 2px rgba(74,59,50,.15)' } }) : iconEl(DECOR_ICON[d.kind], 'pk-stock-icon'),
-          h('span', { class: 'pk-stock-name' }, `${d.name} ${kind}`, d.shopOnly ? h('small', { style: { display: 'block', fontSize: '12px', opacity: '.7' } }, '상점 한정') : null),
-          h('span', { class: 'pk-price', style: d.owned ? { opacity: '.6' } : null }, d.owned ? '가지고 있어요' : `🌰 ${fmt(d.price)}`)));
+          h('span', { class: 'pk-stock-name' }, `${d.name} ${kind}`, d.shopOnly ? h('small', { style: { display: 'block', fontSize: '12px', opacity: '.7' } }, t('shop.decor.only', '상점 한정')) : null),
+          h('span', { class: 'pk-price', style: d.owned ? { opacity: '.6' } : null }, d.owned ? t('shop.decor.owned', '가지고 있어요') : `🌰 ${fmt(d.price)}`)));
         })));
     }
 
@@ -100,14 +101,14 @@ export function createShop(ctx, panels, { bag, toast }) {
       try { today = outfit()?.today?.() ?? []; } catch (e) { console.warn('[shop] 오늘의 옷', e); }
       if (!today.length) return null;
       return h('section', { class: 'pk-shop-decor pk-shop-clothes', 'aria-label': '오늘의 옷', style: { marginBottom: '14px' } },
-        h('p', { class: 'pk-keeper', style: { margin: '0 0 8px' } }, h('b', null, '오늘의 옷'), ' 문 옆 옷 진열대 · 날마다 바뀌어요'),
+        h('p', { class: 'pk-keeper', style: { margin: '0 0 8px' } }, h('b', null, t('shop.clothes.head', '오늘의 옷')), t('shop.clothes.note', ' 문 옆 옷 진열대 · 날마다 바뀌어요')),
         h('ul', { class: 'pk-stock' }, today.map(c => {
           const short = !c.owned && c.buy > acorns();
           return h('li', null, h('button', { type: 'button', class: `pk-stock-item${short ? ' is-short' : ''}${c.owned ? ' is-owned' : ''}`, dataset: { clothes: c.id }, onclick: () => buyClothes(c),
             'aria-label': `${c.slotName} ${c.name}, ${c.owned ? '옷장에 있어요' : `${fmt(c.buy)}도토리${short ? ', 도토리가 모자라요' : ''}`}` },
           c.thumb ? iconEl(c.thumb, 'pk-stock-icon pk-stock-thumb') : iconEl('👕', 'pk-stock-icon'),
           h('span', { class: 'pk-stock-name' }, c.name, h('small', { style: { display: 'block', fontSize: '12px', opacity: '.7' } }, c.slotName)),
-          h('span', { class: 'pk-price', style: c.owned ? { opacity: '.6' } : null }, c.owned ? '옷장에 있어요' : `🌰 ${fmt(c.buy)}`)));
+          h('span', { class: 'pk-price', style: c.owned ? { opacity: '.6' } : null }, c.owned ? t('shop.clothes.owned', '옷장에 있어요') : `🌰 ${fmt(c.buy)}`)));
         })));
     }
 
@@ -116,19 +117,19 @@ export function createShop(ctx, panels, { bag, toast }) {
       const O = outfit();
       if (!O) return;
       if (O.owns(c.id)) { toast(`이미 옷장에 있는 ${josa(c.slotName, '이에요/예요')}. 집 옷장에서 갈아입을 수 있어요`, '👕'); return; }
-      if (c.buy > acorns()) { toast('도토리가 모자라요', '🌰'); return; }
+      if (c.buy > acorns()) { toast(t('shop.short', '도토리가 모자라요'), '🌰'); return; }
       O.preview({ [c.slot]: c.id });   // 사기 전에 입어 본 모습 (창 뒤 주인공)
-      const now = await confirmBox(panels, { title: '사기', icon: c.thumb ?? '👕', text: `${josa(c.name, '을/를')} 🌰 ${fmt(c.buy)}에 살까요?
+      const now = await confirmBox(panels, { title: t('shop.buy.title', '사기'), icon: c.thumb ?? '👕', text: `${josa(c.name, '을/를')} 🌰 ${fmt(c.buy)}에 살까요?
 산 옷은 집 옷장에 걸려요.`,
-        buttons: [{ label: '사서 바로 입을게요', value: 'wear', primary: true }, { label: '사기만 할게요', value: 'buy' }, { label: '그만둘래요', value: false }], cancelValue: false });
+        buttons: [{ label: t('shop.buy.wear', '사서 바로 입을게요'), value: 'wear', primary: true }, { label: t('shop.buy.only', '사기만 할게요'), value: 'buy' }, { label: t('shop.no', '그만둘래요'), value: false }], cancelValue: false });
       if (!now || p.closed) { O.revert(); return; }
       const r = O.buy(c.id);
-      if (r.result !== 'ok') { O.revert(); toast(r.result === 'money' ? '도토리가 모자라요' : '살 수 없는 옷이에요', '🌰'); return; }
+      if (r.result !== 'ok') { O.revert(); toast(r.result === 'money' ? t('shop.short', '도토리가 모자라요') : t('shop.clothes.cant', '살 수 없는 옷이에요'), '🌰'); return; }
       if (now === 'wear') await O.wear({ [c.slot]: r.info.id }, { spin: true });
       else O.revert();
       ctx.events.emit('sfx', { name: 'acorn' });
       toast(now === 'wear' ? `${josa(c.name, '을/를')} 사서 입었어요!` : `${c.name} 샀어요! 옷장에 걸어 둘게요`, c.thumb ?? '👕');
-      if (r.gift) setTimeout(() => toast('밤톨이 옷장을 덤으로 줬어요 — 집에 놓고 「갈아입기」 해 봐요', '🚪'), 900);
+      if (r.gift) setTimeout(() => toast(t('shop.clothes.gift', '밤톨이 옷장을 덤으로 줬어요 — 집에 놓고 「갈아입기」 해 봐요'), '🚪'), 900);
       draw(`[data-clothes="${CSS.escape(c.id)}"]`);
     }
 
@@ -138,11 +139,11 @@ export function createShop(ctx, panels, { bag, toast }) {
       if (!w || !inter) return;
       const kind = DECOR_NAME[d.kind] ?? '', j = DECOR_JOSA[d.kind] ?? DECOR_JOSA.wallpaper;
       if (inter.owns(d.slug)) { toast(`이미 가진 ${kind}${j.is}. 집에서 벽을 보고 꾸밀 수 있어요`, DECOR_ICON[d.kind]); return; }
-      if (d.price > acorns()) { toast('도토리가 모자라요', '🌰'); return; }
-      const now = await confirmBox(panels, { title: '사기', icon: DECOR_ICON[d.kind], text: `${d.name} ${kind}${j.obj} 🌰 ${fmt(d.price)}에 살까요?\n집 안에서 벽을 바라보고 행동 키를 누르면 바꿀 수 있어요.`,
-        buttons: [{ label: '사서 바로 붙일게요', value: 'apply', primary: true }, { label: '사기만 할게요', value: 'buy' }, { label: '그만둘래요', value: false }], cancelValue: false });
+      if (d.price > acorns()) { toast(t('shop.short', '도토리가 모자라요'), '🌰'); return; }
+      const now = await confirmBox(panels, { title: t('shop.buy.title', '사기'), icon: DECOR_ICON[d.kind], text: `${d.name} ${kind}${j.obj} 🌰 ${fmt(d.price)}에 살까요?\n집 안에서 벽을 바라보고 행동 키를 누르면 바꿀 수 있어요.`,
+        buttons: [{ label: t('shop.buy.apply', '사서 바로 붙일게요'), value: 'apply', primary: true }, { label: t('shop.buy.only', '사기만 할게요'), value: 'buy' }, { label: t('shop.no', '그만둘래요'), value: false }], cancelValue: false });
       if (!now || p.closed) return;
-      if (!w.spend(d.price)) { toast('도토리가 모자라요', '🌰'); return; }
+      if (!w.spend(d.price)) { toast(t('shop.short', '도토리가 모자라요'), '🌰'); return; }
       if (!inter.add(d.slug)) { w.add(d.price); toast(`이미 가진 ${kind}${j.is}`, DECOR_ICON[d.kind]); return; }
       if (now === 'apply') inter.apply(d.kind, d.slug);
       ctx.events.emit('sfx', { name: 'acorn' });
@@ -161,9 +162,9 @@ export function createShop(ctx, panels, { bag, toast }) {
         const it = itemInfo(ctx, slot.id);
         const name = bag.variants?.name(slot, it.name) ?? it.name;   // '파랑 소파'
         const buttons = slot.count > 1
-          ? [{ label: `모두 팔기 (🌰 ${fmt(it.sell * slot.count)})`, value: slot.count, primary: true }, { label: `1개만 (🌰 ${fmt(it.sell)})`, value: 1 }, { label: '그만둘래요', value: 0 }]
-          : [{ label: '팔게요', value: 1, primary: true }, { label: '그만둘래요', value: 0 }];
-        const n = await confirmBox(panels, { title: '팔기', icon: it.icon, cancelValue: 0, buttons,
+          ? [{ label: `모두 팔기 (🌰 ${fmt(it.sell * slot.count)})`, value: slot.count, primary: true }, { label: `1개만 (🌰 ${fmt(it.sell)})`, value: 1 }, { label: t('shop.no', '그만둘래요'), value: 0 }]
+          : [{ label: t('shop.sell.yes', '팔게요'), value: 1, primary: true }, { label: t('shop.no', '그만둘래요'), value: 0 }];
+        const n = await confirmBox(panels, { title: t('shop.sell.title', '팔기'), icon: it.icon, cancelValue: 0, buttons,
           text: slot.count > 1 ? `${name} ${slot.count}개, 하나에 🌰 ${fmt(it.sell)}이에요. 몇 개 팔까요?` : `${itemPhrase(name)} 🌰 ${fmt(it.sell)}에 팔까요?` });
         if (!n || p.closed) continue;
         d.inventory.remove(i, n);

@@ -3,6 +3,7 @@
 import { h, iconEl, josa } from './dom.js';
 import { panelShell, button } from './panels.js';
 import { notice } from './phone.js';
+import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
 
 const SLOT_ICON = { hat: '🎩', top: '👕', shoes: '👟' };
 
@@ -15,18 +16,18 @@ export function createCloset(ctx, panels, { toast }) {
     const O = ctx.services.outfit;
     let p, slot = startSlot ?? 'top';
     const pick = O ? O.worn() : {};
-    const shell = panelShell({ cls: 'pk-closet', title: '옷장', tagColor: '#B98957', onClose: () => cancel(), onOutside: () => cancel() });
+    const shell = panelShell({ cls: 'pk-closet', title: t('closet.title', '옷장'), tagColor: '#B98957', onClose: () => cancel(), onOutside: () => cancel() });
     shell.root.classList.add('pk-closet-scrim');
-    const tabs = h('div', { class: 'pk-tabs', role: 'tablist', 'aria-label': '옷 칸' });
+    const tabs = h('div', { class: 'pk-tabs', role: 'tablist', 'aria-label': t('closet.tabs', '옷 칸') });
     const view = h('div', { class: 'pk-closet-view', role: 'tabpanel' });
     const wearing = h('p', { class: 'pk-closet-now', 'aria-live': 'polite' });
     shell.body.append(wearing, tabs, view);
-    const wearBtn = button('입기', { primary: true, cls: 'pk-closet-wear', onclick: () => confirm() });
-    shell.foot.append(button('그만두기', { onclick: () => cancel() }), wearBtn);
+    const wearBtn = button(t('closet.wear', '입기'), { primary: true, cls: 'pk-closet-wear', onclick: () => confirm() });
+    shell.foot.append(button(t('closet.cancel', '그만두기'), { onclick: () => cancel() }), wearBtn);
 
-    const nameOf = id => (id ? O.info(id)?.name ?? id : '없음');
+    const nameOf = id => (id ? O.info(id)?.name ?? id : t('closet.nothing', '없음'));
     function draw(focusSel) {
-      if (!O) { view.replaceChildren(notice('🚪', '옷장이 아직 비어 있어요.', '옷 갈아입기를 켜지 못했어요.')); return; }
+      if (!O) { view.replaceChildren(notice('🚪', t('closet.none', '옷장이 아직 비어 있어요.'), t('closet.none.note', '옷 갈아입기를 켜지 못했어요.'))); return; }
       const by = O.bySlot();
       wearing.textContent = O.slots.map(s => `${O.slotLabel[s]} ${nameOf(pick[s])}`).join(' · ');
       tabs.replaceChildren(...O.slots.map(s => h('button', {
@@ -45,12 +46,12 @@ export function createCloset(ctx, panels, { toast }) {
             onclick: () => choose(x.id),
           },
           it?.thumb ? iconEl(it.thumb, 'pk-closet-thumb') : h('span', { class: 'pk-closet-thumb pk-closet-swatch', style: it ? { background: it.swatch } : null, 'aria-hidden': 'true' }, it ? '' : '✕'),
-          h('span', { class: 'pk-closet-name' }, it ? it.name : '없음'),
-          it?.worn ? h('small', { class: 'pk-closet-tag' }, '입은 것') : null));
+          h('span', { class: 'pk-closet-name' }, it ? it.name : t('closet.nothing', '없음')),
+          it?.worn ? h('small', { class: 'pk-closet-tag' }, t('closet.worn', '입은 것')) : null));
         })),
         only ? h('p', { class: 'pk-closet-hint' }, `도토리상점 옷 진열대에서 ${josa(O.slotLabel[slot], '을/를')} 사면 여기에 걸려요.`) : null);
       const changed = O.slots.some(s => (pick[s] ?? null) !== (O.worn()[s] ?? null));
-      wearBtn.textContent = changed ? '입기' : '이대로 입기';
+      wearBtn.textContent = changed ? t('closet.wear', '입기') : t('closet.wearAsIs', '이대로 입기');
       (focusSel && shell.card.querySelector(focusSel))?.focus({ preventScroll: true });
     }
 
@@ -67,7 +68,7 @@ export function createCloset(ctx, panels, { toast }) {
       p.close(true);
       if (!O) return;
       await O.wear(pick, { spin: changed });
-      if (changed) toast(`${josa(O.slots.filter(s => pick[s] && pick[s] !== 'basic-tee').map(s => nameOf(pick[s])).join(' · ') || '기본 옷', '으로/로')} 갈아입었어요`, '👕');
+      if (changed) toast(`${josa(O.slots.filter(s => pick[s] && pick[s] !== 'basic-tee').map(s => nameOf(pick[s])).join(' · ') || t('closet.basic', '기본 옷'), '으로/로')} 갈아입었어요`, '👕');
     }
     function cancel() {
       if (p.closed) return;

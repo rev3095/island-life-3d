@@ -1,6 +1,7 @@
 // 대화창: 이름표 + 한 글자씩 나오는 대사 + ▼. 행동 키·클릭·Enter 로 넘기고, 마지막에 선택지를 고른다.
 // 여러 대화가 한꺼번에 오면 차례로 보여준다. 한 줄 나올 때마다 dialog:line 을 보낸다 (audio 가 목소리를 낸다).
 import { h, inkOn, SPEAKERS } from './dom.js';
+import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
 
 const CPS = 34;                       // 초당 글자 수
 const PAUSE = { '.': 0.16, '!': 0.16, '?': 0.16, '~': 0.12, ',': 0.08, '…': 0.2 };
@@ -26,8 +27,8 @@ export function createDialog(ctx, panels) {
     const text = h('p', { class: 'pk-dlg-text' });
     const next = h('span', { class: 'pk-next', 'aria-hidden': 'true', style: { color: tagColor } }, '▼');
     const live = h('p', { class: 'pk-sr', 'aria-live': 'polite' });
-    const choiceBox = h('div', { class: 'pk-choices', role: 'group', 'aria-label': '대답 고르기', hidden: true });
-    const box = h('div', { class: 'pk-dlg-box', tabindex: '-1', role: 'dialog', 'aria-label': speaker ? `${speaker}의 말` : '대화' },
+    const choiceBox = h('div', { class: 'pk-choices', role: 'group', 'aria-label': t('dialog.choices', '대답 고르기'), hidden: true });
+    const box = h('div', { class: 'pk-dlg-box', tabindex: '-1', role: 'dialog', 'aria-label': speaker ? t('dialog.says', '{name}의 말', { name: speaker }) : t('dialog.aria', '대화') },
       speaker && h('span', { class: 'pk-name', style: { background: tagColor, color: inkOn(tagColor) } }, speaker),
       text, next, live);
     const root = h('div', { class: 'pk-dialog' }, h('div', { class: 'pk-dlg-catch' }), h('div', { class: 'pk-dlg-wrap' }, choiceBox, box));

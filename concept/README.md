@@ -95,7 +95,7 @@ https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv · 파일 `editors.html` (저�
 
 홈의 **검수 보드 보관함** (`#archive-boards`) 은 모든 보드를 n차 순서로 보여 준다 — 차례는 `editors.html` 의 `archive-index`, 기록은 홈 저장소 `archive/<n차 id>`. 차수 규칙: 결정 번호 순서대로, 마일스톤 N 을 정한 본 보드는 「N차」(wave<N>, M12 는 night), 그 사이 주제 보드는 바로 앞 본 보드의 차수에 붙여 「N차 · 주제」. 저장 없는 1차 컨셉 보드는 문서 기록(`fallback`). 홈 게시 capabilities 에 `{"path":"archive","read":"view","write":"admin"}` 도 (status·meta·catalog·marks·archive 쓰기 admin, manage 쓰기 interact). 자세히 `docs/notes/board-archive.md`.
 
-`status` 칸 (`<목록 id>` = `res` · `story` · `elem` · `sound` · `style` · 보드 id · `game`, 예전 `character` · `env` 도 남김): `open` = 아직 처리 안 한 것 수 (리소스: `res-requests` `status:'new'` · 예전 캐릭터·배경: `status:'new'` 요청 · 보드: `applied` 뒤 바뀐 결정·의견 · 스토리: 바뀐 장면·순서·의견 + `talk`·`texts` · 요소: `drafts/elem` 의 바뀐 칸 · 곡·스타일: 그 편집기 노트가 정한 것), `openItems` = 짧은 이름 최대 5개, `requested` = 편집기·보드에서 "반영 요청 표시"를 눌렀는지, `applied` = 그 편집기 `applied/<id>` 요약 `{version, appliedAt, summary, commit}` (없으면 `null`), `recent` = `history` 최근 3개 `{version, appliedAt, summary}` (새 것부터), `published` = 그 편집기 아티팩트 게시 버전, `note` = 한 줄 상황, `url` = 목록에 링크가 없는 새 편집기의 링크 (`https://claude.ai/artifact/…` 만 받아 줌 — 홈을 다시 게시하지 않고 자리를 채울 때). 목록에 없는 칸은 비워 둬도 된다.
+`status` 칸 (`<목록 id>` = `res` · `story` · `elem` · `sound` · `style` · `ui` · 보드 id · `game`, 예전 `character` · `env` 도 남김): `open` = 아직 처리 안 한 것 수 (리소스: `res-requests` `status:'new'` · 예전 캐릭터·배경: `status:'new'` 요청 · 보드: `applied` 뒤 바뀐 결정·의견 · 스토리: 바뀐 장면·순서·의견 + `talk`·`texts` · 요소: `drafts/elem` 의 바뀐 칸 · 곡·스타일: 그 편집기 노트가 정한 것 · UI: `drafts/ui` 의 `changed` 수 (`status:'requested'` 면 `requested: true`)), `openItems` = 짧은 이름 최대 5개, `requested` = 편집기·보드에서 "반영 요청 표시"를 눌렀는지, `applied` = 그 편집기 `applied/<id>` 요약 `{version, appliedAt, summary, commit}` (없으면 `null`), `recent` = `history` 최근 3개 `{version, appliedAt, summary}` (새 것부터), `published` = 그 편집기 아티팩트 게시 버전, `note` = 한 줄 상황, `url` = 목록에 링크가 없는 새 편집기의 링크 (`https://claude.ai/artifact/…` 만 받아 줌 — 홈을 다시 게시하지 않고 자리를 채울 때). 목록에 없는 칸은 비워 둬도 된다.
 
 게시: `file_path: editors.html`, `files: {"concept/board-kit.js": "concept/board-kit.js"}` (홈은 루트에 있어서 로컬과 같은 경로), `capabilities: {"db": {"rules": [{"path":"status","read":"view","write":"admin"},{"path":"meta","read":"view","write":"admin"},{"path":"catalog","read":"view","write":"admin"},{"path":"marks","read":"view","write":"admin"},{"path":"manage","read":"view","write":"interact"}]}, "user": {}}` (capabilities 를 넘기면 전체를 다시 선언 — 생략하면 그대로), 첫 게시 `icon: "home"`. 로컬 확인은 dev-server `/editors.html` — `/api/db/hub-status`·`hub-meta`·`hub-catalog`·`hub-marks`·`hub-manage` (`assets/review/hub-*.json`, 행마다 `docId`; `node tools/hub-catalog.mjs --local` 이 catalog·meta 행을 채운다) 를 읽고 쓴다. 게임 카드는 같은 서버의 `/api/db/game-reports`·`/api/db/checks` (게임이 로컬에서 남긴 것) 를 바로 읽는다.
 
@@ -207,7 +207,7 @@ https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv · 파일 `editors.html` (저�
   items: { bench: 3 } }     // 시나리오는 이 칸이 지금 `scenes`, 연출안 고른 것은 `picks`
 ```
 
-편집기 id = 홈 목록 id: `res` · `story` · `elem` · `sound` · `style` (예전 `character` · `env` · `map` · `data` 기록은 그대로 남김), 보드는 보드 id (`wave5` · `z5` · … · `wave11` · `night` · `tour`). 리소스 편집기도 같은 모양 `applied/res`·`history/res-v<n>` (`changed[].request` = `res-requests/<id>`, `docs/notes/p36-res-editor.md` 「저장소」).
+편집기 id = 홈 목록 id: `res` · `story` · `elem` · `sound` · `style` · `ui` (예전 `character` · `env` · `map` · `data` 기록은 그대로 남김), 보드는 보드 id (`wave5` · `z5` · … · `wave11` · `night` · `tour`). 리소스 편집기도 같은 모양 `applied/res`·`history/res-v<n>` (`changed[].request` = `res-requests/<id>`, `docs/notes/p36-res-editor.md` 「저장소」).
 
 **되돌리기 요청** (사용자 → Claude):
 - 보드: `history` 의 선택을 다시 고른다 (`board-kit.js` 단추 — 지금 그대로).
@@ -222,6 +222,7 @@ https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv · 파일 `editors.html` (저�
 | `story` | `assets/story/`, `src/gameplay/story/files.js`, `assets/villagers/`, rules.json `birthdays`, `assets/night`·`events`·`tour` 의 글 칸 |
 | `elem` | `assets/data/`·`assets/island/layout.json`·`assets/events/events.json`·`assets/night/night.json`·`assets/tour/tour.json`·`assets/interior/rooms`·`places` 의 값 칸 (`docs/notes/p36-elem-editor.md`) |
 | `sound` · `style` | 그 트랙 노트가 정한다 (`assets/sound/` · `assets/style/`) |
+| `ui` | `assets/ui/` 네 파일 (theme·strings·images·layout) + `assets/ui/images/` — `tools/apply-ui.mjs`, `docs/notes/ui-parts.md` |
 | (예전) `character` · `env` · `map` · `data` | 지금은 위 `res` · `elem` 이 맡는다 — 예전 기록을 되돌릴 때만 `history` 의 commit 기준 |
 
 **화면**: 편집기는 `concept/board-kit.js` 를 실으면 (`window.BOARD` 없이) `window.ApplyLog` 를 쓸 수 있다 — `head(applied, {label})` 머리 줄, `list(history, {action: h => 단추 HTML, title})` 기록 목록, `watch(db, id, {onApplied, onHistory})` 구독, `esc`·`when`. 보드와 같은 클래스(`.hist`, `details`)를 쓰니 편집기 CSS 에 `.hist` 정도만 있으면 된다. 붙이는 방법 제안은 `docs/notes/m6-p1-hub.md`.

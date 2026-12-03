@@ -81,6 +81,13 @@ button { cursor: pointer; }
 .m-hint kbd, .m-act kbd { font: 12px var(--pk-display); background: var(--pk-ink); color: var(--pk-cream); border-radius: 6px; padding: 1px 6px; margin-right: 4px; }
 .m-act { display: flex; gap: 14px; padding: 6px 14px; background: rgb(var(--pk-cream-rgb) / .92); border-radius: 999px; box-shadow: var(--pk-shadow-sm); font: 15px var(--pk-display); white-space: nowrap; }
 .m-toast { display: flex; gap: 8px; align-items: center; padding: 8px 18px; background: var(--pk-cream); border-radius: 999px; box-shadow: var(--pk-shadow); white-space: nowrap; }
+.m-phone { position: absolute; right: 6%; top: 50%; transform: translateY(-50%); width: 300px; padding: 16px 14px 18px; background: var(--pk-cream); border-radius: var(--pk-radius-phone, 36px); box-shadow: var(--pk-shadow); z-index: 5; pointer-events: none; }
+.m-phone h3 { margin: 0 0 4px; font: 20px var(--pk-display); text-align: center; }
+.m-phone p { margin: 0 0 10px; text-align: center; font-size: 13px; opacity: .75; }
+.m-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
+.m-app { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; text-align: center; line-height: 1.2; }
+.m-app i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; font-style: normal; font-size: 24px; box-shadow: var(--pk-shadow-sm); }
+.m-app i img { width: 30px; height: 30px; object-fit: contain; }
 .m-tray { padding: 8px 14px; border-radius: 999px; background: #FFF6E6; box-shadow: var(--pk-shadow-sm); font: 14px var(--pk-display); white-space: nowrap; }
 .m-logo { min-width: 160px; min-height: 64px; display: grid; place-items: center; }
 .m-logo img { display: block; max-height: 64px; max-width: 320px; }
@@ -145,6 +152,7 @@ textarea { width: 100%; min-height: 80px; padding: 8px; border: 2px solid var(--
       <div class="seg" id="sizes" role="group" aria-label="화면 비율"></div>
       <span class="chip" id="profile">PC</span>
       <label class="chk"><input type="checkbox" id="gridChk" checked> 9칸 격자</label>
+      <label class="chk"><input type="checkbox" id="phoneChk"> 섬폰 열어 보기</label>
       <label class="chk"><input type="checkbox" id="snapChk" checked> 놓은 칸으로 앵커 맞추기</label>
     </div>
     <div class="stage" id="stage"><div class="screen show-grid" id="screen"><div class="grid" id="grid"></div></div></div>
@@ -247,12 +255,12 @@ const fileStrings = flatStrings(files.strings);
 const empty = () => ({ theme: { colors: {}, fonts: {}, radius: {} }, strings: {}, layout: { pc: {}, portrait: {}, landscape: {} }, images: {} });
 let draft = empty(), note = '', status = 'editing';
 const mem = (() => { try { return JSON.parse(localStorage.getItem('ui-editor-mem') ?? '{}'); } catch { return {}; } })();
-const remember = () => { try { localStorage.setItem('ui-editor-mem', JSON.stringify({ size: size.id, sel, grid: $('gridChk').checked, snap: $('snapChk').checked })); } catch {} };
+const remember = () => { try { localStorage.setItem('ui-editor-mem', JSON.stringify({ size: size.id, sel, grid: $('gridChk').checked, phone: $('phoneChk').checked, snap: $('snapChk').checked })); } catch {} };
 let size = SIZES.find(s => s.id === mem.size) ?? SIZES[0];
 let sel = LAYOUT_ELEMENTS[mem.sel] ? mem.sel : 'clock';
 let tab = ['layout', 'theme', 'images', 'strings', 'request'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'layout';
 let strQuery = '', strGroup = Object.keys(files.strings.groups)[0];
-$('gridChk').checked = mem.grid ?? true; $('snapChk').checked = mem.snap ?? true;
+$('gridChk').checked = mem.grid ?? true; $('phoneChk').checked = !!mem.phone; $('snapChk').checked = mem.snap ?? true;
 
 /** 지금 보이는 값들 */
 const themeNow = () => ({
@@ -342,7 +350,21 @@ function render() {
     node.addEventListener('focus', () => { if (sel !== el) { sel = el; remember(); renderPanel(); markSel(); } });
     screen.append(node);
   }
+  screen.querySelector('.m-phone')?.remove();
+  if ($('phoneChk').checked) screen.append(phoneMock());
   renderSizes();
+}
+// 섬폰 첫 화면 흉내 — 앱 = 그림 칸 app.<id> (images.json), 이름 = 문구 phone.app.<id>. 끌어 옮기지 않는다 (게임에서 섬폰은 가운데 창)
+const APP_COLORS = ['#9ED3A8', '#9CCBE8', '#F3C77E', '#F2A99B', '#D8D0BE', '#C8B6E2', '#BFE0D8', '#BFDDA4', '#E8CDA8', '#F6D8A8'];
+function phoneMock() {
+  const apps = Object.entries(files.images.slots).filter(([k]) => k.startsWith('app.'));
+  return h('div', { class: 'm-phone', 'aria-hidden': 'true' },
+    h('h3', { text: t('phone.title', '섬폰') }),
+    h('p', { text: t('phone.greet.any', '오늘도 포근한 섬이에요') }),
+    h('div', { class: 'm-apps' }, apps.map(([slot, v], i) => {
+      const id = slot.slice(4);
+      return h('div', { class: 'm-app' }, h('i', { style: `background:${APP_COLORS[i % APP_COLORS.length]}` }, hudImg(slot, v.emoji ?? '❔')), h('span', { text: t(`phone.app.${id}`, (v.name ?? id).replace('섬폰 앱 · ', '')) }));
+    })));
 }
 const markSel = () => screen.querySelectorAll('.el').forEach(n => n.classList.toggle('sel', n.dataset.el === sel));
 
@@ -566,6 +588,7 @@ async function ask() {
 }
 $('askBtn').addEventListener('click', () => { tab = 'request'; window.history.replaceState?.(null, '', '#request'); renderPanel(); });
 $('gridChk').addEventListener('change', () => { remember(); render(); });
+$('phoneChk').addEventListener('change', () => { remember(); render(); });
 $('snapChk').addEventListener('change', remember);
 
 render(); renderPanel();
