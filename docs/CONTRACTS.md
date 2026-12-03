@@ -594,3 +594,74 @@ stats() → { ms, passes }
 - 이벤트: `visit:stamp { code, stamp, first, newIsland, count, x, z }` · `visit:left { kind, code, line, item }` · `visit:letter { kind, first, from }` · `visit:inbox { count }` · `visit:arrive-seen`.
 - 우편함 `town.mail.friend({ from: { name, island }, lines: [글…], gift }) → 편지 | null`.
 - 저장 `state.visit` 에 더한 칸 (없으면 만든다): `left` · `stamps: [{ code, name, island, stamp, day }]` · `rewards: [item]` · `got: [noteKey]` · `inbox` · `hide: [noteKey]` · `trips` · `seen: { stamp, letter }`.
+
+## 2026-12 트랙 (home-housing · fest-heart-tutorial · fest-bond-gifts · story-timeline · ui-parts, 모두 main 5ffcfde)
+
+### house — 집 꾸미기 (`docs/notes/home-housing.md`)
+- 서비스 `house.housing = { open(), close(), active, bestScore(), score(), storage, tutorial: { state, hint() } }` · `ui.housing = { open }`.
+- 상태 `state.house.storage` = `[{ item, variant?, n }]` (칸 수 `assets/interior/housing.json`) · `state.house.tutorial` · `state.flags.housingSeen`.
+- 이벤트 `house:place { item, floor, via? }` · `house:storage { item, put }` · `house:decorate { active, floor }` · `house:tutorial { kind: 'hint'|'built'|'upstairs' }`.
+- 행동 키 `housing-act`(Space)·`housing-store`(F) 130 — 꾸미기 모드 동안만.
+- 섬 별점 칸 「🛋️ 집 꾸미기」 per 1 · max 20 (가장 잘 꾸민 방 점수 ÷ 3).
+
+### festival — 축제 마음 열기 · 호감도 반응 (`docs/notes/fest-heart-tutorial.md`·`fest-bond-gifts.md`)
+- 이벤트 `festival:heart {slug, first, cast, x, z}` (장면 트리거 `festival-heart` = `first`) · `festival:told {slug, id, label}` · `festival:call {slug, mark}` · `festival:bandReach {slug, band, name, friendship}`.
+- 서비스 `festival.greet(V, E, pre)` · `mark(slug)` · `prep()`.
+- 상태 `state.festival` 에 `heart {slug: day}` · `called {slug: day}` · `roleSaid {slug}` · `announcedBy`.
+- 판정 `judge(…, { friendship })` — 주민 파일 `emote.bond` 가 있으면 구간·결정표를 거치고 결과에 `band`·`rule`(줄 번호, 없으면 −1)·`trace` 를 더한다. `friendship` 이 없거나 `bond` 가 없으면 예전과 같다.
+- `talkui.say(toks, { big })` — 머리 위 큰 이모티콘 (`.fe-bubble.is-big`).
+- 놓친 구간 반응: 서비스 `festival.bond = { mark(V), missed(V, E) }` (town/talk.js 가 대화를 열 때 `mark`, 하루 첫 말 걸기 보너스 뒤 `missed`), 저장 칸 `villagers[slug].bondSeen`, `festival:bandReach` 에 `missed: true` (놓쳤다가 다음 대화에서). 순수 판정 `judge.js missedReach(bond, seen, f)`.
+
+### town — 주민만의 선물 (`docs/notes/fest-bond-gifts.md`)
+- 이벤트 `town:keepsake { slug, tier, item, variant, first, x, z, cast }` (장면 트리거 `keepsake-first`).
+- 저장 칸 `villagers[slug].keepsake = { seen, got, pending? }`. 설정 `rules.json town.keepsake = { tiers: ["friend","close","best"] }`.
+- 주민 파일 대사 `lines.keepsake.<friend|close|best>` (한 칸 = 이어지는 두 줄, `{item}` = 선물 이름).
+
+### storyline — 스토리 타임라인 (`docs/notes/story-timeline.md`)
+- 게임 모듈 `storyline` (gameplay, story 다음). 상태 `state.storyline = { playMs, fired, … }` (주인 storyline). 장면 id `tl-<마일스톤 id>` 를 story 재생기로 튼다 (`shot.say` 대사 상자).
+- 데이터 `assets/storyline/storyline.json` (`lanes`·`baseline`·`prologue {on, beats}`·`milestones`) · `assets/intro/tutorial.json` (intro `applyTutorial`). 순수 규칙 `storyline/rules.js` 는 편집기·테스트와 같이 쓴다.
+
+### ui — UI 부품 (`docs/notes/ui-parts.md`)
+- `ctx.services.ui.parts = { theme, strings, images, layout, image(slot), t, applyTheme, applyLayout }`.
+- HUD 요소 `data-ui` 이름 9개 (`layout.json` 의 앵커 대상). 화면 문구는 `src/ui/text.js t(키, 기본 글)` 로 — 새 키를 더하면 `node tools/apply-ui.mjs --scan`. 문구 키 묶음 = 키 첫 칸 (`hud·phone·loader·bag·shop·map·dialog·museum·closet·craft`).
+- 섬폰 `createPhone(ctx, panels, { …, image })` — `image(slot)` 은 `parts.image`, 앱 아이콘은 `app.<id>` 그림이 있으면 그것 (그림 칸 26, 앱 19).
+
+## 예전 트랙 노트에서 옮긴 약속 (2026-12-03 문서 세션 — M13–M21 노트 「문서 세션이 반영할 문장」 중 빠졌던 것)
+
+### M13 매일 할 거리 · 섬 일지 (`docs/notes/m13-daily.md`·`m13-journal.md`)
+- 이벤트 `daily:meteor {on, first, dayKey, x, z, big?, bigFirst?}` · `daily:meteor-notice` · `daily:wish {dayKey, n}` · `daily:stars` · `daily:balloon {spawn|hit|gone, i, item}` · `daily:bottle {dayKey, note, season?}` · `daily:recipe {id}` · `daily:peddler {arrive|first, dayKey, x, z}` · `daily:peddler-buy` · `journal:points { points, gained | spent, id }` (sfx `pickup` 에 `kind`).
+- 서비스 `ctx.services.daily = {open, recipes:{known, unlock, read, seasonLocked(), fromVillager(name, r), unlockSeason(by)}, bottle, meteor, balloons, peddler, special}` · `time.meteors {set(on, { big }), on, big}` · `data.recipes.locked()/isOpen(id)/seasonLocked(season)/lockedSpecial(tag)`.
+
+### M14 집 증축 · 섬 별점 (`docs/notes/m14-home.md`·`m17-p2-gaps.md`)
+- 서비스 `house.grow` (`ask({say})`·`offer()` — M17-P2) · `world.build`. 이벤트 `house:build` · `house:grown` · `house:repay` · `house:paid` · `house:floor` · `decor:build` · `rating:stars`.
+- 상태 `state.house.grow` · `state.house.level` · `state.island.built` · `state.rating`.
+
+### M15 주민과 더 가깝게 (`docs/notes/m15-villagers.md`)
+- 이벤트 `mail:sent` · `town:together` · `town:song` · `album:snap` · `album:frame`. 서비스 `ctx.services.album` · `town.mail.write()` (M17-P2).
+- festival 이모티콘 대화 `chat(h)` 의 고리 `h.special(낱말) → 'end' | true | null`.
+
+### P54 밤 특별 상점 · 미술품 (`docs/notes/night-special.md`·`m17-p2-gaps.md`·`m18-p4-seasonal.md`)
+- 서비스 `night.places()` · `night.giftSpot()` · `stockGroups(kind)` 의 `art` 묶음. 이벤트 `night:art {id, fake, from}` · `night:gift` · `night:visitor` · `night:art-buyback {id, price}`.
+- 박물관 가품: 이벤트 `museum:fake {id}` · `museum:fake-told {id, tell}`.
+- 미술품 주고받기: 서비스 `town.art {today(), wishes(), config}`, 이벤트 `town:art {slug, id, kind: ask|remind|show|trade|fake, reward?}` · `daily:season-recipe {id, season, by}`, 저장 `state.town.artWish` · `villagers[slug].artWish`·`arts`·`seasonRecipeDay`.
+
+### 박물관 관 · 별자리 (`docs/notes/museum-stars.md`)
+- 이벤트 `stars:captured { id }` · `stars:view { on }` · `museum:hall { hall, on }`.
+- 서비스 `ctx.services.stars` (list·has·count·found·picture·open·dexPanel·stand) · `house.places.halls` (arches·halls·status·shown·shownSpots·doormat·enter·leave). 저장 `state.stars = { found, spot }` · `state.house.hall`.
+
+### M18 계절 (`docs/notes/m18-p1-creatures.md`·`m18-p2-sky.md`·`m18-p3-contest.md`)
+- 계절 생물: 아이템 칸 `pack` (바다 생물) · 서비스 `data.items.inMonth|isNewIn|isLastIn|seaPacksFor`.
+- 그날만 날씨: 서비스 `time.special(dayKey?) → { kind, name, emoji, heavy, dayKey } | null` · `time.specialDays(year?)` · `time.snowCover` · `daily.meteor.big()` · `daily.special { today, rainBoost, umbrella }`. 이벤트 `daily:special { kind, first, dayKey, x, z }` · `daily:washup { dayKey, n }`. 저장 `state.daily.special = { day, notice, drop, snow }` · `state.daily.seen.{monsoon, firstSnow, bigMeteor}` · `state.daily.wish.big`. rules.json recipes 줄의 `special`.
+- 대회: 이벤트 `gather:catch { id, category, n, added }` (gather/results.js, 잡았다 동사일 때) · `contest:enter { id, kind, first, dayKey, x, z }` · `contest:catch { id, item, size, n }` · `contest:end { id, kind, rank, score, best, count, prize }`. 서비스 `ctx.services.contest = { config, today(), live(), running, view(), upcoming(), record(id), hostSpot(slug), clearSpots(), desk(), debug }`. 상태 `state.contest` (주인 gameplay/contest).
+
+### M19 섬 이야기 2부 (`docs/notes/m19-p2-stories.md`·`m19-p3-pairs.md`·`m19-p4-lighthouse.md`·`m19-p5-memories.md`·`west-lighthouse.md`)
+- 사연: 이벤트 `town:bond {slug, tier, up}` (장면 트리거 `bond-tier`) · `town:story {id, slug, tier, item?, emote?, photo, skipped}`. 상태 `state.story.bondDay` · `state.town.storyGot` · `state.town.giftEmotes`. 서비스 `town.stories`.
+- 짝: story `play`/트리거 vars 에 `cast: {파일 slug: 실제 slug}` (`recastTake`). 이벤트 `town:pair {phase: fight|listen|walk|walked|makeup|made}`, 상태 `state.town.pairs`.
+- 등대: 이벤트 `lighthouse:start|help|stage|lit|scene` (`scene` kind 에 `keeper`·`lit-keeper`), 서비스 `ctx.services.lighthouse` (`keeper()` · `clearSpots()` 에 등대지기 자리), 상태 `state.lighthouse` (`siteV`·`keeperMet` 포함, 모양은 rules.js 맨 위), story 트리거 `lighthouse` · 장면 자리 `lighthouse` (`world.places.lighthouse`).
+- 추억: 서비스 `story.replay(id, vars)` · `story.memories({welcomes, nameOf})` · `ui.memories.open()` · `ui.closeAll()`, 이벤트 `story:replay {phase: start|shot|choice|end, id, take, …}`, `town:welcome` 에 `welcome` 칸, 주민 파일 칸 `welcome {title, takes}`.
+
+### 어선 (`docs/notes/east-fishboat.md`)
+- `services.boat = { active, busy, habitatAt(x, z) → 'offshore'|null|undefined, go, back, site(), left(), config }`, 이벤트 `boat:meet|sail|catch|return`, 상태 `state.boat`.
+
+### M20 첫 30분 (`docs/notes/m20-firsthour.md`)
+- 이벤트 `intro:stuck` · `intro:card`. 기록 `state.flags.tips.last.cards`.
