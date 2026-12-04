@@ -10,6 +10,8 @@ export const SFX_NAMES = [];
 /** 화면에 보일 이름 */
 export const SFX_LABELS = {};
 let JITTER = 0.04;
+/** 부를 때마다 흔드는 높이 폭 (구운 효과음도 같은 폭으로 흔든다 — baked.js) */
+export const sfxJitter = () => JITTER;
 
 const R = (a, b) => a + Math.random() * (b - a);
 

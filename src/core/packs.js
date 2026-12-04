@@ -11,6 +11,11 @@
 const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' };
 /** 그림 경로면 그 MIME, 아니면 null (묶음 안에서 그림은 base64 글자, 나머지는 JSON 값) */
 export const imageType = path => IMAGE_TYPES[/\.(\w+)$/.exec(path)?.[1]?.toLowerCase()] ?? null;
+const AUDIO_TYPES = { ogg: 'audio/ogg', wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4' };
+/** 소리 파일 경로면 그 MIME (sound-split 구운 곡·효과음 — 묶음 안에서 그림처럼 base64 글자) */
+export const audioType = path => AUDIO_TYPES[/\.(\w+)$/.exec(path)?.[1]?.toLowerCase()] ?? null;
+/** 묶음 안에서 base64 글자로 두는 파일 (그림·소리) */
+export const binaryType = path => imageType(path) ?? audioType(path);
 
 /** base64 → 바이트. 새 브라우저는 Uint8Array.fromBase64 가 빠르다 */
 export function fromBase64(s) {
@@ -149,6 +154,13 @@ async function entry(path) {
 export function readJSON(url) {
   const p = packedPath(url);
   return p == null ? fetchFile(url) : entry(p);
+}
+
+/** 바이트 읽기 (소리 파일 등): 묶음 안이면 묶음의 base64 를 풀고, 밖이면 파일을 받는다 → Promise<ArrayBuffer> */
+export function readBytes(url) {
+  const p = packedPath(url);
+  if (p == null) return fetchRetry(url, r => r.arrayBuffer());
+  return entry(p).then(b64 => { const u = fromBase64(b64); return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength); });
 }
 
 // ---------- 그림 주소 ----------

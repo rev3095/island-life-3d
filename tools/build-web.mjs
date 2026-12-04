@@ -16,7 +16,8 @@ import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { imageType } from '../src/core/packs.js';
+import { imageType, audioType, binaryType } from '../src/core/packs.js';
+import { bakedFiles } from '../src/audio/baked.js';
 import { seaPackOf } from '../src/data/sea-items.js';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -125,6 +126,7 @@ export const VISIT_FILES = (() => {
 const QUANTIZE = !process.argv.includes('--no-quantize');
 export const PACKS = [
   { name: 'ui', boot: true, test: p => p.startsWith('assets/ui/') },   // ui-parts: 테마·문구·그림 자리·배치 + 올린 UI 그림 (시작할 때 — HUD 가 바로 씀)
+  { name: 'sound', test: p => p.startsWith('assets/sound/baked/') && !!audioType(p) },   // sound-split 구운 곡·효과음 (처음에 받지 않음 — 받기 전·못 읽으면 합성, 미리 받기가 나중에 받아 둔다). 곡 하나 ≈ 묶음 하나
   { name: 'clothes', test: p => p.startsWith('assets/clothes/') && p !== 'assets/clothes/index.json' },   // 11차 옷 모델·썸네일 (처음에 받지 않고 상점·옷장·입은 옷이 있을 때 — 목록만 섬 묶음)
   { name: 'icons', test: p => !!imageType(p) },                                     // 그림: 아이템 아이콘·가구 썸네일 (가방·상점·박물관을 처음 열 때)
   ...seasonPacks,                                                                   // 계절 행사 모델 (그 행사 때)
@@ -142,7 +144,7 @@ export const PACKS = [
   { name: 'more', test: () => true },                                              // 갈래 없는 새 에셋 → 표에 갈래를 더할 것 (빌드 표에 알림)
 ];
 /** 묶음에 넣는 파일: assets/ 의 JSON·그림 (css 가 url() 로 부르는 것은 빼고 — css 는 묶음을 못 읽는다) */
-const packable = p => p.startsWith('assets/') && (p.endsWith('.json') || !!imageType(p));
+const packable = p => p.startsWith('assets/') && (p.endsWith('.json') || !!binaryType(p));
 
 // 게임이 slug 로 읽는 에셋 묶음. 목록(index.json)의 slug 마다 이 파일들을 넣는다.
 //   env       — world·sky: assets.loadEnv / loadEnvSpec (src/core/assets.js PATHS)
@@ -186,6 +188,7 @@ const GROUPS = [
   ['아이템 모델', p => p.startsWith('assets/items/models/')],
   ['아이템 아이콘', p => p.startsWith('assets/items/renders/')],
   ['가구 썸네일', p => p.endsWith('.png')],
+  ['구운 소리', p => p.startsWith('assets/sound/baked/')],
   ['목록 (index.json)', p => p.endsWith('/index.json')],
   ['스펙 (json)', p => p.endsWith('.json')],
   ['기타', () => true],
@@ -222,6 +225,11 @@ export function uiImageFiles() {
   if (!exists('assets/ui/images.json')) return [];
   const slots = JSON.parse(read('assets/ui/images.json')).slots ?? {};
   return Object.values(slots).filter(v => v?.file).map(v => `assets/ui/images/${v.file}`);
+}
+/** sound-split: 구운 소리 매니페스트(assets/sound/baked.json)가 가리키는 파일들 */
+export function bakedSoundFiles() {
+  if (!exists('assets/sound/baked.json')) return [];
+  return bakedFiles(JSON.parse(read('assets/sound/baked.json')));
 }
 /** ui-parts → 시작 화면(web-loader) 설정: 문구(loader.* · phone.spec.*), 로고 그림(data: 주소), 색·글꼴 (기본과 다른 것만) */
 export function uiLoaderConfig() {
@@ -313,6 +321,8 @@ export function planWeb() {
 
   // 2-1) ui-parts 그림: assets/ui/images.json 의 칸이 가리키는 파일 (JS 글자로 안 적혀 있어서 따로)
   for (const p of uiImageFiles()) { if (exists(p)) files.add(p); else errors.push(`ui 그림 칸: 없는 파일 ${p}`); }
+  // 2-2) sound-split 구운 소리: baked.json 의 파일 (JS 글자로 안 적혀 있어서 따로)
+  for (const p of bakedSoundFiles()) { if (exists(p)) files.add(p); else errors.push(`구운 소리: 없는 파일 ${p} (node tools/bake-sound.mjs --check)`); }
 
   // 3) 정리: 묶음 순서 → 경로 순. 크기 재기, 제한 확인
   const order = GROUPS.map(([g]) => g);
@@ -622,7 +632,7 @@ export function srcRuntime(g) {
 /** 묶음에 들어갈 글자: JSON 은 공백을 줄여 그대로, 그림은 base64 글자 */
 function packValue(f, errors) {
   const buf = readFileSync(join(ROOT, f.src));
-  if (imageType(f.path)) return JSON.stringify(buf.toString('base64'));
+  if (binaryType(f.path)) return JSON.stringify(buf.toString('base64'));
   // P40: 모델(.glb.json)은 법선·뼈 가중치를 작은 정수로 줄여 묶는다 (tools/glb-quantize.mjs — WASM 없이 GLTFLoader 가 그대로 읽음, 원본은 그대로)
   if (f.path.endsWith('.glb.json') && QUANTIZE) { try { return quantizeGlbJson(buf.toString('utf8')).text; } catch (e) { errors.push(`모델 줄이기 실패: ${f.path} (${e.message})`); return 'null'; } }
   try { return JSON.stringify(JSON.parse(buf.toString('utf8'))); } catch (e) { errors.push(`JSON 이 아니에요: ${f.path} (${e.message})`); return 'null'; }

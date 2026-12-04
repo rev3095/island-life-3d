@@ -3,6 +3,8 @@
 export const INDEX_FILE = 'assets/sound/index.json';
 export const SFX_FILE = 'assets/sound/sfx.json';
 export const VOICES_FILE = 'assets/sound/voices.json';
+// 구운 곡·효과음 매니페스트 (sound-split, tools/bake-sound.mjs 가 쓴다 — 웹 빌드는 이 안의 파일도 묶는다)
+export const BAKED_FILE = 'assets/sound/baked.json';
 export const SONG_FILES = [
   'assets/sound/songs/dawn.json',
   'assets/sound/songs/morning.json',
