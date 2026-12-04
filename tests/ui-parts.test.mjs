@@ -98,3 +98,16 @@ test('UI 편집기 게시 목록이 있고 파일이 모두 있다', () => {
   const page = read('ui-editor.html');
   for (const m of page.matchAll(/from '\.\/(src\/[^']+)'/g)) assert.ok(list.files.includes(m[1]), m[1]);
 });
+
+test('ui-to-unity: Theme.uss 변수 · HUD.uss/uxml 요소 9개 · Strings.csv 키 수 · C# 가져오기와 같은 이름', async () => {
+  const { unityFiles, placeUss } = await import('../tools/ui-to-unity.mjs');
+  const out = unityFiles(files);
+  for (const k of Object.keys(files.theme.colors)) assert.match(out['Theme.uss'], new RegExp(`--pk-${k.replace(/[A-Z]/g, m => `-${m.toLowerCase()}`)}: #`));
+  for (const el of Object.keys(LAYOUT_ELEMENTS)) { assert.match(out['HUD.uss'], new RegExp(`\n#${el} \{`)); assert.match(out['HUD.uxml'], new RegExp(`name="${el}"`)); }
+  assert.equal(out['Strings.csv'].trim().split('\n').length - 1, Object.keys(flatStrings(files.strings)).length);
+  assert.deepEqual(placeUss({ anchor: 'bottom', x: 4, y: 10 }).translate, '-50% 0');
+  assert.equal(placeUss({ visible: false }).display, 'none');
+  const cs = read('unity/Editor/PogeunUiImporter.cs');
+  for (const el of Object.keys(LAYOUT_ELEMENTS)) assert.ok(cs.includes(`("${el}", "`), `C# 요소 ${el}`);
+  for (const a of ANCHORS) assert.ok(cs.includes(`"${a}"`), `C# 앵커 ${a}`);
+});

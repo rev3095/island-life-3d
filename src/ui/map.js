@@ -2,15 +2,18 @@
 // world 가 없으면 섬 크기만 맞춘 임시 섬을 그린다.
 import { h, SPEAKERS } from './dom.js';
 import { panelShell } from './panels.js';
+import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
 
 const TILE_COLOR = {
   sea: '#6FC0DC', water: '#6BB8D6', sand: '#F1DFAE', grass: '#8FC96E', path: '#D9C089',
   plaza: '#E8D5A8', cliff: '#5E8F4A', ramp: '#C9B07C',
 };
 const SHALLOW = '#9ED6E8', HIGH_GRASS = '#74B45A';
-const PLACE = {
+// 이름은 열 때 읽는다 (문구 파일은 모듈을 읽은 뒤에 들어온다) — 키 map.place.<자리>
+const PLACE_DEF = {
   dock: ['선착장', '⚓'], plaza: ['광장', '⛲'], shop: ['도토리상점', '🏪'], museum: ['박물관', '🏛️'], playerHouse: ['우리 집', '🏠'],
 };
+const placeLabel = key => ({ dock: () => t('map.place.dock', '선착장'), plaza: () => t('map.place.plaza', '광장'), shop: () => t('map.place.shop', '도토리상점'), museum: () => t('map.place.museum', '박물관'), playerHouse: () => t('map.place.playerHouse', '우리 집') })[key]?.() ?? PLACE_DEF[key][0];
 
 export function createMap(ctx, panels) {
   let current = null;
@@ -20,18 +23,18 @@ export function createMap(ctx, panels) {
     let p, focusKey = null;
     const world = ctx.services.world;
     const island = world?.island ?? placeholderIsland(ctx.constants?.ISLAND ?? { w: 64, h: 56 });
-    const shell = panelShell({ cls: 'pk-map', title: '섬 지도', onClose: () => p.close(null), onOutside: () => p.close(null) });
-    const canvas = h('canvas', { class: 'pk-map-canvas', role: 'img', 'aria-label': '섬을 위에서 본 지도' });
-    const frame = h('div', { class: 'pk-map-frame' }, canvas, h('span', { class: 'pk-map-north', 'aria-hidden': 'true' }, '북 ▲'));
+    const shell = panelShell({ cls: 'pk-map', title: t('map.title', '섬 지도'), onClose: () => p.close(null), onOutside: () => p.close(null) });
+    const canvas = h('canvas', { class: 'pk-map-canvas', role: 'img', 'aria-label': t('map.aria', '섬을 위에서 본 지도') });
+    const frame = h('div', { class: 'pk-map-frame' }, canvas, h('span', { class: 'pk-map-north', 'aria-hidden': 'true' }, t('map.north', '북 ▲')));
     const marks = placeMarks(world?.places);
     const legend = h('ul', { class: 'pk-map-legend', 'aria-label': '장소' },
-      h('li', null, h('button', { type: 'button', class: 'pk-legend-btn is-me', dataset: { key: 'me' } }, h('i', { 'aria-hidden': 'true' }, '📍'), '나')),
+      h('li', null, h('button', { type: 'button', class: 'pk-legend-btn is-me', dataset: { key: 'me' } }, h('i', { 'aria-hidden': 'true' }, '📍'), t('map.me', '나'))),
       marks.map(mk => h('li', null, h('button', { type: 'button', class: 'pk-legend-btn', dataset: { key: mk.key } }, h('i', { 'aria-hidden': 'true' }, mk.icon), mk.label))));
     legend.addEventListener('focusin', e => { focusKey = e.target.closest('[data-key]')?.dataset.key ?? null; draw(); });
     legend.addEventListener('pointerover', e => { const k = e.target.closest('[data-key]')?.dataset.key; if (k && k !== focusKey) { focusKey = k; draw(); } });
     legend.addEventListener('click', e => { const k = e.target.closest('[data-key]')?.dataset.key; if (k) { focusKey = k; draw(); } });
     shell.body.append(h('div', { class: 'pk-map-wrap' }, frame, legend));
-    if (island.placeholder) shell.body.prepend(h('p', { class: 'pk-map-note' }, '섬(world) 모듈이 아직 없어서 임시 지도를 보여줘요.'));
+    if (island.placeholder) shell.body.prepend(h('p', { class: 'pk-map-note' }, t('map.placeholder', '섬(world) 모듈이 아직 없어서 임시 지도를 보여줘요.')));
 
     // 타일 그림은 한 번만 그려 두고, 표시만 다시 얹는다
     const S = 10, dpr = Math.min(devicePixelRatio || 1, 2);
@@ -79,8 +82,8 @@ export function createMap(ctx, panels) {
 function placeMarks(places) {
   if (!places) return [];
   const out = [];
-  for (const [key, [label, icon]] of Object.entries(PLACE)) if (places[key]) out.push({ key, label, icon, ...places[key] });
-  (places.villagerHouses ?? []).forEach((v, i) => out.push({ key: `v${i}`, label: `${SPEAKERS[v.slug]?.name ?? v.slug}네 집`, icon: '🏡', x: v.x, z: v.z }));
+  for (const [key, [, icon]] of Object.entries(PLACE_DEF)) if (places[key]) out.push({ key, label: placeLabel(key), icon, ...places[key] });
+  (places.villagerHouses ?? []).forEach((v, i) => out.push({ key: `v${i}`, label: t('map.villagerHouse', '{name}네 집', { name: SPEAKERS[v.slug]?.name ?? v.slug }), icon: '🏡', x: v.x, z: v.z }));
   return out;
 }
 
@@ -136,7 +139,7 @@ function meDot(g, x, y, facing, focused) {
   g.beginPath(); g.moveTo(0, -8); g.lineTo(6, 6); g.lineTo(0, 3); g.lineTo(-6, 6); g.closePath();
   g.fill(); g.stroke();
   g.restore();
-  if (focused) tag(g, x, y - 20, '나');
+  if (focused) tag(g, x, y - 20, t('map.me', '나'));
 }
 
 function tag(g, x, y, text) {

@@ -1,6 +1,7 @@
 // 배경음 재생기: 곡 정의(songs.js 가 곡 데이터로 만든 것)를 마디 단위로 펼쳐서 '조금 앞서 예약'(look-ahead) 방식으로 연주한다.
 // 실제 재생은 엔진 타이머가 50ms 마다 pump() 를 불러 0.3초 앞까지 음을 예약하고,
 // 레벨 측정(OfflineAudioContext)은 pump(끝시각) 한 번으로 전부 예약한 뒤 렌더링한다.
+// 구운 파일(assets/sound/baked/, tools/bake-sound.mjs)이 있으면 LoopPlayer 가 그 파일을 되풀이한다 (baked.js).
 import { SONGS, TRACKS } from './songs.js';
 import { INSTRUMENTS } from './instruments.js';
 import { voicing, bassNote, rng, hashString } from './notation.js';
@@ -165,10 +166,74 @@ class SongPlayer {
   }
 }
 
-/** 곡 바꾸기(크로스페이드)와 예약 관리 */
-export function createMusic(engine) {
+/**
+ * 구운 곡 재생기 (sound-split): 미리 녹음한 파일(두 바퀴 = 변주까지 한 주기)을 이음매 없이 되풀이한다.
+ * SongPlayer 와 같은 겉모양(def·t0·barSec·startAt·endAt·fadeIn·fadeOut·pump·dispose)이라 createMusic 이 구별 없이 다룬다.
+ */
+class LoopPlayer {
+  constructor(engine, def, { buffer, entry }, t0, from = 0) {
+    const ac = this.ac = engine.ac;
+    this.engine = engine;
+    this.def = def;
+    this.baked = true;
+    this.beatSec = 60 / def.bpm;
+    this.barSec = this.beatSec * def.meter;
+    this.startAt = t0;
+    this.t0 = t0 - from * this.barSec;
+    this.endAt = Infinity;
+    this.channels = {};
+    // 바꿔 끼운 파일(custom)은 파일 길이가 한 주기, 구운 파일은 매니페스트 seconds (인코더 덧붙임을 무시하려고)
+    const period = entry.custom ? buffer.duration : Math.min(buffer.duration, entry.seconds || buffer.duration);
+    this.period = period;
+    this.out = ac.createGain();
+    this.out.gain.value = 0;
+    this.out.connect(engine.buses.bgm);
+    const g = ac.createGain();
+    g.gain.value = entry.gain ?? 1;
+    const src = this.src = ac.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    src.loopStart = 0;
+    src.loopEnd = period;
+    src.connect(g).connect(this.out);
+    this.nodes = [g, this.out];
+    engine.stats.nodes += 3;
+    const offset = entry.custom ? 0 : ((from * this.barSec) % period + period) % period;
+    src.start(t0, offset);
+  }
+  fadeIn(t, sec) { SongPlayer.prototype.fadeIn.call(this, t, sec); }
+  fadeOut(t, sec) { SongPlayer.prototype.fadeOut.call(this, t, sec); }
+  pump() { /* 예약할 음이 없다 */ }
+  dispose() {
+    try { this.src.stop(); } catch { /* 이미 멈춤 */ }
+    this.src.disconnect();
+    for (const n of this.nodes) n.disconnect();
+    this.engine.stats.nodes -= 3;
+  }
+}
+
+/**
+ * 곡 바꾸기(크로스페이드)와 예약 관리.
+ * baked: 구운 파일 꾸러미 (baked.js createBakedBank) — 곡에 쓸 수 있는 파일이 풀려 있으면 그것을, 아니면 합성.
+ * 합성으로 틀던 곡의 파일이 나중에 풀리면 같은 자리에서 짧게 겹쳐 파일로 갈아탄다 (upgrade).
+ */
+export function createMusic(engine, { baked = null } = {}) {
   let cur = null;
   const fading = new Set();
+  const make = (def, t0, from) => {
+    const b = baked?.song(def.name);
+    return b ? new LoopPlayer(engine, def, b, t0, from) : new SongPlayer(engine, def, t0, from);
+  };
+  baked?.onReady(() => {
+    if (!cur || cur.baked || !baked.song(cur.def.name)) return;
+    // 지금 합성 중인 곡의 파일이 풀렸다 → 같은 마디 자리에서 0.6초 겹쳐 갈아타기 (구운 파일은 같은 음이라 티가 안 난다)
+    const now = engine.ac.currentTime, old = cur;
+    const pos = Math.max(0, now + 0.06 - old.t0) / old.barSec;
+    old.fadeOut(now + 0.06, 0.6);
+    fading.add(old);
+    cur = make(old.def, now + 0.06, pos);
+    cur.fadeIn(now + 0.06, 0.6);
+  });
   return {
     get current() { return cur?.def.name ?? null; },
     get player() { return cur; },
@@ -189,7 +254,7 @@ export function createMusic(engine) {
       if (!name) return;
       const def = SONGS[name];
       if (!def) { console.warn(`[audio] 없는 배경음: ${name}`); return; }
-      cur = new SongPlayer(engine, def, now + 0.06, from);
+      cur = make(def, now + 0.06, from);
       cur.fadeIn(now + 0.06, Math.max(0.02, fade * 0.8));
     },
     pump(ahead = 0.3) {

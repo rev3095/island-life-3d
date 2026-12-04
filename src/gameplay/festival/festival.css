@@ -7,16 +7,16 @@
 .fe-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .fe-bubble { position: fixed; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 6px;
-  padding: 12px 14px 10px; min-height: 40px; background: #FBF7F2; border: 3px solid #4A3B32; border-radius: 20px;
-  box-shadow: 0 4px 0 rgba(74, 59, 50, .25); transform: translate(50vw, 30vh) translate(-50%, -100%); cursor: pointer; outline: none; }
+  padding: 12px 14px 10px; min-height: 40px; background: #FBF7F2; border: 3px solid var(--pk-ink, #4A3B32); border-radius: 20px;
+  box-shadow: 0 4px 0 rgb(var(--pk-ink-rgb, 74 59 50) / .25); transform: translate(50vw, 30vh) translate(-50%, -100%); cursor: pointer; outline: none; }
 .fe-bubble::after { content: ''; position: absolute; left: 50%; bottom: -13px; width: 18px; height: 18px; background: #FBF7F2;
-  border-right: 3px solid #4A3B32; border-bottom: 3px solid #4A3B32; transform: translateX(-50%) rotate(45deg); }
+  border-right: 3px solid var(--pk-ink, #4A3B32); border-bottom: 3px solid var(--pk-ink, #4A3B32); transform: translateX(-50%) rotate(45deg); }
 .fe-bubble.is-free { transform: translate(50vw, 26vh) translate(-50%, -100%) !important; }
 .fe-bubble:focus-visible { box-shadow: 0 0 0 3px #2F86A6; }
 .fe-bubble-emos { display: flex; gap: 6px; position: relative; z-index: 1; }
 .fe-bubble-emos .fe-emo { width: 44px; height: 44px; }
 .fe-bubble-emos .fe-glyph { font-size: 36px; line-height: 44px; }
-.fe-name { position: absolute; left: 12px; top: -14px; font-size: calc(13px * var(--pk-fs, 1)); font-weight: 700; color: #4A3B32; padding: 1px 10px; border-radius: 999px; border: 2px solid #4A3B32; }
+.fe-name { position: absolute; left: 12px; top: -14px; font-size: calc(13px * var(--pk-fs, 1)); font-weight: 700; color: var(--pk-ink, #4A3B32); padding: 1px 10px; border-radius: 999px; border: 2px solid var(--pk-ink, #4A3B32); }
 .fe-meter { flex-basis: 100%; margin: 4px 0 0; font-size: calc(13px * var(--pk-fs, 1)); font-weight: 700; color: #A8642E; text-align: center; letter-spacing: .02em; }
 .fe-meter[hidden] { display: none; }
 .fe-bubble:has(.fe-meter:not([hidden])) { flex-wrap: wrap; justify-content: center; }
@@ -35,10 +35,10 @@
 
 .fe-dock { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
   width: min(560px, calc(100vw - 24px)); pointer-events: auto; display: grid; gap: 8px; }
-.fe-picker, .fe-choices { background: rgba(251, 247, 242, .96); border: 3px solid #4A3B32; border-radius: 18px; padding: 10px; display: grid; gap: 8px; }
+.fe-picker, .fe-choices { background: rgba(251, 247, 242, .96); border: 3px solid var(--pk-ink, #4A3B32); border-radius: 18px; padding: 10px; display: grid; gap: 8px; }
 .fe-choices { grid-auto-flow: column; justify-content: center; gap: 12px; }
 .fe-picker[hidden], .fe-choices[hidden] { display: none; }
-.fe-dock button { font: inherit; color: #4A3B32; background: #FFFDF8; border: 2px solid #4A3B32; border-radius: 12px; cursor: pointer; display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 2px; }
+.fe-dock button { font: inherit; color: var(--pk-ink, #4A3B32); background: #FFFDF8; border: 2px solid var(--pk-ink, #4A3B32); border-radius: 12px; cursor: pointer; display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 2px; }
 .fe-dock button:focus-visible { outline: 3px solid #2F86A6; outline-offset: 2px; }
 .fe-dock button:disabled { cursor: default; }
 .fe-choice { display: flex !important; gap: 4px; padding: 6px 14px !important; }
@@ -77,7 +77,7 @@
 .fe-choice-emos { display: flex; gap: 4px; }
 .pk-emote-words .fe-word { display: block; max-width: 100%; margin-top: 1px; font-size: calc(11px * var(--pk-fs, 1)); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: keep-all; }
 .pk-emote-words .fe-bubble { flex-wrap: wrap; max-width: min(320px, calc(100vw - 24px)); }
-.pk-emote-words .fe-bubble-words { display: block; flex-basis: 100%; margin: 2px 0 0; font-size: calc(14px * var(--pk-fs, 1)); line-height: 1.35; color: #4A3B32; text-align: center; word-break: keep-all; }
+.pk-emote-words .fe-bubble-words { display: block; flex-basis: 100%; margin: 2px 0 0; font-size: calc(14px * var(--pk-fs, 1)); line-height: 1.35; color: var(--pk-ink, #4A3B32); text-align: center; word-break: keep-all; }
 .pk-emote-words .fe-choice { flex-direction: column; align-items: center; }
 .pk-emote-words .fe-choice .fe-word { font-size: calc(12px * var(--pk-fs, 1)); white-space: normal; }
 .pk-emote-words .fe-cell, .pk-emote-words .fe-tab { padding: 3px 1px 2px; }
@@ -90,12 +90,12 @@
 
 /* 축제 진행판 (UI-05): 화면 위 가운데, 부품 다섯 칸 */
 .fe-hud { position: absolute; left: 50%; top: max(10px, env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 3; pointer-events: none;
-  display: flex; align-items: center; gap: 4px; padding: 4px 10px; background: rgba(251, 247, 242, .9); border: 2px solid #4A3B32; border-radius: 999px; }
+  display: flex; align-items: center; gap: 4px; padding: 4px 10px; background: rgba(251, 247, 242, .9); border: 2px solid var(--pk-ink, #4A3B32); border-radius: 999px; }
 .fe-hud[hidden] { display: none; }
 .fe-hud .fe-emo { width: 22px; height: 22px; }
 .fe-part { width: 34px; height: 28px; }
-.fe-part.is-empty g { stroke: #4A3B32; }
-.fe-part.is-empty g * { fill: #4A3B32 !important; stroke: #4A3B32 !important; opacity: .55; }
+.fe-part.is-empty g { stroke: var(--pk-ink, #4A3B32); }
+.fe-part.is-empty g * { fill: var(--pk-ink, #4A3B32) !important; stroke: var(--pk-ink, #4A3B32) !important; opacity: .55; }
 .fe-hud-due { margin-left: 2px; }
 body.story-on .fe-hud { visibility: hidden; }
 /* 좁은 화면(휴대폰 세로): 위 가운데에 두면 시계·도토리 수를 덮는다 (판 폭 ≈ 258px) → 시계 밑 왼쪽에 작게 (QA-16) */
@@ -107,17 +107,17 @@ body.story-on .fe-hud { visibility: hidden; }
 
 /* 리듬 놀이 (FB-02) */
 .fe-rhythm { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); pointer-events: auto; }
-.fe-rh-card { width: min(560px, calc(100vw - 24px)); background: rgba(251, 247, 242, .97); border: 3px solid #4A3B32; border-radius: 18px; padding: 10px 12px; display: grid; gap: 8px; }
-.fe-rh-head { display: flex; align-items: center; gap: 8px; font-size: calc(18px * var(--pk-fs, 1)); font-weight: 700; color: #4A3B32; }
+.fe-rh-card { width: min(560px, calc(100vw - 24px)); background: rgba(251, 247, 242, .97); border: 3px solid var(--pk-ink, #4A3B32); border-radius: 18px; padding: 10px 12px; display: grid; gap: 8px; }
+.fe-rh-head { display: flex; align-items: center; gap: 8px; font-size: calc(18px * var(--pk-fs, 1)); font-weight: 700; color: var(--pk-ink, #4A3B32); }
 .fe-rh-head .fe-emo { width: 28px; height: 28px; }
 .fe-rh-track { position: relative; height: 64px; border-radius: 12px; background: #F3E0BC; overflow: hidden; }
 .fe-rh-line { position: absolute; left: 18%; top: 6px; bottom: 6px; width: 6px; margin-left: -3px; background: #E8504F; border-radius: 3px; }
 .fe-rh-note { position: absolute; left: 0; top: 10px; width: 44px; height: 44px; margin-left: -22px; display: grid; place-items: center; will-change: transform; }
 .fe-rh-note .fe-emo { width: 40px; height: 40px; }
 .fe-rh-note.is-great .fe-emo, .fe-rh-note.is-ok .fe-emo { opacity: .25; }
-.fe-rh-note.is-great::after { content: '✦'; position: absolute; color: #F6C84C; font-size: 28px; text-shadow: 0 0 2px #4A3B32; }
+.fe-rh-note.is-great::after { content: '✦'; position: absolute; color: #F6C84C; font-size: 28px; text-shadow: 0 0 2px var(--pk-ink, #4A3B32); }
 .fe-rh-note.is-miss .fe-emo { opacity: .2; filter: grayscale(1); }
-.fe-rh-hit { justify-self: center; min-width: 96px; min-height: 52px; border-radius: 14px; border: 3px solid #4A3B32; background: #F6C84C; cursor: pointer; display: grid; place-items: center; }
+.fe-rh-hit { justify-self: center; min-width: 96px; min-height: 52px; border-radius: 14px; border: 3px solid var(--pk-ink, #4A3B32); background: #F6C84C; cursor: pointer; display: grid; place-items: center; }
 .fe-rh-hit .fe-emo { width: 34px; height: 34px; }
 .fe-rh-hit:focus-visible { outline: 3px solid #2F86A6; outline-offset: 2px; }
 

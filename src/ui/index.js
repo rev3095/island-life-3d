@@ -89,7 +89,7 @@ export default {
 
     const bag = createBag(ctx, panels);
     const map = createMap(ctx, panels);
-    const phone = createPhone(ctx, panels, { openBag: o => bag.open(o), openMap: () => map.open(), toast, setSetting });
+    const phone = createPhone(ctx, panels, { openBag: o => bag.open(o), openMap: () => map.open(), toast, setSetting, image: parts.image });
     const shop = createShop(ctx, panels, { bag, toast });
     const closet = createCloset(ctx, panels, { toast });
     const museum = createMuseum(ctx, panels, { bag, toast });

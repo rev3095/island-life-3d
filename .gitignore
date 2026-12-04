@@ -41,3 +41,6 @@ assets/res/
 
 # Cloudflare wrangler 로컬 상태 (wrangler dev 의 로컬 D1 등)
 .wrangler/
+
+# 구운 소리의 Unity 용 WAV 원본 (node tools/bake-sound.mjs --wav — 커밋은 OGG 만)
+assets/sound/baked/wav/

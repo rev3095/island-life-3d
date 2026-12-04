@@ -634,3 +634,5 @@ img.pk-stock-thumb { width: 44px; height: 44px; object-fit: contain; }
 .pk-logo { position: absolute; left: 0; right: 0; top: calc(12px + var(--sat)); margin: 0 auto; width: max-content; pointer-events: none; }
 .pk-logo-img { display: block; width: auto; height: auto; max-height: 64px; max-width: 40vw; }
 img.pk-hud-img { width: 1.15em; height: 1.15em; object-fit: contain; }
+/* ui-parts: 섬폰 앱 아이콘 그림 칸 (app.<id>) */
+.pk-root img.pk-app-img { width: 1.4em; height: 1.4em; object-fit: contain; vertical-align: middle; }
