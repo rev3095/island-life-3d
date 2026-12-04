@@ -465,6 +465,8 @@ stats() → { ms, passes }
 - **가구**: 배치는 스펙 `footprint`·`place`·`layer` 만 쓴다. `src/data/items.js` FURN 표의 칸 글자('2×1', '벽', '창문')는 화면 표시용이라 footprint 를 바꾸면 같이 고친다 (테스트가 어긋남을 잡는다). 벽시계 바늘 노드 `hourHand`·`minuteHand`.
 - **그대로 코드에 있는 것**: 해안선·바다·강 둑 모양(절차 생성, 색만 타일 팔레트), 집 안 작업대 칸 `[2, 1]`(house/index.js), 흔들림·그림자 제외 종류 표(world/objects.js `SWAY`·`NO_SHADOW`).
 - **소리** (6차 M6-P4, 파일 없이 Web Audio 합성 — 값만 데이터): 곡 하나 = `assets/sound/songs/<id>.json` 한 파일 (반주 모양 `arrange` 의 파트가 다 있고, 악보 길이 = 마디 × 박). 곡 목록은 `assets/sound/index.json` `songs` 와 `src/audio/files.js` `SONG_FILES` 둘 다에 적는다 (웹 빌드가 files.js 글자로 묶는다). 선곡 표(`index.json` `schedule` 의 시간대·날씨·자리·창)에 든 곡은 모두 있어야 한다. 효과음 = `sfx.json`, 목소리 = `voices.json` 의 한 칸. 반주 모양 자체는 코드 `src/audio/songs.js` `ARRANGE`. `tests/sound.test.mjs` 가 이 약속과, 고치지 않은 곡·효과음 소리가 그대로인지(지문)를 본다.
+- **구운 소리** (sound-split, 2026-12): 구운 파일 = `assets/sound/baked.json` 칸 `{file, seconds, gain, hash, custom?}` — hash 가 데이터 해시와 같거나 custom 일 때만 쓴다. 바꿔 끼운 곡은 파일 전체가 한 주기로 되풀이된다 (`.ogg|.wav|.mp3|.m4a`, `assets/sound/baked/` 안). 목소리는 합성만.
+- 요소마다 무엇을 파일만 바꿔 끼울 수 있는지(◎·○·△)의 한 장 표는 `docs/notes/resource-map.md`.
 
 
 ## 스토리 재생기 (H7, `src/gameplay/story/`) — 자세히는 `docs/notes/story.md`

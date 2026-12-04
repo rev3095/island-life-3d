@@ -89,10 +89,12 @@
 | 57 | **M21-P5** 마무리 | 두 계정 손 점검(사용자) · 게시 · 문서 | P1–P4 | ⏳ 두 계정 손 점검은 사용자 몫 (게시·문서는 끝) |
 | 58 | **웹사이트 · 저장 서버** (11-27) | GitHub Pages `pages.yml` + `build-site.mjs` · Cloudflare Workers + D1 저장 서버 (`wrangler.jsonc`, `server/`) · 데모 모드 `?demo` · 열 때마다 오전 7시에서 시작 | main push | ✅ 11-27 main 1301dfd |
 | 59 | **2026-12 트랙 다섯** (사용자 요청, 보드 없이) | ① 집 꾸미기 `home-housing` (꾸미기 모드 UI-41–44 · 창고 · 집 넓히기 안내 UI-45 · s79–s81) · ② 축제 마음 열기 `fest-heart-tutorial` (💭/🎁 · 주민이 먼저 축제 이야기 · 축제 튜토리얼 · s73) · ③ 호감도 반응 · 주민만의 선물 `fest-bond-gifts` (스토리 편집기 「호감도 반응」 탭 · `emote.bond` · FU-113–124 · s76 · 주민별 선물 말) · ④ 스토리 타임라인 `story-timeline` (`storyline/` · 타임라인·프롤로그·튜토리얼 탭) · ⑤ UI 부품 1–2단계 `ui-parts` (theme·strings·images·layout · UI 편집기 https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC · "UI 반영") | 합치기 → 게임 다시 게시 | ✅ 12-03 모두 main 합침 (마지막 5ffcfde) · 게임 다시 게시 버전 1796230387-bdb3 (main 048cc23 빌드 — 그 뒤 fest-bond-gifts 둘째 합치기는 다음 자동 점검 때 게시) · 문서 반영 `docs-sync` |
-| 60 | **UI 3단계** | 문구 범위를 가방·상점·지도·대화창으로 (`SCAN_FILES` + `--scan`) · festival·story·intro CSS 색을 테마 변수로 · 섬폰 앱 아이콘도 그림 칸 | 합치기 → 게시 | 🔶 12-03 `ui-parts` 세션 진행 중 |
+| 60 | **UI 3단계** | 문구 범위를 가방·상점·지도·대화창으로 (`SCAN_FILES` + `--scan`) · festival·story·intro CSS 색을 테마 변수로 · 섬폰 앱 아이콘도 그림 칸 | 합치기 → 게시 | ✅ 12-04 UI 부품 2–5단계 main 67607e7 (문구·색·섬폰 앱 그림 · Unity UI Toolkit 가져오기) |
 | 61 | **처음 닿을 때 반응 고침** | 호감도 구간에 처음 닿을 때 큰 반응(`festival:bandReach`) 다듬기 | 합치기 | 🔶 12-03 `fest-bond-gifts` 세션 진행 중 |
 | 62 | **FU-113–124 모델 검수** | 주민만의 선물 절친 가구 12개 (스펙 status review) — 리소스 편집기에서 확정/고쳐 주세요 | "리소스 요청 확인" | ⏳ 사용자 몫 |
 | 63 | **하루 한 번 자동 점검** | 끝난 트랙 브랜치를 main 에 `--no-ff` 합치기 + main 이 바뀌었으면 게임 다시 게시 (사용자 결정 2026-12-03) | 매일 | 🔁 진행 중 |
+| 64 | **소리 파일화 1단계** `sound-split` | 곡·효과음을 미리 구운 OGG 로 (`tools/bake-sound.mjs` · 매니페스트 `assets/sound/baked.json` · 데이터 해시가 맞을 때만 파일, 아니면 합성 · `custom` 바꿔 끼우기) · 게시본 `sound` 묶음(처음에 안 받음) · 목소리는 합성 · 리소스 교체 현황표 `docs/notes/resource-map.md` | 합치기 → 게시 | ✅ 12-05 main 28fe813 — 커밋된 구운 파일은 아직 효과음 둘(cast·menu), 곡 전부 굽기(`--all`)와 귀로 듣기는 안 함 |
+| 65 | **리소스 나누기 다음** (Unity 이식 P49 전, `resource-map.md` 「다음 할 일」) | ① `src/data/*.js` 표 19개를 JSON 으로 · ② 목소리 굽기 · ③ 효과음 여러 벌 · ④ UI 문구·그림 범위 넓히기 · ⑤ 셰이더 값 이름 표 (presets ↔ GLSL ↔ Unity) · ⑥ 곡 편집기에 구운 상태 보이기 · ⑦ Unity 가져오기 스크립트 묶음 | 트랙마다 합치기 | ⏳ |
 
 ## 개발 단계 (P1 ~ P6) — 지금은 M1·M2 의 P 로 들어감
 
