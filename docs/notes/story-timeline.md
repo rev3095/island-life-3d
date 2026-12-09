@@ -62,3 +62,8 @@
 ### 문서 세션이 반영할 문장
 - CLAUDE.md 「스토리 편집기」 줄: 「게임 안 스토리 편집기 `#story` (게임 아티팩트, 같은 저장소 — 타임라인·프롤로그·튜토리얼 저장본을 주인 계정 게임이 바로 읽음, `story-editor/mount.js`·`src/core/live-drafts.js`). 예전 링크 NrmMmozFXQCdiw1oQMxCyF 는 안내만.」
 - CLAUDE.md 웹 배포: 게임 게시 파일에 스토리 편집기 파일(저장소 경로 그대로, `editorFiles()`)이 같이 들어가고, 게임 capabilities 는 `db`·`downloads`·`user`·`sample`.
+
+### 장면·주민 대사도 바로 연동 (2026-12-09, 사용자 요청 "장면 주민 대사도 바로 연동")
+- 장면: story 모듈이 게시본에서 `drafts/<장면 id>` (`scene`·`removed`) 와 `timeline/main.rows` 를 읽어 파일 장면을 덮는다 (`live-drafts.js liveCol`).
+- 주민: `town/people.js` 가 `talk/<slug>.changes` 를 편집 칸(`EDITABLE`)만 주민 파일에 얹는다 (`applyTalk` = `tools/edits.mjs applyChanges` 와 같은 규칙, `tests/live-drafts.test.mjs`). 편집기 화면(`__storyEmbed`)·로컬은 얹지 않음. 생일(`rules`)·그 밖의 글(`texts/*`)은 아직 "스토리 반영".
+- 이것도 주인 계정만 (저장소 읽기 admin). 확인 안 함: 로그인한 계정으로 게임에서 고친 장면·대사가 나오는지.
