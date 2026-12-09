@@ -157,3 +157,92 @@ style.labels              // { cozy: '포근 (동숲풍)', toon: '툰 (예전)' 
 
 - 계단 무늬 줄이기(MSAA)는 렌더러를 만들 때만 정해진다 → `main.js` 가 저장 글(`island-life-save-v1`)에서 섬폰 사양을 미리 엿봐(`savedSpec`) 처음부터 그 사양으로 연다. 사양을 바꾸면 섬폰에 "다시 열면 …" 안내 (`style.needsReload`). 렌더러는 `powerPreference: 'high-performance'` (그래픽 카드 둘인 노트북은 빠른 쪽).
 - 잰 값 (Intel UHD · 1280×800 · 광장 낮, GPU 시간 — 계단 무늬 줄이기는 켠 채): 높음 9.9ms · 적정 5.1ms · 낮음 3.7ms · 매우 낮음 2.5ms. 낮음·매우 낮음으로 다시 열면 계단 무늬 줄이기가 꺼져 더 줄어든다.
+
+
+## Unity 값 이름 표 (PLAN 65 ⑤, 2026-12-10)
+
+Unity 이식(P49, `docs/notes/p49-unity-study.md`) 때 같은 값을 같은 이름으로 옮기려고 정한 표. **기계가 읽는 사본 = `assets/style/unity-map.json`** (이 표는 그 파일에서 뽑았다 — 고칠 땐 JSON 을 먼저, `tests/unity-map.test.mjs` 가 PARAMS·SKY_PARAMS·uniform·이 절이 맞는지 본다).
+
+- **규칙**: 재질 값은 `_` + 뜻을 담은 영어 PascalCase (`bands` → `_ShadeBands`). 모든 툰 재질이 같은 값을 쓰므로 Unity 에선 `Shader.SetGlobalFloat/Color` (웹 `look` 과 같은 「전역 값 한 묶음」). 하늘은 `_Sky*`·`_Cloud*`, 색 보정은 `_Grade*`, 틸트는 `_Tilt*`.
+- 화면 효과는 두 길: ① 웹 `GradeShader` 공식을 그대로 옮긴 Renderer Feature (`_Grade*`·`_Tilt*`, 모습이 똑같다 — 추천) ② URP Volume 기본 효과로 비슷하게 (메모의 `URP:` 변환식). 빛 번짐·FXAA 는 ② 로 충분하다.
+- 「사양 끄기」= 웹 `render/quality.js QUALITY[].fx` 의 그 이름이 0 인 사양에선 값 × 0 (Unity 도 C# 에서 곱해 넣는다). 「× 날씨·시각」= 프리셋 값은 세기, 실제 값은 sky 가 매 프레임 곱한다.
+- `outline` 은 uniform 이 아니다: `off` 외곽선 숨김 · `ink` 굵기 1·색 섞기 0 · `subtle` 은 아래 세 값 → Unity `_OutlineMode` 0·1·2.
+- 재질 이름 → 효과 (바람·물결·하이라이트·빛나기·밤에 켜짐·외곽선 제외·평면) 목록도 같은 JSON `materialNames` 에 있고, 가져오기 스크립트가 키워드(`POGEUN_GLOW`·`POGEUN_WINDOW` …)·값(`_IsGlow`·`_IsWindow`·`_StyleClass` …)으로 단다 (`docs/notes/unity-import.md`).
+
+### 프리셋 값 (cozy · toon · 집 안 덧씌우기 — `src/render/presets.js PARAMS`)
+
+| presets.json 값 | 어디 | 웹 GLSL uniform (`look`·패스) | Unity 이름 (제안) | 종류 | 메모 |
+|---|---|---|---|---|---|
+| `bands` | 재질 | `uBands` | `_ShadeBands` | Int |  |
+| `bandSoft` | 재질 | `uBandSoft` | `_ShadeBandSoft` | Float |  |
+| `shadeFloor` | 재질 | `uShadeFloor` | `_ShadeFloor` | Float |  |
+| `wrap` | 재질 | `uWrap` | `_WrapLight` | Float |  |
+| `castDark` | 재질 | `uCastDark` | `_CastShadowDark` | Float |  |
+| `ao` | 재질 | `uAO` | `_ContactAO` | Float | 사양 끄기 `ao` |
+| `aoHeight` | 재질 | `uAOHeight` | `_ContactAOHeight` | Float |  |
+| `shadeTint` | 재질 | `uShadeTint` | `_ShadeTint` | Color |  |
+| `litTint` | 재질 | `uLitTint` | `_LitTint` | Color |  |
+| `shadeSat` | 재질 | `uShadeSat` | `_ShadeSaturation` | Float |  |
+| `paint` | 재질 | `uPaint` | `_PaintJitter` | Float |  |
+| `paintScale` | 재질 | `uPaintScale` | `_PaintScale` | Float |  |
+| `rim` | 재질 | `uRim` | `_RimStrength` | Float | 사양 끄기 `rim` |
+| `rimChar` | 재질 | `uRimChar` | `_RimCharacter` | Float | 사양 끄기 `rim` |
+| `rimPower` | 재질 | `uRimPower` | `_RimPower` | Float |  |
+| `spec` | 재질 | `uSpec` | `_ToySpecular` | Float | 사양 끄기 `spec` |
+| `specSize` | 재질 | `uSpecSize` | `_ToySpecularSize` | Float |  |
+| `glow` | 재질 | `uGlow` | `_GlowBoost` | Float | 이름 표 glow 재질만 (색 × (1 + 값 × 3)) |
+| `leafLight` | 재질 | `uLeafLight` | `_LeafTranslucency` | Float | 사양 끄기 `leaf` |
+| `glitter` | 재질 | `uGlitter` | `_Glitter` | Float | 사양 끄기 `glitter` |
+| `wind` | 재질 | `uWind` | `_WindStrength` | Float | 이름 표 wind 재질만 (꼭짓점 흔들기 — 그림자 패스에도 같이) |
+| `windSpeed` | 재질 | `uWindSpeed` | `_WindSpeed` | Float |  |
+| `water` | 재질 | `uWater` | `_WaterSparkle` | Float | 사양 끄기 `water` · 이름 표 water 재질만 |
+| `waterScale` | 재질 | `uWaterScale` | `_WaterScale` | Float |  |
+| `caustic` | 재질 | `uCaustic` | `_Caustics` | Float | 사양 끄기 `caustic` |
+| `snow` | 재질 | `uSnowCover` | `_SnowCover` | Float | 사양 끄기 `snow` · × 날씨·시각 · 프리셋 값은 세기. 실제 값 = 세기 × 날씨 눈 쌓임 (웹 materials.weatherFx.snow → sky 가 매 프레임) |
+| `wetSheen` | 재질 | `uWetSheen` | `_WetSheen` | Float | 사양 끄기 `wet` · × 날씨·시각 · 세기 × 비 젖음 (weatherFx.wet) |
+| `heightFog` | 재질 | `uHeightFog` | `_HeightFog` | Float | 사양 끄기 `hfog` · × 날씨·시각 · 세기 × (새벽·비) (weatherFx.hfog) |
+| `outline` | 외곽선 | — | `_OutlineMode` | Enum | uniform 아님: off = 외곽선 재질 숨김, ink = 굵기 1 · 색 섞기 0 (갈색 잉크), subtle = 아래 세 값 |
+| `outlineScale` | 외곽선 | `uOutlineScale` | `_OutlineWidth` | Float |  |
+| `outlineTint` | 외곽선 | `uOutlineTint` | `_OutlineTint` | Float |  |
+| `outlineDark` | 외곽선 | `uOutlineDark` | `_OutlineDarken` | Float |  |
+| `post` | 화면 효과 | — | `Volume.active` | Toggle | 화면 효과 전체 켜기 (웹은 EffectComposer 를 쓰는지) |
+| `exposure` | 화면 효과 | GradeShader.uExposure | `_GradeExposure` | Float | URP: ColorAdjustments.postExposure = log2(값) |
+| `shoulder` | 화면 효과 | GradeShader.uShoulder | `_GradeShoulder` | Float | URP: 없음 — Tonemapping 으로 비슷하게만 |
+| `bloom` | 화면 효과 | UnrealBloomPass.strength | `Bloom.intensity` | Float | URP: Bloom.intensity |
+| `bloomRadius` | 화면 효과 | UnrealBloomPass.radius | `Bloom.scatter` | Float | URP: Bloom.scatter |
+| `bloomThreshold` | 화면 효과 | UnrealBloomPass.threshold | `Bloom.threshold` | Float | URP: Bloom.threshold |
+| `tiltTop` | 화면 효과 | TiltBlurPass (setTilt) | `_TiltTop` | Float | URP: 없음 — Renderer Feature 로 새로 (DepthOfField Gaussian 으로 비슷하게만) |
+| `tiltBottom` | 화면 효과 | TiltBlurPass (setTilt) | `_TiltBottom` | Float |  |
+| `tiltFocus` | 화면 효과 | GradeShader.uFocus | `_TiltFocus` | Float |  |
+| `tiltRange` | 화면 효과 | GradeShader.uRange | `_TiltRange` | Float |  |
+| `fxaa` | 화면 효과 | FXAAShader (켜기) | `Camera.antialiasing` | Toggle | URP: UniversalAdditionalCameraData.antialiasing = FXAA |
+| `saturation` | 화면 효과 | GradeShader.uSat | `_GradeSaturation` | Float | URP: ColorAdjustments.saturation = (값 − 1) × 100 |
+| `contrast` | 화면 효과 | GradeShader.uContrast | `_GradeContrast` | Float | URP: ColorAdjustments.contrast = (값 − 1) × 100 |
+| `warmth` | 화면 효과 | GradeShader.uWarmth | `_GradeWarmth` | Float | URP: WhiteBalance.temperature 로 비슷하게 |
+| `lift` | 화면 효과 | GradeShader.uLift | `_GradeLift` | Float | URP: LiftGammaGain.lift.w |
+| `liftTint` | 화면 효과 | GradeShader.uLiftTint | `_GradeLiftTint` | Color | URP: LiftGammaGain.lift.rgb |
+| `gamma` | 화면 효과 | GradeShader.uGamma | `_GradeGamma` | Float | URP: LiftGammaGain.gamma.w |
+| `gain` | 화면 효과 | GradeShader.uGain | `_GradeGain` | Float | URP: LiftGammaGain.gain.w |
+| `vignette` | 화면 효과 | GradeShader.uVignette | `_GradeVignette` | Float | URP: Vignette.intensity |
+| `vignetteSoft` | 화면 효과 | GradeShader.uVigSoft | `_GradeVignetteSoft` | Float | URP: Vignette.smoothness |
+
+### 하늘 값 (프리셋 공통 `sky` — `SKY_PARAMS` + `cloudSpeed`)
+
+| presets.json 값 | 어디 | 웹 GLSL uniform (`look`·패스) | Unity 이름 (제안) | 종류 | 메모 |
+|---|---|---|---|---|---|
+| `haze` | 하늘 | `uHaze` | `_SkyHaze` | Float |  |
+| `sunGlow` | 하늘 | `uSunGlow` | `_SkySunGlow` | Float |  |
+| `sunsetSide` | 하늘 | `uSunsetSide` | `_SkySunsetSide` | Float |  |
+| `rays` | 하늘 | `uRays` | `_SkyRays` | Float |  |
+| `gradDeep` | 하늘 | `uGradDeep` | `_SkyGradDeep` | Float |  |
+| `milky` | 하늘 | `uMilky` | `_SkyMilky` | Float |  |
+| `starBoost` | 하늘 | stars uAlpha = min(1.6, 별 × 값) | `_StarBoost` | Float | uniform 이 아니라 별 셰이더 uAlpha 에 곱하는 배율 |
+| `cloudScale` | 하늘 | `uCloudScale` | `_CloudScale` | Float |  |
+| `cloudClear` | 하늘 | `uCloudClear` | `_CloudClear` | Float |  |
+| `cloudFull` | 하늘 | `uCloudFull` | `_CloudFull` | Float |  |
+| `cloudEdge` | 하늘 | `uCloudEdge` | `_CloudEdge` | Float |  |
+| `silver` | 하늘 | `uSilver` | `_CloudSilver` | Float |  |
+| `shade` | 하늘 | `uShade` | `_CloudShade` | Float |  |
+| `shadeDeep` | 하늘 | `uShadeDeep` | `_CloudShadeDeep` | Float |  |
+| `cloudShadow` | 재질 | `uCloudShadow` | `_CloudShadow` | Float | 사양 끄기 `cloudShadow` · × 날씨·시각 · 땅 위 구름 그림자 — 실제 값 = 값 × 해 보임 × (1 − 0.75 × 흐림), 집 안 0 (src/sky/index.js) |
+| `cloudSpeed` | 하늘 | `uCloudSpeed` | `_CloudSpeed` | Vector | [x, z] 칸/초, 슬라이더 없음 |
