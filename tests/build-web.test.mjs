@@ -40,14 +40,16 @@ test('build-web: .glb·렌더·stats 는 빠지고 모델은 .glb.json 만', () 
 });
 
 test('build-web: 게시 파일은 css + 모듈 묶음 + 에셋 묶음 몇 개 (모듈·에셋을 따로 올리지 않는다)', () => {
-  for (const f of plan.publish) {
+  const game = plan.publish.filter(f => f.group !== '스토리 편집기');   // 게임 안 스토리 편집기(#story) 파일은 저장소 경로 그대로
+  for (const f of plan.publish.filter(f => f.group === '스토리 편집기')) { assert.ok(!f.path.startsWith('packs/'), f.path); assert.equal(f.path, f.src); }
+  for (const f of game) {
     if (f.path.startsWith('packs/')) { assert.match(f.path, /^packs\/([a-z]+(-[a-z]+)?-\d+\.json|src-[a-z]+-\d+\.js)$/); assert.equal(f.src, `dist/web/${f.path}`); continue; }
     assert.match(f.path, /\.css$/, `따로 올라가는 파일: ${f.path}`);
     assert.equal(f.path, f.src);
   }
   assert.equal(plan.publish.filter(f => f.path.startsWith('packs/')).length, plan.packs.length + plan.srcPacks.length);
   // M20-S3: 모듈을 묶어 게시 파일이 한 번 게시(255) 안에 넉넉히 든다 (전: 261개 → files-1·files-2 로 나눠 올림)
-  assert.ok(plan.publish.length + 1 <= 150, `게시 파일 ${plan.publish.length + 1}개`);
+  assert.ok(game.length + 1 <= 150, `게시 파일 ${game.length + 1}개`);
   assert.equal(plan.batches.length, 1, '한 번에 올린다');
   assert.ok(plan.packs.length <= 40,   // + sound-split: 구운 곡·효과음 sound 묶음 (곡 하나 ≈ 묶음 하나, 10곡 다 구우면 약 +11)
       // + ui-parts: assets/ui/ 부트 묶음 (ui)
@@ -140,7 +142,9 @@ test('build-web: 페이지는 뼈대 없이, 제목이 앞쪽에, importmap → 
   const runtime = page.indexOf('g.__islandSrc = {');
   assert.ok(runtime > packList && runtime < main, '모듈 실행기가 시작 앞에');
   const entry = page.match(/<script type="module" id="island-src">([^<]*)<\/script>/)[1];
-  assert.deepEqual([...entry.matchAll(/import "\.\/([^"]+)";/g)].map(m => m[1]), plan.srcPacks.map(p => p.path), '모듈 묶음을 모두 불러온다');
+  assert.deepEqual([...entry.matchAll(/import\("\.\/(packs\/[^"]+)"\)/g)].map(m => m[1]), plan.srcPacks.map(p => p.path), '모듈 묶음을 모두 불러온다');
+  assert.match(entry, /#story/, '#story 면 게임 안 스토리 편집기');
+  assert.ok(published.has('story-editor.html') && published.has('story-editor/mount.js'), '스토리 편집기 파일도 싣는다');
   assert.match(entry, /__islandSrc\.run\("src\/main\.js"\)/);
   assert.ok(!page.includes('src="src/main.js"'), '모듈 파일을 따로 부르지 않는다');
   assert.ok(map >= 0 && firstPreload > map && packList > firstPreload && main > packList, '순서');
@@ -161,7 +165,7 @@ test('build-web: 페이지는 뼈대 없이, 제목이 앞쪽에, importmap → 
   // 로딩 화면 설정: 모듈 이름은 main.js MODULES, 모듈 수는 게시하는 js 수, 에셋 수는 boot 묶음 안 파일 수
   const cfg = JSON.parse(page.match(/const CFG = (\{.*?\});/)[1]);
   assert.deepEqual(cfg.modules, ['data', 'sky', 'world', 'player', 'ui', 'audio', 'gameplay']);
-  assert.equal(cfg.js, plan.publish.filter(f => f.path.endsWith('.js')).length);
+  assert.equal(cfg.js, plan.publish.filter(f => f.path.endsWith('.js') && f.group !== '스토리 편집기').length);
   assert.equal(cfg.assets, manifest.packs.filter(p => p.boot).reduce((n, p) => n + p.files.length, 0));
   for (const m of cfg.modules) assert.ok(cfg.stages[m].service && cfg.stages[m].label && cfg.stages[m].name, m);
 });

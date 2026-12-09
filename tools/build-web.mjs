@@ -348,6 +348,14 @@ export function planWeb() {
     ...loose.filter(f => f.group !== '모듈 (js)'),
     ...packs.map(p => ({ path: p.path, src: `dist/web/${p.path}`, bytes: p.bytes, group: '묶음 (packs)' })),
   ];
+  // 게임 안 스토리 편집기 (#story): 편집기 페이지·모듈·데이터를 저장소 경로 그대로 (게임 묶음과 안 겹침 — packs/ 밖)
+  const have = new Set(published.map(f => f.path));
+  for (const path of editorFiles()) {
+    if (have.has(path)) continue;
+    if (!existsSync(join(ROOT, path))) { errors.push(`스토리 편집기 파일이 없어요: ${path}`); continue; }
+    have.add(path);
+    published.push({ path, src: path, bytes: statSync(join(ROOT, path)).size, group: '스토리 편집기' });
+  }
   const manifest = { v: 1, packs: packs.map(p => ({ path: p.path, boot: p.boot, ...(p.season ? { season: p.season } : {}), bytes: p.bytes, hash: p.hash, files: p.files.map(f => f.path) })) };
 
   // 5) 페이지
@@ -375,6 +383,12 @@ export function planWeb() {
 // 실행기는 srcRuntime (페이지 안 인라인 <script>), 시작은 인라인 <script type="module"> 이 묶음을 import 한 뒤 run('src/main.js').
 // 개발 서버(/index.html)는 그대로 모듈 파일 하나씩. 바꾸는 규칙이 못 다루는 모양(순환 import · export let 다시 넣기 · export *)이면 빌드 오류.
 export const SRC_PACK_BYTES = 640 * 1024;
+// 게임 안 스토리 편집기 (#story) — 페이지 story-editor.html + 시작 모듈 + assets/story/editor-files.json 목록
+export const EDITOR_MOUNT = 'story-editor/mount.js';
+export function editorFiles() {
+  const list = JSON.parse(readFileSync(join(ROOT, 'assets/story/editor-files.json'), 'utf8'));
+  return [list.page ?? 'story-editor.html', EDITOR_MOUNT, ...(list.files ?? [])];
+}
 const SRC_DIR_ORDER = ['core', 'data', 'render', 'sky', 'world', 'player', 'ui', 'audio', 'gameplay'];
 /** 모듈 → 묶음 갈래: src/<폴더>/ (main.js 는 core). gameplay 는 크기로 나뉜다 */
 export const srcGroupOf = p => (p === 'src/main.js' ? 'core' : p.split('/')[1]?.replace(/\.m?js$/, '') ?? 'core');
@@ -753,7 +767,11 @@ function buildPage({ html, srcPacks, external, modules, manifest }) {
   if (!entry) throw new Error('index.html 에 <script type="module" src="src/main.js"> 가 없어요');
   // M20-S3: main.js 대신 — 모듈 실행기(인라인) → 모듈 묶음을 모두 import (등록만) → 첫 모듈 실행
   const start = `<script>(${srcRuntime.toString()})(globalThis);</script>\n`
-    + `<script type="module" id="island-src">${srcPacks.map(p => `import "./${p.path}";`).join(' ')}\nglobalThis.__islandSrc.run(${JSON.stringify(entry)});</script>`;
+    // 주소 끝 #story · #story-<탭> = 게임 대신 게임 안 스토리 편집기 (같은 저장소 → 고친 스토리가 주인 계정 게임에 바로, story-editor/mount.js)
+    + `<script type="module" id="island-src">const ed = /^#story(-|$)/.test(location.hash);\n`
+    + `addEventListener("hashchange", () => { if (/^#story(-|$)/.test(location.hash) !== ed) location.reload(); });\n`
+    + `if (ed) import("./${EDITOR_MOUNT}");\n`
+    + `else { await Promise.all([${srcPacks.map(p => `import("./${p.path}")`).join(', ')}]); globalThis.__islandSrc.run(${JSON.stringify(entry)}); }</script>`;
   const bodyOut = body.replace(mainTag, () => `${packList}\n${loader.trim()}\n${start}`).trim();
   return [
     title,

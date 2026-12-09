@@ -13,6 +13,7 @@
     "src/gameplay/town/files.js",
     "src/gameplay/town/traits.js",
     "src/gameplay/town/people.js",
+    "src/core/live-drafts.js",
     "src/data/items.js",
     "src/data/tables.js",
     "src/data/birthdays.js",
