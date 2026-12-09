@@ -1068,7 +1068,7 @@ $('plRe').onclick = () => startPlay(play.take);
 $('plClose').onclick = () => { cancelAnimationFrame(play?.raf); $('player').close(); };
 $('player').addEventListener('close', () => cancelAnimationFrame(play?.raf));
 
-/* ---------- 탭 (주소 끝 #villager · #villager/coco · #bond · #bond/coco · #letters · #texts) ---------- */
+/* ---------- 탭 (주소 끝 #villager · #villager/coco · #bond · #bond/coco · #letters · #texts · #scenes/<장면 id>, '/' 대신 '-' 도 됨) ---------- */
 const TABS = ['scenes', 'timeline', 'prologue', 'tutorial', 'villager', 'bond', 'letters', 'texts'];
 let tab = 'scenes';
 function setTab(t, write = true) {
@@ -1085,9 +1085,23 @@ $('tabs').addEventListener('keydown', e => {
   const i = (TABS.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length;
   setTab(TABS[i]); $(`tab-${TABS[i]}`).focus();
 });
+// 주소 끝 → [탭, 고를 것]. #scenes/s01-arrival 과 #scenes-s01-arrival 둘 다 (claude.ai 는 '/' 를 안 넘길 수 있어 '-' 꼴도 받는다)
+function parseHash(h) {
+  let raw = h.replace(/^#/, '');
+  try { raw = decodeURIComponent(raw); } catch {}
+  raw = raw.replace(/^story-?/, '');   // 게임 안 #story-<탭> — 따로 연 편집기에서도 같은 주소를 받는다
+  let [t, slug] = raw.split('/');
+  if (!TABS.includes(t)) { const k = TABS.find(k => t.startsWith(`${k}-`)); if (k) { slug = t.slice(k.length + 1); t = k; } }
+  return TABS.includes(t) ? [t, slug || null] : [null, null];
+}
+let wantScene = null;   // 장면 파일을 읽기 전에 온 #scenes-<id> — 읽은 뒤 고른다
 function fromHash() {
-  const [t, slug] = location.hash.slice(1).replace(/^story-?/, globalThis.__storyEmbed ? '' : '$&').split('/');
-  if (TABS.includes(t)) { setTab(t, false); if (slug) (t === 'bond' ? words.selectBond(slug) : words.select(slug)); }
+  const [t, slug] = parseHash(location.hash);
+  if (!t) return;
+  setTab(t, false);
+  if (!slug) return;
+  if (t === 'scenes') { if (work.scenes[slug]) selectScene(slug); else wantScene = slug; }
+  else (t === 'bond' ? words.selectBond(slug) : words.select(slug));
 }
 addEventListener('hashchange', fromHash);
 
@@ -1113,7 +1127,8 @@ if (globalThis.__storyEmbed) { const g = document.querySelector('.game-link'); i
   catch (e) { tlStart(); $('scene').innerHTML = `<div class="empty">장면 파일을 읽지 못했어요 (${esc(e.message)}).</div>`; return; }
   let first = null;
   try { first = localStorage.getItem('story-editor-sel'); } catch {}
-  sel = work.scenes[first] ? first : sceneIds()[0];
+  sel = work.scenes[wantScene] ? wantScene : work.scenes[first] ? first : sceneIds()[0];
+  wantScene = null;
   viewKey = work.scenes[sel]?.pick;
   renderTimeline(); renderScene(); renderStatus();
 

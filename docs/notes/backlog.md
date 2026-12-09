@@ -91,14 +91,14 @@ P39 에서 바로 고친 작은 것 6 (B-25 · B-26 · B-44 · B-45 · B-60 · B
 
 | # | 노트 | 남은 일 (한 줄) | 크기 | 상태 | 닿는 보드·결정 | 어디 |
 |---|---|---|---|---|---|---|
-| B-41 | hub-manage | 홈 「장면」 줄 `hash` 가 null → 스토리 편집기 `#scenes/<id>` 로 그 장면 열기 (편집기는 `#탭/slug` 를 받지만 장면 고르기는 안 함) | 작음 | 반쯤 | — | `tools/hub-catalog.mjs` scene · `story-editor.html fromHash` |
-| B-42 | hub-manage | 스타일 편집기 `#cozy`·`#toon` 으로 그 프리셋 열기 + 홈 목록 `style` 칸 hash | 작음 | 남음 | — | `style-editor.html` · `tools/hub-catalog.mjs` |
+| B-41 | hub-manage | 홈 「장면」 줄 `hash` 가 null → 스토리 편집기 `#scenes/<id>` 로 그 장면 열기 (편집기는 `#탭/slug` 를 받지만 장면 고르기는 안 함) | 작음 | 고침 (editor-polish) — `#scenes/<id>`·`#scenes-<id>`·게임 안 `#story-scenes-<id>` 로 그 장면, 홈 장면 줄 hash `scenes-<id>` | — | `tools/hub-catalog.mjs` scene · `story-editor.html fromHash` |
+| B-42 | hub-manage | 스타일 편집기 `#cozy`·`#toon` 으로 그 프리셋 열기 + 홈 목록 `style` 칸 hash | 작음 | 고침 (editor-polish) — `#cozy`·`#toon`·`#indoor-<프리셋>`(집 안까지), 홈 스타일 줄 hash | — | `style-editor.html` · `tools/hub-catalog.mjs` |
 | B-43 | hub-manage · m6-p1-hub | 모든 편집기 머리에 편집기 홈 링크 하나 (지금은 홈에만) | 작음 | **고침 (p43)** — 리소스·스토리·소리·요소·스타일 편집기 제목 옆 「🏠 편집기 홈」 | — | `res-` · `story-` · `sound-` · `elem-` · `style-editor.html` |
 | B-44 | m6-p3-traits | `rules.json about` 글이 옛 이름 — 「표 편집기(data-editor.html)」·「town 칸은 연결 제안」 → 요소 편집기 · 연결됨 | 작음 | **고침 (p39)** | — | `assets/data/rules.json` |
 | B-45 | m6-p3-traits | 테스트 이름 「주민(town) 칸은 아직 town/rules.js 가 읽지 않는다 (연결 전)」 → 연결된 지금에 맞게 | 작음 | **고침 (p39)** | — | `tests/mapdata.test.mjs` 205줄 |
 | B-46 | p36-elem-editor | claude.ai 게시본에서 직접 끌기·저장 (`window.claude` db) — 사용자가 열어 볼 때 | 작음 | 남음 (사용자 몫) | — | `elem-editor.html` |
 | B-47 | p36-elem-editor | 방 배치 3D 보기·새 방 더하기(`kind:'add'`) — 새 방은 리소스 편집기 요청으로 | 큼 | 남음 | — | `elem-editor/room-tab.js` |
-| B-48 | p36-elem-editor | 진열 `stock`·박물관 `cases`·말 거는 자리 `talk` 는 보기만 — 고치기 | 큼 | 남음 | — | `elem-editor/room-tab.js` |
+| B-48 | p36-elem-editor | 진열 `stock`·박물관 `cases`·말 거는 자리 `talk` 는 보기만 — 고치기 | 큼 | 고침 (editor-polish) — 끌기·화살표·「고른 것」 값 칸, 진열 줄·케이스 더하기/빼기, 매장 옮기기, 값 검사 `elem-checks.mjs checkPlaceRows` | — | `elem-editor/room-tab.js` |
 
 ### QA·자동 플레이
 

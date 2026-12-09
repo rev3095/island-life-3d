@@ -187,6 +187,7 @@ test('목록 도구(tools/hub-catalog.mjs): 저장소 파일 수와 같고, 링�
 
   const H = loadLogic();
   const res = read('res-editor.html'), story = read('story-editor.html'), elemSheets = read('elem-editor/sheets.js');
+  const styleEd = read('style-editor.html'), styleKeys = Object.keys(JSON.parse(read('assets/style/presets.json')).presets);
   const soundTabs = read('sound-editor.html').match(/const TABS = \[([^\]]*)\]/)[1];
   for (const d of Object.values(docs)) {
     assert.ok(Buffer.byteLength(JSON.stringify(d)) < 200 * 1024, `${d.group}: 문서 하나는 256 KiB 안 (넉넉히 200)`);
@@ -204,11 +205,16 @@ test('목록 도구(tools/hub-catalog.mjs): 저장소 파일 수와 같고, 링�
         const pre = { furniture: it.id.startsWith('fix-') ? '' : 'furn-', item: 'item-' }[d.group] ?? '';
         assert.ok(hash === pre + it.id && res.includes("furniture: 'furn-', fixture: 'fix-', item: 'item-'"), `${d.group}/${it.id}: 리소스 편집기 #${hash}`);
       }
-      // 스토리 편집기: #<탭> (story-editor.html TABS — claude.ai 는 #a/b 를 넘기지 않아 탭까지만)
-      if (d.editor === 'story') assert.ok(hash === 'villager' && /const TABS = \[[^\]]*'villager'/.test(story), `스토리 편집기 #${hash}`);
+      // 스토리 편집기: #<탭> 또는 #<탭>-<고를 것> (story-editor.html TABS · parseHash — claude.ai 는 #a/b 를 안 넘길 수 있어 '-' 꼴)
+      if (d.editor === 'story') {
+        if (d.group === 'scene') assert.ok(hash === `scenes-${it.id}` && existsSync(resolve(root, `assets/story/scenes/${it.id}.json`)) && story.includes('function parseHash'), `스토리 편집기 장면 #${hash}`);
+        else assert.ok(hash === 'villager' && /const TABS = \[[^\]]*'villager'/.test(story), `스토리 편집기 #${hash}`);
+      }
       // 요소 편집기: #<표 id> (elem-editor/sheets.js) 또는 방 배치 #rooms.<방·가게 slug>
       if (d.editor === 'elem') assert.ok(/^rooms\.[\w-]+$/.test(hash) ? existsSync(resolve(root, `assets/interior/rooms/${hash.slice(6)}.json`)) || existsSync(resolve(root, `assets/interior/places/${hash.slice(6)}.json`)) || existsSync(resolve(root, `assets/interior/halls/${hash.slice(11)}.json`)) : elemSheets.includes(`{ id: '${hash}', name:`), `요소 편집기 #${hash}`);
       if (d.editor === 'sound') assert.ok(soundTabs.includes(`'${hash}'`), `곡 편집기 #${hash}`);
+      // 스타일 편집기: #<프리셋> · #indoor-<프리셋> (style-editor.html hashPick)
+      if (d.editor === 'style') assert.ok(styleKeys.includes(hash.replace(/^indoor-/, '')) && styleEd.includes('const hashPick'), `스타일 편집기 #${hash}`);
     }
   }
 });

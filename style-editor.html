@@ -496,7 +496,12 @@ function normalize(d) {
 
 const mem = uiMem.get();
 let draft = normalize(null);
-let cur = PRESET_NAMES.includes(mem.cur) ? mem.cur : fileStyle.default;
+// 주소 끝 #cozy · #toon = 그 프리셋 열기, #indoor-<프리셋> = 집 안 덧씌우기까지 (편집기 홈 「전체 관리」 스타일 줄 링크)
+const hashPick = () => {
+  const h = location.hash.slice(1), name = h.replace(/^indoor-/, '');
+  return PRESET_NAMES.includes(name) ? { name, indoor: h !== name } : null;
+};
+let cur = hashPick()?.name ?? (PRESET_NAMES.includes(mem.cur) ? mem.cur : fileStyle.default);
 let split = { on: mem.split?.on ?? true, x: mem.split?.x ?? Math.max(0.2, (innerWidth - (innerWidth > 720 ? 372 : 0)) / 2 / innerWidth), left: mem.split?.left ?? 'game:*' };
 let applied = null, history = [], saves = [];
 let store = null, me = null, writable = true, saveMsg = '저장소에 연결하는 중…', note = '';
@@ -678,6 +683,14 @@ if (ISLAND) { sceneLink.href = 'style-editor.html'; sceneLink.textContent = '작
 else if (!window.claude) fetch('api/ping').then(r => { if (r.ok) { sceneLink.href = 'style-editor.html?island'; sceneLink.textContent = '진짜 섬에서 보기 (로컬)'; sceneLink.hidden = false; } }).catch(() => {});
 if (stage.setIndoor) $('#homeBtn').onclick = () => { stage.setIndoor(!stage.indoor); };
 else $('#homeBtn').hidden = true;       // 진짜 섬: 집에 걸어 들어가면 집 안 값이 된다
+if (hashPick()?.indoor && stage.setIndoor) stage.setIndoor(true);
+addEventListener('hashchange', () => {
+  const p = hashPick();
+  if (!p) return;
+  cur = p.name;
+  if (stage.setIndoor && p.indoor !== indoorOn()) stage.setIndoor(p.indoor);
+  applyDraft(); syncAll(); remember();
+});
 ctx.events.on('scene:indoor', () => {
   $('#homeBtn').setAttribute('aria-pressed', String(indoorOn()));
   $('#homeNote').hidden = !indoorOn();
