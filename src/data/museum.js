@@ -1,9 +1,10 @@
 // 박물관 기증과 도감. 기증은 물고기·곤충·화석·바다 생물(M16)만 (items.COLLECTIBLE), 같은 것은 한 번만.
 // state.museum = { fish:[id], bug:[id], fossil:[id], sea:[id] }, state.encyclopedia = { fish:[id], bug:[id], sea:[id] } (한 번이라도 잡은 것)
 import * as items from './items.js';
+import { ITEM_SETS } from './tables.js';
 
 const KINDS = items.COLLECTIBLE;   // 물고기·곤충·화석 + P54 미술품 art + M16 바다 생물 sea
-const CAUGHT = new Set(['fish', 'bug', 'sea']);   // 도감에 '잡아 봤다' 를 적는 분류 (화석·미술품은 기증으로만)
+const CAUGHT = new Set(ITEM_SETS.catalog.caught);   // 도감에 '잡아 봤다' 를 적는 분류 (화석·미술품은 기증으로만)
 
 export function createMuseum(state, { onChange = () => {} } = {}) {
   const shelf = cat => {

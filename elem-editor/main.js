@@ -14,9 +14,10 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const when = t => (t ? new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
 const won = n => Number(n).toLocaleString('ko-KR');
 const FILES = { items: 'assets/data/items.json', rules: 'assets/data/rules.json', layout: 'assets/island/layout.json', events: 'assets/events/events.json', night: 'assets/night/night.json', tour: 'assets/tour/tour.json',
-  home: 'assets/interior/home.json', rating: 'assets/rating/rating.json', journal: 'assets/journal/journal.json' };   // M17-P4: 집 증축 · 섬 별점 · 섬 일지
+  home: 'assets/interior/home.json', rating: 'assets/rating/rating.json', journal: 'assets/journal/journal.json',   // M17-P4: 집 증축 · 섬 별점 · 섬 일지
+  furnsets: 'assets/data/furniture-sets.json', itemsets: 'assets/data/item-sets.json' };   // PLAN 65 ① 더한 가구·아이템 (예전 src/data/*-items.js)
 const BOARD_KO = { elem: '요소', data: '숫자 표', map: '섬 지도' };
-const FILE_KO = { items: '아이템', rules: '규칙', layout: '섬 지도', events: '행사', night: '밤·새벽', tour: '투어', rooms: '방', places: '가게 실내', halls: '박물관 관', home: '집 증축', rating: '섬 별점', journal: '섬 일지' };
+const FILE_KO = { items: '아이템', rules: '규칙', layout: '섬 지도', events: '행사', night: '밤·새벽', tour: '투어', rooms: '방', places: '가게 실내', halls: '박물관 관', home: '집 증축', rating: '섬 별점', journal: '섬 일지', furnsets: '더한 가구', itemsets: '더한 아이템' };
 
 /* ---------- 상태 ---------- */
 let base = null;           // { items, rules, layout, events, night, tour, rooms: { slug: 방 }, places: { slug: 가게 } } — 게임에 들어간 파일

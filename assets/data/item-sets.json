@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "about": "아이템 표(items.json) 밖 아이템·분류·이름표 — 축제·행사·야시장·별 조각·미술품 가품·바다 생물·먼바다·출현 서식지·박물관 분류. 읽기 src/data/tables.js → items.js·*-items.js·spawns.js·museum.js (docs/notes/data-json.md)",
+  "catalog": {
+    "categories": ["fish", "bug", "fossil", "fruit", "shell", "flower", "mat", "tool", "furn", "seed"],
+    "categoryNames": {"fish": "물고기", "bug": "곤충", "fossil": "화석", "fruit": "과일", "shell": "조개", "flower": "꽃", "mat": "재료", "tool": "도구", "furn": "가구", "seed": "씨앗·묘목"},
+    "extraCategories": {"festival": {"key": "festival", "name": "축제", "stack": 5}, "event": {"key": "event", "name": "행사", "stack": 30}, "night": {"key": "night", "name": "밤", "stack": 30}, "art": {"key": "art", "name": "미술품", "stack": 1}, "sea": {"key": "sea", "name": "바다 생물"}},
+    "collectible": ["fish", "bug", "fossil", "art", "sea"],
+    "caught": ["fish", "bug", "sea"],
+    "fishColorDefault": ["#8FA7B5", "#6E8898", "#F7F1E4", "#7E98A8"],
+    "unknownFossil": "fossil.unknown"
+  },
+  "spawns": {
+    "habitatPools": {"river": ["river"], "pond": ["pond"], "sea": ["sea"], "pier": ["sea", "pier"], "mouth": ["river", "mouth"], "offshore": ["offshore"]},
+    "bugPlaces": ["flower", "tree", "ground", "air", "rock", "water", "lamp", "fruit", "palm", "shake", "under"]
+  },
+  "festival": [
+    {"slug": "pie", "code": "IC-FE-01", "name": "과일 파이", "emoji": "🥧", "price": 400, "from": "먹거리 부스에서 과일 2개로"},
+    {"slug": "juice", "code": "IC-FE-02", "name": "과일 주스", "emoji": "🧃", "price": 300, "from": "먹거리 부스에서 과일 2개로"},
+    {"slug": "wreath", "code": "IC-FE-03", "name": "화관", "emoji": "💐", "price": 360, "from": "꽃 공방에서 꽃 3송이로"},
+    {"slug": "medal", "code": "IC-FE-04", "name": "낚시 대회 메달", "emoji": "🏅", "price": 1000, "from": "낚시 대회에서 두부의 기록을 넘으면"}
+  ],
+  "event": [
+    {"slug": "petal", "code": "IC-EV-01", "name": "벚꽃잎", "emoji": "🌸", "price": 10, "from": "봄 꽃놀이 때 벚나무 아래에서 (하루 10장)", "event": "EV-01"},
+    {"slug": "sparkler", "code": "IC-EV-02", "name": "손 불꽃", "emoji": "🎇", "price": 5, "from": "여름 불꽃놀이 저녁에 코코에게 (하루 하나)", "event": "EV-02"},
+    {"slug": "mushroom-shiitake", "code": "IC-EV-03", "name": "표고버섯", "emoji": "🍄", "price": 60, "from": "가을 수확 잔치 때 숲·나무 밑에서 (하루 다섯)", "event": "EV-03", "model": "mushroom", "variant": "shiitake"},
+    {"slug": "mushroom-chanterelle", "code": "IC-EV-03", "name": "꾀꼬리버섯", "emoji": "🍄", "price": 80, "from": "가을 수확 잔치 때 숲·나무 밑에서 (하루 다섯)", "event": "EV-03", "model": "mushroom", "variant": "chanterelle"},
+    {"slug": "mushroom-red", "code": "IC-EV-03", "name": "빨간 버섯", "emoji": "🍄", "price": 120, "from": "가을 수확 잔치 때 숲·나무 밑에서 — 먹지 않고 큰 솥에만", "event": "EV-03", "model": "mushroom", "variant": "red"},
+    {"slug": "snow-crystal", "code": "IC-EV-04", "name": "눈 결정", "emoji": "❄️", "price": 30, "from": "겨울 눈사람 날 — 눈사람을 만들 때마다 셋, 눈 오는 날 가끔", "event": "EV-04"}
+  ],
+  "night": [
+    {"slug": "bungeoppang", "code": "IC-NT-01", "name": "붕어빵", "emoji": "🐟", "price": 80, "buy": 160, "from": "토요일 밤 야시장 (19–24시)"},
+    {"slug": "moon-tteok", "code": "IC-NT-02", "name": "달떡", "emoji": "🌕", "price": 110, "buy": 220, "from": "토요일 밤 야시장 (19–24시)"},
+    {"slug": "cocoa", "code": "IC-NT-03", "name": "따뜻한 코코아", "emoji": "☕", "price": 90, "buy": 180, "from": "토요일 밤 야시장 (19–24시)"},
+    {"slug": "star-candy", "code": "IC-NT-04", "name": "별사탕", "emoji": "⭐", "price": 60, "buy": 120, "from": "토요일 밤 야시장 (19–24시)"}
+  ],
+  "dailyStars": [
+    {"slug": "star-yellow", "name": "노란 별 조각", "emoji": "⭐", "price": 300, "variant": "yellow", "from": "유성우 밤에 소원을 빈 다음 날 바닷가"},
+    {"slug": "star-pink", "name": "분홍 별 조각", "emoji": "🌟", "price": 300, "variant": "pink", "from": "유성우 밤에 소원을 빈 다음 날 바닷가"},
+    {"slug": "star-blue", "name": "하늘 별 조각", "emoji": "💫", "price": 300, "variant": "blue", "from": "유성우 밤에 소원을 빈 다음 날 바닷가"}
+  ],
+  "daily": {"starCode": "MA-11", "starModel": "mat-star-piece"},
+  "recipeNote": {
+    "id": "mat.recipe-note",
+    "code": "MA-12",
+    "name": "레시피 쪽지",
+    "model": "mat-recipe-note",
+    "emoji": "📜",
+    "price": 100,
+    "from": "바닷가 유리병 · 선물 풍선 · 섬 일지 교환 (가방에 들어오면 새 레시피가 열려요)"
+  },
+  "art": {
+    "fakePrice": 30,
+    "from": "밤의 특별 상점 · 선물 상자",
+    "fakeLook": {
+      "sea-morning": {"sun": "#E8604F"},
+      "star-river": {"river": "#5FA88A"},
+      "flower-window": {"vase": "#8A5AB8"},
+      "three-pears": {"pear": "#E8913C"},
+      "dancing-leaves": {"bg": "#A9B8CC"},
+      "thinking-frog": {"bronze": "#7F8F7A"},
+      "big-acorn": {"cap": "#B8503E"},
+      "bear-bust": {"marble": "#F2C4C4"}
+    },
+    "museumTell": {
+      "sea-morning": "진품의… 해는… 노랗게 떠오르는데… 이건… 해가… 붉군요…",
+      "star-river": "진품의 강은… 파랗게 흐르는데… 이 강물은… 초록빛이에요…",
+      "flower-window": "진품의 꽃병은… 파란색이랍니다… 이건… 보라색이군요…",
+      "three-pears": "진품의 배는… 세 알 모두… 연두빛인데… 한 알이… 주황색이에요…",
+      "dancing-leaves": "진품은… 크림빛 바탕인데… 이건… 잿빛 파랑이군요…",
+      "thinking-frog": "진품은… 청동이라… 따뜻한 갈색이 돌아요… 이건… 푸르스름한 돌빛이고요…",
+      "big-acorn": "진품의 깍정이는… 갈색인데… 이건… 붉은색이에요…",
+      "bear-bust": "진품은… 새하얀 대리석인데… 이건… 분홍빛이… 돌아요…"
+    }
+  },
+  "sea": {
+    "speeds": ["가만히", "느림", "보통", "빠름"],
+    "scubaKit": "tool.scuba-kit",
+    "packSeasons": {"봄": "spring", "여름": "summer", "가을": "autumn", "겨울": "winter"}
+  },
+  "offshore": {"habitat": "offshore", "place": "먼바다"},
+  "seasons": {
+    "list": ["spring", "summer", "autumn", "winter"],
+    "ko": {"spring": "봄", "summer": "여름", "autumn": "가을", "winter": "겨울"},
+    "theme": {"spring": "벚꽃", "summer": "조개", "autumn": "단풍", "winter": "눈 결정"}
+  }
+}

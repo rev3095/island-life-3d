@@ -2,16 +2,16 @@
 // 확률·횟수는 assets/data/rules.json 의 gather 칸 (표 편집기 → "숫자 반영"), 아이템별 출현은 items.json.
 import * as items from './items.js';
 import { pickWeighted } from './rng.js';
-import { RULES } from './tables.js';
+import { RULES, ITEM_SETS } from './tables.js';
 import { luck } from './luck.js';
 
 const G = RULES.gather;
 
 /** 낚시 자리 → 잡히는 서식지. 선착장은 바다 물고기도, 하구는 강 물고기도 잡힌다 */
-export const HABITAT_POOLS = { river: ['river'], pond: ['pond'], sea: ['sea'], pier: ['sea', 'pier'], mouth: ['river', 'mouth'], offshore: ['offshore'] };   // offshore = 어선 타고 나간 먼바다 (gameplay/boat — 섬 물에는 없다)
+export const HABITAT_POOLS = ITEM_SETS.spawns.habitatPools;   // 표 assets/data/item-sets.json spawns.habitatPools   // offshore = 어선 타고 나간 먼바다 (gameplay/boat — 섬 물에는 없다)
 // P35 무인도 투어: 투어 섬(opts.islet)에서는 바다에 'islet' 물고기가, 곤충 자리마다 'islet-<자리>' 곤충이 더 나온다 (본섬에선 안 나온다)
 const isletPool = (pool, islet) => (islet ? [...pool, ...pool.filter(p => p === 'sea' || p === 'pier').map(() => 'islet')] : pool);
-export const BUG_PLACES = ['flower', 'tree', 'ground', 'air', 'rock', 'water', 'lamp', 'fruit', 'palm', 'shake', 'under'];
+export const BUG_PLACES = ITEM_SETS.spawns.bugPlaces;   // 표 spawns.bugPlaces
 
 export const FRUIT_PER_TREE = G.fruitPerTree;         // 과일나무 한 그루 열매 수 (배경 스펙: 열매 5개)
 export const COCONUT_PER_PALM = G.coconutPerPalm;

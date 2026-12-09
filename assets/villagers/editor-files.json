@@ -31,6 +31,8 @@
     "tools/edits.mjs",
     "assets/data/items.json",
     "assets/data/rules.json",
+    "assets/data/furniture-sets.json",
+    "assets/data/item-sets.json",
     "assets/emotes/emotes.json",
     "assets/emotes/talk.json",
     "assets/villagers/coco.json",

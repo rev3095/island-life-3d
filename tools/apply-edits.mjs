@@ -25,6 +25,8 @@ export const ELEM_FILES = {
   home: 'assets/interior/home.json',                        // M14 집 증축 단계·값
   rating: 'assets/rating/rating.json',                      // M14 섬 별점
   journal: 'assets/journal/journal.json',                   // M13 섬 일지
+  furnsets: 'assets/data/furniture-sets.json',             // PLAN 65 ① 아이템 표 밖 가구 줄 (예전 src/data/*-items.js)
+  itemsets: 'assets/data/item-sets.json',                  // PLAN 65 ① 아이템 표 밖 아이템·분류·이름표
 };
 export const FILES = {
   map: { layout: 'assets/island/layout.json' },

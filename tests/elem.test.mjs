@@ -20,6 +20,7 @@ const W = {
   items: json(ELEM_FILES.items), rules: json(ELEM_FILES.rules), layout: json(ELEM_FILES.layout),
   events: json(ELEM_FILES.events), night: json(ELEM_FILES.night), tour: json(ELEM_FILES.tour),
   home: json(ELEM_FILES.home), rating: json(ELEM_FILES.rating), journal: json(ELEM_FILES.journal),
+  furnsets: json(ELEM_FILES.furnsets), itemsets: json(ELEM_FILES.itemsets),   // PLAN 65 ① data-json
 };
 
 test('요소 편집기 표: 탭 묶음·id 가 맞고, 모든 칸 경로가 실제 파일 칸이다', () => {
