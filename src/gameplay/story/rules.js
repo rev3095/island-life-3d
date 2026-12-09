@@ -89,6 +89,19 @@ export const TRANSITIONS = { cut: '바로 넘기기', fade: '검게 어두워졌
 export const MUSIC = { '': '그대로', auto: '시각 따라 (자동)', stop: '끄기', dawn: '새벽', morning: '아침', afternoon: '낮', evening: '저녁', night: '밤', shop: '상점', museum: '박물관', indoor: '집 안' };
 /** 이모티콘 고르기 판 (Z5 가 이모티콘 대화 팔레트를 정하면 그것으로 바꾼다 — docs/notes/story.md) */
 export const EMOTES = ['👋', '😊', '😄', '🥹', '😢', '😮', '❓', '❗', '💡', '❤️', '✨', '🎉', '👍', '🙌', '💪', '🙏', '😴', '🎵', '🏝️', '🌰', '📋', '🎁', '🏮', '🎆', '🥁', '🎺', '🚩', '⛺', '🔔', '🧩', '📷', '📸', '✌️', '🌅', '🌙', '🏠', '⛵', '🐟', '🦋', '🌸', '👏', '🔨', '💃', '3️⃣', '2️⃣', '1️⃣', '⏲️', '📅', '🍰', '✉️'];
+/**
+ * B-07: Z5 섬 이모티콘 id (assets/emotes/emotes.json key → 대신 보일 글자). 장면 emote 칸에 'wave' 나 'wave smile' 처럼 id 를 쓰면
+ * 게임은 Z5 그림(emote.token)으로, 편집기는 이 글자로 보여 준다. 예전 글자 이모티콘('👋')도 그대로 돈다. 표는 tests/story 가 emotes.json 과 맞춰 본다.
+ */
+export const EMOTE_IDS = { wave: '👋', deal: '🤝', good: '👍', cheer: '🙌', heart: '💛', grin: '😄', smile: '🙂', love: '🥰', sad: '😢', wow: '😮', yum: '😋', party: '🎉', shout: '📢', run: '🏃', music: '🎵', sleep: '😴', gift: '🎁', fruit: '🍎', fish: '🐟', bug: '🦋', flower: '🌷', sun: '☀️', rain: '☔', moon: '🌙', rainbow: '🌈', maple: '🍁', ask: '❓', think: '🤔', look: '👀', wait: '⏳', bubble: '💭', bang: '❗', sweat: '💦', dots: '…', zz: '💤', sparkle: '✨' };
+/** emote 칸 → Z5 낱말 목록 (모두 id·'item:<id>' 일 때만) | null (글자 이모티콘·글 선택지) */
+export function emoteTokens(s, known = EMOTE_IDS) {
+  if (typeof s !== 'string' || !s.trim()) return null;
+  const t = s.trim().split(/\s+/);
+  return t.every(k => k.startsWith('item:') || Object.hasOwn(known, k)) ? t : null;
+}
+/** emote 칸 → 글자로 (편집기 미리 보기·목소리용) */
+export const emoteText = s => emoteTokens(s)?.map(k => EMOTE_IDS[k] ?? '🎁').join('') ?? (s ?? '');
 export const STATUSES = { draft: '초안', review: '검수 중', approved: '확정' };
 
 export const CAM_TARGETS_SPECIAL = { place: '기준 자리', group: '모인 배우 가운데' };

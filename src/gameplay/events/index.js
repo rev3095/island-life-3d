@@ -4,9 +4,9 @@
 //   첫 접속 알림 + 오른쪽 아래 칸 (UI-14) · 섬폰 달력 (UI-13) · 도장 (UI-15) · 할 것 진행 기록. 행사마다의 놀이는 M8-P3–P6 이 progress() 로 채운다.
 // 상태 ctx.state.events (주인: gameplay/events) = { told: {<id:해>: dayKey}, before: {<id:해>: dayKey}, runs: {<id:해>: { first, days: [dayKey], todo: {<할 것 id>: {n, day}} }}, stamps: {<id>: ['해']} }
 // 이벤트 (보냄): events:start { id, year, first, dayKey } (그날 처음 행사 시간에 들어왔을 때) · events:todo { id, todo, n, goal, done } · events:stamp { id, year }
-// 서비스 ctx.services.events = { config, today(), active(), live(), isOpen(), progress(id, todo, n), stamp(id), stamps(), calendar(year), debug }
+// 서비스 ctx.services.events = { config, today(), active(), live(), isOpen(), progress(id, todo, n), stamp(id), stamps(), calendar(year), dexPanel(panel, {bar}), debug }
 import { activeOn, upcoming, yearCalendar, inHours, isOpen as openRule, runKey } from './calendar.js';
-import { createChip, openCalendar, ensureEventsCss } from './eventsui.js';
+import { createChip, openCalendar, ensureEventsCss, stampsPanel } from './eventsui.js';
 import { createSpring } from './spring.js';
 import { createSummer } from './summer.js';
 import { createAutumn } from './autumn.js';
@@ -138,6 +138,8 @@ export function createEventsService(ctx, cfg) {
     service: {
       config: cfg, today, active, live, isOpen: open, progress, todo: id => { const r = active().find(x => x.ev.id === id); return r ? todo(r) : []; },
       stamp, stamps: () => st().stamps, calendar: year => yearCalendar(cfg, year),
+      /** B-15: 섬폰 도감 「🏮 행사 도장」 탭 (UI-15) — ui/phone.js 가 부른다 */
+      dexPanel: (panel, opts) => stampsPanel(panel, { today: () => today() ?? '2000-01-01', stamps: () => st().stamps, list: cfg.list ?? [], open }, opts),
       /** 지금 열렸거나 SOON_DAYS 일 안에 열릴 행사 slug (게시본 묶음 미리 받기용) */
       soon: () => soon().map(ev => ev.slug),
       spot: (id, fn) => { spots[id] = fn; },

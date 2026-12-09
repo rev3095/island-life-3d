@@ -1,6 +1,6 @@
 // 8차 계절 행사 화면 (보드 wave8): UI-14 오른쪽 아래 행사 칸(이모지 · 남은 날 → 누르면 오늘 할 것) · UI-13 섬폰 「📅 달력」 창 · UI-15 행사 도장.
 // 창 겉모양은 ui 창과 같게 ui.css 의 .pk-scrim·.pk-card 를 빌리고, 안쪽만 아래 CSS (.ev-*). 창은 ctx.services.ui.panel 로 섬폰 위에 쌓는다.
-// 도장(UI-15)은 보드에선 도감 탭이지만 도감 창을 건드리지 않게 달력 창 아래 칸에 둔다 (docs/notes/m8-events.md).
+// 도장(UI-15)은 보드대로 섬폰 도감 「🏮 행사 도장」 탭 (B-15, stampsPanel → events.dexPanel → ui/phone.js). 달력 창엔 그 탭을 가리키는 한 줄만.
 
 const CSS = `
 .ev-chip { position: absolute; right: calc(12px + var(--safe-r, 0px)); bottom: calc(148px + var(--safe-b, 0px)); z-index: 6;
@@ -35,6 +35,8 @@ const CSS = `
 .ev-stamp i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font-style: normal; font-size: 22px; border: 2px dashed #C9D3C5; opacity: .5; }
 .ev-stamp.is-got i { border: 2px solid #C9583B; background: #FDF1F4; opacity: 1; }
 .ev-note { font-size: 12px; color: #5F7268; margin: 0; }
+.ev-stamps-dex { margin: 10px 0; padding: 12px 4px; border-radius: 14px; background: rgba(255,255,255,.55); }
+.ev-stamps-dex + .ev-note { text-align: center; }
 `;
 
 export function ensureEventsCss() {
@@ -128,20 +130,34 @@ export function openCalendar(ctx, src) {
     el('span', { class: 'ev-s', text: '해마다' }), el('span', { class: 'ev-d', text: `${md(fest.day)}부터 사흘 · 저녁 6시` })));
   body.append(list);
 
-  // UI-15 도장: 올해 행사마다 하나
-  const year = today.slice(0, 4);
-  const stamps = src.stamps();
+  // UI-15 도장은 섬폰 도감 「🏮 행사 도장」 탭으로 옮겼다 (B-15) — 여기엔 올해 몇 개인지만
+  const year = today.slice(0, 4), stamps = src.stamps();
   const got = src.list.filter(ev => stamps[ev.id]?.includes(year)).length;
-  body.append(el('p', { class: 'ev-head', text: `${year}년 행사 도장 ${got} / ${src.list.length}` }),
-    el('div', { class: 'ev-stamps' }, src.list.map(ev => {
-      const has = stamps[ev.id]?.includes(year);
-      const years = stamps[ev.id]?.length ?? 0;
-      return el('div', { class: `ev-stamp${has ? ' is-got' : ''}`, 'aria-label': `${ev.name} ${has ? '도장 받음' : '아직'}${years ? ` · 모두 ${years}번` : ''}` },
-        el('i', { 'aria-hidden': 'true', text: ev.emoji }), el('span', { text: ev.name.replace(/^\S+ /, '') }));
-    })));
+  body.append(el('p', { class: 'ev-note', text: `🏮 ${year}년 행사 도장 ${got} / ${src.list.length} — 섬폰 도감 「행사 도장」 탭에서 볼 수 있어요.` }));
   if (!src.open()) body.append(el('p', { class: 'ev-note', text: '행사는 첫 섬 축제를 연 다음부터 함께해요.' }));
 
   p = ui.panel('calendar', root, {});
   card.focus();
   return p.result;
+}
+
+/**
+ * UI-15 행사 도장 — 섬폰 도감 「🏮 행사 도장」 탭 (ui/phone.js 가 events.dexPanel 로 부른다, B-15).
+ * src = { today() → dayKey, stamps() → { [id]: [year…] }, list, open() }, bar(label, n, total) = 도감 진행 막대
+ */
+export function stampsPanel(panel, src, { bar } = {}) {
+  ensureEventsCss();
+  const year = (src.today() ?? '2000-01-01').slice(0, 4);
+  const stamps = src.stamps();
+  const got = src.list.filter(ev => stamps[ev.id]?.includes(year)).length;
+  const all = src.list.filter(ev => stamps[ev.id]?.length).length;
+  panel.replaceChildren(
+    ...(bar ? [bar(`${year}년 도장`, got, src.list.length), bar('받아 본 행사', all, src.list.length)] : [el('p', { class: 'ev-head', text: `${year}년 행사 도장 ${got} / ${src.list.length}` })]),
+    el('div', { class: 'ev-stamps ev-stamps-dex', role: 'list', 'aria-label': `${year}년 행사 도장` }, src.list.map(ev => {
+      const has = stamps[ev.id]?.includes(year);
+      const years = stamps[ev.id]?.length ?? 0;
+      return el('div', { role: 'listitem', class: `ev-stamp${has ? ' is-got' : ''}`, title: years ? `모두 ${years}번 받았어요` : '아직 못 받았어요', 'aria-label': `${ev.name} ${has ? '도장 받음' : '아직'}${years ? ` · 모두 ${years}번` : ''}` },
+        el('i', { 'aria-hidden': 'true', text: ev.emoji }), el('span', { text: ev.name.replace(/^\S+ /, '') }));
+    })),
+    el('p', { class: 'ev-note', text: src.open() ? '행사 기간에 할 것을 모두 하면 그해 도장을 받아요.' : '행사는 첫 섬 축제를 연 다음부터 함께해요.' }));
 }

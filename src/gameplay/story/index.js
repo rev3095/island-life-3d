@@ -54,7 +54,7 @@ export default {
     }
     const ordered = () => index.timeline.filter(r => r.scene && scenes.has(r.scene)).map(r => scenes.get(r.scene));
 
-    const layer = createLayer(ctx);
+    const layer = createLayer(ctx, { emotes: () => svc().festival?.emotes ?? null, items: () => svc().data?.items });
     const actors = new Map();          // slug → actor (장면용 복제, 한 번 만들면 계속 쓴다)
     const loading = new Map();
     async function actorOf(slug) {

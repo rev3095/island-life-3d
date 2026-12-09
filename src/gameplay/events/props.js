@@ -99,7 +99,7 @@ export function createHostProps(ctx, events) {
     update(dt) {
       t += dt;
       if (t > 2) { t = 0; sync(); }   // 주민이 늦게 생기거나 이사 와도
-      for (const w of worn.values()) if (w.toon) w.toon.setFade?.(Math.min(w.host.actor.toon?.fade?.value ?? 1, w.host.actor.opacity ?? 1));   // 주인이 비치거나 나타나고 사라지면 같이
+      for (const w of worn.values()) if (w.toon) w.toon.setFade?.(w.host.actor.toon?.fade?.value ?? 1 - (w.host.actor.opacity ?? 1));   // 주인이 비치거나 나타나고 사라지면 같이 (B-38: 주인 fade 값이 사라지기까지 담는다)
     },
     sync,
     debug: { worn, putOn, takeOff },

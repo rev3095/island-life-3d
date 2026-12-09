@@ -134,6 +134,7 @@ header { display: grid; gap: 6px; }
 /* 이모티콘 판 */
 .palette { position: fixed; z-index: 30; background: var(--panel); border: 1px solid var(--ink); border-radius: 12px; padding: 8px; display: grid; grid-template-columns: repeat(8, 36px); gap: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
 .palette button { width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; font-family: var(--emoji); font-size: 21px; }
+.palette p.pal-h { border: 0; margin: 4px 0 0; font-size: 12px; opacity: .7; }
 .palette button:hover, .palette button:focus-visible { background: var(--chip); }
 .palette .wide { grid-column: span 8; font-family: var(--body); font-size: 13px; width: auto; height: auto; padding: 4px; border: 1px solid var(--line); }
 
@@ -752,7 +753,7 @@ function frameSVG(take, i, u = 0, { pickOpts = false } = {}) {
       const t = P({ x: p.a.to[0], y: 0, z: p.a.to[1] });
       if (t && u === 0) g += `<line x1="${foot.x.toFixed(1)}" y1="${foot.y.toFixed(1)}" x2="${t.x.toFixed(1)}" y2="${t.y.toFixed(1)}" stroke="${COLORS[w] ?? 'var(--accent)'}" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#arr)"/>`;
     }
-    const em = p.a?.emote;
+    const em = R.emoteText(p.a?.emote);
     if (em) {
       const bx = head.x, by = head.y - 4, fs = Math.max(9, Math.min(18, h * 0.32));
       const bw = Math.max(fs * 1.6, [...em].length * fs * 0.62 + 8);
@@ -765,7 +766,7 @@ function frameSVG(take, i, u = 0, { pickOpts = false } = {}) {
   g += `<rect x="0" y="0" width="${W}" height="14" fill="#1E1814"/><rect x="0" y="${H - 18}" width="${W}" height="18" fill="#1E1814"/>`;
   if (shot.caption) g += `<text x="${W / 2}" y="${H - 5.5}" text-anchor="middle" font-size="10" fill="#FFF6E6" style="font-family:var(--display)">${esc(shot.caption)}</text>`;
   if (shot.photo) g += `<rect x="28" y="22" width="${W - 56}" height="${H - 52}" fill="none" stroke="#FFFDF7" stroke-width="6"/><rect x="25" y="${H - 34}" width="${W - 50}" height="12" fill="#FFFDF7"/>`;
-  if (shot.choice && !pickOpts) g += `<text x="${W / 2}" y="${H - 24}" text-anchor="middle" font-size="16" font-family="${EMOJI_FONT}">${esc(shot.choice.options.map(o => o.emote).join('  '))}</text>`;
+  if (shot.choice && !pickOpts) g += `<text x="${W / 2}" y="${H - 24}" text-anchor="middle" font-size="16" font-family="${EMOJI_FONT}">${esc(shot.choice.options.map(o => R.emoteText(o.emote)).join('  '))}</text>`;
   // 지도 (위에서 본 모습)
   const mm = (x, z) => [W - 44 + x * 2.4, 40 + z * 2.4];
   g += `<g opacity=".92"><rect x="${W - 82}" y="18" width="76" height="44" rx="4" fill="var(--panel)" stroke="var(--line)"/>`;
@@ -870,7 +871,7 @@ function shotCard(take, sh, i) {
       <div class="edit-only" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost tiny" data-addactor="1">+ 배우</button>
         <button type="button" class="btn ghost tiny" data-choice="1">${sh.choice ? '선택지 빼기' : '+ 선택지 (플레이어가 이모티콘 고르기)'}</button></div></div>
     ${sh.choice ? `<div class="choice"><span class="small">플레이어가 고르는 이모티콘 → 이어질 컷</span>${sh.choice.options.map((o, k) => `
-      <div class="opt"><button type="button" class="emobtn" data-emo="${P}.choice.options.${k}.emote">${esc(o.emote)}</button>
+      <div class="opt"><button type="button" class="emobtn" data-emo="${P}.choice.options.${k}.emote">${esc(R.emoteText(o.emote))}</button>
         <select data-k="${P}.choice.options.${k}.goto" aria-label="이어질 컷">${opt({ '': '다음 컷', ...Object.fromEntries(ids.map(x => [x, x])) }, o.goto ?? '')}</select>
         ${sh.choice.options.length > 2 ? `<button type="button" class="btn ghost tiny edit-only" data-delopt="${k}">빼기</button>` : ''}</div>`).join('')}
       ${sh.choice.options.length < 4 ? '<button type="button" class="btn ghost tiny edit-only" data-addopt="1">+ 고를 것</button>' : ''}</div>` : ''}
@@ -885,7 +886,7 @@ function actorRow(a, P) {
       <label class="f">걸어갈 곳<span style="display:flex;gap:2px"><input type="number" step="0.5" data-k="${P}.to.0" data-num="1" value="${esc(a.to?.[0] ?? '')}" placeholder="없음" aria-label="걸어갈 곳 x"><input type="number" step="0.5" data-k="${P}.to.1" data-num="1" value="${esc(a.to?.[1] ?? '')}" aria-label="걸어갈 곳 z"></span></label>
       <label class="f">동작<select data-k="${P}.do">${opt({ '': '그대로', ...R.MOTIONS }, a.do ?? '')}</select></label>
       <label class="f">보는 쪽<select data-k="${P}.face">${opt(Object.fromEntries([...FACES, ...CAST.filter(c => c.slug !== 'player').map(c => [c.slug, c.name])]), face)}</select></label>
-      <label class="f">말풍선<button type="button" class="emobtn" data-emo="${P}.emote" aria-label="이모티콘 고르기">${esc(a.emote || '·')}</button></label>
+      <label class="f">말풍선<button type="button" class="emobtn" data-emo="${P}.emote" aria-label="이모티콘 고르기">${esc(R.emoteText(a.emote) || '·')}</button></label>
       <label class="f">글 대사 (나중에)<input type="text" class="txt" data-k="${P}.text" value="${esc(a.text ?? '')}" placeholder="비워 둠"></label>
       <button type="button" class="btn ghost tiny edit-only" data-delactor="${P}" style="align-self:center">빼기</button>
     </div></div>`;
@@ -1004,7 +1005,9 @@ function openPalette(btn) {
   pal.className = 'palette';
   pal.setAttribute('role', 'dialog');
   pal.setAttribute('aria-label', '이모티콘 고르기');
-  pal.innerHTML = R.EMOTES.map(e => `<button type="button" data-pick="${esc(e)}">${esc(e)}</button>`).join('') +
+  // B-07: 위쪽 = Z5 섬 이모티콘 id (게임에서 섬 그림으로 보임, 권장) · 아래 = 예전 글자 이모티콘
+  pal.innerHTML = `<p class="wide pal-h">섬 이모티콘 (권장)</p>` + Object.entries(R.EMOTE_IDS).map(([k, g]) => `<button type="button" data-pick="${k}" title="${k}">${g}</button>`).join('') +
+    `<p class="wide pal-h">글자 이모티콘 (예전)</p>` + R.EMOTES.map(e => `<button type="button" data-pick="${esc(e)}">${esc(e)}</button>`).join('') +
     `<button type="button" class="wide" data-pick="{part.emoji}">이번에 얻은 부품 그림 {part.emoji}</button><button type="button" class="wide" data-pick="">말풍선 없음</button>`;
   document.body.append(pal);
   const r = btn.getBoundingClientRect(), w = pal.offsetWidth, h = pal.offsetHeight;
@@ -1050,7 +1053,7 @@ function tick() {
   if (u >= 1 && !p.wait) {
     if (sh.choice) {
       p.wait = true;
-      $('plOpts').innerHTML = sh.choice.options.map((o, k) => `<button type="button" data-k="${k}" aria-label="${esc(o.emote)} 고르기">${esc(o.emote)}</button>`).join('');
+      $('plOpts').innerHTML = sh.choice.options.map((o, k) => `<button type="button" data-k="${k}" aria-label="${esc(R.emoteText(o.emote))} 고르기">${esc(R.emoteText(o.emote))}</button>`).join('');
       $('plOpts').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; $('plOpts').innerHTML = ''; p.wait = false; next(sh.choice.options[Number(b.dataset.k)].goto ?? sh.goto); };
     } else next(sh.goto);
   }
