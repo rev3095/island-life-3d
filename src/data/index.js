@@ -16,10 +16,12 @@ import { createHarvest } from './harvest.js';
 import { RULES } from './tables.js';
 import { setLuck, luck } from './luck.js';
 
-export const AUTOSAVE_GAME_MINUTES = 5;   // time:tick(게임 1분) 이만큼마다 저장
-export const AUTOSAVE_MIN_GAP_SEC = 15;   // 빠른 시간 모드에서 너무 자주 저장하지 않게
-export const AUTOSAVE_FALLBACK_SEC = 60;  // time 서비스가 없으면 실제 시간으로
-const DAY_POLL_SEC = 10;                  // 5시가 넘었는지 가끔 확인 (time:newday 가 없을 때 대비)
+// 자동 저장 간격 — assets/data/rules.json limits.autosave (data-json)
+const AS = RULES.limits?.autosave ?? {};
+export const AUTOSAVE_GAME_MINUTES = AS.gameMinutes ?? 5;   // time:tick(게임 1분) 이만큼마다 저장
+export const AUTOSAVE_MIN_GAP_SEC = AS.minGapSec ?? 15;     // 빠른 시간 모드에서 너무 자주 저장하지 않게
+export const AUTOSAVE_FALLBACK_SEC = AS.fallbackSec ?? 60;  // time 서비스가 없으면 실제 시간으로
+const DAY_POLL_SEC = AS.dayPollSec ?? 10;                   // 5시가 넘었는지 가끔 확인 (time:newday 가 없을 때 대비)
 
 /** 새 게임 시작 지급: 낚싯대·잠자리채 (컨셉 보드 TL-01·02) + 도토리 조금 — assets/data/rules.json 의 starter */
 export const STARTER = { items: RULES.starter.items, acorns: RULES.starter.acorns };

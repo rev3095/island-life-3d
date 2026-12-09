@@ -106,3 +106,19 @@ test('data-json: 요소 편집기가 새 표를 열고 "요소 반영" 이 고�
   assert.equal(p.files.furnsets.after.night.find(r => r.slug === 'moon-lamp').buy, 1700);
   assert.equal(p.files.itemsets.after.festival.find(r => r.slug === 'pie').price, 420);
 });
+
+test('data-json 다음 할 일: 가방·지갑·자동 저장 숫자와 가구 특수 칸도 JSON 에서 온다', async () => {
+  const { RULES } = await import('../src/data/tables.js');
+  const { SLOTS } = await import('../src/data/inventory.js');
+  const { WALLET_MAX } = await import('../src/data/wallet.js');
+  const D = await import('../src/data/index.js');
+  assert.equal(SLOTS, RULES.limits.inventorySlots);
+  assert.equal(WALLET_MAX, RULES.limits.walletMax);
+  assert.equal(D.AUTOSAVE_GAME_MINUTES, RULES.limits.autosave.gameMinutes);
+  assert.equal(items.get('furn.radio').plays, 'bgm');
+  assert.equal(items.get('furn.fish-tank').holds, 'fish');
+  assert.equal(items.get('furn.bug-case').holds, 'bug');
+  const T = json('assets/data/items.json');
+  for (const f of T.furniture.filter(f => f.plays || f.holds)) assert.ok(items.get(`furn.${f.slug}`)[f.plays ? 'plays' : 'holds'], f.slug);
+  for (const id of ['names', 'limits']) assert.ok(SHEETS.some(s => s.id === id && s.object), `요소 편집기 표 ${id}`);
+});

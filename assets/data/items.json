@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "about": "아이템 사전 — 이름·파는 값(price)·사는 값(buy)·출현(장소·시간·계절·희귀). 표 편집기(data-editor.html)에서 고치고 채팅 \"숫자 반영\" 으로 들어온다. 읽는 곳 src/data/items.js. 모양: docs/notes/m6-p5-mapdata.md",
   "stack": {
     "fish": 1,
@@ -181,12 +181,12 @@
     { "slug": "plant-pot", "name": "화분", "emoji": "🪴", "price": 200, "buy": 800, "size": "1×1", "source": "shop", "from": "상점" },
     { "slug": "round-rug", "name": "동그란 러그", "emoji": "⭕", "price": 375, "buy": 1500, "size": "3×3", "source": "shop", "from": "상점" },
     { "slug": "bookshelf", "name": "책장", "emoji": "📚", "price": 600, "buy": 2400, "size": "2×1", "source": "shop", "from": "상점" },
-    { "slug": "radio", "name": "라디오", "emoji": "📻", "price": 500, "buy": 2000, "size": "1×1", "source": "shop", "from": "상점 · BGM 재생" },
+    { "slug": "radio", "name": "라디오", "emoji": "📻", "price": 500, "buy": 2000, "size": "1×1", "source": "shop", "from": "상점 · BGM 재생", "plays": "bgm" },
     { "slug": "sofa", "name": "소파", "emoji": "🛋️", "price": 750, "buy": 3000, "size": "2×1", "source": "shop", "from": "상점" },
     { "slug": "wardrobe", "name": "옷장", "emoji": "🚪", "price": 700, "buy": 2800, "size": "2×1", "source": "shop", "from": "상점" },
     { "slug": "wall-clock", "name": "벽시계", "emoji": "🕰️", "price": 350, "buy": 1400, "size": "벽", "source": "shop", "from": "상점" },
-    { "slug": "fish-tank", "name": "어항", "emoji": "🐠", "price": 400, "buy": 0, "size": "1×1", "source": "craft", "from": "물고기를 넣어 장식" },
-    { "slug": "bug-case", "name": "곤충 상자", "emoji": "🪲", "price": 300, "buy": 0, "size": "1×1", "source": "craft", "from": "곤충을 넣어 장식" },
+    { "slug": "fish-tank", "name": "어항", "emoji": "🐠", "price": 400, "buy": 0, "size": "1×1", "source": "craft", "from": "물고기를 넣어 장식", "holds": "fish" },
+    { "slug": "bug-case", "name": "곤충 상자", "emoji": "🪲", "price": 300, "buy": 0, "size": "1×1", "source": "craft", "from": "곤충을 넣어 장식", "holds": "bug" },
     { "slug": "picture-frame", "name": "액자", "emoji": "🖼️", "price": 500, "buy": 0, "size": "벽", "source": "gift", "from": "주민 선물" },
     { "slug": "villager-photo", "name": "주민 사진", "emoji": "📷", "price": 10, "buy": 0, "size": "1×1", "source": "friend", "from": "친밀도 최대" },
     { "slug": "shell-curtain", "name": "조개 커튼", "emoji": "🐚", "price": 600, "buy": 0, "size": "창문", "source": "craft", "from": "제작: 조개 6" },
