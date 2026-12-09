@@ -2,7 +2,7 @@
 // 6차(M6-P5)부터 표 값(이름·장소·시간·계절·가격·사는 값)은 assets/data/items.json 에 있고 (표 편집기 data-editor.html → "숫자 반영"),
 // 여기서는 게임에서 쓰기 좋은 칸(id·code·icon·habitats·hours·months·weight …)을 덧붙인다.
 // price = 파는 값(도토리), buy = 상점에서 살 때 값.
-import { ITEM_TABLE as T } from './tables.js';
+import { ITEM_TABLE as T, ITEM_SETS as S } from './tables.js';
 // 5차 Z5 축제 분류·아이템·가구는 festival-items.js 에서 붙인다 (분류는 아래 CATEGORIES, 가구 FU-34 는 가구 줄, 아이템 IC-FE 는 ITEMS 뒤)
 import { FESTIVAL_CATEGORY as FC, FESTIVAL_FURN, festivalItems } from './festival-items.js';
 // 8차 계절 행사 분류·채집·보상 가구는 event-items.js 에서 (가구는 보드 ID FU-43– 를 code 로 그대로)
@@ -29,8 +29,9 @@ import { SEA_CATEGORY as SC, seaItems } from './sea-items.js';
 // 먼바다 낚시 (east-fishboat): 어선 타고 나가야 잡히는 물고기 IC-OF-01–12 (분류 fish, 표 값은 items.json offshore)
 import { offshoreItems } from './offshore-items.js';
 
-export const CATEGORIES = ['fish', 'bug', 'fossil', 'fruit', 'shell', 'flower', 'mat', 'tool', 'furn', 'seed'];
-export const CATEGORY_NAMES = { fish: '물고기', bug: '곤충', fossil: '화석', fruit: '과일', shell: '조개', flower: '꽃', mat: '재료', tool: '도구', furn: '가구', seed: '씨앗·묘목' };
+// 기본 분류·이름표는 assets/data/item-sets.json catalog (PLAN 65 ①), 차수마다 더한 분류는 각 *-items.js 의 분류 칸 (catalog.extraCategories)
+export const CATEGORIES = [...S.catalog.categories];
+export const CATEGORY_NAMES = { ...S.catalog.categoryNames };
 CATEGORIES.push(FC.key, EC.key, NC.key); CATEGORY_NAMES[FC.key] = FC.name; CATEGORY_NAMES[EC.key] = EC.name; CATEGORY_NAMES[NC.key] = NC.name;
 CATEGORIES.push(AC.key); CATEGORY_NAMES[AC.key] = AC.name;   // P54 미술품
 CATEGORIES.push(SC.key); CATEGORY_NAMES[SC.key] = SC.name;   // M16 바다 생물
@@ -50,10 +51,10 @@ const weightOf = (price, rare) => (rare ? T.weight.rare : T.weight.byPrice.find(
 
 // 감정 전 화석 (4차 Y2): 화석 자리를 파면 이것이 나오고, 박물관 느루가 감정하면 화석 8종 중 하나가 된다.
 // 카테고리는 화석이지만 list('fossil')·박물관·도감에는 들어가지 않는다 (unknown: true). 상점에선 싸게 팔린다.
-export const UNKNOWN_FOSSIL = 'fossil.unknown';
+export const UNKNOWN_FOSSIL = S.catalog.unknownFossil;
 
 // 물고기 몸 색 (잡아서 들어 보일 때): 몸·등·배·지느러미. 모양은 모두 같고 색만 다르다
-const FISH_COLOR_DEFAULT = ['#8FA7B5', '#6E8898', '#F7F1E4', '#7E98A8'];
+const FISH_COLOR_DEFAULT = S.catalog.fishColorDefault;   // 표 item-sets.json catalog.fishColorDefault
 
 const code = (p, i) => `${p}-${String(i + 1).padStart(2, '0')}`;
 const sizeOf = s => (s.includes('×') ? s.split('×').map(Number) : [1, 1]);
@@ -159,7 +160,7 @@ export const has = id => BY_ID.has(id);
 /** 한 칸에 몇 개까지 쌓이나 (모르는 id 는 1) */
 export const stackOf = id => BY_ID.get(id)?.stack ?? 1;
 /** 박물관·도감에 들어가는 카테고리 (P54 미술품 art — 가품 fake 는 박물관이 받지 않는다 museum.js · M16 바다 생물 sea — 박물관 관 배치는 박물관 트랙) */
-export const COLLECTIBLE = ['fish', 'bug', 'fossil', 'art', SC.key];
+export const COLLECTIBLE = [...S.catalog.collectible];   // 표 item-sets.json catalog.collectible
 
 // ---------- M18-P1 「이번 달」 (도감 UI-35) ----------
 /** 그 달에 나오나 (months 가 없는 화석 등은 늘) */

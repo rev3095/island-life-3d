@@ -1,6 +1,6 @@
 // 요소 편집기 표 정의 — 탭 묶음(GROUPS)과 표(SHEETS). tools/hub-catalog.mjs 가 이 파일의 `  { id: '…', name: '…'` 줄로 홈 「전체 관리」 목록을 만든다
 // (주소 끝 #<표 id> 로 그 표가 열린다). 칸 경로의 첫 칸은 파일 이름: items · rules · events · night · tour · layout · rooms/<slug> · places/<slug>
-// (tools/apply-edits.mjs ELEM_FILES — M17-P4 부터 halls/<관> · home · rating · journal 도). 각 칸의 fx = "바꾸면 게임에서 무엇이 달라지는지" 한 줄.
+// (tools/apply-edits.mjs ELEM_FILES — M17-P4 부터 halls/<관> · home · rating · journal, PLAN 65 ① 부터 furnsets · itemsets 도). 각 칸의 fx = "바꾸면 게임에서 무엇이 달라지는지" 한 줄.
 import { CAT_KO, WEEKDAY_KO, TOUR_SHAPES, hourKo, SEA_SPEED_KO, ART_KIND_KO } from '../tools/elem-checks.mjs';
 
 export const SOURCE_KO = { craft: '제작', shop: '상점', gift: '주민 선물', friend: '친밀도 선물', museum: '박물관 보상', birthday: '생일 선물' };
@@ -12,6 +12,7 @@ const EVENT_KO = { 'EV-01': '봄 꽃놀이', 'EV-02': '여름 불꽃놀이', 'EV
 export const GROUPS = [
   { id: 'shop', name: '상점', emo: '🏪' },
   { id: 'items', name: '아이템 값', emo: '🐟' },
+  { id: 'more', name: '더한 아이템·가구', emo: '🎁' },   // PLAN 65 ① data-json: 예전 src/data/*-items.js 표 (furniture-sets.json · item-sets.json)
   { id: 'rules', name: '채집·하루·주민', emo: '🎲' },
   { id: 'events', name: '행사', emo: '🌸' },
   { id: 'night', name: '밤·새벽', emo: '🌙' },
@@ -29,6 +30,28 @@ const keys = o => Object.keys(o ?? {});
 const FX_PRICE = '상점(밤톨)에 팔 때 받는 도토리. 박물관·도감 값 표시도 같이 바뀌어요.';
 const FX_BUY = '상점에서 살 때 내는 도토리 (0 = 팔지 않음).';
 const FX_WEIGHT = '같은 자리·시간에 나오는 것들 사이에서 이 아이템이 뽑히는 몫. 크면 자주 나와요.';
+
+/** PLAN 65 ① 더한 가구 줄 (furniture-sets.json) 칸 — 「가구」 표와 같은 칸, 번호는 보드 ID */
+const FURN_COLS = () => [
+  { key: 'id', label: '번호', derived: r => r.id ?? '' },
+  { key: 'emoji', label: '', derived: r => r.emoji, emo: true },
+  { key: 'name', label: '이름', type: 'text', w: 'w-m', stick: true, fx: '가방·집·상점에 보이는 이름.' },
+  { key: 'price', label: '값', type: 'int', max: 999999, fx: FX_PRICE },
+  { key: 'buy', label: '사는 값', type: 'int', max: 999999, fx: FX_BUY },
+  { key: 'from', label: '얻는 법 (글)', type: 'text', w: 'w-l' },
+  { key: 'source', label: '출처', derived: r => SOURCE_KO[r.source] ?? r.source },
+  { key: 'size', label: '크기', derived: r => r.size },
+  { key: 'outdoor', label: '섬에도 놓음', derived: r => (r.outdoor ? '예' : '') },
+];
+/** PLAN 65 ① 더한 아이템 줄 (item-sets.json) 칸 */
+const GOODS_COLS = () => [
+  { key: 'code', label: '번호', derived: r => r.code ?? '' },
+  { key: 'emoji', label: '', derived: r => r.emoji, emo: true },
+  { key: 'name', label: '이름', type: 'text', w: 'w-m', stick: true, fx: '가방·말풍선에 보이는 이름.' },
+  { key: 'price', label: '값', type: 'int', max: 999999, fx: FX_PRICE },
+  { key: 'from', label: '얻는 법 (글)', type: 'text', w: 'w-l' },
+];
+const SEASON_KO = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
 
 export const SHEETS = [
   { id: 'shop', name: '상점', group: 'shop', emo: '🏪', object: true, hint: '도토리상점(밤톨) 문 여는 시간과 하루 진열. 진열 받침·계산대 자리는 「방 배치」 탭 → 도토리상점에서 옮겨요. 「옷 진열대」 칸은 11차 옷 갈아입기 (D102-A) — 옷 모델·값은 리소스 편집기 「옷」.', groups: () => [
@@ -179,6 +202,25 @@ export const SHEETS = [
     ] : []],
     ['가방', W.items.stack?.sea != null ? [['items/stack/sea', '바다 생물 한 칸에 쌓이는 수', 'int', { min: 1, max: 99 }]] : []],
   ] },
+  // ---- PLAN 65 ① (data-json): 아이템 표(items.json) 밖에서 차수마다 더한 가구·아이템 — 파일 furnsets = assets/data/furniture-sets.json · itemsets = assets/data/item-sets.json
+  { id: 'furn-event', name: '행사·축제 가구', group: 'more', file: 'furnsets', section: 'event', emo: '🏮', hint: '계절 행사 보상 가구 FU-43–46 (8차). 출처가 행사라 상점·나무 흔들기에 안 섞여요. 번호(보드 ID)·크기는 모델에 맞춰져 있어 여기서 못 바꿔요.',
+    cols: () => FURN_COLS(), extra: { section: 'festival', title: '축제 가구 (5차)', hint: '축제 엔딩 단체 사진 FU-34.', cols: () => FURN_COLS() } },
+  { id: 'furn-decor', name: '야외·좋아하는 가구', group: 'more', file: 'furnsets', section: 'decor', emo: '🪑', hint: '섬 꾸미기 야외 가구 FU-47–50 (9차) — 줄의 「섬에도 놓음」이 켜져 있어요. 상점이 가끔 팔아요 (출처 상점이면 사는 값이 있어야 해요).',
+    cols: () => FURN_COLS(), extra: { section: 'favor', title: '주민이 좋아하는 가구 (10차 FU-51–53)', hint: '상점 가구 후보 + 주민 선물·답례. 별 망원경만 섬에도 놓아요.', cols: () => FURN_COLS() } },
+  { id: 'furn-night', name: '밤 가게·별 조각 가구', group: 'more', file: 'furnsets', section: 'night', emo: '🌙', hint: '달빛 가게·새벽 천막·여우 상인·이상한 천막·운세 부스가 파는 가구 (12차 · P54). 도토리상점에는 안 나와요.',
+    cols: () => FURN_COLS(), extra: { section: 'daily', title: '별 조각 가구 (M13 FU-63–66)', hint: '별 조각 레시피로만 만들어요 (레시피는 「아이템 값」 → 레시피).', cols: () => FURN_COLS() } },
+  { id: 'furn-season', name: '계절·대회 가구', group: 'more', file: 'furnsets', section: 'seasonal', emo: '🌸', hint: '계절 가구 FU-92–104 (M18-P4) — 그 계절 레시피로만 만들어요. 계절은 모델 묶음과 이어져 있어 여기서 못 바꿔요.',
+    cols: () => [...FURN_COLS(), { key: 'season', label: '계절', derived: r => SEASON_KO[r.season] ?? r.season }],
+    extra: { section: 'contest', title: '대회 트로피 (M18-P3 FU-89–91)', hint: '계절 낚시·곤충 대회 1·2·3등 상.', cols: () => FURN_COLS() } },
+  { id: 'furn-bond', name: '주민 답례·선물 가구', group: 'more', file: 'furnsets', section: 'story', emo: '💐', hint: '주민 사연 ② 단짝 답례 가구 FU-105–108 (M19-P2).',
+    cols: () => FURN_COLS(), extra: { section: 'keepsake', title: '주민만의 선물 — 절친 가구 FU-113–124', hint: '절친이 된 다음 날 그 주민이 처음 말 걸 때 줘요.', cols: () => FURN_COLS() } },
+  { id: 'furn-album', name: '앨범·친구 섬 가구', group: 'more', file: 'furnsets', section: 'album', emo: '🖼️', hint: '섬폰 앨범에서 만드는 추억 액자 FU-71–72 (만드는 값은 앨범 화면 쪽).',
+    cols: () => FURN_COLS(), extra: { section: 'visit', title: '친구 섬 구경 기념 가구 FU-109–112 (M21)', hint: '방명록 도장 1·3·5·10섬마다 하나씩.', cols: () => FURN_COLS() } },
+  { id: 'goods-event', name: '행사·축제 아이템', group: 'more', file: 'itemsets', section: 'event', emo: '🍄', hint: '계절 행사 채집 IC-EV (행사 기간에만 나와요). 버섯 셋은 모델 하나의 색 변형이에요.',
+    cols: () => GOODS_COLS(), extra: { section: 'festival', title: '축제 부스 아이템 IC-FE (5차)', hint: '축제 날 부스에서 만드는 것 — 누구에게나 아주 좋아하는 선물.', cols: () => GOODS_COLS() } },
+  { id: 'goods-night', name: '야시장·별 조각', group: 'more', file: 'itemsets', section: 'night', emo: '🌕', hint: '토요일 밤 야시장 먹거리 IC-NT (12차) — 사는 값 = 노점에서 살 때.',
+    cols: () => [...GOODS_COLS(), { key: 'buy', label: '사는 값', type: 'int', max: 999999, fx: FX_BUY }],
+    extra: { section: 'dailyStars', title: '별 조각 IC-MA-11 (M13)', hint: '유성우 밤에 소원을 빈 다음 날 바닷가. 색은 모델 변형이라 못 바꿔요.', cols: () => GOODS_COLS() } },
   { id: 'recipes', name: '레시피', group: 'items', file: 'rules', section: 'recipes', emo: '🔨', recipes: true, hint: '작업대에서 만드는 법. 재료는 정확한 아이템이나 "분류 아무거나"(예: 조개 아무거나 6). 바꾸면 작업대 목록과 필요한 재료가 바로 바뀌어요.' },
   { id: 'rules', name: '규칙 숫자', group: 'rules', emo: '🎲', object: true, hint: '채집 확률은 0~1 (0.08 = 8%). 나무 흔들기·바위 치기 확률은 더해서 1 을 넘을 수 없어요.', groups: W => [
     ['채집', [['rules/gather/fruitPerTree', '과일나무 열매 수', 'int', { min: 1, max: 9 }, '나무를 흔들면 떨어지는 과일 수.'], ['rules/gather/coconutPerPalm', '야자열매 수', 'int', { min: 1, max: 9 }],

@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "about": "아이템 표(items.json furniture) 밖 가구 줄 — 차수·출처마다 한 묶음 (맨 위 칸 하나 = 묶음 하나: festival·event·decor·favor·night·daily·album·contest·seasonal·story·visit·keepsake). 칸: slug · name · size(가로×세로|벽|창문) · from(얻는 법) · emoji · price(팔 때) · buy(살 때, 0 = 안 팜) · source(출처) · id(보드 ID = 아이템 code, 없으면 순번 FU-NN) · season(계절 가구) · outdoor(섬에도 놓음). 읽기 src/data/tables.js → 각 *-items.js (docs/notes/data-json.md)",
+  "outdoor": [
+    "campfire",
+    "log-chair",
+    "log-table",
+    "plant-pot",
+    "woodpile",
+    "surfboard",
+    "harvest-basket",
+    "snowman-lamp",
+    "cherry-lamp"
+  ],
+  "festival": [
+    {"slug": "festival-photo", "name": "축제 단체 사진", "size": "1×1", "from": "축제 엔딩", "emoji": "📸", "price": 10, "buy": 0, "source": "festival"}
+  ],
+  "event": [
+    {"slug": "cherry-lamp", "name": "벚꽃 등", "size": "1×1", "from": "봄 꽃놀이 (꽃잎 20장 + 나무 2개)", "emoji": "🏮", "price": 200, "buy": 0, "source": "event", "id": "FU-43"},
+    {"slug": "wind-chime", "name": "여름밤 풍경", "size": "벽", "from": "여름 불꽃놀이 (소원을 빈 다음 날 우편함)", "emoji": "🎐", "price": 200, "buy": 0, "source": "event", "id": "FU-44"},
+    {"slug": "harvest-basket", "name": "수확 바구니", "size": "1×1", "from": "가을 수확 잔치 (18시 잔치 뒤 퐁이)", "emoji": "🧺", "price": 200, "buy": 0, "source": "event", "id": "FU-45"},
+    {"slug": "snowman-lamp", "name": "눈사람 등", "size": "1×1", "from": "겨울 눈사람 날 (눈사람 셋을 만든 날 두부가)", "emoji": "⛄", "price": 200, "buy": 0, "source": "event", "id": "FU-46"}
+  ],
+  "decor": [
+    {"slug": "outdoor-bench", "name": "야외 벤치", "size": "2×1", "from": "도토리상점 (가끔)", "emoji": "🪑", "price": 400, "buy": 1600, "source": "shop", "id": "FU-47", "outdoor": true},
+    {"slug": "garden-lamp", "name": "정원 등", "size": "1×1", "from": "도토리상점 (가끔)", "emoji": "🏮", "price": 300, "buy": 1200, "source": "shop", "id": "FU-48", "outdoor": true},
+    {"slug": "flower-pots", "name": "화분 셋", "size": "1×1", "from": "도토리상점 (가끔)", "emoji": "🪴", "price": 250, "buy": 1000, "source": "shop", "id": "FU-49", "outdoor": true},
+    {"slug": "picnic-table", "name": "피크닉 탁자", "size": "2×2", "from": "도토리상점 (가끔)", "emoji": "🧺", "price": 600, "buy": 2400, "source": "shop", "id": "FU-50", "outdoor": true}
+  ],
+  "favor": [
+    {"slug": "paint-easel", "name": "그림 이젤", "size": "1×1", "from": "도토리상점 (가끔) · 주민 선물", "emoji": "🎨", "price": 500, "buy": 2000, "source": "shop", "id": "FU-51"},
+    {"slug": "sea-chart-frame", "name": "바다 지도 액자", "size": "벽", "from": "도토리상점 (가끔) · 주민 선물", "emoji": "🗺️", "price": 400, "buy": 1600, "source": "shop", "id": "FU-52"},
+    {"slug": "star-telescope", "name": "별 망원경", "size": "1×1", "from": "도토리상점 (가끔) · 주민 선물", "emoji": "🔭", "price": 700, "buy": 2800, "source": "shop", "id": "FU-53", "outdoor": true}
+  ],
+  "night": [
+    {"slug": "glow-star-lamp", "name": "야광 별 등", "size": "1×1", "from": "달빛 가게 (밤 22–3시)", "emoji": "🌟", "price": 300, "buy": 1200, "source": "night-shop", "id": "FU-55"},
+    {"slug": "moon-lamp", "name": "초승달 램프", "size": "1×1", "from": "달빛 가게 (밤 22–3시)", "emoji": "🌙", "price": 400, "buy": 1600, "source": "night-shop", "id": "FU-56"},
+    {"slug": "firefly-jar", "name": "반딧불 병", "size": "1×1", "from": "달빛 가게 (밤 22–3시)", "emoji": "🫙", "price": 200, "buy": 800, "source": "night-shop", "id": "FU-57"},
+    {"slug": "star-rug", "name": "별자리 깔개", "size": "2×2", "from": "달빛 가게 (밤 22–3시)", "emoji": "✨", "price": 500, "buy": 2000, "source": "night-shop", "id": "FU-58"},
+    {"slug": "crystal-ball", "name": "수정 구슬", "size": "1×1", "from": "새벽 천막 (3–5시)", "emoji": "🔮", "price": 600, "buy": 2400, "source": "dawn-tent", "id": "FU-59"},
+    {"slug": "fox-lantern", "name": "여우불 등", "size": "1×1", "from": "수상한 여우 상인 (밤에 가끔)", "emoji": "🏮", "price": 600, "buy": 2400, "source": "fox-shop", "id": "FU-73"},
+    {"slug": "odd-chest", "name": "수상한 궤짝", "size": "1×1", "from": "이상한 천막 · 선물 상자 (가끔)", "emoji": "🧳", "price": 450, "buy": 1800, "source": "odd-tent", "id": "FU-75"},
+    {"slug": "fortune-lamp", "name": "점괘 등", "size": "1×1", "from": "운세 부스 (밤 8시–새벽 3시)", "emoji": "🪔", "price": 500, "buy": 2000, "source": "fortune-booth", "id": "FU-76"},
+    {"slug": "tarot-frame", "name": "타로 액자", "size": "벽", "from": "운세 부스 (밤 8시–새벽 3시)", "emoji": "🃏", "price": 400, "buy": 1600, "source": "fortune-booth", "id": "FU-78"}
+  ],
+  "daily": [
+    {"slug": "star-lamp", "name": "별 조각 램프", "size": "1×1", "from": "제작 — 별 조각 레시피 (유리병·풍선 쪽지)", "emoji": "💡", "price": 900, "buy": 0, "source": "star", "id": "FU-63"},
+    {"slug": "star-clock", "name": "별빛 벽시계", "size": "벽", "from": "제작 — 별 조각 레시피 (유리병·풍선 쪽지)", "emoji": "🕰️", "price": 1100, "buy": 0, "source": "star", "id": "FU-64"},
+    {"slug": "star-chair", "name": "별 의자", "size": "1×1", "from": "제작 — 별 조각 레시피 (유리병·풍선 쪽지)", "emoji": "🪑", "price": 800, "buy": 0, "source": "star", "id": "FU-65"},
+    {"slug": "star-mobile", "name": "별 모빌", "size": "1×1", "from": "제작 — 별 조각 레시피 (유리병·풍선 쪽지)", "emoji": "✨", "price": 700, "buy": 0, "source": "star", "id": "FU-66"}
+  ],
+  "album": [
+    {"slug": "album-frame", "name": "추억 액자", "size": "1×1", "from": "섬폰 앨범에서 만들기 (도토리 300)", "emoji": "🖼️", "price": 150, "buy": 0, "source": "album", "id": "FU-71"},
+    {"slug": "album-frame-wall", "name": "추억 벽 액자", "size": "벽", "from": "섬폰 앨범에서 만들기 (도토리 500)", "emoji": "🖼️", "price": 250, "buy": 0, "source": "album", "id": "FU-72"}
+  ],
+  "contest": [
+    {"slug": "trophy-gold", "name": "금 트로피", "size": "1×1", "from": "계절 낚시·곤충 대회 1등", "emoji": "🏆", "price": 3000, "buy": 0, "source": "contest", "id": "FU-89"},
+    {"slug": "trophy-silver", "name": "은 트로피", "size": "1×1", "from": "계절 낚시·곤충 대회 2등", "emoji": "🥈", "price": 2000, "buy": 0, "source": "contest", "id": "FU-90"},
+    {"slug": "trophy-bronze", "name": "동 트로피", "size": "1×1", "from": "계절 낚시·곤충 대회 3등", "emoji": "🥉", "price": 1000, "buy": 0, "source": "contest", "id": "FU-91"}
+  ],
+  "seasonal": [
+    {"slug": "cherry-chair", "name": "벚꽃 의자", "size": "1×1", "from": "제작 — 봄 계절 레시피 (봄 유리병 · 친구 주민 선물)", "emoji": "🌸", "price": 900, "buy": 0, "source": "season", "id": "FU-92", "season": "spring"},
+    {"slug": "cherry-table", "name": "벚꽃 탁자", "size": "1×1", "from": "제작 — 봄 계절 레시피 (봄 유리병 · 친구 주민 선물)", "emoji": "🌸", "price": 1000, "buy": 0, "source": "season", "id": "FU-93", "season": "spring"},
+    {"slug": "cherry-bonsai", "name": "벚꽃 분재", "size": "1×1", "from": "제작 — 봄 계절 레시피 (봄 유리병 · 친구 주민 선물)", "emoji": "🌸", "price": 1200, "buy": 0, "source": "season", "id": "FU-94", "season": "spring"},
+    {"slug": "cherry-wall", "name": "벚꽃 가지 장식", "size": "벽", "from": "제작 — 봄 계절 레시피 (봄 유리병 · 친구 주민 선물)", "emoji": "🌸", "price": 800, "buy": 0, "source": "season", "id": "FU-95", "season": "spring"},
+    {"slug": "shell-lamp", "name": "조개 등", "size": "1×1", "from": "제작 — 여름 계절 레시피 (여름 유리병 · 친구 주민 선물)", "emoji": "🐚", "price": 900, "buy": 0, "source": "season", "id": "FU-96", "season": "summer"},
+    {"slug": "shell-chair", "name": "조개 의자", "size": "1×1", "from": "제작 — 여름 계절 레시피 (여름 유리병 · 친구 주민 선물)", "emoji": "🐚", "price": 1000, "buy": 0, "source": "season", "id": "FU-97", "season": "summer"},
+    {"slug": "shell-mirror", "name": "조개 벽 거울", "size": "벽", "from": "제작 — 여름 계절 레시피 (여름 유리병 · 친구 주민 선물)", "emoji": "🐚", "price": 1000, "buy": 0, "source": "season", "id": "FU-98", "season": "summer"},
+    {"slug": "maple-shelf", "name": "단풍 선반", "size": "1×1", "from": "제작 — 가을 계절 레시피 (가을 유리병 · 친구 주민 선물)", "emoji": "🍁", "price": 1100, "buy": 0, "source": "season", "id": "FU-99", "season": "autumn"},
+    {"slug": "maple-rug", "name": "단풍잎 깔개", "size": "2×2", "from": "제작 — 가을 계절 레시피 (가을 유리병 · 친구 주민 선물)", "emoji": "🍁", "price": 900, "buy": 0, "source": "season", "id": "FU-100", "season": "autumn"},
+    {"slug": "maple-lamp", "name": "단풍 등", "size": "1×1", "from": "제작 — 가을 계절 레시피 (가을 유리병 · 친구 주민 선물)", "emoji": "🍁", "price": 900, "buy": 0, "source": "season", "id": "FU-101", "season": "autumn"},
+    {"slug": "snowflake-lamp", "name": "눈 결정 등", "size": "1×1", "from": "제작 — 겨울 계절 레시피 (겨울 유리병 · 친구 주민 선물)", "emoji": "❄️", "price": 900, "buy": 0, "source": "season", "id": "FU-102", "season": "winter"},
+    {"slug": "snowflake-table", "name": "눈 결정 탁자", "size": "1×1", "from": "제작 — 겨울 계절 레시피 (겨울 유리병 · 친구 주민 선물)", "emoji": "❄️", "price": 1000, "buy": 0, "source": "season", "id": "FU-103", "season": "winter"},
+    {"slug": "snowflake-wall", "name": "눈 결정 벽 장식", "size": "벽", "from": "제작 — 겨울 계절 레시피 (겨울 유리병 · 친구 주민 선물)", "emoji": "❄️", "price": 900, "buy": 0, "source": "season", "id": "FU-104", "season": "winter"}
+  ],
+  "story": [
+    {"slug": "nap-cushion", "name": "낮잠 방석", "size": "1×1", "from": "보리와 단짝이 된 날 답례 (사연 s34)", "emoji": "🛏️", "price": 1200, "buy": 0, "source": "story", "id": "FU-105"},
+    {"slug": "flower-word-frame", "name": "꽃말 액자", "size": "벽", "from": "모찌와 단짝이 된 날 답례 (사연 s44)", "emoji": "💐", "price": 1200, "buy": 0, "source": "story", "id": "FU-106"},
+    {"slug": "grandma-cookbook", "name": "할머니 요리책", "size": "1×1", "from": "퐁과 단짝이 된 날 답례 (사연 s46)", "emoji": "📖", "price": 1200, "buy": 0, "source": "story", "id": "FU-107"},
+    {"slug": "lighthouse-painting", "name": "등대 그림", "size": "벽", "from": "구름과 단짝이 된 날 답례 (사연 s48)", "emoji": "🖼️", "price": 1500, "buy": 0, "source": "story", "id": "FU-108"}
+  ],
+  "visit": [
+    {"slug": "friend-island-frame", "name": "친구 섬 액자", "size": "벽", "from": "친구 섬 구경 기념", "emoji": "🖼️", "price": 1000, "buy": 0, "source": "visit", "id": "FU-109"},
+    {"slug": "guestbook-desk", "name": "방명록 책상", "size": "1×1", "from": "친구 섬 구경 기념", "emoji": "📖", "price": 1200, "buy": 0, "source": "visit", "id": "FU-110"},
+    {"slug": "stamp-flag", "name": "도장 깃발", "size": "1×1", "from": "친구 섬 구경 기념", "emoji": "🚩", "price": 1000, "buy": 0, "source": "visit", "id": "FU-111"},
+    {"slug": "ship-model", "name": "작은 배 모형", "size": "1×1", "from": "친구 섬 구경 기념", "emoji": "⛴️", "price": 1500, "buy": 0, "source": "visit", "id": "FU-112"}
+  ],
+  "keepsake": [
+    {"slug": "cat-tower", "name": "코코 캣타워", "size": "1×1", "from": "코코와 절친이 된 기념 선물", "emoji": "🐱", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-113"},
+    {"slug": "dog-house", "name": "보리 강아지 집", "size": "1×1", "from": "보리와 절친이 된 기념 선물", "emoji": "🏠", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-114"},
+    {"slug": "flower-cart", "name": "모찌 화단 수레", "size": "1×1", "from": "모찌와 절친이 된 기념 선물", "emoji": "🌷", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-115"},
+    {"slug": "fishing-chair", "name": "두부 낚시 의자", "size": "1×1", "from": "두부와 절친이 된 기념 선물", "emoji": "🎣", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-116"},
+    {"slug": "bread-oven", "name": "퐁 빵 화덕", "size": "1×1", "from": "퐁과 절친이 된 기념 선물", "emoji": "🍞", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-117"},
+    {"slug": "umbrella-pond", "name": "초롱 우산 연못", "size": "1×1", "from": "초롱과 절친이 된 기념 선물", "emoji": "☂️", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-118"},
+    {"slug": "fossil-case", "name": "단풍 화석 진열장", "size": "1×1", "from": "단풍과 절친이 된 기념 선물", "emoji": "🦴", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-119"},
+    {"slug": "sea-painting", "name": "구름 바다 그림", "size": "벽", "from": "구름과 절친이 된 기념 선물", "emoji": "🖼️", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-120"},
+    {"slug": "star-globe", "name": "달무리 별자리 지구본", "size": "1×1", "from": "달무리와 절친이 된 기념 선물", "emoji": "🌌", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-121"},
+    {"slug": "sea-chest", "name": "파도 바다 탐험 상자", "size": "1×1", "from": "파도와 절친이 된 기념 선물", "emoji": "🧭", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-122"},
+    {"slug": "seed-drawer", "name": "쌀알 해바라기씨 서랍장", "size": "1×1", "from": "쌀알과 절친이 된 기념 선물", "emoji": "🌻", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-123"},
+    {"slug": "rocking-chair", "name": "보름 흔들의자", "size": "1×1", "from": "보름과 절친이 된 기념 선물", "emoji": "🪑", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-124"}
+  ]
+}

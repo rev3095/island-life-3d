@@ -3,16 +3,18 @@
 // items.js 는 이 파일을 붙이기만 한다 (night-items.js 와 같은 방식). 아이콘 = assets/items/renders/sea-<slug>_thumb.png.
 // 잡는 곳·움직임은 src/gameplay/gather/dive.js, 출현은 src/data/spawns.js seaPool.
 
-/** 아이템 분류 하나 (박물관·도감에 들어감 — items.js COLLECTIBLE) */
-export const SEA_CATEGORY = { key: 'sea', name: '바다 생물' };
+import { ITEM_SETS as S } from './tables.js';
+
+/** 아이템 분류 하나 (박물관·도감에 들어감 — items.js COLLECTIBLE) — 표 assets/data/item-sets.json catalog.extraCategories.sea */
+export const SEA_CATEGORY = S.catalog.extraCategories.sea;
 /** 빠르기 0 가만히 · 1 느림 · 2 보통 · 3 빠름 (다가가면 달아나는 정도, dive.js) */
-export const SEA_SPEEDS = ['가만히', '느림', '보통', '빠름'];
-export const SCUBA_KIT = 'tool.scuba-kit';
+export const SEA_SPEEDS = S.sea.speeds;   // 표 sea.speeds
+export const SCUBA_KIT = S.sea.scubaKit;
 /**
  * M18-P1 계절 생물 (D191-A · D197-A): 한 계절(봄·여름·가을·겨울)에만 나오는 바다 생물 모델은 그 계절 묶음 sea-<계절> 에 든다
  * (tools/build-web.mjs PACKS — 처음에 받지 않고, 그 계절 무렵에만 미리 받는다). 여러 계절·연중인 것은 items 묶음 그대로.
  */
-export const SEA_PACK_SEASONS = { 봄: 'spring', 여름: 'summer', 가을: 'autumn', 겨울: 'winter' };
+export const SEA_PACK_SEASONS = S.sea.packSeasons;   // 표 sea.packSeasons
 /** items.json sea 줄의 계절 → 묶음 이름 (sea-spring …) | null */
 export const seaPackOf = season => (SEA_PACK_SEASONS[season] ? `sea-${SEA_PACK_SEASONS[season]}` : null);
 
