@@ -36,10 +36,28 @@ async function withTextDraft(url, job) {
   } catch { return data; }
 }
 
+// 주민 탭 생일 초안 (talk/<slug>.rules 의 birthdays/dates/<slug> — 'MM-DD' 또는 null) → rules.json 을 읽을 때 얹는다
+async function withBirthdayDrafts(job) {
+  const data = await job;
+  try {
+    const L = await import('./live-drafts.js');
+    if (L.inEditor()) return data;
+    const rows = await L.liveCol('talk');
+    const ch = {};
+    for (const r of rows ?? []) for (const [p, v] of Object.entries(r.rules ?? {})) {
+      if (p === `birthdays/dates/${r.slug ?? r.id}` && (v === null || (typeof v === 'string' && /^\d\d-\d\d$/.test(v)))) ch[p] = v;
+    }
+    if (!Object.keys(ch).length) return data;
+    console.info(`[assets] 생일 초안 ${Object.keys(ch).length}개 (바로 연동)`);
+    return L.applyEdits(data, ch);
+  } catch { return data; }
+}
+
 export function loadJSON(url) {
   if (!jsonCache.has(url)) {
     let job = readJSON(url);
     if (TEXT_DRAFTS[url] && globalThis.claude?.use) job = withTextDraft(url, job);
+    if (url === 'assets/data/rules.json' && globalThis.claude?.use) job = withBirthdayDrafts(job);
     job.catch(() => jsonCache.delete(url));   // 실패는 캐시에 남기지 않는다 → 나중에 다시 부르면 다시 받는다
     jsonCache.set(url, job);
   }
