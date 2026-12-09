@@ -21,6 +21,8 @@
   "assets": [
     "assets/data/items.json",
     "assets/data/rules.json",
+    "assets/data/furniture-sets.json",
+    "assets/data/item-sets.json",
     "assets/island/layout.json",
     "assets/events/events.json",
     "assets/night/night.json",
