@@ -458,6 +458,7 @@ input[type=text], input[type=number], input[type=date], select, textarea { borde
   </nav>
 
   <div class="pane" id="pane-scenes" role="tabpanel" aria-labelledby="tab-scenes">
+  <div id="aiEdit"></div>
   <section style="display:grid;gap:10px">
     <div class="board-head"><h2>타임라인</h2><span class="small muted">점선 칸은 지금 게임에 있는 흐름(창·대화)이라 순서 기준으로만 보여요.</span></div>
     <div class="timeline" id="timeline" role="listbox" aria-label="장면 순서"></div>
@@ -502,6 +503,7 @@ import * as R from './src/gameplay/story/rules.js';
 import { INDEX_FILE, SCENE_FILES } from './src/gameplay/story/files.js';
 import { createWords } from './story-editor/words.js';
 import { createTimeline } from './story-editor/timeline.js';
+import { createAiEdit, injectAiEditCss, getPath, setPath } from './editor-kit/ai-edit.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -593,6 +595,32 @@ function saveSoon(path, make) {
   pending.set(path, { t });
   saveMsg = '저장하는 중…';
   renderStatus();
+}
+/* ---------- ✨ AI로 고치기 (editor-kit/ai-edit.js) — 고른 장면의 칸을 경로 scenes/<장면 id>/… 로, 답은 drafts/<장면 id> 에 ---------- */
+function mountAi() {
+  injectAiEditCss();
+  createAiEdit($('aiEdit'), {
+    editor: '스토리 편집기 「장면」 (컷신 — 연출안 takes · 컷 shots · 배우·카메라·말풍선·글 칸)',
+    guide: [
+      '- 경로: scenes/<장면 id>/<칸>/… — 예) scenes/s01-arrival/title · scenes/s01-arrival/takes/0/shots/2/say · scenes/s01-arrival/pick. 배열은 숫자 칸(0부터), 배열 통째로 바꿔도 된다.',
+      '- 컷(shot)의 칸 이름·값 꼴은 지금 값에 있는 것을 따른다 (새 칸 이름을 지어내지 않는다). 배우 slug·장소·이모티콘·카메라 이름도 지금 값에 보이는 것만.',
+      '- pick 은 게임에 들어갈 연출안 key (A/B/C). 사용자가 말하지 않은 장면은 건드리지 않는다.',
+    ].join('
+'),
+    examples: ['이 장면 두 번째 컷 대사를 더 다정하게, 마지막 컷은 카메라를 멀리', '연출안 B 로 바꾸고 컷을 하나 줄여 줘'],
+    context: () => ({ label: `고른 장면 ${sel}`, data: { [`scenes/${sel}`]: work.scenes[sel] ?? null, 다른장면: sceneIds().map(id => `${id} ${work.scenes[id]?.title ?? ''}`) } }),
+    get: p => getPath(work, p),
+    check: ch => Object.keys(ch).flatMap(p => { const id = p.split('/')[1]; return p.startsWith('scenes/') && work.scenes[id] ? [] : [`${p}: 장면 경로가 아니거나 없는 장면이에요`]; }),
+    apply: ch => {
+      const ids = new Set();
+      for (const [p, v] of Object.entries(ch)) { setPath(work, p, v); ids.add(p.split('/')[1]); }
+      for (const id of ids) saveScene(id);
+      renderTimeline(); renderScene(); renderStatus();
+    },
+    save: () => clone(work.scenes),
+    restore: tok => { const ids = new Set([...Object.keys(tok), ...Object.keys(work.scenes)]); work.scenes = tok; for (const id of ids) if (canon(tok[id]) !== canon(base.scenes[id])) saveScene(id); renderTimeline(); renderScene(); renderStatus(); },
+    writable: () => writable,
+  });
 }
 const saveScene = id => saveSoon(`drafts/${id}`, () => ({ sceneId: id, scene: work.scenes[id] ?? null, note: work.notes[id] ?? '', removed: !work.scenes[id] }));
 const saveTimeline = (extra = {}) => saveSoon('timeline/main', () => ({ rows: work.rows, status: tlDoc?.status ?? 'editing', ...extra }));
@@ -1134,6 +1162,7 @@ if (globalThis.__storyEmbed) { const g = document.querySelector('.game-link'); i
   wantScene = null;
   viewKey = work.scenes[sel]?.pick;
   renderTimeline(); renderScene(); renderStatus();
+  try { mountAi(); } catch (e) { console.warn('[story-editor] AI로 고치기', e); }
 
   store = await connectStore();
   if (!store) { saveMsg = '이 화면에서는 저장소를 쓸 수 없어요. claude.ai 링크에서 열어 주세요.'; renderStatus(); return; }

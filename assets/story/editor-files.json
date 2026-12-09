@@ -3,6 +3,7 @@
   "page": "story-editor.html",
   "artifact": "https://claude.ai/artifact/NrmMmozFXQCdiw1oQMxCyF",
   "files": [
+    "editor-kit/ai-edit.js",
     "src/gameplay/story/rules.js",
     "src/gameplay/story/files.js",
     "story-editor/words.js",
