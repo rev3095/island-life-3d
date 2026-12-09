@@ -316,7 +316,8 @@ objects.query(...) 결과에 scale 추가
 ### 주민 데이터 (6차 M6-P3)
 - 주민·가게 주인 값은 **주민마다 `assets/villagers/<slug>.json` 한 파일** (성격·말버릇·선물 반응·부탁·시간표·자주 가는 곳·글 대사 `lines`·꺼 둔 대사 `linesOff`). 목록·순서는 `src/gameplay/town/files.js` `VILLAGER_FILES` (웹 빌드가 이 글자로 묶는다 — 주민을 더하거나 빼면 여기도), `town/people.js` 가 읽어 `PEOPLE`·`KEEPERS`·`LINES` 로 펼친다.
 - 이모티콘 대화의 주민 규칙 = 그 파일의 `emote` 칸 (festival 이 `judge.js withVillagers` 로 붙인다). `assets/emotes/talk.json` 에는 판정 공통 규칙만 남는다.
-- 생일은 주민 파일이 아니라 `assets/data/rules.json` `birthdays` (`src/data/birthdays.js`).
+- 생일은 주민 파일이 아니라 `assets/data/rules.json` `birthdays` (`src/data/birthdays.js`) — 주민 파일은 가리키기만.
+- (B-57 정리) 주민 파일 칸 한눈에: 성격·말버릇 · `gifts` · `requests` · `schedule`·자주 가는 곳 · `emote` (이모티콘 판정 규칙, 2026-12 `emote.bond` 구간·결정표 — 「2026-12 트랙」 festival 절) · `lines` (글 대사 — `festival`·`keepsake`·`art`·`letters` 등 묶음) · `linesOff` · `welcome` (이사 첫 만남). 검사 `town/traits.js`, 편집은 스토리 편집기 「주민」·「호감도 반응」 탭 → `talk/<slug>` → "스토리 반영"(`apply-traits.mjs`), 주인 계정 게임은 바로 얹음 (`town/people.js applyTalk`).
 
 ### 이벤트
 - `town:intro {done: true}` — 첫날 밤톨 안내가 끝났을 때 (`state.flags.intro = true` 와 같이).
@@ -423,6 +424,27 @@ stats() → { ms, passes }
 - **이벤트** `museum:appraised {ids}` — 느루(town keepers)가 감정을 마친 뒤, 밝혀진 화석 id 들.
 - **상태** `island.daily.rockBugs = [바위 id]` (오늘 곤충이 나온 바위, data) · `flags.fossilAppraiseHint` (감정 안내를 한 번 했음, gather).
 
+## 5차 Z2 벽지·바닥·주민 방 · Z4 이사·생일 (B-55 — `docs/notes/z2-interior.md`·`z4-town.md`)
+
+### Z2 house
+- 상태 `state.house` 에 `wallpaper` (플레이어 방 벽지 slug) · `floor` · `owned` (가진 벽지·바닥, starter 는 늘 들어 있음) · `visit` (주민 방 안에서 저장했으면 그 주민 slug). 예전 저장·모르는 slug 는 `normalizeHouse` 가 기본으로.
+- 행동 키 `house-visit-in` 91 (주민 집 문 앞 — 외출 중이면 노크·잠김 알림) · `house-visit-out` 90 (주민 방 문 매트) · `house-decor` 25 (내 집 안 벽 앞 「꾸미기」) · `house-visit-idle` 20 (주민 방 빈 곳, 도구 막기만).
+- 이벤트 `house:enter { owner }` — 플레이어 집 `owner: 'player'`, 주민 방이면 `{ owner: slug, roomId, name, spot: { x, z }, facing, room: { x0, z0, x1, z1 } }` (town 이 받아 주민을 방 안 `spot` 에 세운다) · `house:leave { owner }` · `house:owned { slug, kind }` · `house:decor { kind, slug }`. 2차 W3 의 빈 `house:enter {}` 를 받던 곳은 그대로 돈다.
+- 서비스 `ctx.services.house` 에 `where` ('player' | 주민 slug | null) · `visiting` · `visit(slug)`·`leaveVisit()` → Promise · `visitRoom` · `hostSpot(slug?)` · `interior { index, current, owned, list(kind), today(), owns(slug), add(slug), apply(kind, slug), swatch(slug), spec(slug) }`.
+- 주민 집 문 규칙 `visitRule(town, slug)`: `town.residents()` 에 없으면 문 없음 → `town.atHome(slug)` 가 `home` 이면 들어가고 `out` 이면 잠김, `sleep`·`room` 이면 노크. (지금은 「실내는 모두 직접 걸어 들어간다」 — 외출·자는 중에도 빈 방으로 들어간다, `docs/notes/interiors-all.md`.)
+- 벽지·바닥·방 리소스 약속은 아래 「리소스 교체 약속」·`docs/notes/z2-interior.md` 「리소스 교체 약속」.
+
+### Z4 town
+- 상태 `state.town` 에 `movein: { <slug>: { start, lot, boxes, moved } }` (단계 시작 dayKey) · `birthdays: { <slug>: 'MM-DD' }` (이사 온 주민) · `playerBirthday` ('MM-DD' | null, `town.birthday.setPlayer` 로만) · `partyDay`·`cheerDay`. `state.villagers[slug].cakeDay`·`cheerDay`.
+- 이벤트 `town:movein {slug}` (집 물체가 선 뒤 — house 는 이 뒤에 그 집 문을 연다) · `town:birthday {who: 'player', date}`.
+- 서비스 `ctx.services.town` 에 `residents()` · `atHome(slug) → 'out'|'home'|'sleep'|'room'|null` · `birthday { of(slug), today(), isToday(slug), player(), setPlayer(달, 날|null), isPlayerToday() }` · `movein { stage(slug?), skip(slug?) (개발용), lot(slug?) }`.
+- world: `generateIsland(…, { newcomers })` — 빈 집터 주민, `places.villagerHouses[i].lot`. 빈 집터·소품·새 집은 `world.objects.add(kind, tx, tz, { persist: false, id: '<kind>@<slug>', owner })` (저장하지 않고 단계대로 다시 놓음, 집 id `house-villager@<slug>`). 10차 이사 오가기는 아래 「10차」 절.
+
+## 7차 휴대폰·접근성 (B-61 — `docs/notes/p11-access.md`)
+- `state.settings` 칸 (주인 ui): `textSize` ('normal'|'large'|'huge' = 1·1.15·1.3) · `shapes` · `calm` (undefined = 기기 `prefers-reduced-motion`) · `emoteText` · `soundText`.
+- `<html>` 표시: `--pk-fs` 글자 배율 · `data-pk-text` · class `pk-shapes` · `pk-calm`/`pk-calm-off` · `pk-emote-words` · `pk-sound-words`. #ui 에 DOM 을 붙이는 모듈의 css 는 이것을 따른다 (글자 크기 `calc(Npx * var(--pk-fs, 1))`, 움직임은 `.pk-calm` 에서 끔).
+- 서비스 `ui.access` (읽기 — 지금 걸린 값 `{ textSize, scale, shapes, calm, emoteText, soundText }`, camera 가 `calm` 을 봄) · `ui.setSetting(key, value)` (state.settings + `settings:changed`) · `ui.transfer.open({ tab })` · `ui.report.open({ kind?, text? })` (모듈 `export function open(ctx, opts) → Promise`, 창은 `ui.panel(name, root, opts)` 로 섬폰 위에 쌓임). 풀이·적용 `src/ui/access.js` (`resolveAccess`·`applyAccess`·`SOUND_CAPTIONS`).
+
 ## 실내 검수 보드 interiors (p12-interiors)에서 추가된 약속 (2026-11-04)
 
 배경: `docs/notes/p12-interiors.md`, 보드 https://claude.ai/artifact/8w5fbrjNthoTgkCMqHURDh (D67–D73). 위 내용과 다르면 이 절이 우선한다.
@@ -465,6 +487,7 @@ stats() → { ms, passes }
 - **가구**: 배치는 스펙 `footprint`·`place`·`layer` 만 쓴다. `src/data/items.js` FURN 표의 칸 글자('2×1', '벽', '창문')는 화면 표시용이라 footprint 를 바꾸면 같이 고친다 (테스트가 어긋남을 잡는다). 벽시계 바늘 노드 `hourHand`·`minuteHand`.
 - **그대로 코드에 있는 것**: 해안선·바다·강 둑 모양(절차 생성, 색만 타일 팔레트), 집 안 작업대 칸 `[2, 1]`(house/index.js), 흔들림·그림자 제외 종류 표(world/objects.js `SWAY`·`NO_SHADOW`).
 - **소리** (6차 M6-P4, 파일 없이 Web Audio 합성 — 값만 데이터): 곡 하나 = `assets/sound/songs/<id>.json` 한 파일 (반주 모양 `arrange` 의 파트가 다 있고, 악보 길이 = 마디 × 박). 곡 목록은 `assets/sound/index.json` `songs` 와 `src/audio/files.js` `SONG_FILES` 둘 다에 적는다 (웹 빌드가 files.js 글자로 묶는다). 선곡 표(`index.json` `schedule` 의 시간대·날씨·자리·창)에 든 곡은 모두 있어야 한다. 효과음 = `sfx.json`, 목소리 = `voices.json` 의 한 칸. 반주 모양 자체는 코드 `src/audio/songs.js` `ARRANGE`. `tests/sound.test.mjs` 가 이 약속과, 고치지 않은 곡·효과음 소리가 그대로인지(지문)를 본다.
+- **데이터 JSON** (data-json, 2026-12-10): 값 표는 `assets/data/items.json` (아이템 사전) · `rules.json` + 아이템 표 밖 가구·아이템 = `furniture-sets.json` (맨 위 칸 = 묶음 festival·event·decor·favor·outdoor·night·daily·album·story·keepsake·contest·visit·seasonal, 줄 = items.json `furniture` 와 같은 칸 + `id` 보드 ID · `season` · `outdoor`) · `item-sets.json` (catalog·spawns·goods·art·sea·offshore·seasons). 읽기는 `src/data/tables.js` 하나, `*-items.js` 는 예전과 같은 모양을 내보내기만 — 새 줄은 JSON 에 (`tests/data-json.test.mjs`).
 - **구운 소리** (sound-split, 2026-12): 구운 파일 = `assets/sound/baked.json` 칸 `{file, seconds, gain, hash, custom?}` — hash 가 데이터 해시와 같거나 custom 일 때만 쓴다. 바꿔 끼운 곡은 파일 전체가 한 주기로 되풀이된다 (`.ogg|.wav|.mp3|.m4a`, `assets/sound/baked/` 안). 목소리는 합성만.
 - 요소마다 무엇을 파일만 바꿔 끼울 수 있는지(◎·○·△)의 한 장 표는 `docs/notes/resource-map.md`.
 
