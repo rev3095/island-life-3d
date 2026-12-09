@@ -1,7 +1,7 @@
 // 가림 투명: 카메라와 플레이어(대화 중이면 그 상대도) 사이를 막는 키 큰 배경 물체(나무·건물)를 디더로 비치게 한다.
 // 그리기는 kit.js 의 칸마다 aFade(0~1). 여기서는 매 프레임 광선(카메라 → 발·몸·머리)이 물체 모양에 닿는지 보고 aFade 를 부드럽게 올리고 내린다.
 // 물체 모양은 판(템플릿) 꼭짓점으로 한 번 잰다: 나무류는 높이 띠마다 반지름(돌려도 같다), 건물은 돌린 상자.
-// 곡면 월드: 화면에는 초점에서 떨어진 만큼(dz²·uCurve) 낮게 보이므로 모양도 그만큼 내려서 잰다.
+// 곡면 월드: 화면에는 초점에서 곡면 축(uCurveDir, 기본 남북)으로 떨어진 만큼(d²·uCurve) 낮게 보이므로 모양도 그만큼 내려서 잰다.
 // 묶음 밖 모델(주민·가게 주인·가구·배경 단독 물체 등 applyToonStyle 로 칠한 것)은 root.userData.toonFade(재질 uniform)를 단다 →
 // 1초마다 장면에서 찾아 감싸는 상자로 같은 광선 시험을 하고, 모델 통째로 디더한다 (materials 공용 디더).
 // 바깥 모듈이 직접 넣을 수도 있다: add({ box(out: Box3) → Box3|null, setFade(v) }) — 공유 재질 인스턴스(채집 물체) 같은 것.
@@ -168,13 +168,13 @@ export function createOcclusion(ctx, objects) {
     return out.copy(local).applyMatrix4(root.matrixWorld);
   }
   /** 이번 프레임 모델들이 대상들을 가리는지 */
-  function testModels(k, fz) {
+  function testModels(k, fz, fx = 0, cdx = 0, cdz = 1) {
     for (const m of models.values()) {
       m.hit = false;
       if (!m.box(wb)) continue;
-      const cz = (wb.min.z + wb.max.z) / 2, drop = k * (cz - fz) ** 2;
+      const cx = (wb.min.x + wb.max.x) / 2, cz = (wb.min.z + wb.max.z) / 2, drop = k * ((cx - fx) * cdx + (cz - fz) * cdz) ** 2;
       for (const T of targets) {
-        if (Math.hypot((wb.min.x + wb.max.x) / 2 - T.x, cz - T.z) > MODEL_NEAR) continue;
+        if (Math.hypot(cx - T.x, cz - T.z) > MODEL_NEAR) continue;
         // 대상 자신(대화 상대)·대상이 들어가 선 것은 빼고
         if (T.x > wb.min.x - SELF_PAD && T.x < wb.max.x + SELF_PAD && T.z > wb.min.z - SELF_PAD && T.z < wb.max.z + SELF_PAD) continue;
         if (BODY.some(h => rayBox(wb.min.x, wb.min.y - drop, wb.min.z, wb.max.x, wb.max.y - drop, wb.max.z, { x: T.x, y: T.y + h, z: T.z }))) { m.hit = true; break; }
@@ -195,7 +195,8 @@ export function createOcclusion(ctx, objects) {
       for (const fn of watchers) { const p = fn(); if (p) targets.push(p); }
       C.x = ctx.camera.position.x; C.y = ctx.camera.position.y; C.z = ctx.camera.position.z;
       if (watchBottom && !ctx.services.house?.inside) { const b = bottomPoint(player.position.y); if (b) targets.push(b); }
-      const k = ctx.materials.curve.uCurve.value, fz = ctx.focus.z;
+      const k = ctx.materials.curve.uCurve.value, fz = ctx.focus.z, fx = ctx.focus.x;
+      const cd = ctx.materials.curve.uCurveDir?.value, cdx = cd ? cd.x : 0, cdz = cd ? cd.y : 1;   // 곡면 축 (core/curve.js — 기본 남북)
       for (const T of targets) {
         // 대상에서 카메라 쪽으로 조금 간 곳 둘레의 물체만 본다 (보통 카메라는 남쪽 위. 시점 조작으로 둘레를 돌면 그쪽으로).
         // 카메라가 낮으면(올려다보기 — 높이각 17° 아래) 광선이 키 큰 물체를 카메라 가까이서도 지나므로 카메라까지 덮는다
@@ -209,13 +210,13 @@ export function createOcclusion(ctx, objects) {
           const o = objects.raw(q.id);
           if (!o?.batch) continue;
           const s = shapeOf(o.batch.tpl, type);
-          const drop = k * (o.z - fz) ** 2;
+          const drop = k * ((o.x - fx) * cdx + (o.z - fz) * cdz) ** 2;
           for (const h of BODY) {
             if (blocks(o, s, { x: T.x, y: T.y + h, z: T.z }, drop)) { hit.add(q.id); break; }
           }
         }
       }
-      testModels(k, fz);
+      testModels(k, fz, fx, cdx, cdz);
     }
     // 부드럽게: 가리는 것은 1 쪽으로, 아닌 것은 0 쪽으로 (0 이 되면 목록에서 뺀다)
     const a = 1 - Math.exp(-dt * SPEED);

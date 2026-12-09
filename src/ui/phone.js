@@ -298,6 +298,7 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting, 
       h('h3', { class: 'pk-set-head' }, t('phone.set.head.speed', '시간 빠르기')), timeRow, timeNote,
       !time?.setMode && h('p', { class: 'pk-muted pk-small' }, t('phone.set.time.none', '시간(sky) 모듈이 연결되면 바꿀 수 있어요.')),
       h('h3', { class: 'pk-set-head' }, t('phone.set.head.screen', '화면')), style && styleRow, style && h('h3', { class: 'pk-set-head' }, t('phone.set.head.spec', '그래픽 사양')), style && specRow, style && specNote, toggle('outline', t('phone.set.outline', '외곽선')), fullscreenRow(),
+      toggle('orbit', t('phone.set.orbit', '카메라 한 바퀴 돌리기'), false),   // B-32: 켜면 우클릭·두 손가락 끌기 · , . 키로 360° (player/camera.js, 기본 꺼짐)
       !ctx.input?.touch && toggle('keyHint', t('phone.set.keyHint', '키 안내 보기')),   // 휴대폰엔 키 안내가 없다
       h('h3', { class: 'pk-set-head' }, t('phone.set.head.talk', '대화')), toggle('textLines', t('phone.set.textLines', '주민 글 대사 보기'), false),   // 5차 Z5: 끄면 이모티콘으로만 (검수 보드 z5 D14-A)
       ...visitRows(),

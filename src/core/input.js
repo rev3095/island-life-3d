@@ -3,6 +3,7 @@
 //   action  Space/Enter (말 걸기·도구 쓰기)   pickup F (줍기)      휴대폰: A · B
 //   toolPrev Q   toolNext E   tool1~6 숫자키   bag I/Tab   phone P/Esc   map M
 //   시점: R/PageUp 올려다보기 · V/PageDown 내려다보기 (누르는 동안, look.y — player/camera.js 가 읽는다)
+//         , . 둘레 돌기 (누르는 동안, look.x — 카메라가 「한 바퀴 돌리기」를 켰을 때만 쓴다, B-32)
 // 화면 위쪽 = 월드 -Z (카메라가 남쪽에서 북쪽을 본다). 카메라가 둘레를 돌면(viewYaw) 키보드·패드 방향도 같이 돈다.
 // 터치 조작은 (pointer: coarse) 기기에서 처음부터, 그 밖의 기기는 화면을 처음 손가락으로 만질 때 생긴다 (이벤트 input:touch).
 // 주소에 ?touch=1 이면 늘 켜고, ?touch=0 이면 끈다.
@@ -12,6 +13,7 @@ const KEYS = {
   Digit1: 'tool1', Digit2: 'tool2', Digit3: 'tool3', Digit4: 'tool4', Digit5: 'tool5', Digit6: 'tool6', Digit0: 'toolNone',
 };
 const LOOK_KEYS = { KeyR: 1, PageUp: 1, KeyV: -1, PageDown: -1 };
+const ORBIT_KEYS = { Comma: -1, Period: 1 };   // 둘레 돌기: . = 오른쪽을 본다 (오른쪽으로 끌기와 같은 쪽)
 const MOVE = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 
 /** 화면 기준 이동(x 오른쪽, z 아래쪽) → 월드 방향. 카메라가 둘레를 yaw 만큼 돌면(player/camera.js) 화면 위쪽 = 카메라가 보는 쪽 (−sin, −cos) */
@@ -33,8 +35,8 @@ export function createInput(events, { touchRoot = document.body } = {}) {
   const api = {
     move: { x: 0, z: 0 },      // 길이 0~1
     run: false,
-    /** 시점 키: y = 1 올려다보기 · −1 내려다보기 · 0 */
-    look: { y: 0 },
+    /** 시점 키: y = 1 올려다보기 · −1 내려다보기 · 0, x = 둘레 돌기 1 오른쪽(.) · −1 왼쪽(,) · 0 */
+    look: { y: 0, x: 0 },
     /** 카메라가 둘레를 돈 각 (라디안, player/camera.js 가 넣는다). 0 이면 화면 위쪽 = 북쪽 */
     viewYaw: 0,
     /** UI 창이 열리면 ui 모듈이 false 로 바꾼다 (터치 패드는 숨기고 A·B 만 남긴다) */
@@ -44,9 +46,10 @@ export function createInput(events, { touchRoot = document.body } = {}) {
     /** 마우스로 걷기 (player/mouse.js 가 넣는다): get() → { x, z, run } | null, cancel(). 키보드·패드가 우선 */
     pointerMove: null,
     update() {
-      let x = 0, z = 0, pointerRun = false, ly = 0;
-      for (const code of held) { const m = MOVE[code]; if (m) { x += m[0]; z += m[1]; } ly += LOOK_KEYS[code] ?? 0; }
+      let x = 0, z = 0, pointerRun = false, ly = 0, lx = 0;
+      for (const code of held) { const m = MOVE[code]; if (m) { x += m[0]; z += m[1]; } ly += LOOK_KEYS[code] ?? 0; lx += ORBIT_KEYS[code] ?? 0; }
       api.look.y = enabled ? Math.sign(ly) : 0;
+      api.look.x = enabled ? Math.sign(lx) : 0;
       if (stick.active) { x = stick.x; z = stick.z; }
       // 화면 위쪽 = 카메라가 보는 쪽 (마우스로 걷기는 땅 위 점이라 돌리지 않는다)
       if (api.viewYaw && (x || z)) ({ x, z } = viewMove(x, z, api.viewYaw));
