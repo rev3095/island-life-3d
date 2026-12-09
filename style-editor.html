@@ -169,6 +169,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--e-bg);
   </div>
   <div id="homeNote" hidden>집 안 덧씌우기를 고치는 중이에요. 여기서 바꾼 값은 집 안에서만 쓰여요 (<b>집</b> 표시).</div>
   <div class="scroll">
+    <div id="aiEdit"></div>
     <section class="box" aria-labelledby="noteHead">
       <h2 id="noteHead">의견</h2>
       <textarea id="note" placeholder="예) 노을 때 그늘이 너무 보라색이에요. 물결 반짝임은 조금만 더."></textarea>
@@ -200,6 +201,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--e-bg);
 //   채팅 "스타일 반영" → Claude 가 drafts/style 을 assets/style/presets.json 에 옮기고 테스트·스크린샷·커밋·다시 게시 (docs/SHADERS.md).
 import { PARAMS, SKY_PARAMS, STYLE_FILE, checkStyle, replaceIndoor } from './src/render/presets.js';
 import * as assets from './src/core/assets.js';
+import { createAiEdit, injectAiEditCss, getPath, setPath } from './editor-kit/ai-edit.js';
 
 const $ = s => document.querySelector(s);
 const clone = o => structuredClone(o);
@@ -805,6 +807,42 @@ function syncNote() {
   if (document.activeElement !== n) n.value = draft.notes[cur] ?? '';
 }
 function syncAll() { syncParams(); syncNote(); renderCompare(); renderSaves(); applySplit(); }
+
+/* ---------- ✨ AI로 고치기 (editor-kit/ai-edit.js) — 경로 presets/<프리셋>/<값> · indoor/<프리셋>/<값> · sky/<값> → drafts/style ---------- */
+const AI_KEYS = new Map([...PARAMS.map(p => [p.key, p]), ...SKY_PARAMS.map(p => [`sky:${p.key}`, p])]);
+function aiCheck(ch) {
+  const out = [];
+  for (const [path, v] of Object.entries(ch)) {
+    const [a, b, c] = path.split('/');
+    const p = a === 'sky' ? AI_KEYS.get(`sky:${b}`) : (a === 'presets' || a === 'indoor') && PRESET_NAMES.includes(b) ? AI_KEYS.get(c) : null;
+    if (!p) { out.push(`${path}: 모르는 칸이에요`); continue; }
+    if (p.type === 'range' && !(typeof v === 'number' && v >= p.min && v <= p.max)) out.push(`${path}: ${p.label} 은 ${p.min}~${p.max} 숫자`);
+    if (p.type === 'color' && !/^#[0-9a-f]{6}$/i.test(String(v))) out.push(`${path}: ${p.label} 은 #rrggbb 색`);
+  }
+  return out;
+}
+injectAiEditCss();
+createAiEdit($('#aiEdit'), {
+  editor: '스타일 편집기 (셰이더 값 — 명암·그늘 색·림·하이라이트·바람·물결·외곽선·화면 효과·하늘)',
+  guide: [
+    `- 경로: presets/<프리셋>/<값 키> (프리셋 ${PRESET_NAMES.join('·')}) · indoor/<프리셋>/<값 키> (집 안 덧씌우기 — 그 값만 덮음) · sky/<값 키> (하늘, 프리셋 공통).`,
+    '- 값 키·이름·범위는 아래 「값 표」 그대로. range 는 min~max 숫자(step 단위), color 는 "#rrggbb".',
+    '- 사용자가 프리셋을 말하지 않으면 「지금 프리셋」만 고친다.',
+  ].join('
+'),
+  examples: ['노을 때 그늘이 덜 보라색이게, 외곽선은 조금 얇게', '전체적으로 더 포근하고 따뜻한 색감으로'],
+  context: () => ({ label: `지금 프리셋 ${cur}${indoorOn() ? ' (집 안 보는 중)' : ''}`, data: {
+    지금프리셋: cur, 집안보는중: indoorOn(),
+    값표: [...PARAMS, ...SKY_PARAMS.map(p => ({ ...p, key: `sky:${p.key}` }))].map(({ key, label, group, type, min, max, step }) => ({ key, label, group, type, min, max, step })),
+    [`presets/${cur}`]: draft.style.presets[cur], [`indoor/${cur}`]: draft.style.indoor[cur] ?? {}, sky: draft.style.sky,
+  } }),
+  get: p => getPath(draft.style, p),
+  check: aiCheck,
+  apply: ch => { for (const [p, v] of Object.entries(ch)) setPath(draft.style, p, v); touched(); syncAll(); },
+  save: () => clone(draft),
+  restore: tok => { draft = tok; applyDraft(); syncAll(); scheduleSave(); },
+  writable: () => writable,
+});
 
 /* ---------- 의견 ---------- */
 $('#note').addEventListener('input', e => {

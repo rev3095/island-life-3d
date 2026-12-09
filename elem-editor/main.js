@@ -4,6 +4,7 @@
 import { applyChanges, canon, diffTables, getAt, same, isDelete, DELETE } from '../tools/edits.mjs';
 import { checkElements, itemList, hourKo, CAT_KO, WEEKDAY_KO } from '../tools/elem-checks.mjs';
 import { GROUPS, SHEETS, sheetOf, SOURCE_KO } from './sheets.js';
+import { createAiEdit, injectAiEditCss } from '../editor-kit/ai-edit.js';
 import { createMapTab, mapLabel, mapShow } from './map-tab.js';
 import { createRoomTab } from './room-tab.js';
 import { PLACE_FILES, PLACE_KINDS } from '../src/gameplay/house/placedata.js';
@@ -552,6 +553,49 @@ $('status').addEventListener('click', e => {
 });
 
 function refreshCustom() { mapTab?.refresh(); roomTab?.refresh(); }
+/* ---------- ✨ AI로 고치기 (editor-kit/ai-edit.js) — 지금 보는 표·방의 값으로 프롬프트, 답의 changes 는 setChange 로 drafts/elem 에 ---------- */
+const AI_GUIDE = [
+  '- 경로 = 파일 키 / 칸 / … (이 편집기의 「반영 뒤 바뀐 칸」과 같은 꼴). 파일 키: ' + Object.entries(FILE_KO).map(([k, v]) => `${k}(${v})`).join(' · '),
+  '- 배열 안 줄은 slug 나 id 로 부른다: items/fish/crucian/price (물고기 붕어 값). 방 배치는 rooms/<rm-NN>/furniture · places/<가게>/furniture · places/<가게>/phases/<day|night>/stock · places/<가게>/talk · places/<가게>/keeper · places/museum/cases · halls/<관>/furniture — 배열 칸은 통째로.',
+  '- 방 칸 좌표: 가구 { item, gx, gz, rot 0~3 } (칸 정수, 0,0 = 북서쪽 안쪽 구석, 남쪽 끝 줄은 문 매트) · 벽 가구 { item, wall: n|w|e, slot } · 진열 줄 { group, lx, lz, y, count, dx?, dz?, fit? } · 서는 곳 { lx, lz, face: n|e|s|w }.',
+  '- 지금 값에 있는 칸만 고친다 (새 칸·새 파일은 만들지 않는다). 숫자 칸 범위는 지금 값에 보이는 「범위」를 지킨다.',
+].join('
+');
+function aiContext() {
+  const s = sheetOf(tab);
+  if (s.custom === 'rooms') { const slug = roomTab?.current?.() ?? ''; const k = PLACE_KINDS.includes(slug) ? 'places' : slug.startsWith('hall-') ? 'halls' : 'rooms'; const key = k === 'halls' ? slug.slice(5) : slug; return { label: `방 배치 ${k}/${key}`, data: { [`${k}/${key}`]: getAt(W, `${k}/${key}`) } }; }
+  if (s.custom === 'map') return { label: '섬 지도 (layout)', data: { layout: W.layout } };
+  if (s.object) return { label: `표 「${s.name}」`, data: groupsOf(s).map(([g, rows]) => ({ 묶음: g, 칸: rows.map(([p, label, type, o = {}, fx]) => ({ 경로: p, 이름: label, 꼴: type, 범위: o, 지금: workAt(p), 바꾸면: fx })) })) };
+  if (s.recipes) return { label: '레시피 (rules/recipes, 줄 = result 아이템 id)', data: { 'rules/recipes': rowsOf('rules', 'recipes') } };
+  const out = { [`${s.file}/${s.section}`]: rowsOf(s.file, s.section) };
+  if (s.extra) out[`${s.file}/${s.extra.section}`] = rowsOf(s.file, s.extra.section);
+  return { label: `표 「${s.name}」 — 줄은 slug 로`, data: out };
+}
+function aiCheck(ch) {
+  const out = [];
+  for (const p of Object.keys(ch)) {
+    const top = p.split('/')[0];
+    if (!(top in FILES) && !['rooms', 'places', 'halls'].includes(top)) { out.push(`${p}: 모르는 파일 키예요`); continue; }
+    if (getAt(W, p.split('/').slice(0, -1).join('/')) === undefined) out.push(`${p}: 그런 칸이 없어요`);
+  }
+  return out;
+}
+function mountAi() {
+  injectAiEditCss();
+  createAiEdit($('aiEdit'), {
+    editor: '요소 편집기 (아이템 값·상점·규칙·행사·방 배치·섬 지도)',
+    guide: AI_GUIDE,
+    examples: ['붕어 값을 20% 올리고 상점 문을 한 시간 일찍 열어 줘', '도토리상점 계산대를 왼쪽으로 한 칸, 말 거는 자리도 같이'],
+    context: aiContext,
+    get: p => workAt(p),
+    check: aiCheck,
+    apply: ch => { for (const [p, v] of Object.entries(ch)) setChange(p, v, { save: false }); draftStatus = 'editing'; saveSoon(); renderAll(); roomTab?.refresh(); },
+    save: () => structuredClone(changes),
+    restore: tok => { changes = tok; rebuild(); saveSoon(); renderAll(); roomTab?.refresh(); },
+    writable: () => writable,
+  });
+}
+
 function renderAll() { renderTabs(); renderSheet(); renderChanges(); renderChecks(); renderStatus(); }
 
 /* ---------- 시작 ---------- */
@@ -590,6 +634,7 @@ async function start() {
     onChange: () => { renderTabs(); renderChanges(); renderChecks(); renderStatus(); },
   });
 
+  mountAi();
   try { const t = localStorage.getItem('elem-editor-tab'); if (t && sheetOf(t)) { tab = t; group = sheetOf(t).group; } } catch {}
   const h = location.hash.slice(1).split('.')[0];
   if (sheetOf(h)) { tab = h; group = sheetOf(h).group; }

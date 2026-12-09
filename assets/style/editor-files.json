@@ -3,6 +3,7 @@
   "page": "style-editor.html",
   "artifact": "https://claude.ai/artifact/EWuGKbMpo9uTjLEUzhT2Pd",
   "files": [
+    "editor-kit/ai-edit.js",
     "src/core/assets.js",
     "src/core/live-drafts.js",
     "src/core/constants.js",
