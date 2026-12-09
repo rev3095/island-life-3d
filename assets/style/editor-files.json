@@ -4,6 +4,7 @@
   "artifact": "https://claude.ai/artifact/EWuGKbMpo9uTjLEUzhT2Pd",
   "files": [
     "src/core/assets.js",
+    "src/core/live-drafts.js",
     "src/core/constants.js",
     "src/core/events.js",
     "src/core/packs.js",
