@@ -221,6 +221,34 @@ export const SHEETS = [
   { id: 'goods-night', name: '야시장·별 조각', group: 'more', file: 'itemsets', section: 'night', emo: '🌕', hint: '토요일 밤 야시장 먹거리 IC-NT (12차) — 사는 값 = 노점에서 살 때.',
     cols: () => [...GOODS_COLS(), { key: 'buy', label: '사는 값', type: 'int', max: 999999, fx: FX_BUY }],
     extra: { section: 'dailyStars', title: '별 조각 IC-MA-11 (M13)', hint: '유성우 밤에 소원을 빈 다음 날 바닷가. 색은 모델 변형이라 못 바꿔요.', cols: () => GOODS_COLS() } },
+  { id: 'names', name: '이름표·서식지·가품', group: 'more', emo: '🏷️', object: true, hint: '가방·도감·상점에 보이는 분류 이름, 낚시 자리마다 잡히는 서식지, 미술품 가품의 다른 색과 박물관 느루가 짚는 한 줄 (data-json — item-sets.json). 분류 키·물고기 서식지 이름은 코드와 이어져 있어 이름표만 바꿔요.', groups: W => {
+    const S = W.itemsets ?? {}, C = S.catalog ?? {};
+    const habitats = [...new Set([...Object.values(W.items?.fishPlaces ?? {}).flat(), ...Object.values(S.spawns?.habitatPools ?? {}).flat(), 'islet'])];
+    const POOL_KO = { river: '강', pond: '연못', sea: '바다', pier: '선착장', mouth: '하구', offshore: '먼바다 (어선)' };
+    return [
+      ['분류 이름표', [
+        ...keys(C.categoryNames).map(c => [`itemsets/catalog/categoryNames/${c}`, `${c} 이름`, 'text', { w: 'w-s' }, '가방 탭·도감·상점 목록에 보이는 분류 이름.']),
+        ...keys(C.extraCategories).flatMap(k => [
+          [`itemsets/catalog/extraCategories/${k}/name`, `${k} 이름`, 'text', { w: 'w-s' }],
+          ...(C.extraCategories[k].stack != null ? [[`itemsets/catalog/extraCategories/${k}/stack`, `${k} 한 칸에 쌓이는 수`, 'int', { min: 1, max: 99 }]] : []),
+        ]),
+      ]],
+      ['낚시 자리 → 잡히는 서식지', keys(S.spawns?.habitatPools).map(k => [`itemsets/spawns/habitatPools/${k}`, `${POOL_KO[k] ?? k} 에서 낚으면`, 'multi', { options: habitats }, '이 자리에서 낚싯대를 던지면 고른 서식지의 물고기가 물어요.'])],
+      ['바다 생물 빠르기 이름', (S.sea?.speeds ?? []).map((_, i) => [`itemsets/sea/speeds/${i}`, `빠르기 ${i}`, 'text', { w: 'w-s' }])],
+      ['계절 이름', [...keys(S.seasons?.ko).map(k => [`itemsets/seasons/ko/${k}`, `${k} 이름`, 'text', { w: 'w-s' }]), ...keys(S.seasons?.theme).map(k => [`itemsets/seasons/theme/${k}`, `${k} 계절 가구 주제`, 'text', { w: 'w-s' }])]],
+      ['미술품 가품', [
+        ['itemsets/art/fakePrice', '가품 파는 값', 'int', { max: 99999 }, '가품을 상점(밤톨)에 팔 때 받는 도토리.'],
+        ...keys(S.art?.museumTell).map(k => [`itemsets/art/museumTell/${k}`, `${k}: 느루가 짚는 줄`, 'text', { w: 'w-l' }, '박물관에 가품을 내밀면 느루가 이 줄을 말하고 돌려줘요.']),
+        ...keys(S.art?.fakeLook).flatMap(k => keys(S.art.fakeLook[k]).map(p => [`itemsets/art/fakeLook/${k}/${p}`, `${k}: 가품 ${p} 색`, 'color', {}, '집·실내에 놓은 가품을 칠하는 색 (아이콘은 리소스 편집기에서 다시 뽑아요 — 아이템 스펙 variants.fake 와 맞춰야 해요).'])),
+      ]],
+      ['그 밖', [['itemsets/art/from', '미술품 얻는 법 (글)', 'text', { w: 'w-l' }], ['itemsets/offshore/place', '먼바다 물고기 장소 이름', 'text', { w: 'w-s' }]]],
+    ];
+  } },
+  { id: 'limits', name: '가방·지갑·저장', group: 'rules', emo: '🎒', object: true, hint: '가방 칸 수·지갑 한도·자동 저장 간격 (data-json — rules.json limits). 가방 칸을 줄이면 저장을 불러올 때 넘치는 칸은 잘려요.', groups: () => [
+    ['가방·지갑', [['rules/limits/inventorySlots', '가방 칸 수', 'int', { min: 10, max: 40 }, '가방 창의 칸 수.'], ['rules/limits/walletMax', '지갑 최대 도토리', 'int', { min: 1000, max: 9999999 }]]],
+    ['자동 저장', [['rules/limits/autosave/gameMinutes', '게임 몇 분마다 저장', 'int', { min: 1, max: 120 }], ['rules/limits/autosave/minGapSec', '저장 사이 최소 (실제 초)', 'int', { min: 1, max: 600 }],
+      ['rules/limits/autosave/fallbackSec', '시계가 없을 때 저장 간격 (실제 초)', 'int', { min: 5, max: 600 }], ['rules/limits/autosave/dayPollSec', '새 날 확인 간격 (실제 초)', 'int', { min: 1, max: 120 }]]],
+  ] },
   { id: 'recipes', name: '레시피', group: 'items', file: 'rules', section: 'recipes', emo: '🔨', recipes: true, hint: '작업대에서 만드는 법. 재료는 정확한 아이템이나 "분류 아무거나"(예: 조개 아무거나 6). 바꾸면 작업대 목록과 필요한 재료가 바로 바뀌어요.' },
   { id: 'rules', name: '규칙 숫자', group: 'rules', emo: '🎲', object: true, hint: '채집 확률은 0~1 (0.08 = 8%). 나무 흔들기·바위 치기 확률은 더해서 1 을 넘을 수 없어요.', groups: W => [
     ['채집', [['rules/gather/fruitPerTree', '과일나무 열매 수', 'int', { min: 1, max: 9 }, '나무를 흔들면 떨어지는 과일 수.'], ['rules/gather/coconutPerPalm', '야자열매 수', 'int', { min: 1, max: 9 }],

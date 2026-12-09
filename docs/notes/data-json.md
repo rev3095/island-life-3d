@@ -51,15 +51,17 @@ Unity 이식(P49) 전에 코드에 박힌 값 표를 파일로 빼서, 게임 �
 
 - `node --test tests/` 한 번 (커밋 전). 자동 플레이·브라우저 확인은 안 함 (규칙). 게시는 안 함 — 하루 한 번 자동 점검이 main 합치기·게시.
 
-## 다음 할 일
+## 다음 할 일 → 이어서 함 (2026-12-10 같은 브랜치)
 
-1. 요소 편집기에 이름표·서식지·가품 색·느루 대사 표 (object 칸에 `text` 종류가 생기면).
-2. 남은 숫자(`SLOTS`·`WALLET_MAX`·자동 저장 간격·가구 특수 칸 `plays`/`holds`)를 rules.json/furniture-sets 로.
-3. Unity 가져오기: `furniture-sets.json` 의 맨 위 칸 = 묶음, 줄 = items.json furniture 와 같은 칸 → 한 클래스로 읽힘.
+1. ✅ **요소 편집기 이름표·서식지·가품 표** — 「🎁 더한 아이템·가구」 → 표 `names` (분류 이름표·쌓이는 수 · 낚시 자리 → 서식지(여러 개 고르기) · 바다 빠르기 이름 · 계절 이름 · 가품 파는 값·느루 대사·가품 색 · 미술품 얻는 법·먼바다 장소 이름). 표 칸 종류에 `text`(글)·`color`(색 하나)를 더함 (`elem-editor/main.js inputFor`·`readInput color1`, `tests/elem.test.mjs` 허용 종류).
+2. ✅ **남은 숫자·가구 특수 칸** — `rules.json limits` (`inventorySlots` 20 · `walletMax` 999999 · `autosave {gameMinutes 5, minGapSec 15, fallbackSec 60, dayPollSec 10}`, version 6) ← `inventory.js SLOTS` · `wallet.js WALLET_MAX` · `index.js AUTOSAVE_*`. 요소 편집기 「채집·하루·주민」 → 표 `limits` 「가방·지갑·저장」. 라디오 `plays: "bgm"` · 어항 `holds: "fish"` · 곤충 상자 `holds: "bug"` 은 `items.json furniture` 줄 칸 (version 6) — `items.js` 는 slug 비교 대신 줄 칸을 옮겨 붙인다. 아이템 293개·내보내는 값 50개 다시 같음 확인.
+3. **Unity 가져오기** — 이 브랜치 일이 아니라 `unity-import` 트랙 몫. 읽는 법만: `furniture-sets.json` 맨 위 칸 = 묶음, 줄 = items.json furniture 와 같은 칸(+ `id`·`season`·`outdoor`) → 한 클래스, `item-sets.json` 은 칸별 클래스, `rules.json limits` 는 저장·가방 설정.
+
+남은 주의: `tools/elem-checks.mjs` 의 `CAT_KO`·`SEA_SPEED_KO` 는 사본이라, 요소 편집기에서 분류 이름표·빠르기 이름을 바꾸면 `tests/elem.test.mjs`(빠르기 = SEA_SPEEDS) 가 걸린다 — 그때는 사본도 같이 고친다 (요소 반영 때 테스트가 알려 줌). 바위·나무 흔들기 순서, 출현 몫 계산, `birthdays.js` 달 길이, `save.js` 이전 규칙은 규칙이라 코드에 둔다.
 
 ## 문서 세션이 반영할 문장
 
-- CLAUDE.md 「요소와 "요소 반영" 흐름」 요소 목록 첫 줄에 `· assets/data/furniture-sets.json·item-sets.json (아이템 표 밖 가구·아이템·분류 — 예전 src/data/*-items.js, PLAN 65 ①)` 를 더하고, "`src/data/tables.js` 가 표 둘을 읽어" → "표 넷을 읽어".
+- CLAUDE.md 「요소와 "요소 반영" 흐름」 요소 목록 `rules.json`(…) 에 `· 가방·지갑·자동 저장 limits` 를 더하고, 요소 목록 첫 줄에 `· assets/data/furniture-sets.json·item-sets.json (아이템 표 밖 가구·아이템·분류 — 예전 src/data/*-items.js, PLAN 65 ①)` 를 더하고, "`src/data/tables.js` 가 표 둘을 읽어" → "표 넷을 읽어".
 - CLAUDE.md 「명령어」 리소스 개수 문단 끝에: "차수마다 더하는 가구·아이템 줄은 이제 `assets/data/furniture-sets.json`·`item-sets.json` 에 더한다 (`*-items.js` 에 줄을 쓰지 않는다 — `tests/data-json.test.mjs` 가 막음)."
 - CLAUDE.md 계절 행사 절 "행사 아이템·보상 가구는 `src/data/event-items.js`" → "행사 아이템·보상 가구 값은 `assets/data/item-sets.json event`·`furniture-sets.json event` (모양은 `src/data/event-items.js`)".
 - `docs/CONTRACTS.md` 「리소스 교체 약속」 데이터 JSON 줄에: "아이템 표 밖 가구·아이템 = `furniture-sets.json` (맨 위 칸 = 묶음, 줄 = items.json furniture 와 같은 칸 + `id` 보드 ID · `season` · `outdoor`) · `item-sets.json` (catalog·spawns·goods·art·sea·offshore·seasons)."

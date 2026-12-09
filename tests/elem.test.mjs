@@ -31,7 +31,7 @@ test('요소 편집기 표: 탭 묶음·id 가 맞고, 모든 칸 경로가 실�
     for (const [title, rows] of s.groups(W)) for (const [path, label, type] of rows) {
       assert.ok(getAt(W, path) !== undefined, `${s.id} · ${title} · ${label}: ${path} 가 파일에 없다`);
       assert.ok(elemTarget(path), `${path}: 반영 도구가 모르는 파일`);
-      assert.ok(['int', 'num', 'prob', 'pair', 'hours', 'select', 'bool', 'mmdd', 'multi'].includes(type), `${path}: 칸 종류 ${type}`);
+      assert.ok(['int', 'num', 'prob', 'pair', 'hours', 'select', 'bool', 'mmdd', 'multi', 'text', 'color'].includes(type), `${path}: 칸 종류 ${type}`);
     }
   }
   for (const s of SHEETS.filter(s => s.file)) assert.ok(Array.isArray(getAt(W, `${s.file}/${s.section}`)), `${s.id}: ${s.file}/${s.section}`);
@@ -182,4 +182,23 @@ test('M17-P4: 요소 편집기가 바다 생물·스쿠버 키트·미술품·�
   const items = (await import('../src/data/items.js'));
   const L = hallLists(W.items);
   for (const c of ['fish', 'bug', 'fossil', 'sea', 'art']) assert.deepEqual(L[c].map(i => i.id), items.list(c).map(i => i.id), `관 목록 ${c}`);
+});
+
+test('B-48 방 배치: 진열 줄·박물관 케이스·말 거는 자리를 고친 칸이 반영 도구로 가고, 값 검사가 지금 파일을 통과한다', async () => {
+  const { checkPlaceRows, STOCK_GROUPS } = await import('../tools/elem-checks.mjs');
+  for (const k of PLACE_KINDS) {
+    const s = json(`assets/interior/places/${k}.json`);
+    assert.deepEqual(checkPlaceRows(s), [], `${k} 진열·케이스 값`);
+    for (const r of [...(s.stock ?? []), ...Object.values(s.phases ?? {}).flatMap(P => P.stock ?? [])]) assert.ok(STOCK_GROUPS[r.group], `${k}: 묶음 ${r.group}`);
+  }
+  assert.equal(checkPlaceRows({ stock: [{ group: 'zzz', lx: 1, lz: 1, count: 0 }], cases: [{ kind: 'box', cat: 'fish', lx0: 1, lz0: 1, lx1: 1.2, lz1: 2 }] }).length, 4);
+  const shop = json('assets/interior/places/shop.json');
+  const p = plan('elem', {
+    'places/shop/phases/day/stock': shop.phases.day.stock.map(r => ({ ...r, lx: r.lx + 0.5 })),
+    'places/shop/talk': { lx: 5, lz: 2.5 },
+    'places/museum/cases': [{ kind: 'tank', cat: 'fish', lx0: 1, lz0: 1, lx1: 4, lz1: 2, h: 0.9, levels: [0.45] }],
+  });
+  assert.deepEqual(p.errors, []);
+  assert.equal(p.files['places/shop'].after.phases.day.stock[0].lx, shop.phases.day.stock[0].lx + 0.5);
+  assert.equal(p.files['places/museum'].after.cases.length, 1);
 });

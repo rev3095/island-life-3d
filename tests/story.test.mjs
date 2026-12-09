@@ -113,3 +113,18 @@ test('밤 가게 첫 방문(s20·s21) · 첫 섬 여행(s22) 트리거', () => {
   assert.ok(R.validateScene({ ...scenes.find(s => s.id === 's20-moonshop-first'), trigger: { on: 'night-first', kind: 'shop' } }).some(e => /kind/.test(e)), 'kind 는 moonshop · tent');
   assert.equal(R.fillTokens('무인도 「{name}」', { name: '초승달 섬' }), '무인도 「초승달 섬」');
 });
+
+// B-07: 장면 이모티콘 Z5 id
+import { EMOTE_IDS as B07_IDS, emoteTokens as b07Tokens, emoteText as b07Text } from '../src/gameplay/story/rules.js';
+import { readFileSync as b07Read } from 'node:fs';
+test('B-07: EMOTE_IDS 가 emotes.json 과 같고, id·글자 이모티콘을 가른다', () => {
+  const set = JSON.parse(b07Read(new URL('../assets/emotes/emotes.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.fromEntries(set.emotes.map(e => [e.key, e.glyph])), B07_IDS);
+  assert.deepEqual(b07Tokens('wave smile'), ['wave', 'smile']);
+  assert.deepEqual(b07Tokens('item:shell.clam'), ['item:shell.clam']);
+  assert.equal(b07Tokens('👋'), null);
+  assert.equal(b07Tokens('안녕 wave'), null);
+  assert.equal(b07Tokens(''), null);
+  assert.equal(b07Text('wave party'), '👋🎉');
+  assert.equal(b07Text('🌸'), '🌸');
+});

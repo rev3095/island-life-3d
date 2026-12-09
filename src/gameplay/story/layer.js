@@ -1,9 +1,25 @@
 // 장면 화면 층 (DOM): 위아래 검은 띠·자막·건너뛰기, 이모티콘 말풍선, 고르기 단추, 넘기기 표시, 사진 틀, 화면 막.
 // 게임 ui 모듈과 따로 자기 DOM 을 쓴다 (ui 층 맨 위). 모양은 story.css.
 
+import { emoteTokens, emoteText } from './rules.js';
+
 const CSS = new URL('./story.css', import.meta.url).href;
 
-export function createLayer(ctx) {
+/**
+ * opts.emotes() = Z5 이모티콘 세트 (festival.emotes, 없으면 null) · opts.items() = data.items.
+ * 장면 emote 칸이 Z5 id('wave', 'wave smile', 'item:<id>')면 Z5 그림으로, 예전 글자 이모티콘이면 글자 그대로 (B-07).
+ */
+export function createLayer(ctx, opts = {}) {
+  const emoSet = () => opts.emotes?.() ?? null;
+  /** el 에 이모티콘 칸을 채운다 → Z5 그림이면 true */
+  function paintEmote(el, emote) {
+    const set = emoSet(), toks = set && emoteTokens(emote, set.byKey ? Object.fromEntries(set.byKey) : undefined);
+    el.classList.toggle('is-z5', !!toks);
+    if (!toks) { el.textContent = toks === null && emoteTokens(emote) ? emoteText(emote) : (emote ?? ''); return false; }
+    el.innerHTML = toks.map(t => set.token(t, opts.items?.(), false)).join('');
+    el.setAttribute('aria-label', set.say(toks, opts.items?.()));
+    return true;
+  }
   if (!document.querySelector(`link[data-story-css]`)) {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = CSS; l.dataset.storyCss = '';
@@ -61,6 +77,7 @@ export function createLayer(ctx) {
     caption(text) { cap.textContent = text; cap.hidden = !text; },
     /** VN 대사 상자: say = { name, text, face(이모티콘), color } | null */
     say(say) {
+      if (say?.face) say = { ...say, face: emoteText(say.face) };
       sayBox.hidden = !say?.text;
       if (!say?.text) return;
       sayBox.querySelector('b').textContent = say.name ?? '';
@@ -77,7 +94,10 @@ export function createLayer(ctx) {
     bubble(who, emote, text) {
       let b = marks.get(who);
       if (!b) { b = h('div', 'st-bubble', '<span class="st-emo"></span><span class="st-txt"></span>'); marks.set(who, b); bubbles.append(b); }
-      b.querySelector('.st-emo').textContent = emote;
+      const em = b.querySelector('.st-emo');
+      em.removeAttribute('aria-label');
+      paintEmote(em, emote);
+      em.hidden = !emote;
       const t = b.querySelector('.st-txt');
       t.textContent = text; t.hidden = !text;
       b.classList.remove('is-pop'); void b.offsetWidth; b.classList.add('is-pop');
@@ -102,9 +122,9 @@ export function createLayer(ctx) {
         btns = emotes.map((e, i) => {
           const b = h('button', 'st-opt');
           b.type = 'button';
-          b.textContent = e;
-          if ([...String(e)].length > 2) b.classList.add('is-text');   // 글 선택지 (타임라인 고르기)
-          b.setAttribute('aria-label', `${i + 1}번 ${e}`);
+          const z5 = paintEmote(b, e);
+          if (!z5 && [...String(b.textContent)].length > 2) b.classList.add('is-text');   // 글 선택지 (타임라인 고르기)
+          b.setAttribute('aria-label', `${i + 1}번 ${z5 ? b.getAttribute('aria-label') : b.textContent}`);
           b.addEventListener('click', ev => { ev.stopPropagation(); done(i); });
           choice.append(b);
           return b;

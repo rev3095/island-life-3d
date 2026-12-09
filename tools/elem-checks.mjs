@@ -182,3 +182,40 @@ export function checkElements(W) {
   }
   return out;
 }
+
+/**
+ * B-48 방 배치 탭: 가게 진열 줄 stock · 박물관 케이스 cases 의 값 모양 (자리·겹침·걸어가기는 게임 코드 placedata.js checkPlace 가 본다).
+ * 진열 묶음 이름표 = 도토리상점 economy shopStock + phaseGroups(night-*) + 옷(outfit.today) · 밤 가게 night.stockGroups (furniture · art)
+ */
+export const STOCK_GROUPS = {
+  furniture: '가구', indoor: '실내 가구', outdoor: '야외 가구', tools: '도구', seeds: '꽃씨', saplings: '묘목', tickets: '투어 표', always: '늘 파는 것',
+  clothes: '오늘의 옷', 'night-furniture': '밤 가구', 'night-tools': '밤 도구', 'night-snacks': '밤 간식', art: '미술품',
+};
+export const CASE_KINDS = { tank: '긴 수조', terrarium: '유리 상자' };
+export const CASE_CATS = { fish: '물고기', bug: '곤충', sea: '바다 생물' };
+const num = v => typeof v === 'number' && Number.isFinite(v);
+/** spec = 가게·박물관 방 배치 (매장 phases 의 stock 도 같이) → 걸린 줄 [글] */
+export function checkPlaceRows(spec) {
+  const out = [];
+  const rows = [...(spec?.stock ?? []).map(r => [r, '']), ...Object.entries(spec?.phases ?? {}).flatMap(([p, P]) => (P.stock ?? []).map(r => [r, `${p === 'night' ? '밤' : '낮'} 매장 `]))];
+  for (const [r, pre] of rows) {
+    const name = `${pre}진열 ${STOCK_GROUPS[r.group] ?? r.group}`;
+    if (!STOCK_GROUPS[r.group]) out.push(`${name}: 모르는 묶음 이름이에요 (${Object.keys(STOCK_GROUPS).join(' · ')})`);
+    if (!(Number.isInteger(r.count ?? 1) && (r.count ?? 1) >= 1 && (r.count ?? 1) <= 12)) out.push(`${name}: 개수는 1~12`);
+    if (r.from != null && !(Number.isInteger(r.from) && r.from >= 0)) out.push(`${name}: 몇 번째부터(from)는 0 이상 정수`);
+    for (const k of ['lx', 'lz']) if (!num(r[k])) out.push(`${name}: ${k} 가 숫자가 아니에요`);
+    for (const k of ['dx', 'dz', 'y', 'hang']) if (r[k] != null && !num(r[k])) out.push(`${name}: ${k} 가 숫자가 아니에요`);
+    if (r.fit != null && !(num(r.fit) && r.fit > 0 && r.fit <= 3)) out.push(`${name}: 크기 맞춤(fit)은 0 초과 3 이하`);
+    if (num(r.y) && (r.y < 0 || r.y > 2)) out.push(`${name}: 높이 y 는 0~2`);
+  }
+  for (const c of spec?.cases ?? []) {
+    const name = c.name ?? `${CASE_KINDS[c.kind] ?? c.kind} ${CASE_CATS[c.cat] ?? c.cat}`;
+    if (!CASE_KINDS[c.kind]) out.push(`${name}: 케이스 종류는 ${Object.keys(CASE_KINDS).join('|')}`);
+    if (!CASE_CATS[c.cat]) out.push(`${name}: 전시 분류는 ${Object.keys(CASE_CATS).join('|')}`);
+    if (!['lx0', 'lz0', 'lx1', 'lz1'].every(k => num(c[k]))) out.push(`${name}: 네 모서리(lx0·lz0·lx1·lz1)가 숫자가 아니에요`);
+    else if (c.lx1 - c.lx0 < 0.5 || c.lz1 - c.lz0 < 0.5) out.push(`${name}: 가로·깊이가 0.5칸보다 작아요`);
+    if (c.h != null && !(num(c.h) && c.h > 0 && c.h <= 3)) out.push(`${name}: 높이 h 는 0 초과 3 이하`);
+    if (c.levels != null && !(Array.isArray(c.levels) && c.levels.length >= 1 && c.levels.length <= 4 && c.levels.every(v => num(v) && v >= 0 && v <= 3))) out.push(`${name}: 층 높이(levels)는 0~3 숫자 1~4개`);
+  }
+  return out;
+}

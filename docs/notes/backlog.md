@@ -17,7 +17,7 @@ P39 에서 바로 고친 작은 것 6 (B-25 · B-26 · B-44 · B-45 · B-60 · B
 | B-04 | story | H1 s01 도착 장면을 이름 정하기 *전* 배 위로 (지금은 이름 정한 뒤 `intro:named`) | 큼 | 남음 | 스토리 s01 연출안 A | `src/gameplay/intro/index.js` · `story/rules.js` |
 | B-05 | story | H2 town 이 `story.playing` 을 보고 기다리기 (지금은 story 가 `ui.isBlocking` 을 감싸서 대신) | 큼 | 반쯤 (감싸기로 돌아감) | — | `town/keepers.js` · `villager.js` · `story/index.js` |
 | B-06 | story | H3 엔딩 사진 뒤 주민 축하 편지 (s12-C) — `festival:end` 듣고 `mail.post(slug, 'festival')`, 편지 글 `letters.festival` 없음 | 큼 | **고침 (p50)** — 주민 열 명 `letters.festival`(첫 축제)·`festivalAgain`(해마다), `festival:end` 에 하루 한 번 섬 주민 모두 보냄 (`town/index.js`) | 스토리 s12 | `src/gameplay/town/mail.js` · `assets/villagers/*.json` |
-| B-07 | story | H4 장면 이모티콘을 Z5 이모티콘 id 로 (`emote.glyph(id)`), 말풍선 모양 맞추기 — 지금은 `EMOTES` 글자 50개 | 큼 | 남음 | Z5 축제 보드 | `story/rules.js` · `layer.js` · `story.css` |
+| B-07 | story | H4 장면 이모티콘을 Z5 이모티콘 id 로 (`emote.glyph(id)`), 말풍선 모양 맞추기 — 지금은 `EMOTES` 글자 50개 | 큼 | **고침 (game-polish)** — emote 칸에 Z5 id(`wave`, `wave smile`, `item:<id>`)를 쓰면 Z5 그림, 예전 글자 이모티콘은 그대로. 말풍선·고르기 단추를 `.fe-bubble` 모양으로, 편집기 팔레트 위쪽에 섬 이모티콘 (`R.EMOTE_IDS`·`emoteTokens`·`emoteText`) | Z5 축제 보드 | `story/rules.js` · `layer.js` · `story.css` |
 | B-08 | story | 장면 시작 대기열을 저장하지 않음 (부품 얻고 바로 새로고침하면 그 장면은 다음 트리거까지 안 나옴) | 작음 | **고침 (p43)** — `state.story.queue` 에 줄 선 장면·트는 중인 장면을 적어 두고 다시 열면 이어서 | — | `src/gameplay/story/index.js` |
 | B-09 | p11-tune | 짧게 고른 사람에게도 s02(할 일 목록 건네기)가 나옴 → 트리거 `guide-done` 에 `skip` 조건 | 작음 | 고침 (M19-P6) — `town:intro` 에 `short`, `guide-done` 이 짧게면 안 맞음 | wave7 D44 | `src/gameplay/story/rules.js` (또는 `s02-guide-after.json`) |
 | B-10 | m6-p0-pack | `?story=s11-ending-photo` 미리 보기에서 카메라가 나무에 붙어 보임 — 축제 자리(`places.festival`)가 생겼으니 다시 보기 | 작음 | 반쯤 (다시 볼 것) | — | `story/rules.js cameraAt` · `world/festival.js` |
@@ -35,7 +35,7 @@ P39 에서 바로 고친 작은 것 6 (B-25 · B-26 · B-44 · B-45 · B-60 · B
 
 | # | 노트 | 남은 일 (한 줄) | 크기 | 상태 | 닿는 보드·결정 | 어디 |
 |---|---|---|---|---|---|---|
-| B-15 | m8-events | 도장(UI-15)을 달력 창 아래 칸 → 도감 탭으로 옮기기 | 큼 | 남음 | wave8 UI-15 | `src/ui/phone.js` · `gameplay/events/eventsui.js` |
+| B-15 | m8-events | 도장(UI-15)을 달력 창 아래 칸 → 도감 탭으로 옮기기 | 큼 | **고침 (game-polish)** — 섬폰 도감 「🏮 행사 도장」 탭 (`events.dexPanel` → `stampsPanel`), 달력 창엔 「n / 4 — 도감에서」 한 줄 | wave8 UI-15 | `src/ui/phone.js` · `gameplay/events/eventsui.js` |
 | B-16 | m8-events | 휴대폰 세로: 행사 칸과 축제 진행판(600px 아래)이 축제 날 저녁에 겹칠 수 있음 — 확인 | 작음 | 고침 (M19-P6) — 진행판이 있으면 행사 칸을 그 밑으로 (`:has`) | wave8 | `events/eventsui.js` · `festival/` 진행판 |
 
 ### 집·실내·꾸미기
@@ -78,7 +78,7 @@ P39 에서 바로 고친 작은 것 6 (B-25 · B-26 · B-44 · B-45 · B-60 · B
 | B-35 | perf | 해안 비탈(바다 칸) 걸어 들어가기 — 물보다 0.7칸 앞에서 멈춤. 충돌·`heightAt`·길찾기를 칸보다 잘게 | 큼 | 남음 | — | `src/world/collision.js` · `index.js` |
 | B-36 | render | 겨울·봄 둑 윗면·풀/모래 경계 색을 화면으로 확인 (가을만 봄) | 작음 | 남음 | — | `src/world/banks.js` |
 | B-37 | render | 강어귀(강이 바다와 만나는 곳) 해안 앞치마·둑 판을 가까이서 보기 | 작음 | 남음 | — | `src/world/banks.js` · 해안 |
-| B-38 | render | 주민 사라지기 반투명 중 몸 안쪽 면이 비침 → 디더(`setFade`)로 바꾸기 (actor `setOpacity` 약속이 바뀜) | 큼 | 남음 | — | `src/gameplay/town/actor.js` · `core/materials.js` |
+| B-38 | render | 주민 사라지기 반투명 중 몸 안쪽 면이 비침 → 디더(`setFade`)로 바꾸기 (actor `setOpacity` 약속이 바뀜) | 큼 | **고침 (game-polish)** — `setOpacity` 는 재질을 건드리지 않고 `toon.fade` 디더(가림 투명과 max, 끝까지 지움). CONTRACTS 341줄 바꿈 제안은 `docs/notes/game-polish.md` | — | `src/gameplay/town/actor.js` · `core/materials.js` |
 | B-39 | p11-check | 점검의 오류 세기를 `check.js watchErrors()` 대신 `src/core/errors.js` (ctx.errors) 에서 읽기 | 작음 | **고침 (p43)** — `watchErrors(ctx.errors)` 가 오류 기록장 `on` 을 듣고, 없을 때만 예전 방식 | wave7 | `src/render/check.js` |
 
 ### 소리
@@ -91,14 +91,14 @@ P39 에서 바로 고친 작은 것 6 (B-25 · B-26 · B-44 · B-45 · B-60 · B
 
 | # | 노트 | 남은 일 (한 줄) | 크기 | 상태 | 닿는 보드·결정 | 어디 |
 |---|---|---|---|---|---|---|
-| B-41 | hub-manage | 홈 「장면」 줄 `hash` 가 null → 스토리 편집기 `#scenes/<id>` 로 그 장면 열기 (편집기는 `#탭/slug` 를 받지만 장면 고르기는 안 함) | 작음 | 반쯤 | — | `tools/hub-catalog.mjs` scene · `story-editor.html fromHash` |
-| B-42 | hub-manage | 스타일 편집기 `#cozy`·`#toon` 으로 그 프리셋 열기 + 홈 목록 `style` 칸 hash | 작음 | 남음 | — | `style-editor.html` · `tools/hub-catalog.mjs` |
+| B-41 | hub-manage | 홈 「장면」 줄 `hash` 가 null → 스토리 편집기 `#scenes/<id>` 로 그 장면 열기 (편집기는 `#탭/slug` 를 받지만 장면 고르기는 안 함) | 작음 | 고침 (editor-polish) — `#scenes/<id>`·`#scenes-<id>`·게임 안 `#story-scenes-<id>` 로 그 장면, 홈 장면 줄 hash `scenes-<id>` | — | `tools/hub-catalog.mjs` scene · `story-editor.html fromHash` |
+| B-42 | hub-manage | 스타일 편집기 `#cozy`·`#toon` 으로 그 프리셋 열기 + 홈 목록 `style` 칸 hash | 작음 | 고침 (editor-polish) — `#cozy`·`#toon`·`#indoor-<프리셋>`(집 안까지), 홈 스타일 줄 hash | — | `style-editor.html` · `tools/hub-catalog.mjs` |
 | B-43 | hub-manage · m6-p1-hub | 모든 편집기 머리에 편집기 홈 링크 하나 (지금은 홈에만) | 작음 | **고침 (p43)** — 리소스·스토리·소리·요소·스타일 편집기 제목 옆 「🏠 편집기 홈」 | — | `res-` · `story-` · `sound-` · `elem-` · `style-editor.html` |
 | B-44 | m6-p3-traits | `rules.json about` 글이 옛 이름 — 「표 편집기(data-editor.html)」·「town 칸은 연결 제안」 → 요소 편집기 · 연결됨 | 작음 | **고침 (p39)** | — | `assets/data/rules.json` |
 | B-45 | m6-p3-traits | 테스트 이름 「주민(town) 칸은 아직 town/rules.js 가 읽지 않는다 (연결 전)」 → 연결된 지금에 맞게 | 작음 | **고침 (p39)** | — | `tests/mapdata.test.mjs` 205줄 |
 | B-46 | p36-elem-editor | claude.ai 게시본에서 직접 끌기·저장 (`window.claude` db) — 사용자가 열어 볼 때 | 작음 | 남음 (사용자 몫) | — | `elem-editor.html` |
 | B-47 | p36-elem-editor | 방 배치 3D 보기·새 방 더하기(`kind:'add'`) — 새 방은 리소스 편집기 요청으로 | 큼 | 남음 | — | `elem-editor/room-tab.js` |
-| B-48 | p36-elem-editor | 진열 `stock`·박물관 `cases`·말 거는 자리 `talk` 는 보기만 — 고치기 | 큼 | 남음 | — | `elem-editor/room-tab.js` |
+| B-48 | p36-elem-editor | 진열 `stock`·박물관 `cases`·말 거는 자리 `talk` 는 보기만 — 고치기 | 큼 | 고침 (editor-polish) — 끌기·화살표·「고른 것」 값 칸, 진열 줄·케이스 더하기/빼기, 매장 옮기기, 값 검사 `elem-checks.mjs checkPlaceRows` | — | `elem-editor/room-tab.js` |
 
 ### QA·자동 플레이
 

@@ -233,6 +233,10 @@ table.obj tr.gh th { text-align: left; font-family: var(--display); font-size: 1
 .r-inner.arch rect { fill: #C9A97A; } .r-inner.off { opacity: .35; } .r-inner.sel rect { stroke: #C9701F; stroke-width: .09; }
 .r-spot { fill: none; stroke: #9C6B3E; stroke-width: .04; stroke-dasharray: .05 .04; }
 .r-slot { fill: rgba(79,134,168,.55); }
+.r-row { cursor: grab; } .r-row .r-stock { fill: rgba(255,255,255,.35); stroke-width: .04; } .r-row.own .r-stock { stroke: #5A6A9C; }
+.r-row.sel .r-stock, .r-row.sel .r-case, .r-row.sel .r-talk { stroke: #C9701F; stroke-width: .08; stroke-dasharray: none; }
+.r-row:focus { outline: none; } .r-row:focus .r-stock, .r-row:focus .r-case, .r-row:focus .r-talk { stroke: #C9701F; }
+.r-talk { fill: rgba(255,240,200,.75); stroke: #8A6A2E; stroke-width: .04; stroke-dasharray: .06 .04; }
 .roomside label { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .roomside select, .roomside input[type=text] { min-width: 0; max-width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
 </style>

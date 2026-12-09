@@ -246,6 +246,9 @@ function inputFor(p, label, type, o, v, bad) {
   }
   if (type === 'mmdd') return `<input type="text" id="${id}" value="${esc(bad?.raw ?? v ?? '')}" placeholder="이사 온 날" data-path="${esc(p)}" data-type="mmdd" class="w-s" aria-label="${esc(label)} 생일">`;
   if (type === 'bool') return `<input type="checkbox" id="${id}" data-path="${esc(p)}" data-type="bool" ${v ? 'checked' : ''} aria-label="${esc(label)}">`;
+  // data-json: 글 칸 (이름표·느루 대사) · 색 하나 (가품 색)
+  if (type === 'text') return `<input type="text" id="${id}" value="${esc(bad?.raw ?? v ?? '')}" data-path="${esc(p)}" data-type="text" class="${o.w ?? 'w-l'}" aria-label="${esc(label)}">`;
+  if (type === 'color') return `<input type="color" id="${id}" value="${esc(v ?? '#000000')}" data-path="${esc(p)}" data-type="color1" aria-label="${esc(label)}"> <span class="muted small">${esc(v ?? '')}</span>`;
   if (type === 'select') return `<select id="${id}" data-path="${esc(p)}" data-type="select" ${o.number ? 'data-number="1"' : ''} aria-label="${esc(label)}">${o.options.map(x => `<option value="${esc(x)}" ${x === v ? 'selected' : ''}>${esc(o.labels?.[x] ?? x)}</option>`).join('')}</select>`;
   if (type === 'multi') return `<span class="multi">${o.options.map(x => `<label><input type="checkbox" data-path="${esc(p)}" data-type="multi" data-v="${esc(x)}" ${(v ?? []).includes(x) ? 'checked' : ''}> ${esc(o.labels?.[x] ?? x)}</label>`).join('')}</span>`;
   const pct = type === 'prob' && Number.isFinite(v) ? ` <span class="muted small">${Math.round(v * 1000) / 10}%</span>` : '';
@@ -323,6 +326,7 @@ function readInput(el) {
   if (type === 'multi') { const set = new Set(workAt(p) ?? []); el.checked ? set.add(el.dataset.v) : set.delete(el.dataset.v); return setChange(p, el.closest('.multi') ? [...el.closest('.multi').querySelectorAll('input')].filter(i => set.has(i.dataset.v)).map(i => i.dataset.v) : [...set]); }
   if (type === 'text') { const e = TYPES.text(raw, col ?? {}); return e ? fail(e) : setChange(p, raw); }
   if (type === 'mmdd') { const v = raw.trim() ? raw.trim() : null; const e = TYPES.mmdd(v); return e ? fail(e) : setChange(p, v); }
+  if (type === 'color1') return setChange(p, el.value.toUpperCase());
   if (type === 'color') { const arr = [...(workAt(p) ?? ['#8FA7B5', '#6E8898', '#F7F1E4', '#7E98A8'])]; arr[+el.dataset.k] = el.value.toUpperCase(); return setChange(p, arr); }
   if (type === 'pair' || type === 'hours') {
     const arr = [...workAt(p)], n = Number(raw), lo = Number(el.dataset.min), hi = Number(el.dataset.max);

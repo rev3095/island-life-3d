@@ -147,7 +147,9 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting, 
     }
     const caughtOf = c => (c === 'night' ? new Set([...caughtOf('fish'), ...caughtOf('bug')]) : new Set([...(ctx.state.encyclopedia?.[c] ?? []), ...(ctx.state.museum?.[c] ?? [])]));
     // B-12 「🌙 밤」 탭: 밤에만 나오는 물고기·곤충을 한데 (잡은 수·기증 수는 그 안에서 센다)
-    const TABS = [...DEX_CATEGORIES, 'night', ...(ctx.services.stars?.dexPanel ? ['star'] : [])], TAB_NAME = { ...CATEGORY_NAME, night: t('phone.dex.tab.night', '🌙 밤'), star: t('phone.dex.tab.star', '⭐ 별자리') };   // 요청 8: 별자리 칸은 gameplay/stars 가 그린다
+    // 요청 8: 별자리 칸은 gameplay/stars 가, B-15: 행사 도장 칸(UI-15)은 gameplay/events 가 그린다 (서비스 dexPanel)
+    const PANELS = { star: ctx.services.stars?.dexPanel, stamp: ctx.services.events?.dexPanel };
+    const TABS = [...DEX_CATEGORIES, 'night', ...Object.keys(PANELS).filter(k => PANELS[k])], TAB_NAME = { ...CATEGORY_NAME, night: t('phone.dex.tab.night', '🌙 밤'), star: t('phone.dex.tab.star', '⭐ 별자리'), stamp: t('phone.dex.tab.stamp', '🏮 행사 도장') };
     const listOf = c => (c === 'night' ? ['fish', 'bug'].flatMap(k => data.items.list(k) ?? []).filter(isNightOnly) : data.items.list(c) ?? []);
     // M18-P1 「이번 달」 UI-35: 탭마다 이번 달 새로 나오는 수(초록 숫자) · 칸마다 「새」/「끝」 표시 · 「이번 달만」 거르기 (게임 시각의 달 — time.now)
     const month = ctx.services.time?.now?.()?.month ?? nowFromDate().month;
@@ -160,12 +162,12 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting, 
       return n ? [TAB_NAME[c], h('span', { class: 'pk-tab-new', title: `이번 달 새로 ${n}`, 'aria-label': `이번 달 새로 ${n}` }, String(n))] : TAB_NAME[c];
     };
     function draw() {
-      if (cat === 'star') {   // 요청 8 별자리 도감 (IC-ST-01–18, M18-P2 +6)
+      if (PANELS[cat]) {   // 요청 8 별자리 도감 (IC-ST-01–18, M18-P2 +6) · B-15 행사 도장 (UI-15)
         tabs.replaceChildren(...TABS.map(c => h('button', {
           type: 'button', role: 'tab', class: 'pk-tab', 'aria-selected': String(c === cat), tabindex: c === cat ? '0' : '-1',
           onclick: () => { cat = c; draw(); tabs.querySelector('[aria-selected="true"]')?.focus(); },
         }, tabLabel(c))));
-        ctx.services.stars.dexPanel(panel, { bar });
+        PANELS[cat](panel, { bar });
         return;
       }
       const all = listOf(cat);

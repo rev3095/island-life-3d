@@ -4,12 +4,14 @@
 // (예전 배경 편집기 「방 배치」 탭의 2D 부분 — 3D 보기·모델은 리소스 편집기 몫.) 바뀐 칸 (모두 파일 키 + slug 로 시작):
 //   rooms/<slug>/furniture · starter (내 집 층의 처음 가구) · fixtures (계단) · host · name · wallpaper · floor
 //   places/<slug>/furniture · phases/<day|night>/furniture (낮/밤 매장 가구) · keeper · inner (1층 실내 문) · halls (박물관 로비 관 입구)
+//   places/<slug>/stock · phases/<day|night>/stock (진열 줄) · cases (박물관 수조·유리 상자) · talk · phases/<day|night>/talk (말 거는 자리) — B-48
 //   halls/<관>/furniture · wallpaper · floor   (furniture·starter·fixtures·inner·halls 는 배열 통째로)
 import { checkRoom, resolveFurniture, FACE } from '../src/gameplay/house/interior.js';
-import { checkPlace, PLACE_KINDS, PLACE_PARENT, phaseSpec, phasesOf, innerSpot } from '../src/gameplay/house/placedata.js';
+import { checkPlace, PLACE_KINDS, PLACE_PARENT, EXHIBIT_KINDS, phaseSpec, phasesOf, innerSpot, caseSlots } from '../src/gameplay/house/placedata.js';
 import { checkHall, hallPlan, HALLS, HALL_NAME, HALL_ICON } from '../src/gameplay/house/museum-hall-data.js';
 import { checkHomeRoom, fixtureBox, FLOOR_NAME } from '../src/gameplay/house/home.js';
 import { boxOf, fits, dims } from '../src/gameplay/house/grid.js';
+import { checkPlaceRows, STOCK_GROUPS, CASE_KINDS, CASE_CATS } from '../tools/elem-checks.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROOM_WINDOWS = ['n:1', 'n:6'];                 // src/gameplay/house/room.js WINDOWS (주민 방)
@@ -40,7 +42,7 @@ export function createRoomTab(root, api) {
   const roomSlugs = (api.interior.rooms ?? []).map(r => r.slug);
   const allSlugs = () => [...roomSlugs, ...PLACE_KINDS, ...HALL_SLUGS];
   let cur = location.hash.match(/^#rooms\.([\w-]+)/)?.[1] ?? roomSlugs[0];
-  let sel = null, drag = null, visible = false, phase = null;   // sel = 숫자(가구 줄) | 'host' | 'fx:N' 계단 | 'in:N' 실내 문 | 'arch:N' 관 입구
+  let sel = null, drag = null, visible = false, phase = null;   // sel = 숫자(가구 줄) | 'host' | 'fx:N' 계단 | 'in:N' 실내 문 | 'arch:N' 관 입구 | 'st:N' 진열 줄 | 'case:N' 박물관 케이스 | 'talk' 말 거는 자리
   const kindOf = slug => (PLACE_KINDS.includes(slug) ? 'places' : HALL_SLUGS.includes(slug) ? 'halls' : 'rooms');
   const keyOf = slug => (kindOf(slug) === 'halls' ? slug.slice(5) : slug);
   const preOf = slug => `${kindOf(slug)}/${keyOf(slug)}`;
@@ -77,6 +79,26 @@ export function createRoomTab(root, api) {
     setArr(en.src, arr);
     return true;
   }
+  /** 진열 줄 (가게만): 늘 있는 줄 + 고른 매장의 줄 → [{ src, i, row }] — 새 줄은 맨 끝 배열에 */
+  const stockSrcsOf = spec => { const ph = phaseOf(spec); return ph ? ['stock', `phases/${ph}/stock`] : ['stock']; };
+  const stockEntries = (spec = specOf(cur)) => (kindOf(cur) === 'places' && !EXHIBIT_KINDS.includes(cur) ? stockSrcsOf(spec).flatMap(src => arrAt(spec, src).map((row, i) => ({ src, i, row }))) : []);
+  function editStock(n, fn) {
+    const en = stockEntries()[n];
+    if (!en) return false;
+    const arr = structuredClone(arrAt(specOf(cur), en.src));
+    if (fn(arr[en.i], arr, en.i) === false) return false;
+    api.set(`${preOf(cur)}/${en.src}`, arr);
+    return true;
+  }
+  /** 말 거는 자리 키 (가게만, 매장에 따로 talk 가 있으면 그것) */
+  function talkKeyOf(spec) {
+    if (kindOf(cur) !== 'places' || !spec) return null;
+    const ph = phaseOf(spec);
+    if (ph && spec.phases[ph].talk) return `phases/${ph}/talk`;
+    return spec.talk ? 'talk' : null;
+  }
+  const snap = (v, step = 0.05) => Math.round(v / step) * step;
+  const r2 = v => Math.round(v * 100) / 100;
   /** 검사할 모양: 가게는 매장마다 phaseSpec, 관은 checkHall, 내 집 층은 checkHomeRoom + 처음 가구 자리 */
   const problemsOf = slug => {
     const s = specOf(slug);
@@ -98,6 +120,7 @@ export function createRoomTab(root, api) {
         else if ((door.phase ?? null) !== (s.phase ?? null)) merged.push(`실내 문 매장(${door.phase ?? '늘'})과 이 방 phase(${s.phase ?? '늘'})가 달라요`);
       }
       for (const d of s.inner ?? []) if (!PLACE_KINDS.includes(d.to) || PLACE_PARENT[d.to] !== slug) merged.push(`실내 문 ${d.to}: 이 가게에 딸린 방이 아니에요`);
+      for (const t of checkPlaceRows(s)) if (!merged.includes(t)) merged.push(t);   // 진열 줄·케이스 값 모양 (tools/elem-checks.mjs)
       return merged;
     }
     if (isHome(s)) {
@@ -125,14 +148,15 @@ export function createRoomTab(root, api) {
       <div class="roompick" role="tablist" aria-label="방 고르기" data-r="pick"></div>
       <div class="phasebar" data-r="phase" role="group" aria-label="매장 고르기" hidden></div>
       <div class="roomgrid" data-r="grid"></div>
-      <p class="small muted">끌어 옮기기 (칸에 맞춤) · 누르고 R = 돌리기 · Delete = 빼기 · 화살표 = 한 칸. 벽 가구는 가까운 벽 자리로 붙어요. 점선은 진열·전시 자리(보기만), 동그라미는 주인·주민이 서는 곳, 갈색 문은 실내 문·관 입구, 빗금은 계단.</p>
+      <p class="small muted">끌어 옮기기 (칸에 맞춤) · 누르고 R = 돌리기 · Delete = 빼기 · 화살표 = 한 칸. 벽 가구는 가까운 벽 자리로 붙어요. 점선 동그라미 = 진열 줄 · 파란 점선 네모 = 박물관 케이스 · 💬 = 말 거는 자리 (모두 끌어 옮기기, 화살표 = 0.25칸), 흰 동그라미는 주인·주민이 서는 곳, 갈색 문은 실내 문·관 입구, 빗금은 계단.</p>
     </div>
     <div class="roomside">
       <section class="box"><header><h3 data-r="title">방</h3><span class="muted small" data-r="sub"></span></header><div data-r="meta"></div></section>
       <section class="box"><header><h3>고른 것</h3></header><div data-r="sel"></div></section>
       <section class="box"><header><h3>가구 더하기</h3></header>
         <div class="seedrow"><select data-r="addSel" aria-label="더할 가구"></select><button type="button" class="btn ghost tiny" data-r="add">+ 더하기</button></div>
-        <p class="fx" data-r="addFx">빈 칸(벽 가구는 빈 벽 자리)을 찾아 놓아요.</p></section>
+        <p class="fx" data-r="addFx">빈 칸(벽 가구는 빈 벽 자리)을 찾아 놓아요.</p>
+        <div class="seedrow" data-r="addRows" hidden></div></section>
       <section class="box"><header><h3>배치 검사</h3><span class="muted small">게임 테스트와 같은 규칙</span></header><ul class="checks" data-r="probs"></ul></section>
     </div>
   </div>`;
@@ -199,15 +223,29 @@ export function createRoomTab(root, api) {
     if (G.door) s += `<rect x="${G.door.gx0}" y="${G.d - 1}" width="${G.door.gx1 - G.door.gx0 + 1}" height="1" class="r-door"/><text x="${(G.door.gx0 + G.door.gx1 + 1) / 2}" y="${G.d + 0.45}" class="r-lab">${PLACE_PARENT[cur] ? `문 → ${esc(PLACE_NAME[PLACE_PARENT[cur]])} 1층` : G.hall ? '문 → 로비' : '문'}</text>`;
     else s += `<text x="${G.w / 2}" y="${G.d + 0.45}" class="r-lab">(문 없음 — 계단으로 오르내려요)</text>`;
     for (const w of G.windows) { const [side, n] = w.split(':'); if (side === 'n') s += `<rect x="${+n + 0.1}" y="-0.16" width="0.8" height="0.16" class="r-win"/>`; }
-    // 보기만: 진열·전시·화석·말 거는 자리 · 관 전시 자리
-    for (const st of view.stock ?? []) for (let k = 0; k < (st.count ?? 1); k++) s += `<circle cx="${st.lx + (st.dx ?? 0) * k}" cy="${st.lz + (st.dz ?? 0) * k}" r="0.13" class="r-stock"/>`;
-    for (const c of spec.cases ?? []) s += `<rect x="${c.lx0}" y="${c.lz0}" width="${c.lx1 - c.lx0}" height="${c.lz1 - c.lz0}" class="r-case"/>`;
+    // 진열 줄 · 박물관 케이스 · 말 거는 자리 (B-48 — 끌어 옮기고 「고른 것」에서 값) · 화석 받침 · 관 전시 자리 (보기만)
+    const sts = stockEntries(spec), mine = new Set(sts.map(en => en.row));
+    let top = '';   // 고칠 수 있는 진열 줄·케이스·💬 는 가구 위에 그려 누를 수 있게
+    for (const st of view.stock ?? []) if (!mine.has(st)) for (let k = 0; k < (st.count ?? 1); k++) s += `<circle cx="${st.lx + (st.dx ?? 0) * k}" cy="${st.lz + (st.dz ?? 0) * k}" r="0.13" class="r-stock"/>`;
+    sts.forEach(({ row: st, src }, n) => {
+      let dots = '';
+      for (let k = 0; k < (st.count ?? 1); k++) dots += `<circle cx="${st.lx + (st.dx ?? 0) * k}" cy="${st.lz + (st.dz ?? 0) * k}" r="0.16" class="r-stock"/>`;
+      top += `<g class="r-row${sel === `st:${n}` ? ' sel' : ''}${src !== 'stock' ? ' own' : ''}" data-i="st:${n}" tabindex="0" role="button" aria-label="${esc(`진열 ${STOCK_GROUPS[st.group] ?? st.group} ${st.count ?? 1}개 (${st.lx}, ${st.lz})`)}">${dots}<text x="${st.lx}" y="${st.lz - 0.22}" class="r-name">${esc(STOCK_GROUPS[st.group] ?? st.group)}</text></g>`;
+    });
+    (spec.cases ?? []).forEach((c, n) => {
+      const slots = caseSlots(c, Math.max(1, (api.work().items?.[{ fish: 'fish', bug: 'bugs', sea: 'sea' }[c.cat]] ?? []).length));
+      top += `<g class="r-row case${sel === `case:${n}` ? ' sel' : ''}" data-i="case:${n}" tabindex="0" role="button" aria-label="${esc(`${CASE_KINDS[c.kind] ?? c.kind} ${CASE_CATS[c.cat] ?? c.cat} (${c.lx0}, ${c.lz0})–(${c.lx1}, ${c.lz1})`)}">
+        <rect x="${c.lx0}" y="${c.lz0}" width="${Math.max(0.1, c.lx1 - c.lx0)}" height="${Math.max(0.1, c.lz1 - c.lz0)}" class="r-case"/>${slots.map(p => `<circle cx="${p.lx}" cy="${p.lz}" r="0.06" class="r-slot"/>`).join('')}
+        <text x="${(c.lx0 + c.lx1) / 2}" y="${(c.lz0 + c.lz1) / 2 + 0.14}" class="r-name">${esc(c.name ?? `${CASE_KINDS[c.kind] ?? c.kind} · ${CASE_CATS[c.cat] ?? c.cat}`)}</text></g>`;
+    });
     for (const [x, z] of spec.fossils ?? []) s += `<circle cx="${x}" cy="${z}" r="0.16" class="r-stock"/>`;
     if (G.hall) {
       for (const r of spec.racks ?? []) if (r.kind === 'line') s += `<rect x="${r.x0}" y="${r.z0}" width="${r.x1 - r.x0}" height="${r.z1 - r.z0}" class="r-case"/>`;
       for (const p of hallPlan(spec, hallLists(api.work().items))) s += `<circle cx="${p.lx}" cy="${p.lz}" r="0.08" class="r-slot"/>`;
     }
-    if (view.talk) s += `<text x="${view.talk.lx}" y="${view.talk.lz + 0.15}" class="r-emo">💬</text>`;
+    const tk = talkKeyOf(spec), talk = tk ? arrAt(spec, tk) : null;
+    if (talk && Number.isFinite(talk.lx)) top += `<g class="r-row talk${sel === 'talk' ? ' sel' : ''}" data-i="talk" tabindex="0" role="button" aria-label="말 거는 자리 (${talk.lx}, ${talk.lz})"><circle cx="${talk.lx}" cy="${talk.lz}" r="0.26" class="r-talk"/><text x="${talk.lx}" y="${talk.lz + 0.15}" class="r-emo">💬</text></g>`;
+    else if (view.talk) s += `<text x="${view.talk.lx}" y="${view.talk.lz + 0.15}" class="r-emo">💬</text>`;
     // 계단 (내 집 층)
     (spec.fixtures ?? []).forEach((f, n) => {
       const st = api.work().home?.stages?.find(x => x.stage === (f.from ?? 0));
@@ -231,6 +269,7 @@ export function createRoomTab(root, api) {
         ${frontMark(b, r.rec.rot)}<text x="${(b.x0 + b.x1) / 2}" y="${(b.z0 + b.z1) / 2 + 0.14}" class="r-emo">${esc(nm)}</text>
         ${(b.x1 - b.x0) >= 2 ? `<text x="${(b.x0 + b.x1) / 2}" y="${(b.z0 + b.z1) / 2 + 0.52}" class="r-name">${esc(label)}</text>` : ''}</g>`;
     });
+    s += top;
     // 실내 문 (1층 → 딸린 방) — 그 매장에서 열리는 것만 진하게
     (spec.inner ?? []).forEach((d, n) => {
       const [x, y, w, h] = wallRect(d.wall, d.slot + 0.5, G, 0.9), open = !ph || !d.phase || d.phase === ph;
@@ -285,6 +324,44 @@ export function createRoomTab(root, api) {
         <p class="fx">바꾸면: ${G.place ? '가게에 들어가면 주인이 이 자리에서 맞아 줘요 (말 거는 자리 💬 는 Claude 가 반영 때 맞춰요).' : '방에 놀러 가면 주민이 여기 서서 이쪽을 봐요.'}</p>`;
       return;
     }
+    if (kind === 'st') {
+      const en = stockEntries(spec)[selN()];
+      if (!en) { sel = null; return renderSel(); }
+      const r = en.row, groups = { ...STOCK_GROUPS, ...(STOCK_GROUPS[r.group] ? {} : { [r.group]: r.group }) };
+      const nf = (k, label, step, v, cls = 'w-s') => `<label class="small">${label} <input type="number" step="${step}" value="${v ?? ''}" data-act="stF" data-k="${k}" class="${cls}"></label>`;
+      $('sel').innerHTML = `<p><b>🛒 진열 줄</b> <span class="muted small">${esc(en.src === 'stock' ? (spec.phases ? '두 매장 모두' : '') : `${PHASE_KO[phase] ?? ''}에만`)}</span></p>
+        <div class="seedrow"><label class="small">묶음 <select data-act="stGroup">${Object.entries(groups).map(([k, v]) => `<option value="${esc(k)}" ${r.group === k ? 'selected' : ''}>${esc(`${v} (${k})`)}</option>`).join('')}</select></label>
+          ${nf('count', '개수', 1, r.count ?? 1)} ${nf('from', '몇 번째부터', 1, r.from ?? 0)}</div>
+        <div class="seedrow">${nf('lx', '가로 lx', 0.05, r.lx)} ${nf('lz', '깊이 lz', 0.05, r.lz)} ${nf('dx', '간격 dx', 0.05, r.dx)} ${nf('dz', '간격 dz', 0.05, r.dz)}</div>
+        <div class="seedrow">${nf('y', '높이 y', 0.01, r.y)} ${nf('fit', '크기 맞춤 fit', 0.05, r.fit)} ${nf('hang', '걸이 높이 hang', 0.01, r.hang)}</div>
+        <div class="seedrow"><button type="button" class="btn ghost tiny" data-act="del">빼기</button>
+          ${spec.phases && phase ? `<button type="button" class="btn ghost tiny" data-act="moveStockPhase">${en.src === 'stock' ? `${esc(PHASE_KO[phase])}로만` : '두 매장 모두로'}</button>` : ''}</div>
+        <p class="fx">끌거나 화살표로 옮겨요 (빈 칸 = 안 씀). 바꾸면: 들어갈 때마다 그날 「${esc(groups[r.group])}」 묶음의 ${r.from ? `${r.from + 1}번째부터 ` : ''}${r.count ?? 1}개가 이 자리부터 (dx·dz 간격으로) 놓이고, 앞에서 「보기」로 사요.</p>`;
+      return;
+    }
+    if (kind === 'case') {
+      const c = spec.cases?.[selN()];
+      if (!c) { sel = null; return renderSel(); }
+      const nf = (k, label, step, v) => `<label class="small">${label} <input type="number" step="${step}" value="${v ?? ''}" data-act="caseF" data-k="${k}" class="w-s"></label>`;
+      $('sel').innerHTML = `<p><b>🐟 박물관 케이스</b> <span class="muted small">${esc(c.fixture ?? '')}</span></p>
+        <div class="seedrow"><label class="small">종류 <select data-act="caseKind">${Object.entries(CASE_KINDS).map(([k, v]) => `<option value="${k}" ${c.kind === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+          <label class="small">전시 <select data-act="caseCat">${Object.entries(CASE_CATS).map(([k, v]) => `<option value="${k}" ${c.cat === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
+        <div class="seedrow">${nf('lx0', '왼쪽 lx0', 0.25, c.lx0)} ${nf('lz0', '안쪽 lz0', 0.25, c.lz0)} ${nf('lx1', '오른쪽 lx1', 0.25, c.lx1)} ${nf('lz1', '앞쪽 lz1', 0.25, c.lz1)}</div>
+        <div class="seedrow">${nf('h', '높이 h', 0.05, c.h)} <label class="small">층 높이 <input type="text" value="${esc((c.levels ?? []).join(', '))}" data-act="caseLevels" class="w-m" placeholder="0.45, 1.1"></label></div>
+        <label class="small">이름표 <input type="text" value="${esc(c.name ?? '')}" data-act="caseName" class="w-m"></label>
+        <div class="seedrow"><button type="button" class="btn ghost tiny" data-act="del">빼기</button></div>
+        <p class="fx">끌면 통째로 옮겨요 (화살표 = 0.25칸). 작은 점 = 전시 자리 (그 분류 아이템 수만큼). 바꾸면: 박물관에 들어가면 이 자리에 ${esc(CASE_KINDS[c.kind] ?? '')}가 서고, 기증한 ${esc(CASE_CATS[c.cat] ?? '')}이 안에 놓여요.</p>`;
+      return;
+    }
+    if (kind === 'talk') {
+      const tk = talkKeyOf(spec), t = tk ? arrAt(spec, tk) : null;
+      if (!t) { sel = null; return renderSel(); }
+      $('sel').innerHTML = `<p><b>💬 말 거는 자리</b> <span class="muted small">${tk.startsWith('phases/') ? `${esc(PHASE_KO[phase])}만` : ''}</span></p>
+        <div class="seedrow"><label class="small">가로 lx <input type="number" step="0.05" value="${t.lx}" data-act="talkF" data-k="lx" class="w-s"></label>
+          <label class="small">깊이 lz <input type="number" step="0.05" value="${t.lz}" data-act="talkF" data-k="lz" class="w-s"></label></div>
+        <p class="fx">끌거나 화살표로 옮겨요. 바꾸면: 플레이어가 이 자리 가까이에서 행동 키를 누르면 ${spec.unattended ? '진열품 앞 안내가' : '주인과 말하는 창이'} 떠요 (가구·케이스와 겹치지 않고 문 매트에서 걸어올 수 있어야 해요).</p>`;
+      return;
+    }
     if (kind === 'fx') {
       const f = spec.fixtures?.[selN()];
       if (!f) { sel = null; return renderSel(); }
@@ -320,7 +397,7 @@ export function createRoomTab(root, api) {
     }
     const en = typeof sel === 'number' ? entries(spec)[sel] : null, e = en?.e;
     if (!e) {
-      $('sel').innerHTML = `<p class="empty">그림에서 가구${spec.inner?.length ? '·실내 문' : ''}${spec.halls?.length ? '·관 입구' : ''}${spec.fixtures?.length ? '·계단' : ''}을 누르세요.</p>`;
+      $('sel').innerHTML = `<p class="empty">그림에서 가구${stockEntries(spec).length ? '·진열 줄' : ''}${spec.cases?.length ? '·케이스' : ''}${talkKeyOf(spec) ? '·💬' : ''}${spec.inner?.length ? '·실내 문' : ''}${spec.halls?.length ? '·관 입구' : ''}${spec.fixtures?.length ? '·계단' : ''}을 누르세요.</p>`;
       return;
     }
     const m = api.furn.models.find(x => (e.item && x.item === e.item) || (e.fu && x.id === e.fu));
@@ -340,6 +417,7 @@ export function createRoomTab(root, api) {
     if (act === 'del') remove();
     if (act === 'goTo') select(b.dataset.to);
     if (act === 'movePhase') movePhase();
+    if (act === 'moveStockPhase') moveStockPhase();
   });
   $('sel').addEventListener('change', e => {
     const act = e.target.dataset.act, spec = specOf(cur), pre = preOf(cur), v = e.target.value;
@@ -355,6 +433,32 @@ export function createRoomTab(root, api) {
       const arr = structuredClone(spec.inner), d = arr[selN()];
       if (act === 'inPhase') { if (v) d.phase = v; else delete d.phase; } else if (v.trim()) d.name = v.trim(); else { e.target.value = d.name ?? ''; return; }
       api.set(`${pre}/inner`, arr); after();
+    }
+    if (act === 'stGroup') { editStock(selN(), r => { r.group = v; }); after(); }
+    if (act === 'stF') {
+      const k = e.target.dataset.k, raw = e.target.value.trim(), n = Number(raw);
+      editStock(selN(), r => {
+        if (raw === '' && ['dx', 'dz', 'fit', 'hang', 'from'].includes(k)) { delete r[k]; return; }
+        if (!Number.isFinite(n)) return false;
+        if (k === 'count') r.count = Math.max(1, Math.min(12, Math.round(n)));
+        else if (k === 'from') { if (Math.round(n) > 0) r.from = Math.round(n); else delete r.from; }
+        else r[k] = r2(n);
+      });
+      after();
+    }
+    if (act === 'caseKind' || act === 'caseCat' || act === 'caseF' || act === 'caseLevels' || act === 'caseName') {
+      const arr = structuredClone(spec.cases), c = arr[selN()], k = e.target.dataset.k;
+      if (act === 'caseKind') c.kind = v;
+      if (act === 'caseCat') c.cat = v;
+      if (act === 'caseF') { const n = Number(v); if (v.trim() === '' && k === 'h') delete c.h; else if (Number.isFinite(n)) c[k] = r2(n); else { renderSel(); return; } }
+      if (act === 'caseLevels') { const lv = v.split(/[,\s]+/).filter(Boolean).map(Number).filter(Number.isFinite).map(r2); if (lv.length) c.levels = lv; else delete c.levels; }
+      if (act === 'caseName') { if (v.trim()) c.name = v.trim(); else delete c.name; }
+      api.set(`${pre}/cases`, arr); after();
+    }
+    if (act === 'talkF') {
+      const tk = talkKeyOf(spec), n = Number(v);
+      if (tk && Number.isFinite(n)) api.set(`${pre}/${tk}`, { ...arrAt(spec, tk), [e.target.dataset.k]: r2(n) });
+      after();
     }
     if (act === 'archWall' || act === 'archSign') {
       const arr = structuredClone(spec.halls), a = arr[selN()], G = geom(spec);
@@ -385,6 +489,17 @@ export function createRoomTab(root, api) {
     sel = entries().findIndex(x => x.src === to && x.i === dst.length - 1);
     after();
   }
+  function moveStockPhase() {
+    const spec = specOf(cur), en = stockEntries(spec)[selN()];
+    if (!en || !phase) return;
+    const to = en.src === 'stock' ? `phases/${phase}/stock` : 'stock';
+    const from = structuredClone(arrAt(spec, en.src)), dst = structuredClone(arrAt(spec, to));
+    const [it] = from.splice(en.i, 1);
+    dst.push(it);
+    api.set(`${preOf(cur)}/${en.src}`, from); api.set(`${preOf(cur)}/${to}`, dst);
+    sel = `st:${stockEntries().findIndex(x => x.src === to && x.i === dst.length - 1)}`;
+    after();
+  }
   function rotate() {
     if (typeof sel !== 'number') return;
     const G = geom(specOf(cur));
@@ -397,6 +512,8 @@ export function createRoomTab(root, api) {
     }) && after();
   }
   function remove() {
+    if (selKind() === 'st') { editStock(selN(), (r, arr, i) => { arr.splice(i, 1); }); sel = null; after(); return; }
+    if (selKind() === 'case') { const arr = structuredClone(specOf(cur).cases); arr.splice(selN(), 1); api.set(`${preOf(cur)}/cases`, arr); sel = null; after(); return; }
     if (typeof sel !== 'number') return;
     editEntry(sel, (it, arr, i) => { arr.splice(i, 1); });
     sel = null; after();
@@ -407,6 +524,21 @@ export function createRoomTab(root, api) {
       const hk = hostKeyOf(spec), h = { ...arrAt(spec, hk) };
       h.lx = Math.min(G.w - 0.5, Math.max(0.5, h.lx + dx * 0.5)); h.lz = Math.min(G.d - 0.5, Math.max(0.5, h.lz + dz * 0.5));
       api.set(`${pre}/${hk}`, h); after(); return;
+    }
+    if (kind === 'st') {
+      editStock(selN(), r => { r.lx = r2(Math.min(G.w - 0.1, Math.max(0.1, r.lx + dx * 0.25))); r.lz = r2(Math.min(G.d - 0.1, Math.max(0.1, r.lz + dz * 0.25))); }) && after();
+      return;
+    }
+    if (kind === 'case') {
+      const arr = structuredClone(spec.cases), c = arr[selN()], w = c.lx1 - c.lx0, d = c.lz1 - c.lz0;
+      const x0 = Math.min(G.w - w, Math.max(0, c.lx0 + dx * 0.25)), z0 = Math.min(G.d - 1 - d, Math.max(0, c.lz0 + dz * 0.25));
+      Object.assign(c, { lx0: r2(x0), lz0: r2(z0), lx1: r2(x0 + w), lz1: r2(z0 + d) });
+      api.set(`${pre}/cases`, arr); after(); return;
+    }
+    if (kind === 'talk') {
+      const tk = talkKeyOf(spec), t = { ...arrAt(spec, tk) };
+      t.lx = r2(Math.min(G.w - 0.2, Math.max(0.2, t.lx + dx * 0.25))); t.lz = r2(Math.min(G.d - 0.2, Math.max(0.2, t.lz + dz * 0.25)));
+      api.set(`${pre}/${tk}`, t); after(); return;
     }
     if (kind === 'fx') {
       const arr = structuredClone(spec.fixtures), f = arr[selN()];
@@ -442,7 +574,10 @@ export function createRoomTab(root, api) {
     const [x, z] = svgPoint(e), spec = specOf(cur);
     const en = typeof sel === 'number' ? entries(spec)[sel] : null;
     drag = { id: e.pointerId, x, z, moved: false, entry: en ? structuredClone(en.e) : null, host: selKind() === 'host' ? structuredClone(arrAt(spec, hostKeyOf(spec))) : null,
-      fx: selKind() === 'fx' ? structuredClone(spec.fixtures[selN()]) : null };
+      fx: selKind() === 'fx' ? structuredClone(spec.fixtures[selN()]) : null,
+      st: selKind() === 'st' ? structuredClone(stockEntries(spec)[selN()]?.row ?? null) : null,
+      cs: selKind() === 'case' ? structuredClone(spec.cases[selN()]) : null,
+      talk: selKind() === 'talk' ? structuredClone(arrAt(spec, talkKeyOf(spec))) : null };
     try { $('grid').setPointerCapture(e.pointerId); } catch {}
     renderGrid(); renderSel();
     $('grid').querySelector(`[data-i="${sel}"]`)?.focus({ preventScroll: true });
@@ -461,6 +596,26 @@ export function createRoomTab(root, api) {
       const gx = Math.min(G.w - f.w, Math.max(0, Math.round(drag.fx.gx + (x - drag.x)))), gz = Math.min(G.d - f.d, Math.max(0, Math.round(drag.fx.gz + (z - drag.z))));
       if (gx === f.gx && gz === f.gz) return;
       Object.assign(f, { gx, gz }); api.set(`${pre}/fixtures`, arr); drag.moved = true; renderGrid(); return;
+    }
+    if (selKind() === 'st' && drag.st) {
+      const lx = r2(snap(Math.min(G.w - 0.1, Math.max(0.1, drag.st.lx + (x - drag.x))))), lz = r2(snap(Math.min(G.d - 0.1, Math.max(0.1, drag.st.lz + (z - drag.z)))));
+      const now = stockEntries(spec)[selN()]?.row;
+      if (!now || (now.lx === lx && now.lz === lz)) return;
+      editStock(selN(), r => { r.lx = lx; r.lz = lz; }); drag.moved = true; renderGrid(); return;
+    }
+    if (selKind() === 'case' && drag.cs) {
+      const c0 = drag.cs, w = c0.lx1 - c0.lx0, d = c0.lz1 - c0.lz0;
+      const x0 = r2(snap(Math.min(G.w - w, Math.max(0, c0.lx0 + (x - drag.x))), 0.25)), z0 = r2(snap(Math.min(G.d - 1 - d, Math.max(0, c0.lz0 + (z - drag.z))), 0.25));
+      const arr = structuredClone(spec.cases), c = arr[selN()];
+      if (c.lx0 === x0 && c.lz0 === z0) return;
+      Object.assign(c, { lx0: x0, lz0: z0, lx1: r2(x0 + w), lz1: r2(z0 + d) });
+      api.set(`${pre}/cases`, arr); drag.moved = true; renderGrid(); return;
+    }
+    if (selKind() === 'talk' && drag.talk) {
+      const tk = talkKeyOf(spec), now = arrAt(spec, tk);
+      const t = { ...drag.talk, lx: r2(snap(Math.min(G.w - 0.2, Math.max(0.2, drag.talk.lx + (x - drag.x))))), lz: r2(snap(Math.min(G.d - 0.2, Math.max(0.2, drag.talk.lz + (z - drag.z))))) };
+      if (t.lx === now.lx && t.lz === now.lz) return;
+      api.set(`${pre}/${tk}`, t); drag.moved = true; renderGrid(); return;
     }
     if (typeof sel !== 'number' || !drag.entry) return;   // 실내 문·관 입구는 화살표·칸으로
     const start = drag.entry, r = resolveFurniture(start, api.furn, sel);
@@ -528,6 +683,32 @@ export function createRoomTab(root, api) {
     after();
   };
 
+  /** 진열 줄·케이스 더하기 (가게 = 진열 줄, 박물관 = 케이스) */
+  function renderAddRows() {
+    const el = $('addRows'), spec = specOf(cur), k = kindOf(cur);
+    const shop = k === 'places' && !EXHIBIT_KINDS.includes(cur), museum = k === 'places' && EXHIBIT_KINDS.includes(cur);
+    el.hidden = !(shop || museum);
+    el.innerHTML = shop ? `<button type="button" class="btn ghost tiny" data-add="stock">+ 진열 줄${spec?.phases && phase ? ` (${esc(PHASE_KO[phase])})` : ''}</button>`
+      : museum ? `<button type="button" class="btn ghost tiny" data-add="case">+ 수조·유리 상자</button>` : '';
+  }
+  $('addRows').addEventListener('click', e => {
+    const what = e.target.closest('[data-add]')?.dataset.add, spec = specOf(cur), G = geom(spec);
+    if (what === 'stock') {
+      const srcs = stockSrcsOf(spec), src = srcs[srcs.length - 1], arr = structuredClone(arrAt(spec, src));
+      arr.push({ group: spec.phases ? 'indoor' : 'furniture', lx: r2(G.w / 2), lz: r2(G.d / 2), y: 0.18, fit: 0.95, count: 1 });
+      api.set(`${preOf(cur)}/${src}`, arr);
+      sel = `st:${stockEntries().findIndex(x => x.src === src && x.i === arr.length - 1)}`;
+      after();
+    }
+    if (what === 'case') {
+      const arr = structuredClone(spec.cases ?? []);
+      arr.push({ kind: 'tank', cat: 'fish', lx0: 1, lz0: 1, lx1: Math.min(G.w - 1, 4), lz1: 2, h: 0.9, levels: [0.45] });
+      api.set(`${preOf(cur)}/cases`, arr);
+      sel = `case:${arr.length - 1}`;
+      after();
+    }
+  });
+
   /* ---------- 방 정보 ---------- */
   function renderMeta() {
     const spec = specOf(cur), G = geom(spec), k = kindOf(cur);
@@ -580,7 +761,7 @@ export function createRoomTab(root, api) {
     if (!specOf(cur)) cur = roomSlugs[0];
     const s = specOf(cur);
     if (s?.phases && phase && !s.phases[phase]) phase = null;
-    renderPick(); renderPhase(); renderGrid(); renderSel(); renderMeta(); renderProbs();
+    renderPick(); renderPhase(); renderGrid(); renderSel(); renderMeta(); renderProbs(); renderAddRows();
   }
   renderAdd();
   if (specOf(cur)?.phases) phase = Object.keys(specOf(cur).phases)[0];
