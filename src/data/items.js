@@ -116,11 +116,10 @@ export const ITEMS = [
   ...[...T.furniture, ...FESTIVAL_FURN.map(([slug, name, size, from, emoji, price, buy, source]) => ({ slug, name, size, from, emoji, price, buy, source })),
     ...EVENT_FURN.map(([slug, name, size, from, emoji, price, buy, source, id]) => ({ slug, name, size, from, emoji, price, buy, source, id })),
     ...[...DECOR_FURN, ...FAVOR_FURN, ...NIGHT_FURN, ...DAILY_FURN, ...ALBUM_FURN, ...CONTEST_FURN, ...SEASON_FURN, ...STORY_FURN, ...VISIT_FURN, ...KEEPSAKE_FURN].map(([slug, name, size, from, emoji, price, buy, source, id]) => ({ slug, name, size, from, emoji, price, buy, source, id }))]
-    .map(({ slug, name, emoji, price, buy, size, source, from, id, owner }, i) => ({
+    .map(({ slug, name, emoji, price, buy, size, source, from, id, owner, plays, holds }, i) => ({
     id: `furn.${slug}`, category: 'furn', code: id ?? code('FU', i), name, icon: `assets/furniture/renders/${slug}_thumb.png`, emoji, price, ...(buy ? { buy } : {}),
     size: sizeOf(size), place: placeOf(size), sizeText: size, from, source, ...(owner ? { owner } : {}),
-    ...(OUTDOOR.has(slug) ? { outdoor: true } : {}), ...(slug === 'radio' ? { plays: 'bgm' } : {}),
-    ...(slug === 'fish-tank' ? { holds: 'fish' } : {}), ...(slug === 'bug-case' ? { holds: 'bug' } : {}),
+    ...(OUTDOOR.has(slug) ? { outdoor: true } : {}), ...(plays ? { plays } : {}), ...(holds ? { holds } : {}),   // 라디오 plays · 어항/곤충 상자 holds = items.json furniture 줄 칸 (data-json)
   })),
   // 씨앗·묘목 (상점 판매): flower = 피는 꽃 종류, tree = 자라는 배경 나무
   ...T.seeds.map(({ slug, name, emoji, price, buy, ...extra }) => ({

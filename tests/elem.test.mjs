@@ -31,7 +31,7 @@ test('요소 편집기 표: 탭 묶음·id 가 맞고, 모든 칸 경로가 실�
     for (const [title, rows] of s.groups(W)) for (const [path, label, type] of rows) {
       assert.ok(getAt(W, path) !== undefined, `${s.id} · ${title} · ${label}: ${path} 가 파일에 없다`);
       assert.ok(elemTarget(path), `${path}: 반영 도구가 모르는 파일`);
-      assert.ok(['int', 'num', 'prob', 'pair', 'hours', 'select', 'bool', 'mmdd', 'multi'].includes(type), `${path}: 칸 종류 ${type}`);
+      assert.ok(['int', 'num', 'prob', 'pair', 'hours', 'select', 'bool', 'mmdd', 'multi', 'text', 'color'].includes(type), `${path}: 칸 종류 ${type}`);
     }
   }
   for (const s of SHEETS.filter(s => s.file)) assert.ok(Array.isArray(getAt(W, `${s.file}/${s.section}`)), `${s.id}: ${s.file}/${s.section}`);

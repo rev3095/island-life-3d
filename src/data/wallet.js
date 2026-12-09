@@ -1,5 +1,7 @@
 // 지갑: 도토리. 0 아래로 내려가지 않고 WALLET_MAX 를 넘지 않는다.
-export const WALLET_MAX = 999999;
+import { RULES } from './tables.js';
+
+export const WALLET_MAX = RULES.limits?.walletMax ?? 999999;   // assets/data/rules.json limits.walletMax
 
 const amount = n => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
 

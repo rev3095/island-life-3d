@@ -2,8 +2,9 @@
 // 색·모양 변형이 있는 물건(가구 색, 주민 사진의 주민)은 { id, count, variant } — 같은 변형끼리만 쌓인다.
 // 쌓이는 수는 카테고리마다 다르다 (items.STACK: 물고기·곤충·도구·가구 1, 과일·조개·꽃 10, 재료 30).
 import * as items from './items.js';
+import { RULES } from './tables.js';
 
-export const SLOTS = 20;
+export const SLOTS = RULES.limits?.inventorySlots ?? 20;   // assets/data/rules.json limits.inventorySlots
 
 const whole = n => (Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0);
 
