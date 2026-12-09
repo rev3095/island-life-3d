@@ -8,6 +8,7 @@
 // 개발용: ?tl=<마일스톤 id> → 조건을 보지 않고 바로 튼다 (기록 안 남김). 설계 docs/notes/story-timeline.md
 import * as R from './rules.js';
 import { VILLAGERS } from '../town/people.js';
+import { liveDoc, takePreviewId } from '../../core/live-drafts.js';
 
 const CHECK_EVERY = 1;        // 초
 const START_DELAY = 0.8;      // 조건이 맞은 뒤 조금 기다렸다 튼다
@@ -38,6 +39,12 @@ export default {
         if (d?.milestones) { data = { ...data, milestones: d.milestones, prologue: d.prologue ?? data.prologue }; console.info(`[storyline] 편집기 저장본 마일스톤 ${d.milestones.length}개`); }
       } catch {}
     }
+    else {
+      // 게시본: 게임 안 스토리 편집기(#story)의 저장본을 주인 계정이면 바로 쓴다 (다른 사람은 null → 파일 그대로)
+      const d = await liveDoc('storyline/main');
+      if (d?.milestones) { data = { ...data, milestones: d.milestones, prologue: d.prologue ?? data.prologue }; console.info(`[storyline] 편집기 저장본 마일스톤 ${d.milestones.length}개 (바로 연동)`); }
+    }
+    const previewId = q.get('tl') || takePreviewId();
     const list = () => data.milestones ?? [];
     // 프롤로그 칸: on 이고 스텝이 있는 칸만 — 그 칸의 옛 컷신(replaces)은 본 것으로 적어 건너뛴다
     const beats = () => (data.prologue?.on ? data.prologue.beats ?? [] : []).filter(b => b?.id && (b.steps ?? []).some(x => x.kind !== 'memo'));
@@ -215,9 +222,9 @@ export default {
       debug: () => ({ data, state: st(), running, pendingId }),
     };
 
-    if (q.get('tl')) {
+    if (previewId) {
       events.once('game:ready', () => {
-        const id = q.get('tl'), ms = byId(id) ?? data.prologue?.beats?.find(b => b.id === id);
+        const id = previewId, ms = byId(id) ?? data.prologue?.beats?.find(b => b.id === id);
         const go = () => (free() ? run(ms, { preview: true }) : setTimeout(go, 500));
         setTimeout(go, 1500);
       });

@@ -10,6 +10,7 @@ import { el, loadCss } from './dom.js';
 import { openNaming } from './naming.js';
 import { createChecklist } from './checklist.js';
 import { createTipCard, openGuide } from './guide.js';
+import { liveDoc } from '../../core/live-drafts.js';
 
 const TICK = 0.2;          // 안내·화살표 갱신 간격 (초)
 const NEAR = 4;            // 이보다 가까우면 화살표를 숨긴다 (칸)
@@ -32,6 +33,9 @@ export default {
     try { tutorial = await (ctx.assets?.loadJSON ? ctx.assets.loadJSON(R.TUTORIAL_FILE) : fetch(R.TUTORIAL_FILE).then(r => (r.ok ? r.json() : null))); } catch {}
     if (new URLSearchParams(location.search).get('storyline') === 'draft') {
       try { const d = (await fetch('api/db/story-tutorial').then(r => r.json())).find(r => r.docId === 'main'); if (d?.steps) tutorial = d; } catch {}
+    } else {
+      const d = await liveDoc('tutorial/main');   // 게시본: 게임 안 스토리 편집기 저장본 (주인 계정만)
+      if (d?.steps) tutorial = d;
     }
     if (tutorial) {
       R.applyTutorial(tutorial);

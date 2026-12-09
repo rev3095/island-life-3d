@@ -439,7 +439,7 @@ input[type=text], input[type=number], input[type=date], select, textarea { borde
 <div class="wrap" id="app">
   <header>
     <p class="mono">STORY · 장면 · 주민 · 호감도 반응 · 편지 · 그 밖의 글</p>
-    <h1>포근섬 스토리 편집기<a class="hub-home" href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv" target="_top" title="모든 편집기·보드·게임 링크" style="margin-left:10px;font-size:13px;font-weight:400;color:inherit;opacity:.75;white-space:nowrap">🏠 편집기 홈</a></h1>
+    <h1>포근섬 스토리 편집기<a class="game-link" href="#" hidden title="이 편집기에서 고친 타임라인·프롤로그·튜토리얼이 주인 계정의 게임에 바로 들어가요" style="margin-left:10px;font-size:13px;font-weight:400;color:inherit;opacity:.75;white-space:nowrap">🎮 게임으로 (바로 연동)</a><a class="hub-home" href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv" target="_top" title="모든 편집기·보드·게임 링크" style="margin-left:10px;font-size:13px;font-weight:400;color:inherit;opacity:.75;white-space:nowrap">🏠 편집기 홈</a></h1>
     <p class="muted" style="max-width:72ch">게임의 글과 이야기를 모두 여기서 고쳐요 — 장면(컷신) 연출안·컷, 주민 성격·말버릇·선물·이모티콘 반응·글 대사·생일, 주민마다 0~100 호감도에 따른 이모티콘 대화 설계(「호감도 반응」), 우편함 편지와 밤톨 안내, 밤·행사·투어의 말. 칸마다 <b>언제 나오는지</b> 같이 보여요. 고친 내용은 바로 저장되고, 게임에 넣으려면 「반영 요청 표시」 뒤 채팅에 <b>"스토리 반영"</b>이라고 보내 주세요.</p>
   </header>
 
@@ -1075,7 +1075,9 @@ function setTab(t, write = true) {
   if (!TABS.includes(t)) t = 'scenes';
   tab = t;
   for (const k of TABS) { $(`tab-${k}`).setAttribute('aria-selected', String(k === t)); $(`pane-${k}`).hidden = k !== t; }
-  if (write) try { window.history.replaceState(null, '', t === 'scenes' ? location.pathname + location.search : `#${t}`); } catch {}
+  // 게임 안(#story, story-editor/mount.js)에서는 탭 주소가 #story-<탭> — 게임 해시(#low 등)와 안 섞이게
+  const pre = globalThis.__storyEmbed ? 'story-' : '';
+  if (write) try { window.history.replaceState(null, '', t === 'scenes' ? (pre ? '#story' : location.pathname + location.search) : `#${pre}${t}`); } catch {}
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 $('tabs').addEventListener('keydown', e => {
@@ -1084,7 +1086,7 @@ $('tabs').addEventListener('keydown', e => {
   setTab(TABS[i]); $(`tab-${TABS[i]}`).focus();
 });
 function fromHash() {
-  const [t, slug] = location.hash.slice(1).split('/');
+  const [t, slug] = location.hash.slice(1).replace(/^story-?/, globalThis.__storyEmbed ? '' : '$&').split('/');
   if (TABS.includes(t)) { setTab(t, false); if (slug) (t === 'bond' ? words.selectBond(slug) : words.select(slug)); }
 }
 addEventListener('hashchange', fromHash);
@@ -1096,6 +1098,7 @@ let tl = null;
 tl = createTimeline({ saveSoon, busy, writable: () => writable, onChange: () => renderStatus(), scenes: () => work.scenes });
 
 /* ---------- 시작 ---------- */
+if (globalThis.__storyEmbed) { const g = document.querySelector('.game-link'); if (g) { g.hidden = false; g.onclick = e => { e.preventDefault(); location.hash = ''; }; } }
 (async () => {
   fromHash();
   words.start(document.querySelector('.wrap')).then(fromHash, e => {
