@@ -138,7 +138,7 @@ function rowsFor(g, R, ctx) {
     case 'scene': {
       const order = R.json('assets/story/index.json').timeline.filter(t => t.scene).map(t => t.scene);
       const rows = R.dir('assets/story/scenes').map(({ file, data: s }) => ({
-        id: s.id, ref: s.id.split('-')[0], name: s.title, sub: `${s.chapter ?? ''}${s.pick ? ` · 연출안 ${s.pick}` : ''}`, state: stateOf(s.status), version: version(s.version), hash: null, file }));
+        id: s.id, ref: s.id.split('-')[0], name: s.title, sub: `${s.chapter ?? ''}${s.pick ? ` · 연출안 ${s.pick}` : ''}`, state: stateOf(s.status), version: version(s.version), hash: `scenes-${s.id}`, file }));   // 스토리 편집기 장면 고르기 (#scenes/<id> 의 '-' 꼴 — claude.ai 는 '/' 를 안 넘길 수 있음)
       return rows.sort((a, b) => (order.indexOf(a.id) + 1 || 999) - (order.indexOf(b.id) + 1 || 999));
     }
     case 'sound': {
@@ -177,8 +177,8 @@ function rowsFor(g, R, ctx) {
     case 'style': {
       const st = R.json('assets/style/presets.json');
       return [
-        ...Object.keys(st.presets).map(k => ({ id: k, ref: 'STYLE', name: st.labels?.[k] ?? k, sub: k === st.default ? '기본 프리셋' : '프리셋', state: 'approved', version: version(st.version), hash: null, file: 'assets/style/presets.json' })),
-        ...Object.keys(st.indoor ?? {}).map(k => ({ id: `indoor-${k}`, ref: 'STYLE', name: `집 안 덧씌우기 · ${st.labels?.[k] ?? k}`, sub: '실내', state: 'approved', version: version(st.version), hash: null, file: 'assets/style/presets.json' })),
+        ...Object.keys(st.presets).map(k => ({ id: k, ref: 'STYLE', name: st.labels?.[k] ?? k, sub: k === st.default ? '기본 프리셋' : '프리셋', state: 'approved', version: version(st.version), hash: k, file: 'assets/style/presets.json' })),
+        ...Object.keys(st.indoor ?? {}).map(k => ({ id: `indoor-${k}`, ref: 'STYLE', name: `집 안 덧씌우기 · ${st.labels?.[k] ?? k}`, sub: '실내', state: 'approved', version: version(st.version), hash: `indoor-${k}`, file: 'assets/style/presets.json' })),
       ];
     }
     case 'decision':
