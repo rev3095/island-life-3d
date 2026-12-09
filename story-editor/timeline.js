@@ -400,7 +400,7 @@ export function createTimeline(ctx) {
     host.innerHTML = `<div class="tl-card"><h3>👀 미리 보기</h3>
         <div class="tl-vn" data-vn></div>
         <div class="row2" style="margin:8px 0"><button type="button" class="btn ghost" data-prev>◀</button><button type="button" class="btn" data-play>▶ 차례로 보기</button><button type="button" class="btn ghost" data-next>▶</button>
-          ${location.protocol.startsWith('http') && !window.claude ? `<a class="btn ghost" data-game target="_blank" rel="noopener">🎮 게임에서 보기</a>` : ''}</div>
+          ${globalThis.__storyEmbed ? `<button type="button" class="btn ghost" data-game-live title="저장된 이 씬을 게임에서 바로 틀어요 (주인 계정)">🎮 게임에서 보기</button>` : location.protocol.startsWith('http') && !window.claude ? `<a class="btn ghost" data-game target="_blank" rel="noopener">🎮 게임에서 보기</a>` : ''}</div>
         <svg class="tl-stage" viewBox="0 0 100 100" data-stage aria-label="위에서 본 무대 — 누르면 고른 배우 스텝의 자리"></svg>
         <p class="small muted">위에서 본 무대: 배우 자리 · 걷는 길 · 🎥 카메라 쪽. 배우 스텝을 고르고 누르면 자리, Shift+누르기 = 걸어갈 곳.</p></div>
       <div class="tl-card tl-prompt"><h3>✨ 프롬프트로 바로 연출</h3>
@@ -413,6 +413,9 @@ export function createTimeline(ctx) {
     const redraw = () => { drawVN(vn, steps(), S.stepSel); drawStage(stage, steps(), S.stepSel, scene.place); const g = host.querySelector('[data-game]'); if (g) g.href = `index.html?tl=${encodeURIComponent(scene.id ?? '')}&storyline=draft`; };
     const go = d => { const i = steps().findIndex(s => s.id === S.stepSel); const n = steps()[Math.max(0, Math.min(steps().length - 1, i + d))]; if (n) { S.stepSel = n.id; onApply('select'); } };
     host.querySelector('[data-prev]').onclick = () => go(-1);
+    // 게임 안 편집기: 저장이 끝난 뒤 이 씬 id 를 남기고 게임으로 (storyline 이 takePreviewId 로 한 번 튼다)
+    const live = host.querySelector('[data-game-live]');
+    if (live) live.onclick = () => { try { sessionStorage.setItem('island-tl-preview', scene.id ?? ''); } catch {} setTimeout(() => { location.hash = ''; }, 900); };
     host.querySelector('[data-next]').onclick = () => go(1);
     host.querySelector('[data-play]').onclick = e => {
       if (timer) { clearInterval(timer); timer = null; e.target.textContent = '▶ 차례로 보기'; return; }
