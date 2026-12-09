@@ -32,8 +32,16 @@ export async function createActor(ctx, slug) {
   let sitMeta = null;
   model.traverse(o => { if (!sitMeta && o.userData?.sit) sitMeta = o.userData.sit; });
   sitMeta ??= gltf.scene?.userData?.sit ?? gltf.parser?.json?.extras?.sit ?? gltf.parser?.json?.scenes?.[0]?.extras?.sit ?? spec?.sit ?? spec?.meta?.sit ?? null;
-  const mats = [];
-  root.traverse(o => { if (o.isMesh) for (const m of [o.material].flat()) if (!mats.includes(m)) mats.push(m); });
+  // B-38: 나타나기·사라지기는 반투명(transparent) 대신 가림 투명과 같은 디더 uniform(toon.fade)으로 — 반투명이면 몸 안쪽 면이 비쳤다.
+  // fade.value = max(가림 투명 값, 사라진 만큼): 가림 투명(world/occlusion)이 값을 써도 사라지기와 다투지 않는다.
+  // 사라진 만큼은 1/FADE_MAX 를 곱해 끝까지 지운다 (가림 투명은 FADE_MAX 까지만). 그림자는 디더를 안 받아 다 사라질 때 같이 꺼진다.
+  let occFade = 0;
+  const FULL = 1 / (materials.FADE_MAX ?? 0.7);
+  if (toon?.fade) Object.defineProperty(toon.fade, 'value', {
+    get: () => Math.max(occFade, (1 - A.opacity) * FULL),
+    set: v => { occFade = v; },
+    enumerable: true, configurable: true,
+  });
 
   const A = {
     slug, root, model, height, toon,
@@ -84,16 +92,10 @@ export async function createActor(ctx, slug) {
       A.position.set(x, y, z);
       A.setFacing(facing);
     },
+    /** 0 = 안 보임 ~ 1 = 다 보임. 재질은 그대로 불투명, toon.fade 디더로 지운다 (B-38) */
     setOpacity(a) {
-      a = Math.max(0, Math.min(1, a));
-      const was = A.opacity < 0.999;
-      A.opacity = a;
-      root.visible = a > 0.01;
-      const now = a < 0.999;
-      for (const m of mats) {
-        m.opacity = a;
-        if (was !== now) { m.transparent = now; m.depthWrite = !now || m.side !== THREE.BackSide; m.needsUpdate = true; }
-      }
+      A.opacity = Math.max(0, Math.min(1, a));
+      root.visible = A.opacity > 0.01;
     },
     fade(to, seconds = 0.6) { A.fadeTo = to; A.fadeSpeed = 1 / Math.max(0.05, seconds); },
     get visible() { return root.visible; },

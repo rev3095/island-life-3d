@@ -22,10 +22,16 @@
 /* 말풍선: 머리 위, 꼬리 달린 흰 풍선 */
 .st-bubbles { position: absolute; inset: 0; pointer-events: none; }
 .st-bubble { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 2px; will-change: transform; }
-.st-bubble .st-emo { display: block; background: #FFFDF7; border: 2.5px solid var(--pk-ink-deep, #3B2F28); border-radius: 22px; padding: 4px 12px 6px; font-size: clamp(24px, 3.4vw, 36px); line-height: 1.15;
-  box-shadow: 0 3px 0 rgb(var(--pk-ink-deep-rgb, 59 47 40) / .25); position: relative; white-space: nowrap;
+/* B-07: Z5 이모티콘 대화 말풍선(.fe-bubble, festival.css)과 같은 모양 — 바탕·테두리·둥글기·그림자·꼬리 */
+.st-bubble .st-emo { display: block; background: #FBF7F2; border: 3px solid var(--pk-ink, #4A3B32); border-radius: 20px; padding: 8px 14px 8px; font-size: clamp(24px, 3.4vw, 36px); line-height: 1.15;
+  box-shadow: 0 4px 0 rgb(var(--pk-ink-rgb, 74 59 50) / .25); position: relative; white-space: nowrap;
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
-.st-bubble .st-emo::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 12px; height: 12px; background: #FFFDF7; border-right: 2.5px solid var(--pk-ink-deep, #3B2F28); border-bottom: 2.5px solid var(--pk-ink-deep, #3B2F28); transform: translateX(-50%) rotate(45deg); }
+.st-bubble .st-emo::after { content: ""; position: absolute; left: 50%; bottom: -13px; width: 18px; height: 18px; background: #FBF7F2; border-right: 3px solid var(--pk-ink, #4A3B32); border-bottom: 3px solid var(--pk-ink, #4A3B32); transform: translateX(-50%) rotate(45deg); }
+.st-bubble .st-emo.is-z5 { display: flex; align-items: center; gap: 6px; padding: 10px 14px 8px; min-height: 40px; }
+.st-emo.is-z5 .fe-emo, .st-opt.is-z5 .fe-emo { width: 44px; height: 44px; display: inline-block; flex: none; position: relative; z-index: 1; }
+.st-emo.is-z5 .fe-glyph, .st-opt.is-z5 .fe-glyph { font-size: 36px; line-height: 44px; text-align: center; }
+.st-opt.is-z5 { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+.st-emo[hidden] { display: none; }
 .st-bubble .st-txt { order: -1; background: var(--pk-ink-deep, #3B2F28); color: #FFF6E6; border-radius: 10px; padding: 2px 10px; font-size: 14px; max-width: 220px; text-align: center; margin-bottom: 4px; }
 .st-bubble[hidden], .st-txt[hidden], .st-caption[hidden] { display: none; }
 .st-bubble.is-pop .st-emo { animation: st-pop .32s cubic-bezier(.3, 1.6, .5, 1); }
