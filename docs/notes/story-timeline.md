@@ -71,4 +71,4 @@
 ### 편지·그 밖의 글도 바로 연동 (2026-12-10)
 - 편지는 주민 파일 `lines.letters` 라 주민 초안(`talk/<slug>`)과 함께 이미 얹힌다 (mail.js 는 people.js PEOPLE 을 씀).
 - 그 밖의 글: `src/core/assets.js loadJSON` 이 글 파일 여섯(night·events·tour·daily·pairs·lighthouse)을 읽을 때 `texts/<id>.changes` (글 값만)를 `applyEdits` 로 얹는다. 주인 계정 게시본만, 편집기 화면은 안 얹음.
-- 생일(`talk/<slug>.rules`)만 아직 "스토리 반영".
+- 생일: `assets.js loadJSON` 이 rules.json 을 읽을 때 `talk/*` 의 `rules["birthdays/dates/<slug>"]` 를 얹는다. 이제 스토리 편집기 저장본은 모두 주인 계정 게임에 바로 들어간다 (모두에게는 여전히 "스토리 반영").
