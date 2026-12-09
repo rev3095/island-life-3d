@@ -27,3 +27,66 @@ export async function liveDoc(path) {
 export function takePreviewId() {
   try { const id = sessionStorage.getItem('island-tl-preview'); if (id) sessionStorage.removeItem('island-tl-preview'); return id; } catch { return null; }
 }
+
+/** 컬렉션 전체 (예: 'drafts') → [{ id, ...data }] 또는 null */
+export async function liveCol(col) {
+  try {
+    const d = await db();
+    if (!d) return null;
+    return await Promise.race([new Promise(res => {
+      let un = null, done = false;
+      const end = v => { if (done) return; done = true; try { un?.(); } catch {} res(v); };
+      un = d.collection(col).onSnapshot(qs => end(qs.docs.map(x => ({ id: x.id, ...x.data() }))), () => end(null));
+      if (done) try { un?.(); } catch {}
+    }), late(WAIT)]);
+  } catch { return null; }
+}
+
+/** 게임 안 편집기 화면이면 true — 편집기는 파일 그대로를 기준으로 고친 칸을 셈하므로 저장본을 얹지 않는다 */
+export const inEditor = () => !!globalThis.__storyEmbed;
+
+// 편집기 「주민」 탭 초안(talk/<slug>.changes, 경로 → 값)을 주민 파일에 얹기 — tools/edits.mjs applyChanges 와 같은 규칙
+// (배열 줄은 이름표 slug·kind·result 로, 없으면 번호 · 값 {$delete:true} = 칸 지우기 · 줄 경로에 null = 줄 빼기).
+// 게임 묶음(src/)에 tools/ 를 넣지 않으려고 따로 둔다 — 같은지는 tests/live-drafts.test.mjs 가 본다.
+const ROW_KEYS = ['slug', 'kind', 'result'];
+const rowKey = r => (r && typeof r === 'object' && !Array.isArray(r) ? ROW_KEYS.find(k => typeof r[k] === 'string') ?? null : null);
+const isDel = v => !!v && typeof v === 'object' && v.$delete === true;
+const copy = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+export const EDITABLE = ['name', 'traits', 'color', 'pace', 'schedule', 'roam', 'gifts', 'requests', 'emote', 'lines', 'linesOff'];
+
+export function applyEdits(root, changes) {
+  const out = copy(root);
+  for (const [path, raw] of Object.entries(changes ?? {})) {
+    const segs = String(path).split('/').filter(Boolean);
+    if (!segs.length) continue;
+    let parent = null, key = null, cur = out, missingRow = null, broken = false;
+    for (const s of segs) {
+      if (cur == null || typeof cur !== 'object') { broken = true; break; }
+      parent = cur;
+      if (Array.isArray(cur)) {
+        const k = rowKey(cur[0]) && cur.every(r => rowKey(r) === rowKey(cur[0])) ? rowKey(cur[0]) : null;
+        key = k ? cur.findIndex(r => r[k] === s) : /^\d+$/.test(s) ? Number(s) : -1;
+        if (k && key < 0) { missingRow = { k, s }; cur = undefined; break; }
+        if (key < 0) { broken = true; break; }
+      } else key = s;
+      cur = parent[key];
+    }
+    if (broken || !parent) continue;
+    if (missingRow) {
+      if (segs[segs.length - 1] !== missingRow.s || raw === null || isDel(raw)) continue;
+      if (raw && typeof raw === 'object' && raw[missingRow.k] === missingRow.s) parent.push(copy(raw));
+      continue;
+    }
+    if (Array.isArray(parent) && rowKey(cur) && (raw === null || isDel(raw))) { parent.splice(key, 1); continue; }
+    if (isDel(raw)) { if (!Array.isArray(parent)) delete parent[key]; continue; }
+    parent[key] = copy(raw);
+  }
+  return out;
+}
+
+/** 주민 파일 하나 + 초안 → 얹은 파일 (편집기가 고칠 수 있는 칸만) */
+export function applyTalk(file, draft) {
+  const ch = {};
+  for (const [p, v] of Object.entries(draft?.changes ?? {})) if (EDITABLE.includes(String(p).split('/')[0])) ch[p] = v;
+  return Object.keys(ch).length ? applyEdits(file, ch) : file;
+}

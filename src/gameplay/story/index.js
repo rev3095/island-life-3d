@@ -5,6 +5,7 @@
 // 상태: state.story = { seen: { 장면id: dayKey } }. 설계: docs/notes/story.md
 import * as R from './rules.js';
 import { INDEX_FILE, SCENE_FILES } from './files.js';
+import { liveDoc, liveCol } from '../../core/live-drafts.js';
 import { createActor, facingOf } from '../town/actor.js';
 import { createLayer } from './layer.js';
 
@@ -39,6 +40,18 @@ export default {
       const list = await Promise.all(SCENE_FILES.map(f => fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null)));
       for (const sc of list) if (sc?.id) scenes.set(sc.id, sc);
     } catch (e) { console.warn('[story] 장면을 읽지 못했어요', e); }
+    // 게시본: 게임 안 스토리 편집기(#story) 「장면」 탭 초안 drafts/<장면 id>·timeline/main 을 주인 계정이면 바로 쓴다
+    {
+      const [drafts, tl] = await Promise.all([liveCol('drafts'), liveDoc('timeline/main')]);
+      let n = 0;
+      for (const d of drafts ?? []) {
+        const id = d.sceneId ?? d.id;
+        if (!id) continue;
+        if (d.removed) { scenes.delete(id); n++; } else if (d.scene?.id) { scenes.set(id, d.scene); n++; }
+      }
+      if (Array.isArray(tl?.rows) && tl.rows.length) { index = { ...index, timeline: tl.rows }; n++; }
+      if (n) console.info(`[story] 편집기 저장본 ${n}개 (바로 연동)`);
+    }
     const ordered = () => index.timeline.filter(r => r.scene && scenes.has(r.scene)).map(r => scenes.get(r.scene));
 
     const layer = createLayer(ctx);

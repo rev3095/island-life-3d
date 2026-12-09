@@ -15,6 +15,14 @@ async function load(path) {
 
 /** 주민 파일 그대로 (순서 = files.js) — festival 의 이모티콘 규칙, 편집기가 쓴다 */
 export const VILLAGERS = await Promise.all(VILLAGER_FILES.map(load));
+// 게시본: 게임 안 스토리 편집기(#story) 「주민」 탭 초안 talk/<slug> 를 주인 계정이면 바로 얹는다 (다른 사람·편집기 화면·로컬은 그대로)
+if (!fs && globalThis.claude?.use) {
+  const L = await import('../../core/live-drafts.js');
+  if (!L.inEditor()) {
+    const drafts = await Promise.all(VILLAGERS.map(v => (v?.slug ? L.liveDoc(`talk/${v.slug}`) : null)));
+    drafts.forEach((d, i) => { if (d?.changes) { VILLAGERS[i] = L.applyTalk(VILLAGERS[i], d); console.info(`[town] ${VILLAGERS[i].slug} 주민 초안 얹음 (바로 연동)`); } });
+  }
+}
 
 export const PEOPLE = Object.fromEntries(VILLAGERS.filter(d => d.role === 'villager').map(d => [d.slug, toPerson(d)]));
 

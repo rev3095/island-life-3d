@@ -25,6 +25,7 @@
     "src/gameplay/festival/judge.js",
     "src/gameplay/town/files.js",
     "src/gameplay/town/people.js",
+    "src/core/live-drafts.js",
     "src/gameplay/town/rules.js",
     "src/gameplay/town/traits.js",
     "tools/edits.mjs",

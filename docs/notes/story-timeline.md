@@ -49,3 +49,21 @@
 - CLAUDE.md 「스토리와 "스토리 반영" 흐름」: 「**스토리 타임라인** (`src/gameplay/storyline/`, 데이터 `assets/storyline/storyline.json`): 플레이 경과 시간(`state.storyline.playMs`) + 발동 조건이 맞은 마일스톤의 VN 씬 스텝을 `rules.compile` 로 컷신 장면 객체로 바꿔 story 재생기로 튼다 (대사 상자 `shot.say`), 퀘스트(📌)·아이템 지급은 storyline 이. 프롤로그 칸(`prologue`, 켜고 스텝을 쓴 칸만 옛 s01–s04 대신). 첫날 튜토리얼 설계는 `assets/intro/tutorial.json` (intro 가 `applyTutorial` 로 코드 기본값에 얹음). 스토리 편집기 탭 ⏱ 타임라인 · 🌅 프롤로그 · 🧭 튜토리얼 (`story-editor/timeline.js`, 저장 `storyline/main`·`tutorial/main`, 반영 `tools/apply-storyline.mjs`). 개발 `?tl=<id>` · `?storyline=draft`. 노트 `docs/notes/story-timeline.md`.」
 - CLAUDE.md 「게임 런타임」 모듈 줄: gameplay 하위 모듈에 `storyline/`.
 - 상위 `.claude/launch.json` 에 항목 (이 세션은 그 폴더를 못 고침): `{ "name": "story-timeline", "runtimeExecutable": "node", "runtimeArgs": ["island-worktrees/story-timeline/dev-server.mjs", "--port=4320"], "port": 4320 }`.
+
+## 게임 안 스토리 편집기 · 바로 연동 (story-live, 2026-12-09)
+사용자 요청: "업데이트 후 열어 줘, 바로 연동되게". 결정(묻지 않고 추천안): 아티팩트는 서로의 저장소를 못 읽으므로 **편집기를 게임 아티팩트 안으로** 옮겨 같은 저장소를 쓴다.
+- 주소 https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ#story (탭은 `#story-<탭>` — `#story-timeline` 등). 게임 페이지 시작 스크립트(`build-web.mjs`)가 해시를 보고 게임 대신 `story-editor/mount.js` 를 부른다 (편집기 페이지를 받아 css·본문·모듈을 끼움, `globalThis.__storyEmbed`). 해시가 바뀌어 게임↔편집기가 갈리면 새로 고침.
+- 게임은 게시본에서 `src/core/live-drafts.js liveDoc` 로 `storyline/main`·`tutorial/main` 을 읽는다 — 저장소 뿌리 규칙 read admin 이라 **주인 계정만** 편집기 저장본, 다른 사람은 파일 그대로 ("스토리 반영"으로 파일에 넣어야 모두에게).
+- 편집기 「🎮 게임에서 보기」 = 그 마일스톤 id 를 sessionStorage `island-tl-preview` 에 두고 게임으로 (storyline 이 `takePreviewId` 로 한 번 튼다). 머리 「🎮 게임으로 (바로 연동)」.
+- 게임 capabilities 에 `sample` 추가 (프롬프트 초안). 예전 편집기 링크(NrmMmozFXQCdiw1oQMxCyF)는 남기고 머리에 새 위치 안내. 예전 저장소는 비어 있어 옮길 것 없었음.
+- 장면 초안(`drafts/<장면>`)·주민 글(`talk/*`)·그 밖의 글(`texts/*`)은 아직 게임이 바로 읽지 않는다 — "스토리 반영" 그대로.
+- 확인 안 함: 로그인한 주인 계정으로 저장·게임 반영 (내장 브라우저가 로그인 안 된 상태에서 편집기 화면이 뜨는 것만 봄).
+
+### 문서 세션이 반영할 문장
+- CLAUDE.md 「스토리 편집기」 줄: 「게임 안 스토리 편집기 `#story` (게임 아티팩트, 같은 저장소 — 타임라인·프롤로그·튜토리얼 저장본을 주인 계정 게임이 바로 읽음, `story-editor/mount.js`·`src/core/live-drafts.js`). 예전 링크 NrmMmozFXQCdiw1oQMxCyF 는 안내만.」
+- CLAUDE.md 웹 배포: 게임 게시 파일에 스토리 편집기 파일(저장소 경로 그대로, `editorFiles()`)이 같이 들어가고, 게임 capabilities 는 `db`·`downloads`·`user`·`sample`.
+
+### 장면·주민 대사도 바로 연동 (2026-12-09, 사용자 요청 "장면 주민 대사도 바로 연동")
+- 장면: story 모듈이 게시본에서 `drafts/<장면 id>` (`scene`·`removed`) 와 `timeline/main.rows` 를 읽어 파일 장면을 덮는다 (`live-drafts.js liveCol`).
+- 주민: `town/people.js` 가 `talk/<slug>.changes` 를 편집 칸(`EDITABLE`)만 주민 파일에 얹는다 (`applyTalk` = `tools/edits.mjs applyChanges` 와 같은 규칙, `tests/live-drafts.test.mjs`). 편집기 화면(`__storyEmbed`)·로컬은 얹지 않음. 생일(`rules`)·그 밖의 글(`texts/*`)은 아직 "스토리 반영".
+- 이것도 주인 계정만 (저장소 읽기 admin). 확인 안 함: 로그인한 계정으로 게임에서 고친 장면·대사가 나오는지.
