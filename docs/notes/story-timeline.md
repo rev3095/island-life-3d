@@ -67,3 +67,8 @@
 - 장면: story 모듈이 게시본에서 `drafts/<장면 id>` (`scene`·`removed`) 와 `timeline/main.rows` 를 읽어 파일 장면을 덮는다 (`live-drafts.js liveCol`).
 - 주민: `town/people.js` 가 `talk/<slug>.changes` 를 편집 칸(`EDITABLE`)만 주민 파일에 얹는다 (`applyTalk` = `tools/edits.mjs applyChanges` 와 같은 규칙, `tests/live-drafts.test.mjs`). 편집기 화면(`__storyEmbed`)·로컬은 얹지 않음. 생일(`rules`)·그 밖의 글(`texts/*`)은 아직 "스토리 반영".
 - 이것도 주인 계정만 (저장소 읽기 admin). 확인 안 함: 로그인한 계정으로 게임에서 고친 장면·대사가 나오는지.
+
+### 편지·그 밖의 글도 바로 연동 (2026-12-10)
+- 편지는 주민 파일 `lines.letters` 라 주민 초안(`talk/<slug>`)과 함께 이미 얹힌다 (mail.js 는 people.js PEOPLE 을 씀).
+- 그 밖의 글: `src/core/assets.js loadJSON` 이 글 파일 여섯(night·events·tour·daily·pairs·lighthouse)을 읽을 때 `texts/<id>.changes` (글 값만)를 `applyEdits` 로 얹는다. 주인 계정 게시본만, 편집기 화면은 안 얹음.
+- 생일(`talk/<slug>.rules`)만 아직 "스토리 반영".
