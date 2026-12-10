@@ -209,6 +209,6 @@ node tools/check-clock.mjs [--target=dev|artifact|both]   # 시계 점검: HUD �
   - 트랙마다 브랜치 + git worktree **`../island-worktrees/<브랜치>`** 에서 **자기 폴더만** 고친다. 세션들의 작업 폴더(상위 `Subculture projects`)는 git 저장소가 아니라 앱이 worktree 를 저절로 만들지 않는다 — 트랙 세션은 시작하자마자 `git -C island-life-3d worktree add ../island-worktrees/<브랜치> -b <브랜치> main` 으로 만들고, 메인 폴더 `island-life-3d` 에서는 checkout·commit·파일 수정을 하지 않는다 (main 합치기는 조정 세션만). dev-server·점검 포트는 세션마다 따로 (`--port=42NN`) — `playtest.mjs`·`check-*.mjs` 는 그 포트에 자기 개발 서버를 띄우므로 같은 포트를 두 세션이 쓰면 다른 브랜치 코드를 보고 거짓 실패한다 (트랙을 나눌 때 포트를 미리 정해 준다).
   - 새 검수 보드·결정을 동시에 만들 때는 **결정 번호 범위를 미리 나눈다** (예: night D106–D114 · tour D120–D128).
   - 트랙 세션은 CLAUDE.md · `concept/README.md` · devlog · PLAN 을 고치지 않고 **자기 노트 `docs/notes/<트랙>.md` 의 「문서 세션이 반영할 문장」에만** 적는다. 계약 변경도 노트에 제안. 문서 세션(또는 조정 세션)이 끝에 모아 반영한다.
-  - `main` 합치기는 사용자 승인 뒤 조정 세션이 `--no-ff` 로 한다. 합치기 전 `git merge-tree --write-tree main <branch>` 로 충돌 확인. 충돌은 **줄 단위로 둘 다 살린다** (목록·표·`files.js`·`PACKS`·시나리오 단계는 거의 언제나 둘 다 필요).
+  - **절대 규칙 (2026-12-10)**: 트랙 세션이 끝나면(커밋했고 작업 중이 아님) 묻지 않고 바로 조정 세션이 `main` 에 `--no-ff` 로 합치고 → `node --test` 한 번 → `git push origin main` → 합친 브랜치·worktree 지우기 → 게임 다시 게시(바뀐 묶음만). 시키지 않아도 매번 한다. 합치기 전 `git merge-tree --write-tree main <branch>` 로 충돌 확인. 충돌은 **줄 단위로 둘 다 살린다** (목록·표·`files.js`·`PACKS`·시나리오 단계는 거의 언제나 둘 다 필요).
   - 리소스·테스트 개수를 박아 둔 테스트(위 「명령어」)는 브랜치마다 따로 늘리니, 합친 뒤 **두 쪽 더한 값으로 맞춘다**.
 - 미리보기 브라우저 창이 숨겨져 있으면 `requestAnimationFrame` 이 느려져 fps 값이 의미 없다 — 성능은 GPU 시간(`tools/perf-bench.mjs`)이나 `renderer.render` + `gl.finish()` 시간으로 잰다.
