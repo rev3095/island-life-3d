@@ -2,6 +2,8 @@
 // 시각은 언제나 sky 의 time.now() 를 받아서 쓴다 (섬폰 시계 바늘이 시각을 옮겨도 같이 따라오게) — 여기서 Date 를 읽지 않는다.
 // 게임 하루 시각 h = 5~29 (자정 = 24, 새벽 3시 = 27). 하루는 새벽 5시에 바뀐다.
 
+import { BOOTH_SIZE, STAGE_SIZE, rectCorners, overlaps } from '../../world/festival.js';
+
 /** 시각(0~24, now.hourF) → 게임 하루 시각 5~29 */
 export const dayHour = hourF => (hourF < 5 ? hourF + 24 : hourF);
 /** [from, to) 안인가 (게임 하루 시각) */
@@ -154,7 +156,77 @@ export function doorsOf(places = {}) {
 export const nearDoor = (doors, { x, z }, r = 3.2) => doors.some(d => Math.hypot(x - d.x, (z - d.z) * (z > d.z ? 0.7 : 1.4)) < r);
 
 /** 등불 줄 자리: 노점 사이 (n-1 개) */
-export const lanternSpots = stalls => stalls.slice(1).map((s, i) => ({ x: (s.x + stalls[i].x) / 2, z: (s.z + stalls[i].z) / 2 - 0.6, rot: 0 }));
+// ── B-11 야시장 노점 자리 (축제 부스·무대와 안 겹치게) ──
+export const STALL_SIZE = BOOTH_SIZE;              // 노점 = 축제 부스 모델을 크기 1 로 (가로, 깊이), 남쪽(+z)을 본다
+export const STALL_RADII = [4.2, 5.2, 6.4, 7.6, 8.6, 9.6];   // 광장 가운데에서 찾아 볼 거리 (칸) — 8.6·9.6 은 광장 둘레 밖 (B-11: 안쪽은 부스·무대로 참)
+export const STALL_APART = 3.2;                    // 노점끼리 가운데 거리
+export const STALL_GAP = 0.25;                     // 축제 물건과 비워 둘 틈 (칸)
+const sq = ({ x, z }, s, rot = 0) => rectCorners({ x, z }, [s, s], rot);
+/** 축제 광장(places.festival)에 늘 서 있는 것의 바닥 (돌린 사각형): 부스 다섯(덮개도 같은 자리) · 무대 · 모닥불 · 진행판 · 아치 · 등불 기둥 */
+export function festivalFootprints(F) {
+  if (!F) return [];
+  const out = [];
+  for (const b of F.booths ?? []) out.push(rectCorners(b, [BOOTH_SIZE[0] * (b.scale ?? 1), BOOTH_SIZE[1] * (b.scale ?? 1)], b.rot ?? 0));
+  if (F.stage) out.push(rectCorners(F.stage, STAGE_SIZE, 0));
+  if (F.center) out.push(sq(F.center, 1.4));
+  if (F.board) out.push(sq(F.board, 1.2, F.board.rot ?? 0));
+  for (const a of F.arches ?? []) out.push(sq(a, 3.0));
+  for (const l of F.lanterns ?? []) out.push(sq(l, 0.6));
+  return out;
+}
+/** 노점 하나가 차지하는 바닥 — 모델 + 앞(보는 쪽)에 손님이 설 1칸. rot 0 = 남쪽(+z)을 본다 (축제 부스와 같은 약속) */
+export function stallFootprint({ x, z, rot = 0 }) {
+  const fx = Math.sin(rot) * 0.5, fz = Math.cos(rot) * 0.5;
+  return rectCorners({ x: x + fx, z: z + fz }, [STALL_SIZE[0], STALL_SIZE[1] + 1], rot);
+}
+/** 노점 앞 손님 자리 (보는 쪽으로 1.25칸) */
+export const stallFront = ({ x, z, rot = 0 }) => ({ x: x + Math.sin(rot) * 1.25, z: z + Math.cos(rot) * 1.25 });
+/**
+ * 야시장 노점 자리 n 개: 축제 광장 가운데 둘레를 북쪽부터 좌우로 번갈아 보며 고른다 (순수 — tests/night.test.mjs).
+ * 노점은 광장 가운데를 보게 돌린다 (북쪽 자리 = rot 0 = 예전과 같음).
+ * F = places.festival (없으면 places.plaza — 그땐 가운데만), cellOk(tx, tz) = 손님 칸으로 쓸 수 있나, rowOk = 노점 줄 칸, toTile.
+ * 노점 줄 세 점 + 앞 칸이 열려 있고, 축제 부스·무대·모닥불·진행판·아치·등불 기둥과 gap 넘게 떨어지고, 노점끼리 apart 넘게.
+ * → [{ x, z, rot, front }]
+ */
+export function marketSpots(F, n, { cellOk, rowOk = cellOk, toTile, radii = STALL_RADII, apart = STALL_APART, gap = STALL_GAP }) {
+  const C = F?.center ?? F, blocks = festivalFootprints(F), out = [];
+  for (const r of radii) for (let i = 0; i < 24 && out.length < n; i++) {
+    const a = Math.PI * (0.5 + ((i % 2 ? 1 : -1) * Math.ceil(i / 2)) / 12);   // 북쪽부터 좌우로 번갈아
+    const x = C.x + Math.cos(a) * r, z = C.z - Math.sin(a) * r;
+    const rot = -(Math.PI / 2 - a);                                           // 가운데를 본다 (festival.js faceCenter 와 같은 각)
+    const c = Math.cos(rot), s = Math.sin(rot);
+    const row = [-1, 0, 1].map(k => toTile(x + k * c, z - k * s));            // 노점 가로 줄
+    const front = stallFront({ x, z, rot }), ft = toTile(front.x, front.z);
+    if (!row.every(t => rowOk(t.tx, t.tz)) || !cellOk(ft.tx, ft.tz)) continue;
+    if (out.some(o => Math.hypot(o.x - x, o.z - z) < apart)) continue;
+    if (blocks.some(b => overlaps(stallFootprint({ x, z, rot }), b, gap))) continue;
+    out.push({ x, z, rot, front });
+  }
+  return out;
+}
+
+/**
+ * 야시장 노점 자리 (B-11): 노점 모델과 같은 축제 부스가 광장에 열려 서 있으면 그 부스를 노점으로 쓰고(새 모델 없음, reuse: true),
+ * 아니면 marketSpots 로 빈 자리. stalls = night.json market.stalls, opened = 열린 부스 id 집합 (state.festival.booths 열쇠).
+ * → stalls 와 같은 순서의 [{ x, z, rot, front, reuse, booth? } | null]
+ */
+export function marketPlacement(F, stalls, opened, opts) {
+  const out = stalls.map(s => {
+    const b = (F?.booths ?? []).find(b => b.slug === s.kind && opened.has(b.id));
+    return b ? { x: b.x, z: b.z, rot: b.rot ?? 0, front: b.front ?? stallFront(b), reuse: true, booth: b.id } : null;
+  });
+  const need = out.filter(o => !o).length;
+  if (!need) return out;
+  const taken = out.filter(Boolean);
+  const free = marketSpots(F, need + taken.length, opts).filter(p => taken.every(o => Math.hypot(o.x - p.x, o.z - p.z) >= (opts.apart ?? STALL_APART)));
+  let k = 0;
+  return out.map(o => o ?? (free[k] ? { ...free[k++], reuse: false } : null));
+}
+
+/** 등불 줄: 이웃한 노점 사이 (B-11: 노점이 광장 건너편끼리면 가운데 모닥불에 걸리니 near 칸 안쪽 짝만) */
+export const lanternSpots = (stalls, near = 5.5) => stalls.slice(1).map((s, i) => [stalls[i], s])
+  .filter(([a, b]) => Math.hypot(a.x - b.x, a.z - b.z) <= near)
+  .map(([a, b]) => ({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 - 0.6, rot: 0 }));
 
 // ── P54 밤 특별 상점 (D165–D169, docs/notes/night-special.md) ──
 // 서는 날·진열은 모두 (섬 씨앗 · 날 · 이름) 으로 정해져서, 같은 날엔 다시 열어도 같다 (Math.random 을 쓰지 않는다).

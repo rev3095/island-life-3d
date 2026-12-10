@@ -9,6 +9,7 @@ import { createOcclusion } from './occlusion.js';
 import { carveFestival } from './festival.js';
 import { FURN_KIND, furnitureWorld } from './variants.js';
 import { buildIslet } from './islets.js';
+import { apronY } from './coastfield.js';
 import { createBuilt } from './built.js';   // M14 섬 꾸미기 다리·경사로
 
 let kit, terrain, objects, occlusion, stats = null, elapsed = 0;
@@ -108,6 +109,7 @@ export default {
     kit = createKit(ctx);
     const collision = createCollision(base);
     terrain = buildTerrain(ctx, gen, base, kit, models);
+    base.setShore((x, z) => terrain.coast.field.at(x, z), terrain.coast.waterline, apronY);   // B-35 물가 비탈까지 걸어 들어가기 (collision·heightAt)
     objects = createObjects(ctx, base, kit, models, collision, { lazy, loadKind: load });
     objects.populate(gen.objects);
     occlusion = createOcclusion(ctx, objects);

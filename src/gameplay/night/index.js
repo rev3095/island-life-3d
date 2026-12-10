@@ -155,33 +155,29 @@ function createNight(ctx, cfg) {
     try { return E?.isOpen?.() === false ? [] : (E?.live?.() ?? []).map(r => r.ev.id); } catch { return []; }
   }
   const market = (n = now()) => (n && isOpen(n) ? R.marketPlan(n, cfg.market, { eventsLive: eventsLive(), festivalToday: !!S().festival?.due?.() }) : { today: false, open: false, why: 'closed' });
-  /** 노점 자리: 축제 광장 가운데 둘레에서 빈 곳 셋 (서로 2.6칸 넘게) */
+  /** 노점 자리 (B-11, 순수 계산 rules.marketPlacement): 같은 모델의 축제 부스가 열려 있으면 그 부스를 노점으로, 아니면
+   *  축제 광장 둘레에서 부스·무대·모닥불·아치와 안 겹치는 빈 곳 (노점끼리 3.2칸 넘게, 가운데를 보게) */
   function marketSpots() {
-    const W = world(), I = isl(), F = W.places.festival ?? W.places.plaza, C = F.center ?? F;
+    const W = world(), I = isl(), F = W.places.festival ?? W.places.plaza;
     const free = cellFn('clear'), plazaOk = (tx, tz) => { const k = I.tileAt(tx, tz); return (k === 'plaza' || k === 'grass' || k === 'path') && I.isWalkable(I.toWorld(tx, tz).x, I.toWorld(tx, tz).z) && !W.objects.at(tx, tz); };
-    const out = [];
-    for (const r of [4.2, 5.2, 6.4, 7.6]) for (let i = 0; i < 24 && out.length < cfg.market.stalls.length; i++) {
-      const a = Math.PI * (0.5 + ((i % 2 ? 1 : -1) * Math.ceil(i / 2)) / 12);   // 북쪽부터 좌우로 번갈아
-      const x = C.x + Math.cos(a) * r, z = C.z - Math.sin(a) * r, t = I.toTile(x, z);
-      const ok = [[0, 0], [-1, 0], [1, 0]].every(([dx, dz]) => plazaOk(t.tx + dx, t.tz + dz) || free(t.tx + dx, t.tz + dz)) && plazaOk(t.tx, t.tz + 1);
-      if (!ok || out.some(o => Math.hypot(o.x - x, o.z - z) < 3.2)) continue;
-      out.push({ x, z, rot: 0 });
-    }
-    return out;
+    const opened = new Set(Object.entries(ctx.state.festival?.booths ?? {}).filter(([, v]) => v?.openedDay).map(([k]) => k));
+    return R.marketPlacement(F, cfg.market.stalls, opened, { cellOk: plazaOk, rowOk: (tx, tz) => plazaOk(tx, tz) || free(tx, tz), toTile: I.toTile });
   }
   function putMarket() {
     if (placed.market) return;
     const W = world(), I = isl();
     const spots = marketSpots();
-    if (spots.length < cfg.market.stalls.length) { console.warn('[night] 야시장 노점 자리가 모자라요', spots.length); }
+    if (spots.some(p => !p)) { console.warn('[night] 야시장 노점 자리가 모자라요', spots.filter(Boolean).length); }
     const ids = [], stalls = [];
     cfg.market.stalls.forEach((s, i) => {
       const p = spots[i];
       if (!p) return;
-      const t = I.toTile(p.x, p.z);
-      const id = W.objects.add(s.kind, t.tx, t.tz, { persist: false, at: { x: p.x, z: p.z }, rot: p.rot });
-      if (id) ids.push(id);
-      stalls.push({ ...s, x: p.x, z: p.z, front: { x: p.x, z: p.z + 1.25 } });
+      if (!p.reuse) {   // 열린 축제 부스를 쓰면 새 모델을 놓지 않는다 (야시장 시간엔 그 부스 앞 행동 키가 노점 101 > 부스 놀이 85)
+        const t = I.toTile(p.x, p.z);
+        const id = W.objects.add(s.kind, t.tx, t.tz, { persist: false, at: { x: p.x, z: p.z }, rot: p.rot });
+        if (id) ids.push(id);
+      }
+      stalls.push({ ...s, x: p.x, z: p.z, front: p.front, booth: p.booth ?? null });
     });
     for (const p of R.lanternSpots(stalls)) {
       const t = I.toTile(p.x, p.z);

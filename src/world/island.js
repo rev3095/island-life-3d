@@ -10,6 +10,7 @@ export const KIND_NAMES = ['sea', 'sand', 'grass', 'path', 'plaza', 'water', 'cl
 export const FLAG = { BRIDGE: 1, DOCK: 2 };
 export const LEVEL_HEIGHT = 1.0;
 export const WATER_TOP = -0.15;          // 물 타일 윗면 (tile-water 모델)
+export const SHORE_MARGIN = 0.04;       // B-35 물가 선보다 이만큼(칸) 앞에서 멈춘다 (발끝이 물에 닿는 자리)
 
 const { SEA, SAND, GRASS, PATH, PLAZA, WATER, CLIFF, RAMP } = KIND;
 const SQRT2 = Math.SQRT2;
@@ -754,14 +755,34 @@ export function createIslandApi(gen) {
     return null;
   };
 
+  // B-35 물가 비탈: 바다 칸이라도 부드러운 해안선의 물가 선 안쪽(모래 앞치마 위)은 서 있을 수 있다.
+  // world 가 해안 거리장을 만든 뒤 setShore 로 넣는다 (없으면 예전처럼 칸째 물). dist = 이 api 좌표의 해안 거리(칸), height = 앞치마 높이
+  let shore = null;
+  const seaFlat = (tx, tz) => !inside(tx, tz) || (K[idx(tx, tz)] === SEA && !F[idx(tx, tz)] && L[idx(tx, tz)] === 0);
+  const shoreDist = (x, z) => {
+    if (!shore) return null;
+    const { tx, tz } = toTile(x, z);
+    if (!seaFlat(tx, tz)) return null;
+    const d = shore.dist(x, z);
+    return Number.isFinite(d) && d <= shore.limit ? d : null;
+  };
+
   const api = {
     w, h,
+    /** B-35: 해안 거리장 넣기 — dist(x, z) 해안 거리(칸, 땅 안쪽 ≤ 0) · waterline 물가 선 · height(d) 앞치마 높이. null 이면 끔 */
+    setShore(dist, waterline = 0, height = null) { shore = dist ? { dist, limit: waterline - SHORE_MARGIN, height } : null; },
+    /** 바다 칸의 물가 비탈 위(물가 선 안쪽)인가 — 칸보다 잘게 서 있을 수 있는 곳 */
+    shoreAt(x, z) { return shoreDist(x, z) != null; },
+    /** 땅 칸이거나 물가 비탈 위면 true (물체 충돌은 보지 않음) */
+    standAt(x, z) { const { tx, tz } = toTile(x, z); return (inside(tx, tz) && walkableI(idx(tx, tz))) || shoreDist(x, z) != null; },
     tileAt(tx, tz) { return inside(tx, tz) ? KIND_NAMES[K[idx(tx, tz)]] : 'sea'; },
     levelAt(tx, tz) { return inside(tx, tz) ? L[idx(tx, tz)] : 0; },
     flagsAt(tx, tz) { return inside(tx, tz) ? F[idx(tx, tz)] : 0; },
     heightAt(x, z) {
       const d = deckHeight(x, z);
       const { tx, tz } = toTile(x, z);
+      const sd = d == null && shore?.height ? shoreDist(x, z) : null;
+      if (sd != null) return Math.max(shore.height(sd), WATER_TOP);   // 물가 비탈: 모래 앞치마를 따라 내려간다
       if (!inside(tx, tz)) return WATER_TOP;
       const i = idx(tx, tz), k = K[i];
       let y;

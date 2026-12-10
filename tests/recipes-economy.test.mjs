@@ -89,18 +89,18 @@ test('canCraft 는 가방 이벤트를 보내지 않는다, craft 는 한 번만
   assert.equal(changes.length, 1);
 });
 
-test('상점: 같은 날은 같은 물건, 가구 4 (실내 3 + 야외 1, D99-A) + 도구 + 씨앗·묘목', () => {
+test('상점: 같은 날은 같은 물건, 가구 5 (실내 3 + 야외 2, D99-A · B-20) + 도구 + 씨앗·묘목', () => {
   const a = shopStock('2026-10-28', 7), b = shopStock('2026-10-28', 7);
   assert.deepEqual(a, b);
-  assert.equal(a.furniture.length, 4);
-  assert.equal(new Set(a.furniture).size, 4, '같은 가구 두 번 안 나옴');
+  assert.equal(a.furniture.length, 5);
+  assert.equal(new Set(a.furniture).size, 5, '같은 가구 두 번 안 나옴');
   for (const id of a.furniture) assert.equal(items.get(id).source, 'shop');
-  // 실내 셋이 먼저, 마지막 하나가 야외 (진열 받침 순서)
-  assert.deepEqual(a.furniture.map(id => !!items.get(id).outdoor), [false, false, false, true]);
+  // 실내 셋이 먼저, 마지막 둘이 야외 (진열 받침 순서)
+  assert.deepEqual(a.furniture.map(id => !!items.get(id).outdoor), [false, false, false, true, true]);
   assert.deepEqual(a.outdoor, a.furniture.slice(3));
   for (let d = 1; d <= 20; d++) {
     const s = shopStock(`2026-11-${String(d).padStart(2, '0')}`, 99);
-    assert.equal(s.furniture.filter(id => items.get(id).outdoor).length, 1, `11-${d} 야외 하나`);
+    assert.equal(s.furniture.filter(id => items.get(id).outdoor).length, 2, `11-${d} 야외 둘`);
   }
   assert.equal(a.tools.length, 6);   // + M13 새총
   assert.equal(a.seeds.length, 2);
