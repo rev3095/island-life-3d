@@ -65,7 +65,7 @@ export function createLabels(ctx) {
    */
   function update(list) {
     const pl = ctx.services.player?.position;
-    const blocking = !!ctx.services.ui?.isBlocking?.();
+    const blocking = !!ctx.services.ui?.isBlocking?.() || !!ctx.services.story?.playing;   // B-05: 장면 동안도 숨김
     for (const it of list) {
       const a = it.actor, p = a.position;
       const d = pl ? Math.hypot(p.x - pl.x, p.z - pl.z) : 99;

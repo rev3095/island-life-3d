@@ -137,12 +137,10 @@ export default {
     const waits = [];
     const until = cond => new Promise(res => { if (cond()) res(); else waits.push({ cond, res }); });
 
-    // ---- 장면 동안 다른 모듈 멈추기 ----
-    // ui.isBlocking() 을 감싸서 장면 동안 true → 주민 자동 대화·행동 키 디스패처·채집이 창이 열린 것처럼 기다린다
-    // (intro 가 ui.dialog.open 을 감싸는 것과 같은 방식. 합친 뒤엔 town 이 story.playing 을 보게 바꾸는 제안 — docs/notes/story.md H2)
-    const ui = svc().ui;
-    const uiBlocking = ui?.isBlocking ? ui.isBlocking.bind(ui) : () => false;
-    if (ui?.isBlocking && !ui.storyWrapped) { ui.isBlocking = () => !!P || uiBlocking(); ui.storyWrapped = true; }
+    // ---- 장면 동안 다른 모듈 멈추기 (B-05) ----
+    // ui.isBlocking() 이 story.playing 을 직접 본다 (src/ui/index.js) → 행동 키 디스패처·채집·이동이 창이 열린 것처럼 기다리고,
+    // town(밤톨 첫 안내·축하·노래·같이 하기)은 story.playing 을 따로 본다. 예전처럼 ui.isBlocking 을 감싸지 않는다.
+    const uiBlocking = () => (svc().ui?.panelsBlocking ?? svc().ui?.isBlocking)?.() ?? false;
     /** 지금 틀어도 되나: 창·대화·이름 정하기·도구 동작 중이 아니고, 집 안이 아닐 때 */
     const free = () => !uiBlocking() && !svc().intro?.naming && !svc().player?.acting && !svc().house?.inside;
     // 디스패처가 막혀 있으니 장면 동안의 A·Space 는 여기서 직접 듣는다 (넘기기·고르기)
@@ -183,8 +181,8 @@ export default {
       const placeName = take.place ?? sc.place;
       const base = placeXZ(placeName, vars);
       const cast = new Set(R.castOf({ takes: [take] }));
-      // P 를 먼저 세운다 → 모델을 읽는 동안에도 ui.isBlocking() 이 true (주민 자동 대화가 끼어들지 않게)
-      P = { id, sc, take, vars, base, cast, replay, st: {}, t: 0, dur: 0, shot: null, cam: null, lastCam: null, skip: false, tapWait: false, choosing: false, music: false, photo: false };
+      // P 를 먼저 세운다 → 모델을 읽는 동안에도 story.playing (→ ui.isBlocking()) 이 true (주민 자동 대화가 끼어들지 않게)
+      P = { id, sc, take, vars, base, cast, replay, area: areaOf(base), st: {}, t: 0, dur: 0, shot: null, cam: null, lastCam: null, skip: false, tapWait: false, choosing: false, music: false, photo: false };
       emit('story:start', { id, take: take.key });
       const fill = text => {
         let s = R.fillTokens(text, vars);
@@ -336,7 +334,14 @@ export default {
       const cam = P.shot?.cam ?? {};
       let c = R.cameraAt(cam, targetNow(cam), u);
       if (cam.move === 'pan' && P.lastCam) c = R.blendCam(P.lastCam, c, u);
+      c = R.fitInCircle(c, P.area);          // B-10: 축제 광장 장면은 카메라를 광장 안에 (둘레 나무에 붙지 않게)
       return R.clearCam(c, obstaclesNear(c));
+    }
+    /** 장면 기준 자리가 축제 광장 안이면 그 원 (나무를 치운 둘레 R+0.6 보다 조금 안쪽) */
+    function areaOf(base) {
+      const F = svc().world?.places?.festival;
+      if (!F || !(F.radius > 0) || !base) return null;
+      return Math.hypot(base.x - F.x, base.z - F.z) < F.radius ? { x: F.x, z: F.z, r: F.radius + 0.2 } : null;
     }
     /** 카메라 둘레의 집·부스·나무 (바닥 원 · 높이) */
     function obstaclesNear(c) {

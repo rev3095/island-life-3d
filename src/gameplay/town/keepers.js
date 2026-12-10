@@ -93,6 +93,8 @@ export async function createKeepers(ctx, town, lines) {
   const intro = { pending: !ctx.state.flags?.intro, running: false, wait: 1.6, idle: 0, heard: ctx.services.audio?.unlocked === true, held: false };
   const firstday = () => ctx.services.intro;
   const holding = () => !!firstday()?.holding;
+  /** B-05: 장면을 트는 중이거나 줄 서 있으면 먼저 말을 걸지 않는다 (s01 도착 → 이름 정하기 → 밤톨 안내 순서) */
+  const storyBusy = () => !!(ctx.services.story?.playing || ctx.services.story?.queue?.length);
   /** 대사의 {player}·{island} (intro 모듈이 없으면 기본값) */
   const names = () => firstday()?.names?.() ?? { player: '친구', island: '포근섬' };
   if (intro.pending && !intro.heard) {
@@ -157,14 +159,14 @@ export async function createKeepers(ctx, town, lines) {
     // 첫날: 선착장 가까이 오면 밤톨이 먼저 말을 건다 (이름을 다 정한 뒤)
     if (intro.pending && holding()) intro.held = true;
     else if (intro.held) { intro.held = false; intro.idle = 0; intro.wait = Math.max(intro.wait, 0.9); }
-    if (intro.pending && !intro.running && !intro.held && pl && !ctx.services.ui?.isBlocking?.()) {
+    if (intro.pending && !intro.running && !intro.held && pl && !ctx.services.ui?.isBlocking?.() && !storyBusy()) {
       intro.idle += dt;
       if (intro.heard) intro.wait -= dt;
       if ((intro.wait <= 0 || intro.idle > 12) && Math.hypot(pl.x - B.actor.position.x, pl.z - B.actor.position.z) < 5) town.conversation(B, introFlow);
     }
     // 첫날 할 일 축하: 집에서 나오면 집 앞에서 기다리던 밤톨이 먼저 말을 건다
     if (visit.wait >= 0 && (visit.wait -= dt) < 0 && visit.on) {
-      if (ctx.services.ui?.isBlocking?.() || ctx.services.house?.inside) visit.wait = 0.3;
+      if (ctx.services.ui?.isBlocking?.() || storyBusy() || ctx.services.house?.inside) visit.wait = 0.3;
       else town.conversation(B, celebrateFlow);
     }
   }

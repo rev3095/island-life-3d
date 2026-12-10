@@ -55,7 +55,8 @@ test('장면마다 연출안 2~3개, 추천 하나, 말풍선은 이모티콘 + 
 
 test('트리거: 이벤트 → 장면 (본 장면·다음 날 조건)', () => {
   const list = index.timeline.filter(r => r.scene).map(r => scenes.find(s => s.id === r.scene));
-  assert.deepEqual(R.scenesFor('intro:named', {}, list), ['s01-arrival']);
+  assert.deepEqual(R.scenesFor('intro:arrive', {}, list), ['s01-arrival']);
+  assert.deepEqual(R.scenesFor('intro:named', {}, list), [], 'B-04: 도착 장면은 이름 정하기 전 (intro:arrive)');
   assert.deepEqual(R.scenesFor('intro:named', { renamed: true }, list), [], '이름 다시 정하기는 새 게임이 아니다');
   assert.deepEqual(R.scenesFor('festival:part', { n: 3 }, list), ['s07-part3']);
   assert.deepEqual(R.scenesFor('festival:part', { n: 3 }, list, { 's07-part3': '2026-10-29' }), [], '한 번 본 장면은 다시 안 튼다');
@@ -88,6 +89,26 @@ test('카메라가 집·부스 안에 들어가면 대상 쪽으로 당긴다 (Q
   assert.equal(R.clearCam(c, [{ x: 5, z: 5, r: 1, h: 3 }]), c, '안 걸리면 그대로');
   assert.equal(R.clearCam(c, [{ ...house, h: 1 }]), c, '카메라가 물체보다 높으면 그대로');
   assert.equal(R.clearCam(c, [{ x: 0, z: 0.5, r: 30, h: 9 }]), c, '대상이 물체 원 안이면 건드리지 않는다');
+});
+
+test('B-10: 축제 광장 장면은 카메라가 광장 원 안 (s11 단체 사진이 둘레 나무에 안 붙게)', () => {
+  const area = { x: 0, z: 0, r: 6.2 };                 // places.festival (radius 6) + 0.2
+  const sc = scenes.find(s => s.id === 's11-ending-photo');
+  const take = R.takeOf(sc, sc.pick);
+  take.shots.forEach((shot, i) => {
+    const cast = R.castAt(take, i + 1);
+    const [ox, oz] = R.targetOffset(shot.cam.target, cast);
+    const c = R.cameraAt(shot.cam, { x: ox, y: 0, z: oz }, 0);
+    const k = R.fitInCircle(c, area);
+    assert.ok(Math.hypot(k.pos.x, k.pos.z) <= area.r + 1e-6, `${shot.id} 카메라가 광장 안`);
+    const d = q => Math.hypot(q.pos.x - q.look.x, q.pos.y - q.look.y, q.pos.z - q.look.z);
+    assert.ok(d(k) <= d(c) + 1e-6 && d(k) >= d(c) * 0.5, `${shot.id} 거리는 거의 그대로 (화면에 담기는 크기)`);
+    assert.ok(k.pos.y >= c.pos.y - 1e-6, `${shot.id} 낮아지지 않는다`);
+  });
+  const c = R.cameraAt({ size: 'group', angle: 0, dist: 6.8 }, { x: 0, y: 0, z: 2 }, 0);
+  assert.equal(R.fitInCircle(c, null), c, '자리 원이 없으면 그대로');
+  assert.equal(R.fitInCircle(c, { x: 0, z: 0, r: 30 }), c, '카메라가 이미 원 안이면 그대로');
+  assert.equal(R.fitInCircle(c, { x: 50, z: 50, r: 3 }), c, '대상이 원 밖이면 그대로');
 });
 
 test('배우 자리 쌓기·걷기', () => {

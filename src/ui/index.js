@@ -185,7 +185,7 @@ export default {
     });
 
     // 키·버튼 의도로 창 열기 (창이 열려 있을 땐 panels 가 키를 먼저 받으므로 여기 오지 않는다).
-    // 서비스의 isBlocking 을 본다 — 스토리 장면이 감싸서 장면 동안 true (Esc 로 장면을 건너뛸 때 섬폰이 같이 열리던 것, QA)
+    // 서비스의 isBlocking 을 본다 — 스토리 장면 동안도 true (Esc 로 장면을 건너뛸 때 섬폰이 같이 열리던 것, QA)
     events.on('input:press', ({ intent } = {}) => {
       if (ctx.services.ui?.isBlocking?.() ?? panels.blocking()) return;
       if (intent === 'bag') bag.open({ mode: 'view' });
@@ -221,7 +221,10 @@ export default {
       tools: { open: () => tools.open() },         // 도구 고르기 고리 → Promise<{tool} | null>
       fade,                                        // fade(on, 초, 색?, { shape: 'plain'|'circle', at: {x, y} }?) → Promise (화면 전환 막)
       confirm: opts => confirmBox(panels, opts),   // 계약 밖 추가: 예/아니요 확인 창 → Promise<value>
-      isBlocking: () => panels.blocking(),
+      /** 창이 열려 있거나 스토리 장면을 트는 중이면 true — 행동 키 디스패처·채집·이동·주민 자동 대화가 기다린다 (B-05: 예전엔 story 가 이 함수를 감쌌다) */
+      isBlocking: () => panels.blocking() || !!ctx.services.story?.playing,
+      /** 창만 (장면은 빼고) — story 가 「지금 틀어도 되나」를 볼 때 */
+      panelsBlocking: () => panels.blocking(),
       panel: (name, root, opts) => panels.open(name, root, opts),
       closeAll: () => { for (let t, n = 0; (t = panels.top()) && n < 30; n++) t.close(null); },   // M19-P5 추억 다시 보기 전에 섬폰·창을 모두 닫는다   // 5차 Z5: 다른 모듈이 자기 DOM 을 창으로 (이모티콘 대화)
       /** 7차 UI-10 보기 편하게: 지금 걸린 값 { textSize, scale, shapes, calm, emoteText, soundText } (camera 가 calm 을 본다) */

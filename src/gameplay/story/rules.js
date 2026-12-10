@@ -3,7 +3,8 @@
 
 /** 장면이 시작되는 때. event = 듣는 이벤트, test(payload, trigger) = 맞는지 */
 export const TRIGGERS = {
-  newgame: { label: '새 게임 (이름을 처음 정한 뒤)', event: 'intro:named', test: p => !p?.renamed },
+  // B-04: 이름 정하기 *전* — intro 가 새 게임(이름 없음)의 game:ready 에서 intro:arrive 를 보내고, 장면이 끝나면 이름 정하기 창을 연다
+  newgame: { label: '새 게임 (배에서 섬에 도착 — 이름 정하기 전)', event: 'intro:arrive' },
   'firstday-done': { label: '첫날 할 일 끝 (밤톨 선물 뒤)', event: 'intro:reward' },
   after: { label: '다른 장면이 끝난 뒤 바로', event: 'story:end', test: (p, t) => p?.id === t.scene },
   'guide-done': { label: '밤톨 첫 안내 대화가 끝난 뒤 (안내를 짧게 고른 사람은 빼고 — B-09)', event: 'town:intro', test: p => !!p?.done && !p?.short },
@@ -213,6 +214,33 @@ export function clearCam(c, obstacles = [], { pad = 0.35, minFrac = 0.35 } = {})
   }
   if (k >= 1) return c;
   return { pos: { x: c.look.x + dx * k, y: c.look.y + dy * k, z: c.look.z + dz * k }, look: c.look };
+}
+
+/**
+ * B-10: 카메라를 둥근 자리(축제 광장 places.festival — 둘레 R+0.6 밖엔 나무가 그대로) 안에 둔다.
+ * 대상이 원 안인데 카메라가 원 밖이면, 대상 → 카메라 수평선을 원 가장자리까지 줄이고 줄인 만큼 위로 올려 대상까지 거리를 지킨다
+ * (그래서 화면에 담기는 크기는 같고 더 내려다본다 — 나무 너머가 아니라 광장 안에서 찍힌다). 내려다보는 각은 maxPitch 도까지.
+ * c = { pos, look }, area = { x, z, r } | null → 고친 { pos, look } (안 고쳤으면 c 그대로)
+ */
+export function fitInCircle(c, area, { maxPitch = 60 } = {}) {
+  if (!area || !(area.r > 0)) return c;
+  const dx = c.pos.x - c.look.x, dz = c.pos.z - c.look.z, dy = c.pos.y - c.look.y;
+  const h0 = Math.hypot(dx, dz);
+  if (h0 < 1e-6) return c;
+  const fx = c.look.x - area.x, fz = c.look.z - area.z;
+  const cc = fx * fx + fz * fz - area.r * area.r;
+  if (cc >= 0) return c;                                                     // 대상이 원 밖이면 상관없다
+  if (Math.hypot(c.pos.x - area.x, c.pos.z - area.z) <= area.r) return c;   // 카메라가 이미 원 안
+  // 대상 → 카메라 수평선이 원을 나가는 곳 t (0~1): |f + t·d|² = r²
+  const L2 = h0 * h0, b = fx * dx + fz * dz;
+  const t = (-b + Math.sqrt(b * b - L2 * cc)) / L2;
+  const h = h0 * Math.max(0, Math.min(1, t));
+  const d3 = Math.hypot(h0, dy);
+  let y = Math.sqrt(Math.max(0, d3 * d3 - h * h));
+  y = Math.min(y, h * Math.tan(rad(maxPitch)));
+  y = Math.max(y, dy);                                                       // 원래보다 낮아지지는 않는다
+  const k = h / h0;
+  return { pos: { x: c.look.x + dx * k, y: c.look.y + y, z: c.look.z + dz * k }, look: c.look };
 }
 
 /** 두 카메라 사이 (pan 이동) */

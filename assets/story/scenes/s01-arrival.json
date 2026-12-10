@@ -1,10 +1,10 @@
 {
   "id": "s01-arrival",
-  "version": 1,
-  "status": "approved",
+  "version": 2,
+  "status": "review",
   "chapter": "처음",
   "title": "섬에 도착",
-  "summary": "배에서 내린 주인공이 선착장에 첫발을 딛는다. 상점 주인 밤톨이 마중 나와 손을 흔들고, 섬 이름이 화면에 뜬다.",
+  "summary": "배에서 내린 주인공이 선착장에 첫발을 딛는다. 상점 주인 밤톨이 마중 나와 손을 흔든다. 이름 정하기 전에 트는 장면(B-04) — 끝나면 이름 정하기 창이 열려 섬 이름을 붙인다.",
   "trigger": {"on":"newgame"},
   "place": "dock",
   "once": true,
@@ -15,7 +15,7 @@
       "key": "A",
       "title": "선착장 마중",
       "recommended": true,
-      "desc": "부두 끝에 선 주인공을 섬 쪽에서 비추고(뒤로 바다), 걸어 들어오는 주인공을 밤톨이 반긴다. 섬 이름 카드로 끝.",
+      "desc": "부두 끝에 선 주인공을 섬 쪽에서 비추고(뒤로 바다), 걸어 들어오는 주인공을 밤톨이 반긴다. 이름 정하기로 넘어가는 한 줄로 끝.",
       "shots": [
         {
           "id": "c1",
@@ -44,10 +44,10 @@
         },
         {
           "id": "c4",
-          "note": "밤톨이 섬을 가리키며 소개한다. 화면 아래에 섬 이름",
+          "note": "밤톨이 섬을 가리키며 소개한다. 화면 아래에 이름 정하기로 넘어가는 한 줄",
           "dur": 4,
           "cam": {"size":"group","target":"group","angle":0,"move":"orbit"},
-          "caption": "{island}",
+          "caption": "이 섬에 이름을 붙여 줄까요?",
           "actors": [{"who":"bamtol","emote":"🏝️","text":""},{"who":"player","face":"bamtol","emote":"😊","text":""}]
         },
         {
@@ -66,10 +66,10 @@
       "shots": [
         {
           "id": "c1",
-          "note": "하늘에서 섬을 내려다본다. 섬 이름 카드",
+          "note": "하늘에서 섬을 내려다본다. 이름 없는 섬 카드",
           "dur": 5,
           "cam": {"size":"overhead","target":"place","angle":0,"move":"push"},
-          "caption": "{island}",
+          "caption": "아직 이름 없는 작은 섬",
           "music": "morning",
           "actors": [{"who":"player","at":[0,-3],"face":0},{"who":"bamtol","at":[0.9,-4.6],"face":180}]
         },

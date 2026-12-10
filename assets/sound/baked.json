@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "note": "구운 곡·효과음·목소리 (tools/bake-sound.mjs). hash = 구울 때의 데이터 해시 — 지금 데이터와 다르면 게임은 합성한다. 바꿔 끼운 파일은 \"custom\": true. 효과음 variants = 번갈아 틀 여러 벌, 목소리 = 음절 칸 묶음(cellSec × cells). 모양은 docs/notes/sound-split.md · sound-bake-2.md",
   "format": "ogg",
   "sampleRate": 44100,
@@ -211,6 +211,17 @@
       "cells": 63,
       "layout": 1
     },
+    "danpung": {
+      "file": "assets/sound/baked/voice-danpung.ogg",
+      "seconds": 22.05,
+      "gain": 1.0144,
+      "hash": "8b05a535",
+      "bytes": 108025,
+      "channels": 1,
+      "cellSec": 0.35,
+      "cells": 63,
+      "layout": 1
+    },
     "dubu": {
       "file": "assets/sound/baked/voice-dubu.ogg",
       "seconds": 24.57,
@@ -219,6 +230,17 @@
       "bytes": 94841,
       "channels": 1,
       "cellSec": 0.39,
+      "cells": 63,
+      "layout": 1
+    },
+    "gureum": {
+      "file": "assets/sound/baked/voice-gureum.ogg",
+      "seconds": 22.68,
+      "gain": 1.0039,
+      "hash": "eb1a036b",
+      "bytes": 104716,
+      "channels": 1,
+      "cellSec": 0.36,
       "cells": 63,
       "layout": 1
     },
