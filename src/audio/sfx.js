@@ -15,6 +15,10 @@ export const sfxJitter = () => JITTER;
 
 const R = (a, b) => a + Math.random() * (b - a);
 
+/** 구울 때 몇 벌 (sound-bake-2 ③): 층 값 범위([a, b])가 있으면 SFX_VARIANTS 벌, 없으면 한 벌 (높이 흔들기는 재생 때 따로) */
+export const SFX_VARIANTS = 3;
+export const sfxVariantCount = def => (def?.layers ?? []).some(l => Object.entries(l).some(([k, v]) => k !== 'keep' && Array.isArray(v))) ? SFX_VARIANTS : 1;
+
 export const LAYER_KINDS = ['tone', 'noise', 'sweep', 'bubble', 'note', 'buzz'];
 // 높이(pitch)를 따라가는 칸 · 길이(length)를 따라가는 칸
 const PITCHED = { tone: ['f', 'to'], noise: ['f'], sweep: ['f', 'to'], bubble: ['f'], buzz: ['f', 'mid', 'end'] };

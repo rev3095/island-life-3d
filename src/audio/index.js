@@ -1,6 +1,6 @@
 // 사운드 모듈 (트랙 T4): 배경음 · 효과음 · 주민 목소리를 Web Audio 로 실시간 합성한다.
 // sound-split: 곡·효과음을 미리 구운 파일(assets/sound/baked.json + baked/*.ogg, tools/bake-sound.mjs)이 있고 데이터와 맞으면 그 파일을 튼다
-// (받기 전·못 읽는 브라우저·데이터를 고친 뒤엔 지금처럼 합성). 목소리는 늘 합성.
+// (받기 전·못 읽는 브라우저·데이터를 고친 뒤엔 지금처럼 합성). 목소리도 구운 음절 칸 묶음이 있으면 그것으로, 효과음은 여러 벌을 번갈아 (sound-bake-2).
 // 곡·효과음·목소리 값과 '언제 어느 곡' 표는 assets/sound/ 의 JSON 데이터다 (곡 편집기 sound-editor.html 로 고치고 "소리 반영").
 // 브라우저 자동재생 규칙 때문에 AudioContext 는 첫 클릭·키 입력(unlock) 때 만든다. 그 전의 bgm 요청은 기억했다가 그때 튼다.
 // 배경음 고르는 순서: 열린 창(panels: 상점·박물관) > 직접 고른 곡(bgm 이벤트, 이름이 places 에 있으면 그 자리 곡) > 자동(날씨 > 시간대).
@@ -31,8 +31,8 @@ export function createAudio(ctx, { load = fetchJSON, loadBytes = fetchBytes, bak
   let manual;                 // undefined = 자동, null = 끔, 'name' = 고른 곡
   let weather = null;
   const panels = [];          // 음악이 붙은 열린 창 (나중에 연 것이 위)
-  const voice = createVoice(() => (engine && ac.state === 'running' ? engine : null));
-  let raw = { songs: {}, sfx: {} };   // 불러온 곡 JSON·효과음 칸 (구운 파일 해시 비교용)
+  const voice = createVoice(() => (engine && ac.state === 'running' ? engine : null), () => bank);
+  let raw = { songs: {}, sfx: {}, voices: {} };   // 불러온 곡 JSON·효과음 칸 (구운 파일 해시 비교용)
   let bank = null;                    // 구운 파일 꾸러미 (매니페스트를 읽으면)
 
   function autoTrack() {
@@ -91,7 +91,7 @@ export function createAudio(ctx, { load = fetchJSON, loadBytes = fetchBytes, bak
   let loading = null;
   function loadData() {
     loading ??= Promise.all([loadSound(load), useBaked ? Promise.resolve().then(() => load(BAKED_FILE)).catch(() => null) : null]).then(([data, manifest]) => {
-      raw = { songs: Object.fromEntries(data.songs.map(s => [s.id, s])), sfx: { ...(data.sfx?.sfx ?? {}) } };
+      raw = { songs: Object.fromEntries(data.songs.map(s => [s.id, s])), sfx: { ...(data.sfx?.sfx ?? {}) }, voices: { ...(data.voices?.voices ?? {}) } };
       if (manifest && !bank) { bank = createBakedBank({ manifest, current: () => raw, loadBytes }); if (ac) bank.attach(ac); }
       const errors = [...data.errors, ...installSound(data)];
       for (const e of errors) console.warn(`[audio] ${e}`);

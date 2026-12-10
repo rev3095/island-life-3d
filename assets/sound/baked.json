@@ -1,12 +1,281 @@
 {
-  "version": 1,
-  "note": "구운 곡·효과음 (tools/bake-sound.mjs). hash = 구울 때의 데이터 해시 — 지금 데이터와 다르면 게임은 합성한다. 바꿔 끼운 파일은 \"custom\": true. 모양은 docs/notes/sound-split.md",
+  "version": 3,
+  "note": "구운 곡·효과음·목소리 (tools/bake-sound.mjs). hash = 구울 때의 데이터 해시 — 지금 데이터와 다르면 게임은 합성한다. 바꿔 끼운 파일은 \"custom\": true. 효과음 variants = 번갈아 틀 여러 벌, 목소리 = 음절 칸 묶음(cellSec × cells). 모양은 docs/notes/sound-split.md · sound-bake-2.md",
   "format": "ogg",
   "sampleRate": 44100,
   "channels": 2,
-  "songs": {},
+  "songs": {
+    "afternoon": {
+      "file": "assets/sound/baked/song-afternoon.ogg",
+      "seconds": 87.272721,
+      "gain": 1,
+      "hash": "41c85909",
+      "bytes": 1161988,
+      "loopSec": 43.636364,
+      "loops": 2
+    },
+    "dawn": {
+      "file": "assets/sound/baked/song-dawn.ogg",
+      "seconds": 106.666667,
+      "gain": 1,
+      "hash": "62a4d817",
+      "bytes": 1059932,
+      "loopSec": 53.333333,
+      "loops": 2
+    },
+    "evening": {
+      "file": "assets/sound/baked/song-evening.ogg",
+      "seconds": 101.05263,
+      "gain": 1,
+      "hash": "bb9499d8",
+      "bytes": 1100042,
+      "loopSec": 50.526316,
+      "loops": 2
+    },
+    "festival": {
+      "file": "assets/sound/baked/song-festival.ogg",
+      "seconds": 64,
+      "gain": 1,
+      "hash": "7e83abe3",
+      "bytes": 834352,
+      "loopSec": 32,
+      "loops": 2
+    },
+    "indoor": {
+      "file": "assets/sound/baked/song-indoor.ogg",
+      "seconds": 91.428571,
+      "gain": 1,
+      "hash": "1c241be3",
+      "bytes": 898276,
+      "loopSec": 45.714286,
+      "loops": 2
+    },
+    "morning": {
+      "file": "assets/sound/baked/song-morning.ogg",
+      "seconds": 80,
+      "gain": 1,
+      "hash": "57b27ef7",
+      "bytes": 1048884,
+      "loopSec": 40,
+      "loops": 2
+    },
+    "museum": {
+      "file": "assets/sound/baked/song-museum.ogg",
+      "seconds": 96,
+      "gain": 1,
+      "hash": "fe8d697a",
+      "bytes": 1154257,
+      "loopSec": 48,
+      "loops": 2
+    },
+    "night": {
+      "file": "assets/sound/baked/song-night.ogg",
+      "seconds": 90,
+      "gain": 1,
+      "hash": "cb452c27",
+      "bytes": 857226,
+      "loopSec": 45,
+      "loops": 2
+    },
+    "rain": {
+      "file": "assets/sound/baked/song-rain.ogg",
+      "seconds": 87.272721,
+      "gain": 1,
+      "hash": "941858fe",
+      "bytes": 1151882,
+      "loopSec": 43.636364,
+      "loops": 2
+    },
+    "shop": {
+      "file": "assets/sound/baked/song-shop.ogg",
+      "seconds": 68.571429,
+      "gain": 1,
+      "hash": "1213ea89",
+      "bytes": 910015,
+      "loopSec": 34.285714,
+      "loops": 2
+    }
+  },
   "sfx": {
+    "acorn": { "file": "assets/sound/baked/sfx-acorn.ogg", "seconds": 0.913039, "gain": 1, "hash": "5a390be4", "bytes": 15665 },
+    "axe-rock": { "file": "assets/sound/baked/sfx-axe-rock.ogg", "seconds": 0.930363, "gain": 1.5843, "hash": "83a344af", "bytes": 16125 },
+    "axe-wood": { "file": "assets/sound/baked/sfx-axe-wood.ogg", "seconds": 0.923923, "gain": 1.9308, "hash": "c061d8cf", "bytes": 15145 },
+    "bag-open": { "file": "assets/sound/baked/sfx-bag-open.ogg", "seconds": 0.919184, "gain": 1, "hash": "afb84466", "bytes": 15303 },
+    "bee": { "file": "assets/sound/baked/sfx-bee.ogg", "seconds": 1.476893, "gain": 1, "hash": "eb784ba4", "bytes": 20166 },
+    "bite": { "file": "assets/sound/baked/sfx-bite.ogg", "seconds": 0.934943, "gain": 1.2896, "hash": "47e44973", "bytes": 15133 },
+    "bug-catch": { "file": "assets/sound/baked/sfx-bug-catch.ogg", "seconds": 1.760567, "gain": 1, "hash": "c4c66bf0", "bytes": 20793 },
     "cast": { "file": "assets/sound/baked/sfx-cast.ogg", "seconds": 0.992268, "gain": 1, "hash": "f9105428", "bytes": 15964 },
-    "menu": { "file": "assets/sound/baked/sfx-menu.ogg", "seconds": 0.853651, "gain": 1, "hash": "6cda0f98", "bytes": 14335 }
+    "catch": { "file": "assets/sound/baked/sfx-catch.ogg", "seconds": 1.929773, "gain": 1, "hash": "7e0aafd6", "bytes": 22497 },
+    "dig": { "file": "assets/sound/baked/sfx-dig.ogg", "seconds": 0.912018, "gain": 1, "hash": "0b98c8b5", "bytes": 15099 },
+    "door": { "file": "assets/sound/baked/sfx-door.ogg", "seconds": 0.924603, "gain": 1.0433, "hash": "9caa71e0", "bytes": 15526 },
+    "fossil": { "file": "assets/sound/baked/sfx-fossil.ogg", "seconds": 2.025079, "gain": 1, "hash": "0f7f5fc9", "bytes": 24332 },
+    "fruit-drop": { "file": "assets/sound/baked/sfx-fruit-drop.ogg", "seconds": 1.00542, "gain": 1, "hash": "8c2e9971", "bytes": 15269 },
+    "menu": { "file": "assets/sound/baked/sfx-menu.ogg", "seconds": 0.853651, "gain": 1, "hash": "6cda0f98", "bytes": 14335 },
+    "net-swing": { "file": "assets/sound/baked/sfx-net-swing.ogg", "seconds": 0.926122, "gain": 1, "hash": "f3011b5f", "bytes": 15242 },
+    "nibble": { "file": "assets/sound/baked/sfx-nibble.ogg", "seconds": 0.908163, "gain": 1, "hash": "567b70e9", "bytes": 14708 },
+    "pickup": { "file": "assets/sound/baked/sfx-pickup.ogg", "seconds": 0.923016, "gain": 1.4534, "hash": "04966c18", "bytes": 15271 },
+    "sell": { "file": "assets/sound/baked/sfx-sell.ogg", "seconds": 1.571134, "gain": 1, "hash": "826c3369", "bytes": 17846 },
+    "shake": {
+      "file": "assets/sound/baked/sfx-shake.ogg",
+      "seconds": 1.146599,
+      "gain": 1,
+      "hash": "4cdb1847",
+      "bytes": 57754,
+      "variants": [
+        { "file": "assets/sound/baked/sfx-shake.ogg", "seconds": 1.146599, "gain": 1, "bytes": 19084 },
+        { "file": "assets/sound/baked/sfx-shake-2.ogg", "seconds": 1.192585, "gain": 1, "bytes": 19487 },
+        { "file": "assets/sound/baked/sfx-shake-3.ogg", "seconds": 1.182676, "gain": 1, "bytes": 19183 }
+      ]
+    },
+    "splash": {
+      "file": "assets/sound/baked/sfx-splash.ogg",
+      "seconds": 1.03517,
+      "gain": 1,
+      "hash": "17346368",
+      "bytes": 49774,
+      "variants": [
+        { "file": "assets/sound/baked/sfx-splash.ogg", "seconds": 1.03517, "gain": 1, "bytes": 16701 },
+        { "file": "assets/sound/baked/sfx-splash-2.ogg", "seconds": 1.027483, "gain": 1, "bytes": 16615 },
+        { "file": "assets/sound/baked/sfx-splash-3.ogg", "seconds": 1.025283, "gain": 1, "bytes": 16458 }
+      ]
+    },
+    "step-grass": { "file": "assets/sound/baked/sfx-step-grass.ogg", "seconds": 0.83966, "gain": 1, "hash": "80584a73", "bytes": 14368 },
+    "step-sand": { "file": "assets/sound/baked/sfx-step-sand.ogg", "seconds": 0.878186, "gain": 1, "hash": "c3a12242", "bytes": 14908 },
+    "step-wood": { "file": "assets/sound/baked/sfx-step-wood.ogg", "seconds": 0.89542, "gain": 1, "hash": "ef3890d4", "bytes": 14529 },
+    "water": {
+      "file": "assets/sound/baked/sfx-water.ogg",
+      "seconds": 1.229478,
+      "gain": 1,
+      "hash": "b6ede516",
+      "bytes": 56697,
+      "variants": [
+        { "file": "assets/sound/baked/sfx-water.ogg", "seconds": 1.229478, "gain": 1, "bytes": 18691 },
+        { "file": "assets/sound/baked/sfx-water-2.ogg", "seconds": 1.241655, "gain": 1, "bytes": 18931 },
+        { "file": "assets/sound/baked/sfx-water-3.ogg", "seconds": 1.260658, "gain": 1, "bytes": 19075 }
+      ]
+    }
+  },
+  "voices": {
+    "bamtol": {
+      "file": "assets/sound/baked/voice-bamtol.ogg",
+      "seconds": 20.79,
+      "gain": 1.0847,
+      "hash": "b40e9074",
+      "bytes": 100218,
+      "channels": 1,
+      "cellSec": 0.33,
+      "cells": 63,
+      "layout": 1
+    },
+    "boreum": {
+      "file": "assets/sound/baked/voice-boreum.ogg",
+      "seconds": 28.98,
+      "gain": 1,
+      "hash": "0afaf6c4",
+      "bytes": 132776,
+      "channels": 1,
+      "cellSec": 0.46,
+      "cells": 63,
+      "layout": 1
+    },
+    "bori": {
+      "file": "assets/sound/baked/voice-bori.ogg",
+      "seconds": 25.2,
+      "gain": 1.1808,
+      "hash": "4757656b",
+      "bytes": 111984,
+      "channels": 1,
+      "cellSec": 0.4,
+      "cells": 63,
+      "layout": 1
+    },
+    "chorong": {
+      "file": "assets/sound/baked/voice-chorong.ogg",
+      "seconds": 18.27,
+      "gain": 1.4877,
+      "hash": "66f3304e",
+      "bytes": 75759,
+      "channels": 1,
+      "cellSec": 0.29,
+      "cells": 63,
+      "layout": 1
+    },
+    "coco": {
+      "file": "assets/sound/baked/voice-coco.ogg",
+      "seconds": 18.9,
+      "gain": 1.1207,
+      "hash": "20e849bd",
+      "bytes": 87254,
+      "channels": 1,
+      "cellSec": 0.3,
+      "cells": 63,
+      "layout": 1
+    },
+    "dubu": {
+      "file": "assets/sound/baked/voice-dubu.ogg",
+      "seconds": 24.57,
+      "gain": 1.1287,
+      "hash": "e27b2e06",
+      "bytes": 94841,
+      "channels": 1,
+      "cellSec": 0.39,
+      "cells": 63,
+      "layout": 1
+    },
+    "mochi": {
+      "file": "assets/sound/baked/voice-mochi.ogg",
+      "seconds": 20.79,
+      "gain": 1,
+      "hash": "69a1a753",
+      "bytes": 92114,
+      "channels": 1,
+      "cellSec": 0.33,
+      "cells": 63,
+      "layout": 1
+    },
+    "neuru": {
+      "file": "assets/sound/baked/voice-neuru.ogg",
+      "seconds": 32.76,
+      "gain": 1,
+      "hash": "41a1cba6",
+      "bytes": 132523,
+      "channels": 1,
+      "cellSec": 0.52,
+      "cells": 63,
+      "layout": 1
+    },
+    "player": {
+      "file": "assets/sound/baked/voice-player.ogg",
+      "seconds": 20.79,
+      "gain": 1.1591,
+      "hash": "69bdc8d8",
+      "bytes": 93107,
+      "channels": 1,
+      "cellSec": 0.33,
+      "cells": 63,
+      "layout": 1
+    },
+    "pong": {
+      "file": "assets/sound/baked/voice-pong.ogg",
+      "seconds": 20.79,
+      "gain": 1.0361,
+      "hash": "27057a65",
+      "bytes": 101074,
+      "channels": 1,
+      "cellSec": 0.33,
+      "cells": 63,
+      "layout": 1
+    },
+    "ssalal": {
+      "file": "assets/sound/baked/voice-ssalal.ogg",
+      "seconds": 18.27,
+      "gain": 1.1219,
+      "hash": "600e1e0d",
+      "bytes": 73313,
+      "channels": 1,
+      "cellSec": 0.29,
+      "cells": 63,
+      "layout": 1
+    }
   }
 }

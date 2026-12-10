@@ -67,6 +67,10 @@ label.f > :is(input, select, textarea) { color: var(--ink); font-size: 14px; }
 .chip.changed { background: var(--warn); color: var(--accent-ink); }
 .chip.note { background: var(--note); color: var(--accent-ink); }
 .chip.new { background: var(--reed); color: #1F1604; }
+/* 구운 파일 상태 (sound-bake-2 ⑥) — 테두리만, 바뀐 것 칩과 섞이지 않게 */
+.chip.bk { background: transparent; border: 1px solid currentColor; opacity: .85; }
+.chip.bk-stale { color: var(--warn); opacity: 1; }
+.chip.bk-custom { color: var(--reed); opacity: 1; }
 .err { color: var(--warn); font-size: 13.5px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
 
@@ -191,6 +195,7 @@ import { createVoice, VOICES, VOICE_WAVES } from './src/audio/voice.js';
 import { loadSound, installSound, autoSong } from './src/audio/bank.js';
 import { INSTRUMENT_INFO } from './src/audio/instruments.js';
 import { parseSeq, parseProg, SCALES } from './src/audio/notation.js';
+import { bakedState } from './src/audio/baked.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -221,6 +226,7 @@ const SFX_KNOBS = [['pitch', '높이', 0.5, 2, 0.01, '배'], ['length', '길이'
 let base = null;          // 게임에 들어간 것 (파일) { index, songs: {id}, sfx, voices }
 const work = { songs: {}, order: [], schedule: null, sfx: {}, voices: {}, notes: {} };
 let applied = null, records = [], request = null;
+let baked = null;         // 구운 파일 매니페스트 assets/sound/baked.json (없거나 못 읽으면 null — 표시만 안 함)
 let tab = 'songs', sel = null;
 
 async function loadBase() {
@@ -232,6 +238,21 @@ async function loadBase() {
   work.schedule = clone(data.index.schedule);
   work.sfx = clone(data.sfx.sfx);
   work.voices = clone(data.voices.voices);
+  baked = await fetch('assets/sound/baked.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
+}
+/* ---------- 구운 파일 상태: 게임이 이 곡·효과음·목소리를 파일로 트는지 (고친 값 기준 — 고치면 「다시 구워야 함」) ---------- */
+const BAKED_LABEL = {
+  baked: ['구운 파일', '게임은 미리 구운 파일을 틀어요'],
+  stale: ['다시 구워야 함', '값이 구운 때와 달라요 — 반영하면 다시 구울 때까지 게임은 합성으로 틀어요'],
+  custom: ['바꿔 끼운 파일', '사람이 넣은 파일을 그대로 틀어요 (값을 고쳐도 파일은 그대로)'],
+  none: ['합성', '구운 파일이 아직 없어 게임이 그때그때 합성해요'],
+};
+function bakedChip(kind, id, data) {
+  if (!baked) return '';
+  const st = bakedState(baked[kind]?.[id], data);
+  const [label, tip] = BAKED_LABEL[st];
+  const n = baked[kind]?.[id]?.variants?.length;
+  return ` <span class="chip bk bk-${st}" title="${esc(tip)}">${label}${st === 'baked' && n > 1 ? ` · ${n}벌` : ''}</span>`;
 }
 const songColor = id => SONG_COLORS[Math.max(0, work.order.indexOf(id)) % SONG_COLORS.length];
 const songTitle = id => work.songs[id]?.title ?? id;
@@ -476,7 +497,7 @@ function renderSongList() {
     const s = work.songs[id], c = songChanges(id), u = used(id);
     return `<button type="button" class="sitem" data-song="${esc(id)}" aria-current="${id === sel}">
       <span class="top"><span class="swatch" style="background:${songColor(id)}"></span><b>${esc(s.title)}</b><span class="mono muted">${esc(s.code ?? id)}</span>
-        ${c.map(x => `<span class="chip ${x === '의견' ? 'note' : x === '새 곡' ? 'new' : 'changed'}">${x}</span>`).join('')}</span>
+        ${c.map(x => `<span class="chip ${x === '의견' ? 'note' : x === '새 곡' ? 'new' : 'changed'}">${x}</span>`).join('')}${bakedChip('songs', id, s)}</span>
       <span class="small muted">${esc(s.mood)} · ${s.bpm}bpm · ${s.meter}박자 · ${s.bars}마디</span>
       <span class="small">${u.length ? `틀 때: ${esc(u.join(', '))}` : '<span class="muted">아직 틀 곳 없음</span>'}</span></button>`;
   }).join('') + `<button type="button" class="btn ghost" id="copySong">고른 곡을 복사해서 새 곡</button>`;
@@ -745,7 +766,7 @@ function renderSfx() {
       const b = base.sfx.sfx[n], ch = sfxChanged(n);
       return `<div class="fxrow">
         <button type="button" class="play" data-sfx="${esc(n)}" aria-label="${esc(d.label)} 듣기">${PLAY}</button>
-        <div class="name"><b>${esc(d.label)}</b> ${ch ? '<span class="chip changed">고침</span>' : ''}${noteChanged(`sfx:${n}`) ? ' <span class="chip note">의견</span>' : ''}<div class="mono muted">${esc(n)}</div></div>
+        <div class="name"><b>${esc(d.label)}</b> ${ch ? '<span class="chip changed">고침</span>' : ''}${noteChanged(`sfx:${n}`) ? ' <span class="chip note">의견</span>' : ''}${bakedChip('sfx', n, d)}<div class="mono muted">${esc(n)}</div></div>
         ${SFX_KNOBS.map(([k, label, min, max, step, unit]) => `<label class="f">${label}${rng(`fx-${k}-${n}`, d[k] ?? (k === 'trim' ? 0 : 1), min, max, step, unit, `data-sfxk="${k}" data-name="${esc(n)}"`)}</label>`).join('')}
         <span class="acts"><button type="button" class="btn ghost tiny" data-sfx-reset="${esc(n)}" ${ch ? '' : 'disabled'}>원래대로</button></span>
         <details><summary>소리 층 ${d.layers.length}개 · 의견</summary>
@@ -785,7 +806,7 @@ function renderVoices() {
       const knob = ([k, label, min, max, step, unit]) => `<label class="f">${label}${rng(`vk-${k}-${id}`, v[k] ?? 0, min, max, step, unit, `data-vk="${k}" data-voice="${id}"`)}</label>`;
       return `<div class="fxrow vrow">
         <button type="button" class="play" data-speak="${id}" aria-label="${esc(v.name)} 목소리 듣기">${PLAY}</button>
-        <div class="name"><b>${esc(v.name)}</b> ${ch ? '<span class="chip changed">고침</span>' : ''}${noteChanged(`voice:${id}`) ? ' <span class="chip note">의견</span>' : ''}<div class="small muted">${esc(v.desc)} · <span class="mono">${esc(id)}</span></div></div>
+        <div class="name"><b>${esc(v.name)}</b> ${ch ? '<span class="chip changed">고침</span>' : ''}${noteChanged(`voice:${id}`) ? ' <span class="chip note">의견</span>' : ''}${bakedChip('voices', id, v)}<div class="small muted">${esc(v.desc)} · <span class="mono">${esc(id)}</span></div></div>
         ${VOICE_KNOBS.slice(0, 3).map(knob).join('')}
         <span class="acts"><button type="button" class="btn ghost tiny" data-voice-reset="${id}" ${ch ? '' : 'disabled'}>원래대로</button></span>
         <div class="more">${VOICE_KNOBS.slice(3).map(knob).join('')}</div>

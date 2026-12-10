@@ -51,7 +51,7 @@ test('build-web: 게시 파일은 css + 모듈 묶음 + 에셋 묶음 몇 개 (�
   // M20-S3: 모듈을 묶어 게시 파일이 한 번 게시(255) 안에 넉넉히 든다 (전: 261개 → files-1·files-2 로 나눠 올림)
   assert.ok(game.length + 1 <= 150, `게시 파일 ${game.length + 1}개`);
   assert.equal(plan.batches.length, 1, '한 번에 올린다');
-  assert.ok(plan.packs.length <= 40,   // + sound-split: 구운 곡·효과음 sound 묶음 (곡 하나 ≈ 묶음 하나, 10곡 다 구우면 약 +11)
+  assert.ok(plan.packs.length <= 40,   // + sound-split · sound-bake-2: 구운 곡·효과음·목소리 sound 묶음 (2026-12-10 다 구워 sound 6개 · 15MB, 전체 34개)
       // + ui-parts: assets/ui/ 부트 묶음 (ui)
       // + M13 daily 묶음 + M16 바다 생물 모델로 items 묶음 하나 더 (items-3) + M18-P1 계절 바다 생물 묶음 넷 (sea-spring|summer|autumn|winter) · icons 하나 더 + M18-P3 트로피 썸네일로 icons 하나 더 (icons-3) + M18-P4 계절 가구 썸네일 (icons 하나 더)
     `묶음 ${plan.packs.length}개`);
