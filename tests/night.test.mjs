@@ -314,3 +314,45 @@ test('P54 실내: 운세 부스 RM-20 · 여우 상인 RM-18 · 이상한 천막
   assert.equal(fox.stock.filter(r => r.group === 'art').reduce((n, r) => n + r.count, 0), CFG.fox.artCount[1], '받침 = 미술품 많을 때 수');
   assert.ok(odd.stock.some(r => r.group === 'art') && odd.stock.some(r => r.group === 'furniture'));
 });
+
+// ── B-11 야시장 노점 자리 ↔ 축제 부스 (손 점검 대신 자리 계산을 섬 생성기로) ──
+import { resolveLayout } from '../src/world/island.js';
+import { overlaps } from '../src/world/festival.js';
+
+test('B-11: 야시장 노점은 축제 부스·무대·모닥불·아치와 안 겹친다 (부스 열림 없음 · 일부 · 모두)', () => {
+  const spec = slug => json(`assets/env/specs/${slug}.json`);
+  const festCfg = json('assets/festival/config.json'), layout = json('assets/island/layout.json');
+  const lots = lotsOf(Object.fromEntries(BUILDING_KINDS.map(k => [k, spec(k)])));
+  const ids = festCfg.booths.list.map(b => b.id);
+  const stalls = CFG.market.stalls;
+  for (const seed of [layout.seed, 12345, 777]) {
+    for (const opened of [new Set(), new Set(['FB-04']), new Set(ids)]) {
+      const gen = generateIsland(seed, { lots, layout: resolveLayout(layout) });
+      const F = carveFestival(gen, { opened, config: festCfg, specs: { 'festival-stage': spec('festival-stage') } });
+      const I = createIslandApi(gen);
+      const taken = new Set(gen.objects.filter(o => o.kind !== 'festival-floor').map(o => `${o.tx},${o.tz}`));
+      const ok = (tx, tz) => ['plaza', 'grass', 'path'].includes(I.tileAt(tx, tz)) && I.isWalkableTile(tx, tz) && !taken.has(`${tx},${tz}`);
+      const spots = R.marketPlacement(F, stalls, opened, { cellOk: ok, toTile: I.toTile });
+      const tag = `seed ${seed} 열림 ${[...opened].join(',') || '없음'}`;
+      assert.equal(spots.filter(Boolean).length, stalls.length, `노점 셋 모두 자리 (${tag})`);
+      const blocks = R.festivalFootprints(F);
+      spots.forEach((p, i) => {
+        const b = F.booths.find(b => b.slug === stalls[i].kind);
+        if (opened.has(b.id)) {
+          assert.ok(p.reuse && p.x === b.x && p.z === b.z, `열린 ${b.id} 부스를 노점으로 (${tag})`);
+          return;
+        }
+        assert.equal(p.reuse, false);
+        assert.ok(!blocks.some(B => overlaps(R.stallFootprint(p), B, 0)), `${stalls[i].id} 노점이 축제 물건과 겹침 (${tag}: ${(p.x - F.center.x).toFixed(1)}, ${(p.z - F.center.z).toFixed(1)})`);
+        const ft = I.toTile(p.front.x, p.front.z);
+        assert.ok(ok(ft.tx, ft.tz), '노점 앞 손님 칸이 비어 있다');
+      });
+      for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) if (!(spots[i].reuse && spots[j].reuse)) assert.ok(Math.hypot(spots[i].x - spots[j].x, spots[i].z - spots[j].z) >= R.STALL_APART - 1e-6, `노점끼리 떨어짐 — 부스 둘을 그대로 쓸 때는 부스 간격 (${tag})`);
+      // 예전 첫 자리(북쪽 4.2칸)는 무대와 겹친다 → 이제 안 고른다
+      assert.ok(overlaps(R.stallFootprint({ x: F.center.x, z: F.center.z - 4.2, rot: 0 }), blocks[F.booths.length], 0), '북쪽 4.2칸은 무대 자리');
+    }
+  }
+  // 등불 줄은 가까운 노점 짝 사이에만 (광장 건너편끼리 가운데 모닥불에 안 걸리게)
+  assert.equal(R.lanternSpots([{ x: 0, z: 0 }, { x: 12, z: 0 }]).length, 0);
+  assert.equal(R.lanternSpots([{ x: 0, z: 0 }, { x: 3.4, z: 0 }]).length, 1);
+});

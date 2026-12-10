@@ -26,7 +26,7 @@ P39 에서 바로 고친 작은 것 6 (B-25 · B-26 · B-44 · B-45 · B-60 · B
 
 | # | 노트 | 남은 일 (한 줄) | 크기 | 상태 | 닿는 보드·결정 | 어디 |
 |---|---|---|---|---|---|---|
-| B-11 | m12-night | 야시장 노점 자리가 축제 부스(엔딩 뒤)와 겹치지 않는지 손 점검 | 작음 | 남음 | night D106·D107 | `src/gameplay/night/index.js` |
+| B-11 | m12-night | 야시장 노점 자리가 축제 부스(엔딩 뒤)와 겹치지 않는지 손 점검 | 작음 | 고침 (world-polish) — 겹쳤음(북쪽 노점이 무대 위). `night/rules.js marketPlacement` + `tests/night.test.mjs` | night D106·D107 | `src/gameplay/night/index.js` |
 | B-12 | m12-night | 가방·도감 「밤」 분류 탭 — 가방엔 분류 탭이 아예 없고, 도감 탭은 물고기·곤충·화석뿐 | 큼 | **고침 (p50)** — 가방 분류 탭 전체·생물·재료·가구·🌙 밤 (보기 모드, 흐리게만) · 도감 🌙 밤 탭 (`dom.js isNightOnly`) | night | `src/ui/bag.js` · `phone.js` · `data/night-items.js` |
 | B-13 | p35-tour | UI-23 오른쪽 위 「🏝 섬 이름」 작은 칸 (지금은 도착 알림으로 대신) | 작음 | **고침 (p43)** — `.pk-tour-tag` 를 HUD 오른쪽 위 줄 맨 위에, 돌아오면 치움 (봇 tour 단계가 확인) | tour UI-23 | `src/gameplay/tour/index.js` · `ui.css` |
 | B-14 | p35-tour | 배 표를 도토리상점 진열에도 (지금은 선착장 배에서만, 없으면 1,000 도토리) | 큼 | **고침 (p50)** — `shopStock().tickets` 늘 · items.json `buy: 1000` | tour | `assets/data/rules.json shop` · `src/data/economy.js` |
@@ -45,7 +45,7 @@ P39 에서 바로 고친 작은 것 6 (B-25 · B-26 · B-44 · B-45 · B-60 · B
 | B-17 | m9-decor | 주민이 벤치·피크닉 탁자에 앉는 동작 (지금은 앞에 서기만) | 큼 | **이미 됨 (M10-P1) + p50** — 놓은 벤치·피크닉 탁자·의자엔 10차부터 주민이 앉음(`villager.js trySit`). 이번에 광장 배경 벤치도 자리 (`seats.js bench`, 엔딩 전 광장) | wave9 | `assets/specs/*.json` animations · `town/actor.js` |
 | B-18 | m9-decor | 꾸밈 옮기기 (들어서 다른 칸으로 — 지금은 치우고 다시 놓기) | 큼 | **이미 됨 (M10 D95-A)** — 고치기 모드에서 C·「옮기기」로 들어 옮기기, Esc 취소 (`decor/index.js pickUp·drop`) | wave9 | `src/gameplay/decor/` |
 | B-19 | m9-decor | 휴대폰에서 놓을 칸을 손가락으로 고르기 (지금은 앞 칸) | 큼 | **이미 됨 (M10 D96-A)** — 꾸미기 동안 땅을 짧게 누르면(손가락 톡 포함) 그 칸 (`mouse.js setClickHandler` · `decor onCell`) | wave9 | `src/gameplay/decor/` · `core/input.js` |
-| B-20 | m9-decor | 상점 가구 후보가 넷 늘어 하루 진열이 섞임 — 밸런스 정하기 | 큼 | 남음 | wave9 D92 | `assets/data/rules.json shop` |
+| B-20 | m9-decor | 상점 가구 후보가 넷 늘어 하루 진열이 섞임 — 밸런스 정하기 | 큼 | 정함 (world-polish) — 하루 가구 5 = 실내 3 + 야외 2, 정원 코너 야외 받침 2칸 | wave9 D92 | `assets/data/rules.json shop` |
 | B-21 | p12-interiors | 상점 실내에 「오늘의 벽지·바닥」 견본 걸기 (지금은 창에서만) | 큼 | **고침 (p51)** — 상점 북쪽 벽 6번에 견본 판 (위 벽지 · 아래 바닥), 판 앞 「보기」로 골라 사기·바로 붙이기 (`places.js sampleJob`, shop.json `sample`) | interiors | `src/gameplay/house/places.js` · `pattern.js` |
 | B-22 | z2-interior | 밤엔 실내 따뜻한 빛 때문에 하늘 체크·흰 타일이 베이지로 보임 — 실내 값 보고 고르기 | 작음 | 고침 (M19-P6) — `sky/indoor.js` NIGHT 빛 색을 덜 노랗게 | interiors | `src/render/presets.js INDOOR` · `sky/indoor.js` |
 | B-23 | z2-interior | 휴대폰 화면에서 꾸미기 선택지·상점 코너 줄 높이 확인 | 작음 | 고침 (M19-P6) — 560px 이하 선택지 스크롤·상점 코너 줄 칸 | — | `src/ui/ui.css` · `house/` |
@@ -75,7 +75,7 @@ P39 에서 바로 고친 작은 것 6 (B-25 · B-26 · B-44 · B-45 · B-60 · B
 | B-32 | p12-camera | 곡면 축을 `uCurveDir` 로 → 둘레 돌기 한 바퀴 | 큼 | 남음 | — | `core/materials.js` · `mouse.js` · `world/kit.js` · `occlusion.js` · `render/cull.js` |
 | B-33 | perf · render · shader | 실제 휴대폰·다른 GPU·진짜 rAF 로 오래 걸으며 fps 재기 (내장 그래픽에서만 잼) | 큼 | 최적화 세션 | — | `src/render/quality.js` |
 | B-34 | p11-check | RC-06·07·08: 사용자가 휴대폰·다른 GPU 로 `#check` 열어 「결과 저장」 | 작음 | 최적화 세션 | wave7 RC | 게임 링크 `#check` |
-| B-35 | perf | 해안 비탈(바다 칸) 걸어 들어가기 — 물보다 0.7칸 앞에서 멈춤. 충돌·`heightAt`·길찾기를 칸보다 잘게 | 큼 | 남음 | — | `src/world/collision.js` · `index.js` |
+| B-35 | perf | 해안 비탈(바다 칸) 걸어 들어가기 — 물보다 0.7칸 앞에서 멈춤. 충돌·`heightAt`·길찾기를 칸보다 잘게 | 큼 | 고침 (world-polish) — `island.setShore` 물가 선까지 충돌·`heightAt`, 주민 길찾기는 칸 그대로 (`tests/shore.test.mjs`) | — | `src/world/collision.js` · `index.js` |
 | B-36 | render | 겨울·봄 둑 윗면·풀/모래 경계 색을 화면으로 확인 (가을만 봄) | 작음 | 남음 | — | `src/world/banks.js` |
 | B-37 | render | 강어귀(강이 바다와 만나는 곳) 해안 앞치마·둑 판을 가까이서 보기 | 작음 | 남음 | — | `src/world/banks.js` · 해안 |
 | B-38 | render | 주민 사라지기 반투명 중 몸 안쪽 면이 비침 → 디더(`setFade`)로 바꾸기 (actor `setOpacity` 약속이 바뀜) | 큼 | 남음 | — | `src/gameplay/town/actor.js` · `core/materials.js` |

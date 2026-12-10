@@ -7,7 +7,7 @@ import { sellMult, buyMult } from './luck.js';
 
 export const SHOP_HOURS = { open: RULES.shop.open, close: RULES.shop.close };   // 도토리상점 영업 8~22시
 export const SHOP_FURNITURE_PER_DAY = RULES.shop.furniturePerDay;
-export const SHOP_OUTDOOR_PER_DAY = RULES.shop.outdoorPerDay ?? 0;   // 10차 D99-A: 하루 가구 중 야외 가구 몫 (실내 셋 + 야외 하나)
+export const SHOP_OUTDOOR_PER_DAY = RULES.shop.outdoorPerDay ?? 0;   // 10차 D99-A: 하루 가구 중 야외 가구 몫 (실내 셋 + 야외 둘 — B-20)
 export const SHOP_FLOWER_SEEDS_PER_DAY = RULES.shop.flowerSeedsPerDay;
 
 const FRUIT_TREES = items.list('fruit').filter(f => f.variant && !f.islet).map(f => f.id);   // 무인도 과일(P35)은 섬 특산이 되지 않는다
@@ -44,7 +44,7 @@ export function pickShopFurniture(pool, rng, { total = SHOP_FURNITURE_PER_DAY, o
   return { indoor: ins, outdoor: outs, all: [...ins, ...outs] };
 }
 
-/** 그날의 상점 물건: 가구 4 (실내 3 + 야외 1) + 도구 5 + 꽃씨 2 + 묘목. furniture = [실내…, 야외…] (진열 받침 순서, assets/interior/places/shop.json stock) */
+/** 그날의 상점 물건: 가구 5 (실내 3 + 야외 2, B-20) + 도구 5 + 꽃씨 2 + 묘목. furniture = [실내…, 야외…] (진열 받침 순서, assets/interior/places/shop.json stock) */
 export function shopStock(dayKey, seed = 0) {
   const rng = rngFor(seed, dayKey, 'shop');
   const furn = pickShopFurniture(items.list('furn').filter(f => f.source === 'shop'), rng);

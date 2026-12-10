@@ -6,6 +6,7 @@ import { buildTerrain } from './terrain.js';
 import { createObjects } from './objects.js';
 import { createCollision } from './collision.js';
 import { createKit } from './kit.js';
+import { apronY } from './coastfield.js';
 
 /** 칸 좌표는 그 섬 그대로, 월드 좌표만 x 를 ox 만큼 옮긴 섬 api */
 export function shiftIsland(local, ox) {
@@ -16,6 +17,8 @@ export function shiftIsland(local, ox) {
     heightAt: (x, z) => local.heightAt(x - ox, z),
     isWater: (x, z) => local.isWater(x - ox, z),
     groundAt: (x, z) => local.groundAt(x - ox, z),
+    shoreAt: (x, z) => local.shoreAt(x - ox, z),
+    standAt: (x, z) => local.standAt(x - ox, z),
   };
 }
 
@@ -32,6 +35,7 @@ export function buildIslet(ctx, gen, ox, { models, lazy, load, island = null }) 
   const api = shiftIsland(local, ox);
   const collision = createCollision(api);
   const terrain = buildTerrain(ctx, gen, api, kit, models);
+  local.setShore((x, z) => terrain.coast.field.at(x + ox, z), terrain.coast.waterline, apronY);   // B-35 물가 비탈 (거리장은 월드 좌표)
   // 물체 변경은 저장하지 않는다: 이 섬만의 island 칸 (없앤 것·놓은 것·변형)
   const ictx = Object.create(ctx);
   // M21-P3 구경 섬: island = 친구 섬 사진의 { removed, added } (좌표는 이미 ox 를 더한 것) — 이 가짜 칸에만 쓰고 저장하지 않는다

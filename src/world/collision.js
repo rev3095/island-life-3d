@@ -1,5 +1,6 @@
 // 충돌: 원(플레이어·주민) 하나를 지형 칸과 물체 충돌체에서 밀어낸다 → 벽을 따라 미끄러진다.
 // 지형: 지금 서 있는 칸에서 못 넘어가는 이웃 칸(물, 높이가 다른 칸, 경사로 옆)을 상자로 본다.
+// 바다 칸은 island.setShore 를 켜면 칸 상자 대신 부드러운 해안선의 물가 선이 막는다 (B-35, 물가 비탈까지 걸어 들어감).
 // 물체: 원(나무 줄기·바위) 또는 축 정렬 상자(건물·울타리·벤치). 칸별 해시로 가까운 것만 본다.
 
 export function createCollision(island) {
@@ -61,6 +62,24 @@ export function createCollision(island) {
     return true;
   };
 
+  // B-35 물가 비탈: island.setShore 가 켜져 있으면 바다 칸 안 물가 선까지 걸어 들어간다 (칸이 아니라 해안 거리로 막음)
+  const shoreOn = typeof island.shoreAt === 'function' && typeof island.standAt === 'function';
+  const seaTile = (tx, tz) => island.tileAt(tx, tz) === 'sea' && !island.flagsAt?.(tx, tz) && !island.levelAt(tx, tz);
+  // 낮은 뭍: 0층 · 경사로·절벽·다리·부두가 아님 (부두·다리 위에서 물가 비탈로 뛰어내리지 않게)
+  const lowTile = (tx, tz) => !island.levelAt(tx, tz) && !island.rampAt?.(tx, tz) && !island.flagsAt?.(tx, tz) && island.tileAt(tx, tz) !== 'cliff';
+  /** prev → q 한 걸음을 디딜 수 있나 (물가 비탈 켰을 때) */
+  function stepOk(prev, q) {
+    const a = island.toTile(prev.x, prev.z), b = island.toTile(q.x, q.z);
+    const fromLand = island.isWalkableTile(a.tx, a.tz), fromShore = !fromLand && island.shoreAt(prev.x, prev.z);
+    if (!fromLand && !fromShore) return true;                       // 물속에 갇혔으면 빠져나오게 둔다
+    if (island.isWalkableTile(b.tx, b.tz)) {
+      if (a.tx === b.tx && a.tz === b.tz) return true;
+      return fromLand ? island.passable(a.tx, a.tz, b.tx, b.tz) : lowTile(b.tx, b.tz);
+    }
+    if (!island.shoreAt(q.x, q.z)) return false;                    // 물가 선 너머 · 강물 · 다른 높이
+    return fromShore || lowTile(a.tx, a.tz);
+  }
+
   /**
    * (fx, fz) 에서 (nx, nz) 로 반지름 r 인 원을 옮긴다. 막히면 벽을 따라 미끄러진 자리를 돌려준다.
    * y: 지금 높이 (다른 단의 물체는 무시)
@@ -83,12 +102,18 @@ export function createCollision(island) {
       p.x += sx; p.z += sz;
       for (let it = 0; it < 3; it++) {
         const { tx, tz } = island.toTile(p.x, p.z);
-        const free = !island.isWalkableTile(tx, tz);        // 물속에 갇혔으면 빠져나오게 둔다
+        const here = island.isWalkableTile(tx, tz), onShore = !here && shoreOn && island.shoreAt(p.x, p.z);
+        const free = !here && !onShore;                     // 물속에 갇혔으면 빠져나오게 둔다
+        const low = shoreOn && here && lowTile(tx, tz);
         let hit = false;
         if (!free) for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
           if (!dx && !dz) continue;
-          if (island.passable(tx, tz, tx + dx, tz + dz)) continue;
-          const c = island.toWorld(tx + dx, tz + dz);
+          const ax = tx + dx, az = tz + dz;
+          if (here && island.passable(tx, tz, ax, az)) continue;
+          // B-35 바다 칸은 칸 상자 대신 물가 선이 막는다 (아래 걸음 검사) — 낮은 뭍·물가 비탈에서만
+          if (shoreOn && (low || onShore) && seaTile(ax, az)) continue;
+          if (onShore && island.isWalkableTile(ax, az) && lowTile(ax, az)) continue;
+          const c = island.toWorld(ax, az);
           hit = pushBox(p, r, c.x - 0.5, c.z - 0.5, c.x + 0.5, c.z + 0.5) || hit;
         }
         set.clear();
@@ -98,6 +123,16 @@ export function createCollision(island) {
         }
         for (const c of others) hit = pushCircle(p, r, c.x, c.z, c.r) || hit;
         if (!hit) break;
+      }
+      if (shoreOn) {
+        // 칸보다 잘게: 물가 선 너머(깊은 물)·못 넘는 칸이면 축 하나씩 미끄러져 보고, 그래도 안 되면 이 걸음은 취소
+        if (stepOk(prev, p)) continue;
+        const a = { x: p.x, z: prev.z }, b = { x: prev.x, z: p.z };
+        const da = Math.abs(p.x - prev.x), db = Math.abs(p.z - prev.z);
+        const tries = da >= db ? [a, b] : [b, a];
+        const ok = tries.find(q => (q.x !== prev.x || q.z !== prev.z) && stepOk(prev, q));
+        if (ok) { p.x = ok.x; p.z = ok.z; continue; }
+        p.x = prev.x; p.z = prev.z; break;
       }
       // 밀어낸 뒤에도 못 가는 칸에 들어갔으면 이 걸음은 취소
       const nt = island.toTile(p.x, p.z);
