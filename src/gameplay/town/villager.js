@@ -93,7 +93,8 @@ export async function createVillager(ctx, person, town) {
       if ((V.think -= dt) <= 0) { V.think = THINK; think(now, weather); }
       const pace = person.pace;
       const p = actor.position;
-      const pl = ctx.services.player?.position;
+      // B-05: 장면 동안엔 진짜 주인공이 숨어 있다 — 쳐다보기·반가워하기를 쉰다 (배우 복제는 story 가 따로 움직임)
+      const pl = ctx.services.story?.playing ? null : ctx.services.player?.position;
       const pd = pl ? Math.hypot(pl.x - p.x, pl.z - p.z) : 99;
       // 앉은 자리를 떠났는데(집에 숨기·방·순간이동) 자리가 남아 있으면 놓아준다
       if (V.seat && V.mode !== 'sit' && !(V.mode === 'talk' && V.talkFrom === 'sit')) leaveSeat();

@@ -321,7 +321,7 @@ export function createCompanion(ctx, { town, lines, toast }) {
   function waitFree() {
     return new Promise(res => {
       const t0 = performance.now();
-      const tick = () => (!S().ui?.isBlocking?.() || performance.now() - t0 > 20000 ? res() : setTimeout(tick, 200));
+      const tick = () => ((!S().ui?.isBlocking?.() && !S().story?.playing) || performance.now() - t0 > 20000 ? res() : setTimeout(tick, 200));
       tick();
     });
   }

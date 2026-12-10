@@ -117,6 +117,29 @@ export default {
       return named;
     }
 
+    // ---- B-04 새 게임: 배에서 섬에 도착(s01) → 이름 정하기 ----
+    // intro:arrive 를 보내면 story 가 s01(trigger newgame)을 줄 세워 튼다. 이름이 없는 동안은 holding 이라 밤톨 첫 안내가 기다린다.
+    // 장면이 없거나(이미 봄 · 프롤로그 칸이 대신 · story 모듈 없음) 줄에 안 서면 바로 이름 정하기.
+    const ARRIVAL = 's01-arrival';
+    async function arriveThenName() {
+      const story = S().story;
+      if (story?.scene?.(ARRIVAL) && !story.seen(ARRIVAL)) {
+        events.emit('intro:arrive', {});
+        await new Promise(res => {
+          const t0 = performance.now();
+          let done = false;
+          const finish = () => { if (!done) { done = true; clearInterval(iv); res(); } };
+          events.once('story:end', finish);
+          // 줄에 안 섰으면 2초 뒤, 어쨌든 90초 뒤엔 이름 정하기로 (멈춤 막기)
+          const iv = setInterval(() => {
+            const waited = performance.now() - t0, busy = story.playing || story.queue?.includes(ARRIVAL);
+            if ((!busy && waited > 2000) || waited > 90000) finish();
+          }, 250);
+        });
+      }
+      if (!state.player.name) askNames();
+    }
+
     // ---- 목록 ----
     const list = createChecklist(root, {
       onToggle() {
@@ -365,7 +388,7 @@ export default {
       // 저장에서 이어하기: 이미 그런 상태면 조용히 체크
       if (state.flags?.intro) complete('intro', { quiet: true });
       if (S().house?.inside && rec().done.intro) complete('home', { quiet: true });
-      if (!state.player.name) askNames();
+      if (!state.player.name) arriveThenName();
       // festival.ask 감싸기 (town 대화가 부를 때마다 ctx.services.festival.ask 를 찾으므로 여기서 바꿔 끼우면 된다)
       const F = fest();
       if (F?.ask && !F.askHinted) {

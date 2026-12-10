@@ -14,13 +14,13 @@ P39 에서 바로 고친 작은 것 6 (B-25 · B-26 · B-44 · B-45 · B-60 · B
 | B-01 | m12-night | s20 달빛 가게 첫 방문 장면 (지금은 첫 만남 대사 `lines.<slug>.first`) | 큼 | 이번 p39 에서 | night | `assets/story/scenes/s20-*.json` |
 | B-02 | m12-night | s21 새벽 천막 첫 방문 장면 | 큼 | 이번 p39 에서 | night | `assets/story/scenes/s21-*.json` |
 | B-03 | p35-tour | s22 첫 섬 여행 + 배가 바다로 나가는 3초 장면 (지금은 원형 전환 + 알림) | 큼 | 이번 p39 에서 | tour 「배 장면」 | `assets/story/scenes/s22-*.json` · `src/gameplay/tour/` |
-| B-04 | story | H1 s01 도착 장면을 이름 정하기 *전* 배 위로 (지금은 이름 정한 뒤 `intro:named`) | 큼 | 남음 | 스토리 s01 연출안 A | `src/gameplay/intro/index.js` · `story/rules.js` |
-| B-05 | story | H2 town 이 `story.playing` 을 보고 기다리기 (지금은 story 가 `ui.isBlocking` 을 감싸서 대신) | 큼 | 반쯤 (감싸기로 돌아감) | — | `town/keepers.js` · `villager.js` · `story/index.js` |
+| B-04 | story | H1 s01 도착 장면을 이름 정하기 *전* 배 위로 (지금은 이름 정한 뒤 `intro:named`) | 큼 | **고침 (story-polish)** — 트리거 `newgame` = `intro:arrive` (새 게임 game:ready 에 intro 가 보냄) → s01 이 끝나면(또는 줄에 안 서면 2초 뒤) 이름 정하기 창. s01 v2 자막을 이름 정하기 쪽으로, index.json 순서 s01 → 이름 정하기. 이름이 있는 저장은 그대로 (줄에 남은 s01 도 이어서 틂) | 스토리 s01 연출안 A | `src/gameplay/intro/index.js` · `story/rules.js` |
+| B-05 | story | H2 town 이 `story.playing` 을 보고 기다리기 (지금은 story 가 `ui.isBlocking` 을 감싸서 대신) | 큼 | **고침 (story-polish)** — story 의 `ui.isBlocking` 감싸기를 걷어냄. `ui.isBlocking` 이 정식으로 `story.playing` 을 보고(+ 창만 `ui.panelsBlocking`), town 은 `story.playing`(밤톨 첫 안내·축하는 줄 선 장면도)을 직접 봄 — keepers·villager·companion·labels·song | — | `town/keepers.js` · `villager.js` · `story/index.js` |
 | B-06 | story | H3 엔딩 사진 뒤 주민 축하 편지 (s12-C) — `festival:end` 듣고 `mail.post(slug, 'festival')`, 편지 글 `letters.festival` 없음 | 큼 | **고침 (p50)** — 주민 열 명 `letters.festival`(첫 축제)·`festivalAgain`(해마다), `festival:end` 에 하루 한 번 섬 주민 모두 보냄 (`town/index.js`) | 스토리 s12 | `src/gameplay/town/mail.js` · `assets/villagers/*.json` |
 | B-07 | story | H4 장면 이모티콘을 Z5 이모티콘 id 로 (`emote.glyph(id)`), 말풍선 모양 맞추기 — 지금은 `EMOTES` 글자 50개 | 큼 | **고침 (game-polish)** — emote 칸에 Z5 id(`wave`, `wave smile`, `item:<id>`)를 쓰면 Z5 그림, 예전 글자 이모티콘은 그대로. 말풍선·고르기 단추를 `.fe-bubble` 모양으로, 편집기 팔레트 위쪽에 섬 이모티콘 (`R.EMOTE_IDS`·`emoteTokens`·`emoteText`) | Z5 축제 보드 | `story/rules.js` · `layer.js` · `story.css` |
 | B-08 | story | 장면 시작 대기열을 저장하지 않음 (부품 얻고 바로 새로고침하면 그 장면은 다음 트리거까지 안 나옴) | 작음 | **고침 (p43)** — `state.story.queue` 에 줄 선 장면·트는 중인 장면을 적어 두고 다시 열면 이어서 | — | `src/gameplay/story/index.js` |
 | B-09 | p11-tune | 짧게 고른 사람에게도 s02(할 일 목록 건네기)가 나옴 → 트리거 `guide-done` 에 `skip` 조건 | 작음 | 고침 (M19-P6) — `town:intro` 에 `short`, `guide-done` 이 짧게면 안 맞음 | wave7 D44 | `src/gameplay/story/rules.js` (또는 `s02-guide-after.json`) |
-| B-10 | m6-p0-pack | `?story=s11-ending-photo` 미리 보기에서 카메라가 나무에 붙어 보임 — 축제 자리(`places.festival`)가 생겼으니 다시 보기 | 작음 | 반쯤 (다시 볼 것) | — | `story/rules.js cameraAt` · `world/festival.js` |
+| B-10 | m6-p0-pack | `?story=s11-ending-photo` 미리 보기에서 카메라가 나무에 붙어 보임 — 축제 자리(`places.festival`)가 생겼으니 다시 보기 | 작음 | **고침 (story-polish)** — 원인: 카메라 거리(dist 6.8·10)가 광장 반지름(6)을 넘어 둘레 나무 사이에 섬. `rules.fitInCircle` (순수, 테스트) — 기준 자리가 축제 광장 안이면 카메라를 광장 원(R+0.2) 안으로 당기고 그만큼 올려 거리를 지킴. 화면 확인 안 함 | — | `story/rules.js cameraAt` · `world/festival.js` |
 
 ### 밤·투어
 
@@ -85,7 +85,7 @@ P39 에서 바로 고친 작은 것 6 (B-25 · B-26 · B-44 · B-45 · B-60 · B
 
 | # | 노트 | 남은 일 (한 줄) | 크기 | 상태 | 닿는 보드·결정 | 어디 |
 |---|---|---|---|---|---|---|
-| B-40 | m6-p4-sound · z4-town | 단풍 목소리 따로 (지금 코코 목소리를 빌림, 구름도 모찌 목소리) — 목소리 값 고르기 | 작음 | 남음 | — | `assets/sound/voices.json` · `assets/villagers/danpung.json` |
+| B-40 | m6-p4-sound · z4-town | 단풍 목소리 따로 (지금 코코 목소리를 빌림, 구름도 모찌 목소리) — 목소리 값 고르기 | 작음 | **고침 (story-polish)** — `voices.json` v2 에 `danpung`(335Hz 차분·콧소리·또박또박)·`gureum`(430Hz 작고 수줍게 말끝 흐림) 더하고 주민 파일 voice 가리킴, `voice-danpung.ogg`·`voice-gureum.ogg` 구움. 값은 추천안 — 곡 편집기 목소리 탭에서 들어 보고 고칠 수 있음 | — | `assets/sound/voices.json` · `assets/villagers/danpung.json` |
 
 ### 편집기·홈·게시
 
