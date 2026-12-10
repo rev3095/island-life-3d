@@ -306,7 +306,7 @@ export function createKit(ctx) {
   }
 
   // ── 칸마다 화면 밖 판정 (매 프레임 그리기 직전, render 가 world.prepareFrame() 으로 부른다) ──
-  // 곡면 월드: 화면에는 초점에서 떨어진 만큼(dz²·uCurve) 내려가 보이는데 three 는 휘기 전 자리로 판정한다 → 구를 그만큼 내리고 키운다.
+  // 곡면 월드: 화면에는 초점에서 곡면 축(uCurveDir, 기본 남북)으로 떨어진 만큼(d²·uCurve) 내려가 보이는데 three 는 휘기 전 자리로 판정한다 → 구를 그만큼 내리고 키운다.
   // 그림자 카메라는 휘기 전 자리 그대로 (그림자는 휘기 전 좌표로 그린다). 둘 중 하나에라도 걸리면 그린다.
   const batches = new Set();
   // 섬폰 외곽선 설정: main.js 가 외곽선 메시를 모두 켜고 끈 뒤 빈 묶음(count 0)은 다시 숨긴다 (빈 그리기 호출 방지)
@@ -318,7 +318,7 @@ export function createKit(ctx) {
   const DRAW_FAR = { low: 28, min: 22 };   // 광장에서 삼각형 낮음 −8% · 매우 낮음 −26% (2026-11-01, 1280×800)
   const tv = new THREE.Vector3(), pm = new THREE.Matrix4();
   const view = new THREE.Frustum();
-  let shadowF = null, curK = 0, curZ = 0;
+  let shadowF = null, curK = 0, curZ = 0, dirX = 0, dirZ = 1;   // 곡면 축 (core/curve.js — 기본 남북)
   const outside = (planes, x, y, z, r) => {
     for (let i = 0; i < 6; i++) { const p = planes[i]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -r) return true; }
     return false;
@@ -327,7 +327,7 @@ export function createKit(ctx) {
   const test = (sph, i, shadow) => {
     const x = sph[i], y = sph[i + 1], z = sph[i + 2], r = sph[i + 3];
     if (farR2 && (x - curX) ** 2 + (z - curZ) ** 2 > farR2 + r * r) return false;
-    const dz = Math.abs(z - curZ);
+    const dz = Math.abs((x - curX) * dirX + (z - curZ) * dirZ);
     if (!outside(view.planes, x, y - curK * dz * dz, z, r + curK * (2 * dz * r + r * r) + 0.05)) return true;
     return shadow && shadowF !== null && !outside(shadowF.planes, x, y, z, r);
   };
@@ -338,6 +338,7 @@ export function createKit(ctx) {
     pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     view.setFromProjectionMatrix(pm);
     curK = materials.curve.uCurve.value; curZ = ctx.focus.z; curX = ctx.focus.x;
+    const cd = materials.curve.uCurveDir?.value; dirX = cd ? cd.x : 0; dirZ = cd ? cd.y : 1;
     const far = api.drawFar[ctx.quality] ?? 0;
     farR2 = far > 0 ? far * far : 0;
     shadowF = null;
@@ -349,7 +350,7 @@ export function createKit(ctx) {
     }
     // 카메라·곡면·그림자 카메라가 그대로면 바뀐 묶음만 다시 고른다
     const e = pm.elements, s = shadowF ? sun.shadow.matrix.elements : null;
-    const key = `${e[12].toFixed(3)},${e[13].toFixed(3)},${e[14].toFixed(3)},${e[0].toFixed(4)},${e[5].toFixed(4)},${e[6].toFixed(4)},${curK.toFixed(5)},${curZ.toFixed(2)}`
+    const key = `${e[12].toFixed(3)},${e[13].toFixed(3)},${e[14].toFixed(3)},${e[0].toFixed(4)},${e[5].toFixed(4)},${e[6].toFixed(4)},${curK.toFixed(5)},${curZ.toFixed(2)},${dirX.toFixed(3)},${dirZ.toFixed(3)}${dirX ? `,${curX.toFixed(2)}` : ''}`
       + (s ? `|${s[12].toFixed(3)},${s[13].toFixed(3)},${s[0].toFixed(4)},${s[5].toFixed(4)}` : '') + (farR2 ? `|${curX.toFixed(1)},${farR2}` : '');
     const olFar = OUTLINE_FAR[ctx.quality] ?? OUTLINE_FAR.high;
     const all = key !== lastKey || olFar !== lastOl;

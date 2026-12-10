@@ -76,10 +76,11 @@ export function createCuller(ctx) {
     });
   }
 
-  /** 뼈대 메시 구: 월드에서 (중심, 반지름) → 곡면으로 내려간 만큼 반 내리고 그만큼 키움 → 모델 좌표로 되돌려 넣는다.
+  /** 뼈대 메시 구: 월드에서 (중심, 반지름) → 곡면 축(uCurveDir)으로 내려간 만큼 반 내리고 그만큼 키움 → 모델 좌표로 되돌려 넣는다.
    *  본 카메라·그림자 카메라 둘 다에서 밖인 뼈대는 이번 프레임 update 를 건너뛴다 */
   function updateCharacters() {
-    const k = curve?.uCurve.value ?? 0, fz = ctx.focus.z;
+    const k = curve?.uCurve.value ?? 0, fz = ctx.focus.z, fx = ctx.focus.x;
+    const cd = curve?.uCurveDir?.value, cdx = cd ? cd.x : 0, cdz = cd ? cd.y : 1;   // 곡면 축 (core/curve.js — 기본 남북)
     camera.updateMatrixWorld();
     view.setFromProjectionMatrix(pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const sun = ctx.lights?.sun;
@@ -98,7 +99,7 @@ export function createCuller(ctx) {
       const info = m.userData.cull;
       wc.copy(info.c).applyMatrix4(m.matrixWorld);
       const s = Math.max(1e-6, m.matrixWorld.getMaxScaleOnAxis());
-      const dz = wc.z - fz, drop = k * dz * dz;
+      const dz = (wc.x - fx) * cdx + (wc.z - fz) * cdz, drop = k * dz * dz;
       wc.y -= drop / 2;
       const r = info.r * s + drop / 2;
       inv.copy(m.matrixWorld).invert();

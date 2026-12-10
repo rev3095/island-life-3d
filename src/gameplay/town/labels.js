@@ -47,8 +47,8 @@ export function createLabels(ctx) {
   /** 월드 점 → 화면 좌표 (곡면 보정). 화면 밖이면 null */
   function screenOf(p, lift) {
     const W = ctx.uiRoot.clientWidth || innerWidth, H = ctx.uiRoot.clientHeight || innerHeight;
-    const k = ctx.materials.curve.uCurve.value, oz = ctx.materials.curve.uCurveOrigin.value.z;
-    const dz = p.z - oz;
+    const c = ctx.materials.curve, k = c.uCurve.value, o = c.uCurveOrigin.value, cd = c.uCurveDir?.value;
+    const dz = cd ? (p.x - o.x) * cd.x + (p.z - o.z) * cd.y : p.z - o.z;   // 곡면 축 (core/curve.js — 기본 남북)
     v.set(p.x, p.y + lift - dz * dz * k, p.z).project(ctx.camera);
     if (!(v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1)) return null;
     return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H];

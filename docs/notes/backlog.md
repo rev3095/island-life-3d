@@ -72,7 +72,7 @@ P39 에서 바로 고친 작은 것 6 (B-25 · B-26 · B-44 · B-45 · B-60 · B
 |---|---|---|---|---|---|---|
 | B-30 | p12-camera | 올려다볼수록 틸트 흐림(`tiltTop`·`tiltBottom`)을 0 쪽으로 — 높음에서 하늘·마을이 뿌옇게 됨 | 작음 | 고침 (M19-P6) — `post.lookUp(tilt)` 로 흐림 × (1 − 올려다보기) | — | `src/render/post.js apply` · `player/camera.js look.tilt` |
 | B-31 | p12-camera | 하늘 보드에 「올려다보기」 장면 칸 — 구름층·천정 그라데이션·3D 솜구름을 올려다본 화면으로도 고르기 | 큼 | 남음 | sky 보드 | `src/sky/` · `clouds.js` · `concept/sky-board.html` |
-| B-32 | p12-camera | 곡면 축을 `uCurveDir` 로 → 둘레 돌기 한 바퀴 | 큼 | 남음 | — | `core/materials.js` · `mouse.js` · `world/kit.js` · `occlusion.js` · `render/cull.js` |
+| B-32 | p12-camera | 곡면 축을 `uCurveDir` 로 → 둘레 돌기 한 바퀴 | 큼 | **고침 (curve-orbit)** — 곡면 축 uniform `uCurveDir` (기본 (0, 1) = 예전 그대로) + 섬폰 설정 「카메라 한 바퀴 돌리기」(기본 꺼짐, `state.settings.orbit` · `?orbit`/`#orbit`) · `,` `.` 키, 노트 `docs/notes/curve-orbit.md` | — | `core/materials.js` · `mouse.js` · `world/kit.js` · `occlusion.js` · `render/cull.js` |
 | B-33 | perf · render · shader | 실제 휴대폰·다른 GPU·진짜 rAF 로 오래 걸으며 fps 재기 (내장 그래픽에서만 잼) | 큼 | 최적화 세션 | — | `src/render/quality.js` |
 | B-34 | p11-check | RC-06·07·08: 사용자가 휴대폰·다른 GPU 로 `#check` 열어 「결과 저장」 | 작음 | 최적화 세션 | wave7 RC | 게임 링크 `#check` |
 | B-35 | perf | 해안 비탈(바다 칸) 걸어 들어가기 — 물보다 0.7칸 앞에서 멈춤. 충돌·`heightAt`·길찾기를 칸보다 잘게 | 큼 | 남음 | — | `src/world/collision.js` · `index.js` |

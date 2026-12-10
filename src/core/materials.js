@@ -1,5 +1,5 @@
 // 툰 재질 · 외곽선 · 곡면 월드. 게임 안의 모든 3D 모델은 여기서 만든 재질을 쓴다.
-// 곡면 월드: 화면 중심(플레이어)에서 앞뒤(Z)로 멀어질수록 땅이 아래로 휘어 "굴러가는 통나무" 위에 있는 느낌을 낸다.
+// 곡면 월드: 화면 중심(플레이어)에서 앞뒤(기본 Z, 축 uCurveDir)로 멀어질수록 땅이 아래로 휘어 "굴러가는 통나무" 위에 있는 느낌을 낸다.
 // 그림자 조회는 휘기 전 좌표(worldPosition)를 쓰므로 그림자 위치는 어긋나지 않는다.
 // 스타일 셰이더(동숲풍): 명암 띠·그늘 색·가장자리 빛·장난감 하이라이트·바람·물결은 모두 아래 `look` 값(uniform)으로 움직인다.
 // 값을 바꿔도 셰이더를 다시 만들지 않는다 → 프리셋(src/render/presets.js)을 실시간으로 바꿔 끼울 수 있다. 자세한 설명: docs/SHADERS.md
@@ -8,6 +8,8 @@ import * as THREE from 'three';
 export const curve = {
   uCurve: { value: 0.0016 },              // 0 이면 평평한 세상
   uCurveOrigin: { value: new THREE.Vector3() },
+  // 곡면 축 (x = 월드 x, y = 월드 z, 길이 1). 기본 (0, 1) = 남북으로만 휨 (예전과 똑같음). 둘레 돌기 한 바퀴(B-32)면 카메라가 (sin yaw, cos yaw) 로 돌린다 — 계산은 core/curve.js
+  uCurveDir: { value: new THREE.Vector2(0, 1) },
 };
 
 /** 모든 스타일 재질이 함께 쓰는 값. 기본값 = 예전 2단 툰 모습 (src/render 가 프리셋으로 바꾼다) */
@@ -138,7 +140,7 @@ vec4 curvedWorld = modelMatrix * mvPosition;
 #ifdef STYLE_VARYINGS
   vStyleWorld = curvedWorld.xyz;
 #endif
-float curveDz = curvedWorld.z - uCurveOrigin.z;
+float curveDz = dot( curvedWorld.xz - uCurveOrigin.xz, uCurveDir );
 curvedWorld.y -= curveDz * curveDz * uCurve;
 mvPosition = viewMatrix * curvedWorld;
 gl_Position = projectionMatrix * mvPosition;
@@ -517,7 +519,7 @@ const OUTLINE_FRAG = /* glsl */ `
  */
 function patch(shader, opts) {
   const { bend = true, outline = null, lit = false, wind = false, water = false, paintWorld = false, attr = false, glow = false, mat = null, base = null, fade = NO_FADE } = opts;
-  Object.assign(shader.uniforms, { uCurve: curve.uCurve, uCurveOrigin: curve.uCurveOrigin });
+  Object.assign(shader.uniforms, { uCurve: curve.uCurve, uCurveOrigin: curve.uCurveOrigin, uCurveDir: curve.uCurveDir });
   for (const k of STYLE_UNIFORM_KEYS) shader.uniforms[k] = look[k];
   if (mat) Object.assign(shader.uniforms, mat);
   const varyings = lit || water;
@@ -530,7 +532,7 @@ function patch(shader, opts) {
   if (glow) defs += '#define STYLE_GLOW\n';
   if (lit) for (const k of shaderFx) defs += `#define STYLE_FX_${k.toUpperCase()}\n`;   // 셰이더 보드 효과 (사양·날씨가 고른 것만 글자째 넣는다)
 
-  let vs = `${defs}uniform float uCurve;\nuniform vec3 uCurveOrigin;\n${STYLE_VERT_PARS.replace('NOISE_CORE', NOISE_CORE)}` + shader.vertexShader;
+  let vs = `${defs}uniform float uCurve;\nuniform vec3 uCurveOrigin;\nuniform vec2 uCurveDir;\n${STYLE_VERT_PARS.replace('NOISE_CORE', NOISE_CORE)}` + shader.vertexShader;
   let begin = '#include <begin_vertex>\n' + WIND_GLSL;
   if (fade) {
     shader.uniforms.uStyleFade = fade;

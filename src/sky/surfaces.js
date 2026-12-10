@@ -14,11 +14,12 @@ const MAX_HALOS = 96;
 const HALO_VS = /* glsl */ `
 uniform float uCurve, uScale, uTime, uOn;
 uniform vec3 uCurveOrigin;
+uniform vec2 uCurveDir;
 attribute float aSize, aKind, aPhase;
 varying float vA, vKind;
 void main() {
   vec3 p = position;
-  float dz = p.z - uCurveOrigin.z; p.y -= dz * dz * uCurve;
+  float dz = dot(p.xz - uCurveOrigin.xz, uCurveDir); p.y -= dz * dz * uCurve;
   vec4 mv = viewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   // 모닥불은 일렁인다
@@ -45,11 +46,12 @@ void main() {
 const POOL_VS = /* glsl */ `
 uniform float uCurve;
 uniform vec3 uCurveOrigin;
+uniform vec2 uCurveDir;
 varying vec2 vUv;
 void main() {
   vUv = uv;
   vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0);
-  float dz = w.z - uCurveOrigin.z; w.y -= dz * dz * uCurve;
+  float dz = dot(w.xz - uCurveOrigin.xz, uCurveDir); w.y -= dz * dz * uCurve;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const POOL_FS = /* glsl */ `${SKY_OUT}
@@ -71,7 +73,7 @@ export function createSurfaces(curve) {
   const snowGeo = new Map();  // geometry → { dry: Float32Array, ver, k }
   const SNOW_LIN = SNOW.clone();
   const tmpBox = new THREE.Box3(), tmpV = new THREE.Vector3(), tmpM = new THREE.Matrix4(), tmpC = new THREE.Color();
-  const haloU = { uCurve: curve.uCurve, uCurveOrigin: curve.uCurveOrigin, uScale: { value: 600 }, uTime: { value: 0 }, uOn: { value: 0 } };
+  const haloU = { uCurve: curve.uCurve, uCurveOrigin: curve.uCurveOrigin, uCurveDir: curve.uCurveDir ?? { value: new THREE.Vector2(0, 1) }, uScale: { value: 600 }, uTime: { value: 0 }, uOn: { value: 0 } };
   const hp = new Float32Array(MAX_HALOS * 3), hs = new Float32Array(MAX_HALOS), hk = new Float32Array(MAX_HALOS), hph = new Float32Array(MAX_HALOS);
   const hg = new THREE.BufferGeometry();
   hg.setAttribute('position', new THREE.BufferAttribute(hp, 3));
@@ -86,7 +88,7 @@ export function createSurfaces(curve) {
   halos.name = 'sky-halos';
   halos.frustumCulled = false;
 
-  const poolU = { uCurve: curve.uCurve, uCurveOrigin: curve.uCurveOrigin, uOn: { value: 0 } };
+  const poolU = { uCurve: curve.uCurve, uCurveOrigin: curve.uCurveOrigin, uCurveDir: curve.uCurveDir ?? { value: new THREE.Vector2(0, 1) }, uOn: { value: 0 } };
   const poolGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const pools = new THREE.InstancedMesh(poolGeo, new THREE.ShaderMaterial({
     uniforms: poolU, vertexShader: POOL_VS, fragmentShader: POOL_FS, transparent: true, depthWrite: false, fog: false,

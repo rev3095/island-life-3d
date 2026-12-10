@@ -1,6 +1,6 @@
 // 마우스로 걷기: 땅을 한 번 누르면 그 자리까지 걸어가고, 꾹 누르고 있으면 커서를 따라간다 (커서가 멀면 달리기, Shift 도 달리기).
 // 키보드·패드로 움직이면 바로 그만둔다. 창이 열려 있거나(input.enabled false·ui.isBlocking) 손가락(터치 — 패드가 따로 있다)이면 하지 않는다.
-// 화면 → 땅: 곡면 월드(보이는 y = y − (z − 초점 z)² · uCurve)까지 맞춰, 광선이 "보이는" 땅과 만나는 점을 푼다 (groundPick).
+// 화면 → 땅: 곡면 월드(보이는 y = y − d² · uCurve, d = 초점에서 곡면 축 uCurveDir 방향 거리 — 기본 z)까지 맞춰, 광선이 "보이는" 땅과 만나는 점을 푼다 (groundPick).
 // input.js 가 매 프레임 pointerMove.get() 으로 이동 방향을 받는다 (키보드·패드가 없을 때만). 가는 곳엔 작은 고리 표시.
 // 10차 D96-A: setClickHandler(fn) 가 걸려 있으면 (섬 꾸미기 동안) 짧게 누르기 = fn(땅 점) (걷지 않음), 꾹 누르기·끌기 = 걷기 그대로.
 //   손가락도 짧게 톡 = fn (걷기는 패드라서). 두 손가락(시점)은 셈하지 않는다.
@@ -16,13 +16,16 @@ export const MOUSE = {
 };
 
 /**
- * 화면 광선 → 보이는 땅 위 점. origin·dir = 광선 (월드), h = 땅 높이(초점 높이), k = uCurve, fz = 곡면 중심 z.
- * 보이는 땅: y = h − k·(z − fz)². 광선 o + t·d 를 넣으면 t 에 대한 2차식 → 가장 가까운 양수 근. 땅을 안 만나면 null
+ * 화면 광선 → 보이는 땅 위 점. origin·dir = 광선 (월드), h = 땅 높이(초점 높이), k = uCurve, fx·fz = 곡면 중심,
+ * axis = 곡면 축 { x, z } (core/curve.js — 기본 남북 (0, 1), 둘레 돌기 한 바퀴면 카메라 쪽).
+ * 보이는 땅: y = h − k·d², d = (x − fx)·axis.x + (z − fz)·axis.z. 광선 o + t·d 를 넣으면 t 에 대한 2차식 → 가장 가까운 양수 근. 땅을 안 만나면 null
  */
-export function groundPick(origin, dir, { h = 0, k = 0, fz = 0 } = {}) {
-  const oz = origin.z - fz;
-  const a = k * dir.z * dir.z;
-  const b = dir.y + 2 * k * dir.z * oz;
+export function groundPick(origin, dir, { h = 0, k = 0, fx = 0, fz = 0, axis = null } = {}) {
+  const ax = axis ? axis.x : 0, az = axis ? axis.z : 1;
+  const oz = (origin.x - fx) * ax + (origin.z - fz) * az;     // 광선 시작의 축 거리
+  const dz = dir.x * ax + dir.z * az;                          // 광선이 축으로 나아가는 빠르기
+  const a = k * dz * dz;
+  const b = dir.y + 2 * k * dz * oz;
   const c = origin.y - h + k * oz * oz;
   let t;
   if (Math.abs(a) < 1e-9) {
@@ -71,7 +74,8 @@ export function createMouseMove(ctx, { position }) {
     ndc.set(((sx - r.left) / r.width) * 2 - 1, -((sy - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const p = position();
-    const hit = groundPick(ray.ray.origin, ray.ray.direction, { h: p.y, k: materials.curve.uCurve.value, fz: materials.curve.uCurveOrigin.value.z });
+    const c = materials.curve, o = c.uCurveOrigin.value, cd = c.uCurveDir?.value;
+    const hit = groundPick(ray.ray.origin, ray.ray.direction, { h: p.y, k: c.uCurve.value, fx: o.x, fz: o.z, axis: cd ? { x: cd.x, z: cd.y } : null });
     if (!hit) return null;
     const world = ctx.services.world;
     return { x: hit.x, z: hit.z, y: world?.island?.heightAt?.(hit.x, hit.z) ?? p.y };

@@ -4,9 +4,14 @@
 // 시점 조작 (P12): 오른쪽·가운데 버튼 끌기 / R·V·PageUp·PageDown (input.js look) / 두 손가락 함께 끌기로
 //   위아래 = 올려다보기·내려다보기 (lookView), 좌우 = 둘레 돌기. 놓으면(LOOK.back) 부드럽게 원래 시점으로. Home = 바로 되돌리기.
 //   집 안·장면(컷신)·창이 열린 동안은 조작하지 않고 원래 시점으로 돌아간다. 둘레를 돌면 input.viewYaw 로 키보드·패드 방향도 같이 돈다.
+// 둘레 돌기 한 바퀴 (B-32, 기본 꺼짐 — 섬폰 설정 「카메라 한 바퀴 돌리기」 state.settings.orbit · 개발 주소 ?orbit / 게시본 #orbit):
+//   켜면 곡면 축(materials.curve.uCurveDir)이 카메라 쪽으로 같이 돌아 ±60° 한계·옆 곡면 줄이기 없이 360° 돈다. 돌린 방향은 놓아도 남고
+//   (Home·집 안·장면이면 원래대로), , . 키(누르는 동안)로도 돈다. 끄면 예전과 화면이 똑같다 (축 (0, 1)). 계산은 core/curve.js.
 
 // 섬 밖(바깥): 조금 낮게 보고 곡면을 세게 → 휘어 넘어가는 지평선 위로 하늘 띠가 남는다 (기본 확대 0.15 에서 화면 위 5~8%, 가까이 10%).
 // 곡면이 셀수록 지평선이 가까워지고, 각도가 낮을수록 화면 위 끝이 수평에 가까워진다. 둘을 같이 맞춘 값.
+import { curveAxis, wrapAngle } from '../core/curve.js';
+
 export const PRESETS = {
   near: { dist: 11, pitch: 22, curve: 0.0064 },      // 가까이: 낮게 보고 곡면을 세게 → 화면 위쪽에 휘어진 지평선과 하늘
   far: { dist: 21, pitch: 40, curve: 0.0030 },       // 멀리: 섬을 넓게 (하늘은 거의 안 보인다)
@@ -58,6 +63,7 @@ export const LOOK = {
   follow: 14,         // 조작 값 따라가기 (끌기를 부드럽게, 1/초)
   calmFollow: 7,
   clear: 0.35,        // 카메라와 땅 사이 여유 (칸) — 초점에서 카메라까지 땅 위로 지나가게
+  orbitKeyRate: 1.8,  // 둘레 돌기 한 바퀴 켰을 때 , . 키를 누르고 있으면 초당 yaw (라디안 — 3.5초에 한 바퀴)
 };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -68,11 +74,12 @@ const mix = (a, b, t) => a + (b - a) * t;
  * { elev: 초점에서 본 카메라 높이각(도), aim: 보는 방향이 수평 아래로 몇 도(음수 = 위를 본다), dist, curve, fov, yaw }.
  * tilt 0 이면 원래 값 그대로 (elev = aim = pitch → 초점을 본다)
  */
-export function lookView(base, tilt = 0, yaw = 0, { calm = false } = {}) {
+export function lookView(base, tilt = 0, yaw = 0, { calm = false, orbit = false } = {}) {
   const t = clamp(Number.isFinite(tilt) ? tilt : 0, -1, 1);
   const L = LOOK;
-  const yw = clamp(Number.isFinite(yaw) ? yaw : 0, -L.yawMax * Math.PI / 180, L.yawMax * Math.PI / 180);
-  const side = mix(1, L.sideCurve, Math.sin(yw) ** 2);
+  // 둘레 돌기 한 바퀴(orbit): 곡면 축이 카메라 쪽으로 같이 돌아서(curveAxis) 한계도, 옆 곡면 줄이기도 없다
+  const yw = orbit ? wrapAngle(Number.isFinite(yaw) ? yaw : 0) : clamp(Number.isFinite(yaw) ? yaw : 0, -L.yawMax * Math.PI / 180, L.yawMax * Math.PI / 180);
+  const side = orbit ? 1 : mix(1, L.sideCurve, Math.sin(yw) ** 2);
   if (t >= 0) {
     const u = t * t * (3 - 2 * t);       // 끝에서 부드럽게 멈춘다
     return {
@@ -91,16 +98,17 @@ export function lookView(base, tilt = 0, yaw = 0, { calm = false } = {}) {
 
 /**
  * 카메라가 땅에 묻히지 않을 높이: 초점(pivot)에서 카메라(cam)까지 steps 점을 보고, 그 선이 보이는 땅
- * (땅 높이 − 곡면으로 내려간 k·(z − fz)²) + margin 아래로 지나지 않게 카메라 y 를 올린다 → 올린 y (그대로면 cam.y)
+ * (땅 높이 − 곡면으로 내려간 k·d², d = 곡면 축 axis 방향 거리 — 기본 z − fz) + margin 아래로 지나지 않게 카메라 y 를 올린다 → 올린 y (그대로면 cam.y)
  */
-export function clearY(pivot, cam, ground, { k = 0, fz = 0, margin = LOOK.clear, steps = 6 } = {}) {
+export function clearY(pivot, cam, ground, { k = 0, fx = 0, fz = 0, axis = null, margin = LOOK.clear, steps = 6 } = {}) {
+  const ax = axis ? axis.x : 0, az = axis ? axis.z : 1;
   let y = cam.y;
   for (let i = 1; i <= steps; i++) {
     const s = i / steps;
     const x = pivot.x + (cam.x - pivot.x) * s, z = pivot.z + (cam.z - pivot.z) * s;
     const g = ground(x, z);
     if (!Number.isFinite(g)) continue;
-    const need = pivot.y + (g - k * (z - fz) ** 2 + margin - pivot.y) / s;   // 선 높이 pivot.y + s·(y − pivot.y) ≥ 땅 + 여유
+    const need = pivot.y + (g - k * ((x - fx) * ax + (z - fz) * az) ** 2 + margin - pivot.y) / s;   // 선 높이 pivot.y + s·(y − pivot.y) ≥ 땅 + 여유
     if (need > y) y = need;
   }
   return y;
@@ -125,7 +133,21 @@ export function createCameraRig(ctx) {
   const lerp = THREE.MathUtils.lerp;
   const deg = THREE.MathUtils.degToRad;
   const yawLim = deg(LOOK.yawMax);
-  const setLook = (t, y) => { look.tiltGoal = clamp(t, -1, 1); look.yawGoal = clamp(y, -yawLim, yawLim); };
+  // 둘레 돌기 한 바퀴 (B-32): 섬폰 설정 state.settings.orbit (기본 꺼짐) · 개발 주소 ?orbit / 게시본 #orbit
+  const urlOrbit = (() => { try { return new URLSearchParams(location.search).has('orbit') || /(^#|&)orbit(&|=|$)/.test(location.hash); } catch { return false; } })();
+  let orbitOn = null;                          // null = 설정을 따른다, true/false = setOrbit 로 정함
+  const orbit = () => orbitOn ?? (urlOrbit || ctx.state?.settings?.orbit === true);
+  const setLook = (t, y) => { look.tiltGoal = clamp(t, -1, 1); look.yawGoal = orbit() ? y : clamp(y, -yawLim, yawLim); };
+  const curveDir = materials.curve.uCurveDir?.value ?? null;   // Vector2 (x = 월드 x, y = 월드 z), 기본 (0, 1)
+  const setCurveDir = yaw => { if (!curveDir) return; const a = curveAxis(yaw); curveDir.set(a.x, a.z); };
+  /** 둘레 돌기를 한 바퀴 넘게 돌아도 값이 커지지 않게: 지금 각·목표를 같은 2π 만큼 옮긴다 (돌아올 때 가까운 쪽으로) */
+  const wrapLook = () => {
+    const w = wrapAngle(look.yaw), d = look.yaw - w;
+    if (Math.abs(d) > 1e-9) { look.yaw = w; look.yawGoal -= d; }
+  };
+  /** 한 바퀴를 끌 때: 남은 각을 가까운 쪽으로 감아 ±yawMax 안으로 (그다음 놓으면 돌아오기 그대로) */
+  const leaveOrbit = () => { wrapLook(); look.yawGoal = clamp(wrapAngle(look.yawGoal), -yawLim, yawLim); };
+  ctx.events?.on?.('settings:changed', ({ key }) => { if (key === 'orbit' && !orbit()) leaveOrbit(); });
 
   // 시점 조작을 받아도 되나: 집 안·장면·창이 열린 동안은 아니다
   const canLook = () => !bounds && ctx.input?.enabled !== false && !ctx.services.ui?.isBlocking?.() && !ctx.services.story?.playing;
@@ -198,7 +220,7 @@ export function createCameraRig(ctx) {
   });
   // 장면(컷신)이 시작되면 바로 원래 시점 (장면이 카메라를 맡는다 — 시야각만은 여기서 돌려 둔다)
   ctx.events?.on?.('story:start', () => resetLook());
-  function resetLook() { endDrag(); gesture = null; look.tilt = look.yaw = look.tiltGoal = look.yawGoal = look.lift = 0; }
+  function resetLook() { endDrag(); gesture = null; look.tilt = look.yaw = look.tiltGoal = look.yawGoal = look.lift = 0; setCurveDir(0); }
 
   let lastFov = camera.fov;
   function place(dt = 0) {
@@ -210,7 +232,8 @@ export function createCameraRig(ctx) {
       curve: lerp(P.near.curve, P.far.curve, zoom),
       fov: tall.fov,
     };
-    const v = lookView(base, look.tilt, look.yaw, { calm: !!ctx.services.ui?.access?.calm });
+    const full = orbit() && !bounds;
+    const v = lookView(base, look.tilt, look.yaw, { calm: !!ctx.services.ui?.access?.calm, orbit: full });
     if (Math.abs(v.fov - lastFov) > 0.01) { camera.fov = lastFov = v.fov; camera.updateProjectionMatrix(); }
     const elev = deg(v.elev), sy = Math.sin(v.yaw), cy = Math.cos(v.yaw);
     const fx = bounds ? THREE.MathUtils.clamp(focus.x, bounds.x0, bounds.x1) : focus.x;
@@ -225,7 +248,7 @@ export function createCameraRig(ctx) {
     const island = !bounds && ctx.services.world?.island;
     if (island) {
       const margin = LOOK.clear * clamp(look.tilt * 3, 0, 1);
-      const need = clearY(tmp, camera.position, (x, z) => island.heightAt(x, z), { k: curveK, fz, margin }) - camera.position.y;
+      const need = clearY(tmp, camera.position, (x, z) => island.heightAt(x, z), { k: curveK, fx, fz, axis: full ? curveAxis(v.yaw) : null, margin }) - camera.position.y;
       look.lift = need > look.lift || !dt ? need : look.lift + (need - look.lift) * (1 - Math.exp(-dt * 4));
       if (look.lift > 1e-3) {
         camera.position.y += look.lift;
@@ -237,6 +260,7 @@ export function createCameraRig(ctx) {
     aimAt.set(camera.position.x - sy * ca, camera.position.y - Math.sin(aim), camera.position.z - cy * ca);
     camera.lookAt(aimAt);
     materials.curve.uCurve.value = curveK;
+    setCurveDir(full ? v.yaw : 0);                                         // 한 바퀴 모드만 곡면 축이 카메라 쪽으로 (아니면 늘 남북 — 예전 그대로)
     ctx.focus.set(fx, focus.y, fz);
     if (ctx.input) ctx.input.viewYaw = v.yaw;                             // 키보드·패드 방향도 같이 돈다 (input.js)
   }
@@ -246,14 +270,20 @@ export function createCameraRig(ctx) {
     const allowed = canLook();
     if (!allowed) { endDrag(); gesture = gesture === 'look' ? null : gesture; }
     const key = allowed ? ctx.input?.look?.y ?? 0 : 0;
-    if (key) setLook(look.tiltGoal + key * LOOK.keyRate * dt, look.yawGoal);
-    const active = drag.id != null || gesture === 'look' || !!key;
+    const full = orbit() && !bounds;
+    const spin = allowed && full ? ctx.input?.look?.x ?? 0 : 0;          // , . 키 (한 바퀴 모드만): 오른쪽(.)을 누르면 오른쪽을 본다 = 끌기와 같은 쪽
+    if (key || spin) setLook(look.tiltGoal + key * LOOK.keyRate * dt, look.yawGoal - spin * LOOK.orbitKeyRate * dt);
+    if (full) wrapLook();
+    const active = drag.id != null || gesture === 'look' || !!key || !!spin;
     const calm = !!ctx.services.ui?.access?.calm;
-    if (shouldReturn(LOOK.back, { active, moving: Math.hypot(vx, vz) > LOOK.walkFrom, allowed })) {
+    const moving = Math.hypot(vx, vz) > LOOK.walkFrom;
+    if (shouldReturn(LOOK.back, { active, moving, allowed })) {
       const k = Math.exp(-dt * (calm ? LOOK.calmBack : LOOK.backSpeed));
       look.tiltGoal = Math.abs(look.tiltGoal) < 1e-3 ? 0 : look.tiltGoal * k;
-      look.yawGoal = Math.abs(look.yawGoal) < 1e-4 ? 0 : look.yawGoal * k;
+      // 한 바퀴 모드: 돌린 방향은 놓아도 남는다 (창이 열린 동안도). 집 안·장면은 setBounds·story:start 가 resetLook 으로 돌린다
+      if (!full) look.yawGoal = Math.abs(look.yawGoal) < 1e-4 ? 0 : look.yawGoal * k;
     }
+    if (!full && Math.abs(look.yawGoal) > yawLim + 1e-6) leaveOrbit();      // 한 바퀴를 끈 뒤 (설정 밖에서 바뀐 경우도)
     const f = 1 - Math.exp(-dt * (calm ? LOOK.calmFollow : LOOK.follow));
     look.tilt += (look.tiltGoal - look.tilt) * f;
     look.yaw += (look.yawGoal - look.yaw) * f;
@@ -269,8 +299,11 @@ export function createCameraRig(ctx) {
     /** 곡면 월드 세기 배율 (1 = 보통, 집 안은 낮게) */
     setCurveScale(k = 1) { curveScale = Number.isFinite(k) ? Math.max(0, k) : 1; },
     get bounds() { return bounds; },
-    /** 시점 조작 지금 값 { tilt, yaw, tiltGoal, yawGoal, dragging } (확인용) */
-    get look() { return { tilt: look.tilt, yaw: look.yaw, tiltGoal: look.tiltGoal, yawGoal: look.yawGoal, dragging: drag.id != null || gesture === 'look' }; },
+    /** 시점 조작 지금 값 { tilt, yaw, tiltGoal, yawGoal, dragging, orbit } (확인용) */
+    get look() { return { tilt: look.tilt, yaw: look.yaw, tiltGoal: look.tiltGoal, yawGoal: look.yawGoal, dragging: drag.id != null || gesture === 'look', orbit: orbit() }; },
+    /** 둘레 돌기 한 바퀴 켜기·끄기 (true/false). null 이면 섬폰 설정(state.settings.orbit)·주소(?orbit)를 따른다 */
+    setOrbit(on = null) { orbitOn = on == null ? null : !!on; if (!orbit()) leaveOrbit(); },
+    get orbit() { return orbit(); },
     /** 시점 조작 목표 정하기 (tilt −1~1, yaw 라디안). 막혀 있으면(집 안·장면·창) 무시 */
     setLook(tilt = 0, yaw = 0) { if (canLook()) setLook(tilt, yaw); },
     /** 순간이동할 때 (처음 섰을 때·집에서 나올 때) — 시점 조작도 원래대로 */

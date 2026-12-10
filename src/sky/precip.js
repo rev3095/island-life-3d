@@ -5,7 +5,8 @@ import * as THREE from 'three';
 const CURVE_GLSL = /* glsl */ `
 uniform float uCurve;
 uniform vec3 uCurveOrigin;
-vec3 bend(vec3 p) { float dz = p.z - uCurveOrigin.z; p.y -= dz * dz * uCurve; return p; }
+uniform vec2 uCurveDir;
+vec3 bend(vec3 p) { float dz = dot(p.xz - uCurveOrigin.xz, uCurveDir); p.y -= dz * dz * uCurve; return p; }
 // 상자 안에서 감싸기: 세계 좌표에 고정된 입자가 focus 를 따라 다시 나타난다
 uniform vec3 uFocus, uBox;
 float wrapAround(float v, float c, float size) { return c + mod(v - c + size * 0.5, size) - size * 0.5; }
@@ -124,7 +125,7 @@ export function createPrecip(curve, { quality = 'mid' } = {}) {
   let q = HEAVY_QUALITY[quality] ? quality : 'mid';
   const group = new THREE.Group();
   group.name = 'sky-precip';
-  const shared = { uCurve: curve.uCurve, uCurveOrigin: curve.uCurveOrigin, uFocus: { value: new THREE.Vector3() }, uTime: { value: 0 } };
+  const shared = { uCurve: curve.uCurve, uCurveOrigin: curve.uCurveOrigin, uCurveDir: curve.uCurveDir ?? { value: new THREE.Vector2(0, 1) }, uFocus: { value: new THREE.Vector3() }, uTime: { value: 0 } };
   let seed = 101;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
