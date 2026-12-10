@@ -6,7 +6,7 @@ main 453379a 를 합친 뒤(a014b36) 구현. 커밋: P2 4d5908e · P3 c396f5b ·
 ## 만든 것
 | 단계 | 파일 | 내용 |
 |---|---|---|
-| P2 이모티콘 대화 | `assets/emotes/emotes.json` · `talk.json`, `src/gameplay/festival/judge.js` · `emotes.js` · `talkui.js` · `talk.js` | EM-01–36 손그림 SVG, 주민 7명 읽기 규칙 TK-01–07, 판정 6단계(친밀도 0~+3, 깎이지 않음, 하루 3번), 첫 이모티콘 대화 연습 3번, 선택기 UI-04(묶음 탭 6·격자·3칸·보내기·잘 가), 머리 위 말풍선, 몸짓(끄덕·갸웃·도리도리·물러남 — 모델 동작 AN-01–05 가 생기기 전엔 모델을 기울여서) |
+| P2 이모티콘 대화 | `assets/emotes/emotes.json` · `talk.json` (공통) · 주민 파일 `assets/villagers/<slug>.json` 의 `emote` 칸 (6차 M6-P3 부터), `src/gameplay/festival/judge.js` · `emotes.js` · `talkui.js` · `talk.js` | EM-01–36 손그림 SVG, 주민 7명 읽기 규칙 TK-01–07, 판정 6단계(친밀도 0~+3, 깎이지 않음, 하루 3번), 첫 이모티콘 대화 연습 3번, 선택기 UI-04(묶음 탭 6·격자·3칸·보내기·잘 가), 머리 위 말풍선, 몸짓(끄덕·갸웃·도리도리·물러남 — 모델 동작 AN-01–05 가 생기기 전엔 모델을 기울여서) |
 | P3 광장 3D | `assets/env/specs/festival-*.json` (17), `assets/blender/build_env.py` 축제 빌더, `src/world/festival.js` | 무대 BD-06 · 아치 BD-07 ×2 · 바닥 무늬 TI-08 · 부스 FB-01–05 · 덮개 PR-16 · 등불 기둥 PR-14 ×8 (색 변형 넷) · 깃발 줄 PR-13 ×7 · 진행판 PR-15 · 부품 FP-01–05. 지금 광장을 동쪽으로 3칸 옮겨 지름 12칸 원(섬 난수·다른 물체 id 그대로). 무대 위는 높은 바닥(pads) |
 | P4 부품·부스 | `parts.js` · `fest.js` · `booths.js` · `icons.js`, 아이템 IC-FE-01–04 (`assets/items/specs/festival-*.json`), 가구 FU-34 (`assets/furniture/specs/festival-photo.json`) | 🎉 → 💭 필요한 것 → 건네면 부품 → 스토리 장면 뒤 덮개가 걷히고 부스, 진행판 화면 UI-05(위 가운데 다섯 칸), 부스 놀이 다섯 |
 | P5–P6 축제·엔딩 | `fest.js` | 다 모은 다음 날 저녁 6시(놓치면 다음 날) 광장 가운데 "축제 시작" → `festival:start` → 스토리 s10·s11 → 사진 액자 FU-34 + 그림 파일 저장 → 엔딩 뒤 부스는 그대로, 해마다 같은 날 다시 축제 |
@@ -21,7 +21,7 @@ main 453379a 를 합친 뒤(a014b36) 구현. 커밋: P2 4d5908e · P3 c396f5b ·
 | D15 범위 | `talk.scope` = `villagers` | `keepers`·`all` = `town/keepers.js` 인사·잡담에 `festival.emote.session` 연결 (메뉴는 그대로), 첫날 안내는 intro |
 | D16 그림 | `talk.art` = `svg` | `glyph` = `festival/emotes.js` `svg()` 대신 `glyph` 칸 글자. 3D(C) = 이모티콘 모델 파이프라인 새로 |
 | D17 팔레트 | `talk.palette` = 30개 · 3칸 | 수·묶음은 `assets/emotes/emotes.json` (`cat` 칸). 12개 한 판(B) = 묶음 하나로, 늘어남(C) = 주민 단계별 잠금 칸 추가 |
-| D18 판정 | `talk.judge` = `personality+want` · 규칙 `assets/emotes/talk.json` | 원하는 것만(B) = `talk.json` 의 `rule` 을 비움. 판정 없음(C) = `judge.js` 가 늘 `okay`(points 0) |
+| D18 판정 | `talk.judge` = `personality+want` · 규칙 = 주민 파일 `assets/villagers/<slug>.json` 의 `emote` (공통은 `assets/emotes/talk.json`) | 원하는 것만(B) = 주민 파일 `emote` 의 `rule` 을 비움. 판정 없음(C) = `judge.js` 가 늘 `okay`(points 0) |
 | D19 광장 | 가운데·반지름 = **섬 지도 `assets/island/layout.json` 의 `festival` 칸** (`at` [0.422, 0.54] = 칸 (27,30), `r` 6 — 섬 지도 편집기에서 고친다). 둘레 = 설정 `plaza` (무대 · 부스 각도 · 등불 · 아치 · 진행판) | 숫자만 바꾸면 `world/festival.js` 가 따른다 (겹침·길 막힘·물 걸침은 테스트가 잡는다 — 가운데를 옮기면 각도를 다시 맞출 것). 강 양쪽(B)·언덕(C) = `festivalLayout` 에 모양 추가 |
 | D20 부품 얻기 | `parts.method` = `heart+gather` · `parts.open` · `parts.list[].need` | 필요한 것·마음 여는 기준은 이 칸만. 마음 열기만(A) = need 없이 `fest.js ask` 에서 바로 부품, 탐험(C) = 섬에 숨기는 쪽(world·gather) 추가 |
 | D21 부스 | `booths.list` (id·slug·play·label·owner) · `booths.rules` | 장터(B)·전시(C) = `festival/booths.js` 에 놀이 함수 추가하고 `play` 이름만 바꿈. 부스 모델은 배경 스펙 |
@@ -50,7 +50,7 @@ main 453379a 를 합친 뒤(a014b36) 구현. 커밋: P2 4d5908e · P3 c396f5b ·
 - s12(섬 생활은 계속) 뒤로 festival 은 아무것도 하지 않는다 — 섬은 그대로.
 
 ## M6 에 (편집기)
-- 성격·대화 탭(M6-P3): `assets/emotes/talk.json` (주민 규칙)·`emotes.json` (그림) 두 파일. 테스트 `tests/festival.test.mjs` 가 모양·보낼 수 있는지·모든 주민 해법을 검사.
+- 성격·대화 탭(M6-P3): 주민 규칙 = 주민 파일 `assets/villagers/<slug>.json` 의 `emote` 칸, 공통(점수·인사·연습) = `assets/emotes/talk.json`, 그림 = `emotes.json`. `judge.js withVillagers` 가 합친다. 테스트 `tests/festival.test.mjs` 가 모양·보낼 수 있는지·모든 주민 해법을 검사.
 - 배경 편집기: 축제 17종은 보통 배경 스펙과 같다 (status `review`). 부스 크기를 바꾸면 `src/world/festival.js` 의 `BOOTH_SIZE`·각도도 같이 — 테스트가 겹침·길 막힘을 잡는다.
 
 ## 알려진 것 · 못 한 것
