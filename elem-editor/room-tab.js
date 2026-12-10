@@ -147,6 +147,7 @@ export function createRoomTab(root, api) {
     <div class="roomcol">
       <div class="roompick" role="tablist" aria-label="방 고르기" data-r="pick"></div>
       <div class="phasebar" data-r="phase" role="group" aria-label="매장 고르기" hidden></div>
+      <div class="seedrow"><button type="button" class="btn ghost tiny" data-r="tilt" aria-pressed="false">🧊 비스듬히 보기</button></div>
       <div class="roomgrid" data-r="grid"></div>
       <p class="small muted">끌어 옮기기 (칸에 맞춤) · 누르고 R = 돌리기 · Delete = 빼기 · 화살표 = 한 칸. 벽 가구는 가까운 벽 자리로 붙어요. 점선 동그라미 = 진열 줄 · 파란 점선 네모 = 박물관 케이스 · 💬 = 말 거는 자리 (모두 끌어 옮기기, 화살표 = 0.25칸), 흰 동그라미는 주인·주민이 서는 곳, 갈색 문은 실내 문·관 입구, 빗금은 계단.</p>
     </div>
@@ -157,6 +158,17 @@ export function createRoomTab(root, api) {
         <div class="seedrow"><select data-r="addSel" aria-label="더할 가구"></select><button type="button" class="btn ghost tiny" data-r="add">+ 더하기</button></div>
         <p class="fx" data-r="addFx">빈 칸(벽 가구는 빈 벽 자리)을 찾아 놓아요.</p>
         <div class="seedrow" data-r="addRows" hidden></div></section>
+      <section class="box"><header><h3>새 방 더하기</h3><span class="muted small">모델은 리소스 편집기가 만들어요</span></header>
+        <div class="newroom">
+          <label class="small">이름 <input data-r="nrName" placeholder="예) 단풍 방"></label>
+          <label class="small">어디 · 누구 <input data-r="nrWho" placeholder="예) 주민 단풍 집 · 박물관 새 관"></label>
+          <label class="small">크기 <input data-r="nrW" type="number" min="4" max="14" value="8" aria-label="가로 칸"> × <input data-r="nrD" type="number" min="4" max="14" value="8" aria-label="세로 칸"> 칸</label>
+          <label class="small">바라는 것 <textarea data-r="nrNote" rows="2" placeholder="벽지·바닥·꼭 넣을 가구·분위기"></textarea></label>
+          <div class="seedrow"><button type="button" class="btn ghost tiny" data-r="nrAdd">＋ 새 방 요청 남기기</button>
+            <a class="btn ghost tiny" href="https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV" target="_blank" rel="noopener">리소스 편집기 열기 ↗</a></div>
+          <p class="fx" data-r="nrFx">요청은 이 편집기 초안(drafts/elem 의 roomAdds)에 남고, "요소 반영"·"전체 요청 확인" 때 Claude 가 리소스 편집기 요청(res-requests kind:'add')으로 옮겨 방 스펙·모델을 만들어요. 다 만들면 이 탭에 새 방이 생겨 배치를 고칠 수 있어요.</p>
+          <ul class="checks" data-r="nrList"></ul>
+        </div></section>
       <section class="box"><header><h3>배치 검사</h3><span class="muted small">게임 테스트와 같은 규칙</span></header><ul class="checks" data-r="probs"></ul></section>
     </div>
   </div>`;
@@ -761,8 +773,38 @@ export function createRoomTab(root, api) {
     if (!specOf(cur)) cur = roomSlugs[0];
     const s = specOf(cur);
     if (s?.phases && phase && !s.phases[phase]) phase = null;
-    renderPick(); renderPhase(); renderGrid(); renderSel(); renderMeta(); renderProbs(); renderAddRows();
+    renderPick(); renderPhase(); renderGrid(); renderSel(); renderMeta(); renderProbs(); renderAddRows(); renderRoomAdds();
   }
+  /* ---------- B-47 새 방 요청 · 비스듬히 보기 ---------- */
+  function renderRoomAdds() {
+    const list = api.roomAdds?.() ?? [];
+    $('nrList').innerHTML = list.length ? list.map((r, i) => `<li><span>🏠 <b>${esc(r.name)}</b> · ${esc(r.who || '자리 미정')} · ${r.w}×${r.d}칸${r.note ? ` — ${esc(r.note)}` : ''}</span> <button type="button" class="btn ghost tiny" data-nr-del="${i}" aria-label="${esc(r.name)} 요청 빼기">빼기</button></li>`).join('')
+      : '<li class="muted small">남긴 새 방 요청이 없어요.</li>';
+  }
+  $('nrAdd').addEventListener('click', async () => {
+    const name = $('nrName').value.trim();
+    if (!name) { $('nrFx').textContent = '방 이름을 먼저 적어 주세요.'; return; }
+    const clampN = v => Math.max(4, Math.min(14, Math.round(+v || 8)));
+    const req = { kind: 'add', what: 'room', name, who: $('nrWho').value.trim(), w: clampN($('nrW').value), d: clampN($('nrD').value), note: $('nrNote').value.trim(), at: Date.now() };
+    api.setRoomAdds?.([...(api.roomAdds?.() ?? []), req]);
+    const text = `리소스 요청 확인 — 새 방 「${req.name}」 (${req.who || '자리 미정'}, ${req.w}×${req.d}칸)${req.note ? `: ${req.note}` : ''}`;
+    let copied = false;
+    try { await navigator.clipboard.writeText(text); copied = true; } catch {}
+    $('nrFx').textContent = `초안에 남겼어요${copied ? ' · 채팅에 붙일 글도 복사했어요' : ''}. 반영 때 리소스 편집기 요청으로 옮겨요.`;
+    for (const k of ['nrName', 'nrWho', 'nrNote']) $(k).value = '';
+    renderRoomAdds();
+  });
+  $('nrList').addEventListener('click', e => {
+    const i = e.target.closest('[data-nr-del]')?.dataset.nrDel;
+    if (i == null) return;
+    const list = [...(api.roomAdds?.() ?? [])]; list.splice(+i, 1); api.setRoomAdds?.(list); renderRoomAdds();
+  });
+  $('tilt').addEventListener('click', () => {
+    const on = $('grid').classList.toggle('tilt');
+    $('tilt').setAttribute('aria-pressed', String(on));
+    $('tilt').textContent = on ? '⬜ 위에서 보기' : '🧊 비스듬히 보기';
+  });
+
   renderAdd();
   if (specOf(cur)?.phases) phase = Object.keys(specOf(cur).phases)[0];
   return {

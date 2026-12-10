@@ -202,3 +202,10 @@ test('B-48 방 배치: 진열 줄·박물관 케이스·말 거는 자리를 고
   assert.equal(p.files['places/shop'].after.phases.day.stock[0].lx, shop.phases.day.stock[0].lx + 0.5);
   assert.equal(p.files['places/museum'].after.cases.length, 1);
 });
+
+test('B-47 방 배치: 새 방 요청(roomAdds → res-requests kind add)과 비스듬히 보기 단추가 있다', () => {
+  const tab = readFileSync(new URL('../elem-editor/room-tab.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../elem-editor/main.js', import.meta.url), 'utf8');
+  for (const k of ['data-r="nrAdd"', "kind: 'add'", 'data-r="tilt"']) assert.ok(tab.includes(k), k);
+  assert.ok(/draftBody = \(\) => \(\{[^\n]*roomAdds/.test(main), 'drafts/elem 에 roomAdds 를 담는다');
+});

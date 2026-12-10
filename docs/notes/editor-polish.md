@@ -35,3 +35,16 @@
 - CLAUDE.md 「스타일 편집기」 줄 끝: 「주소 끝 `#cozy`·`#toon` = 그 프리셋, `#indoor-<프리셋>` = 집 안 덧씌우기까지.」
 - CLAUDE.md 「요소 편집기」 줄의 「방 배치」 탭 설명에: 「… 진열 줄(`stock`)·박물관 케이스(`cases`)·말 거는 자리(`talk`)까지 그리고 고친다 (B-48, 값 검사 `elem-checks.mjs checkPlaceRows`).」
 - concept/README.md 「전체 관리」 hash 표: 장면 `scenes-<id>` · 스타일 `<프리셋>`·`indoor-<프리셋>`.
+
+## B-47 (2026-12-10, 두 번째 editor-polish — main 9c2b05d 위)
+B-41·B-42·B-48 은 첫 editor-polish 가 이미 main 에 합쳤다 (fad91aa). 이번엔 B-47 만.
+- 방 배치 탭 「새 방 더하기」: 이름 · 어디/누구 · 크기(4–14칸) · 바라는 것 → `drafts/elem.roomAdds[]` (`{ kind:'add', what:'room', name, who, w, d, note, at }`) — 요소 편집기는 리소스 편집기 저장소에 못 쓰므로 초안에 남기고 채팅 글(「리소스 요청 확인 — 새 방 …」)을 복사, 리소스 편집기 링크를 같이 둔다. `apply-edits` 는 `changes` 만 보므로 roomAdds 는 무시된다.
+- 「🧊 비스듬히 보기」: 방 판 SVG 를 CSS 로 눕혀 보여 줌 (그동안 끌기 막음). 진짜 3D(three.js 가구 모델) 보기는 하지 않음 — 편집기 게시 묶음에 모델을 넣어야 해서 크다.
+- 테스트 `tests/elem.test.mjs` 「B-47 …」. 확인 안 함: 브라우저.
+
+### 문서 세션이 반영할 문장 (B-47)
+- `docs/notes/p36-elem-editor.md` 「요소 반영」에: 「`drafts/elem.roomAdds` 가 있으면 줄마다 리소스 편집기 저장소 `res-requests` 에 `{ kind:'add', target:'room', name, note: '<who> · <w>×<d>칸 · <note>', status:'new', from:'elem', createdAt }` 로 옮기고 초안에서 비운다 → 처리는 "리소스 요청 확인" (방 스펙 `assets/interior/rooms/rm-NN.json` + index).」
+- CLAUDE.md 「요소와 "요소 반영" 흐름」 편집기 줄 끝에: 「새 방은 「방 배치」 탭 「새 방 더하기」 → roomAdds → 리소스 편집기 요청 (B-47).」
+
+### 다시 게시할 편집기
+- 요소 편집기 DcidJEY1VRNNJdCxwge3Sj: `index.html`(elem-editor.html 감싼 사본) · `elem-editor/main.js` · `elem-editor/room-tab.js`.
