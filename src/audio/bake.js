@@ -2,11 +2,14 @@
 // tools/bake-sound.mjs 가 머리 없는 Chrome 에서 이 모듈을 불러 쓰고, 받은 PCM 을 WAV → OGG 로 만든다. 게임은 이 파일을 부르지 않는다.
 //   곡: 두 바퀴(홀수 바퀴 변주까지 = 한 주기)를 녹음하고, 끝을 넘친 잔향 꼬리를 처음에 겹쳐 더해 이음매 없이 되풀이되게 한다.
 //   효과음: 높이 흔들기 없이(가운데 값) 한 번, 뒤 무음을 자른다. 잔향(작은 방)은 파일에 들어간다.
+//     층 값 범위([a, b])가 있는 효과음은 씨앗을 바꿔 여러 벌(sfxVariantCount) — 게임이 번갈아 튼다 (sound-bake-2 ③).
+//   목소리: 음절 칸 63개(모음 7 × 첫소리 9)를 칸 길이 cellSec 마다 하나씩 (voice.js voiceCellPlan). 잔향은 넣지 않는다 (게임이 보낸다).
 //   크기: 버스 음량 1, 마스터 리미터 없이 (게임에서 재생할 때 리미터를 지난다). 넘치면 줄여 담고 gain 에 되돌릴 배율을 적는다.
 import { createEngine } from './engine.js';
 import { createMusic } from './music.js';
 import { SONGS, TRACKS } from './songs.js';
-import { playSfx, SFX, SFX_NAMES } from './sfx.js';
+import { playSfx, SFX, SFX_NAMES, sfxVariantCount } from './sfx.js';
+import { VOICES, voiceCellPlan, synthPlan, VOICE_CELL_VOWELS, VOICE_CELL_ONSETS, VOICE_CELL_LAYOUT } from './voice.js';
 import { loadSound, installSound } from './bank.js';
 import { dataHash } from './baked.js';
 
@@ -23,6 +26,9 @@ export async function prepare() {
     errors,
     songs: Object.fromEntries(data.songs.map(s => [s.id, dataHash(s)])),
     sfx: Object.fromEntries(SFX_NAMES.map(n => [n, dataHash(SFX[n])])),
+    sfxVariants: Object.fromEntries(SFX_NAMES.map(n => [n, sfxVariantCount(SFX[n])])),
+    voices: Object.fromEntries(Object.entries(VOICES).map(([id, v]) => [id, dataHash(v)])),
+    voiceLayout: VOICE_CELL_LAYOUT,
     tracks: [...TRACKS],
   };
 }
@@ -74,10 +80,10 @@ export async function renderSong(id, { sampleRate = 44100 } = {}) {
 }
 
 /** 효과음 하나 → { seconds, samples, gain, peak, pcm } */
-export async function renderSfx(name, { sampleRate = 44100, max = 4 } = {}) {
+export async function renderSfx(name, { sampleRate = 44100, max = 4, variant = 0 } = {}) {
   if (!SFX[name]) throw new Error(`없는 효과음: ${name}`);
   const off = new OfflineAudioContext(2, Math.ceil(max * sampleRate), sampleRate);
-  const r = seeded(0x5F + name.length * 31);
+  const r = seeded(0x5F + name.length * 31 + variant * 7919);       // 벌마다 다른 씨앗 → 층 값 범위에서 다른 값
   const buf = await withRandom(r, async () => {
     const engine = quietEngine(off);
     let first = true;                                     // playSfx 의 첫 난수 = 높이 흔들기 → 가운데(0.5)로
@@ -99,6 +105,26 @@ export async function renderSfx(name, { sampleRate = 44100, max = 4 } = {}) {
   return { id: name, seconds: len / sampleRate, ...pack(chans, sampleRate) };
 }
 
+/** 목소리 하나 → 칸 묶음 { seconds, cellSec, cells, layout, gain, peak, pcm } — 칸 i 는 i × cellSec 에서 시작 */
+export async function renderVoice(id, { sampleRate = 44100 } = {}) {
+  const v = VOICES[id];
+  if (!v) throw new Error(`없는 목소리: ${id}`);
+  const cells = VOICE_CELL_VOWELS.length * VOICE_CELL_ONSETS.length;
+  const longest = Math.max(...Array.from({ length: cells }, (_, i) => voiceCellPlan(id, i).total));
+  const cellSec = Math.ceil((longest + 0.12) * 100) / 100;       // 소리 + 끝 여유 (10ms 단위)
+  const N = Math.round(cellSec * cells * sampleRate);
+  const off = new OfflineAudioContext(2, N, sampleRate);
+  const buf = await withRandom(seeded(0x7A1CE + id.length * 13), async () => {
+    const engine = quietEngine(off);
+    const dry = engine.buses.voice;                  // 게임에선 칸이 voiceIn(누르개)을 지난다 → 여기선 버스에 바로
+    const send = off.createGain();                   // 잔향 보내기는 녹음하지 않음 (게임이 보낸다)
+    for (let i = 0; i < cells; i++) synthPlan(engine, voiceCellPlan(id, i), i * cellSec, { dry, send });
+    return off.startRendering();
+  });
+  const chans = [buf.getChannelData(0), buf.getChannelData(1)];
+  return { id, seconds: N / sampleRate, cellSec, cells, layout: VOICE_CELL_LAYOUT, ...pack(chans, sampleRate) };
+}
+
 /** 두 채널 Float32 → 넘치면 줄여서 Int16 섞음 → base64 조각들 (CDP 한 번에 너무 큰 글자를 안 보내게) */
 function pack(chans, sampleRate) {
   let peak = 0;
@@ -109,7 +135,7 @@ function pack(chans, sampleRate) {
     const v = Math.max(-1, Math.min(1, chans[c][i] * scale));
     pcm[i * 2 + c] = Math.round(v * 32767);
   }
-  const bytes = new Uint8Array(pcm.buffer), parts = [], STEP = 3 * 2 ** 20;
+  const bytes = new Uint8Array(pcm.buffer), parts = [], STEP = 256 * 1024;   // CDP 한 번에 큰 글자(수 MB)를 보내면 멈춰서 작게
   for (let o = 0; o < bytes.length; o += STEP) {
     let s = '';
     const sub = bytes.subarray(o, o + STEP);
@@ -122,7 +148,7 @@ function pack(chans, sampleRate) {
 // tools/bake-sound.mjs 가 조각을 하나씩 가져간다
 const results = new Map();
 export async function bake(kind, id, opts) {
-  const r = kind === 'songs' ? await renderSong(id, opts) : await renderSfx(id, opts);
+  const r = kind === 'songs' ? await renderSong(id, opts) : kind === 'voices' ? await renderVoice(id, opts) : await renderSfx(id, opts);
   results.set(`${kind}/${id}`, r);
   const { parts, ...meta } = r;
   return { ...meta, parts: parts.length };

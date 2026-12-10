@@ -75,7 +75,7 @@
 - **효과음**: 24종 ▶ · 높이 · 길이 · 크기(dB) · 원래대로 · 소리 층 보기 · 의견.
 - **목소리**: 9명 ▶(들어 볼 말) · 높이 · 글자 길이 · 크기 · 글자 사이 · 입 크기 · 흔들림 · 의견.
 
-게시 파일: 페이지 + `src/audio/` 9개(engine·music·songs·sfx·voice·instruments·notation·bank·files) + `assets/sound/` 12개 = 22개. 로컬: `node dev-server.mjs --port=4224` → `/sound-editor.html` (저장은 `assets/review/sound-*.json`).
+게시 파일: 페이지 + `src/audio/` 10개(engine·music·songs·sfx·voice·instruments·notation·bank·files·**baked**) + `assets/sound/` 12개 + **`assets/sound/baked.json`** (곡·효과음·목소리마다 「구운 파일 / 다시 구워야 함 / 바꿔 끼운 파일 / 합성」 칩, sound-bake-2 — 구운 .ogg 파일 자체는 안 올린다, 미리 듣기는 늘 합성) = 24개. 「소리 반영」 뒤 다시 굽기를 했으면 `baked.json` 도 바뀐 파일로 함께 올린다. 로컬: `node dev-server.mjs --port=4224` → `/sound-editor.html` (저장은 `assets/review/sound-*.json`).
 
 ### 저장소 (db) 모양
 

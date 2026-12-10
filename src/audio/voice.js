@@ -3,6 +3,7 @@
 //  - 초성은 짧은 잡음(ㄱㄷㅂ 터짐, ㅅ 쉿, ㅎ 숨)으로, 받침은 소리를 짧게 끊거나 콧소리로 닫는다.
 //  - 띄어쓰기·문장부호는 쉼. '?' 는 끝을 올리고 '!' 는 조금 크고 높게, '~' 는 앞 글자를 늘이며 올린다.
 // 한 줄 전체를 오실레이터 1개 + 공명 필터 3개 + 잡음 1개의 자동화(automation)로 만들어서 노드가 적다.
+// sound-bake-2: 구운 음절 칸 묶음(assets/sound/baked/voice-<id>.ogg, 매니페스트 voices 칸)이 있으면 글자마다 그 칸을 이어 튼다.
 import { rng, hashString } from './notation.js';
 
 /**
@@ -52,6 +53,34 @@ const LATIN_VOWEL = { a: 'a', e: 'e', i: 'i', o: 'o', u: 'u', y: 'i' };
 const LATIN_ROT = ['a', 'eo', 'i', 'o', 'e', 'u', 'eu'];
 
 const MAX_SYLLABLES = 60;
+
+// ── 구운 목소리 (sound-bake-2 ②): 목소리마다 음절 칸 묶음 하나 = 모음 7 × 첫소리 9 = 63칸 ──
+// 칸 하나 = 그 목소리의 기본 높이(f0)·입 크기로 낸 「첫소리 + 모음」 한 번 (길이 syl × CELL_DUR, 소리 끝은 조금 줄어듦).
+// 게임은 계획(planSpeech)의 글자마다 칸을 골라 playbackRate 로 높이(f0a → f0b)를 맞추고 글자 길이에서 끊는다.
+// 그래서 미끄러지는 모음(ㅑ·ㅘ)·받침 콧소리 닫힘은 파일에선 빠진다 (가까운 기본 모음으로). 칸 순서가 바뀌면 VOICE_CELL_LAYOUT 을 올린다.
+export const VOICE_CELL_VOWELS = ['a', 'e', 'eo', 'o', 'u', 'eu', 'i'];
+export const VOICE_CELL_ONSETS = ['none', 'nasal', 'liquid', 'k', 't', 'p', 's', 'ch', 'h'];
+export const VOICE_CELL_LAYOUT = 1;
+export const VOICE_CELL_DUR = 1.8;     // 칸 모음 길이 = syl × 1.8 (계획에서 가장 긴 글자 '~' 1.7배까지 덮음)
+// 첫소리 무리 → 대표 초성 번호 (ㅇ ㄴ ㄹ ㄱ ㄷ ㅂ ㅅ ㅈ ㅎ)
+const ONSET_CHO = { none: 11, nasal: 2, liquid: 5, k: 0, t: 3, p: 7, s: 9, ch: 12, h: 18 };
+// 초성 19개 → 첫소리 무리 (ㅋ→k, ㅌ→t, ㅍ→p, ㅊ·ㅉ·ㅈ→ch, ㄲ→k …)
+const CHO_ONSET = ['k', 'k', 'nasal', 't', 't', 'liquid', 'nasal', 'p', 'p', 's', 's', 'none', 'ch', 'ch', 'ch', 'k', 't', 'p', 'h'];
+/** 칸 번호 (모음 · 초성 번호) */
+export const voiceCellIndex = (vowel, cho) => Math.max(0, VOICE_CELL_VOWELS.indexOf(vowel)) * VOICE_CELL_ONSETS.length + VOICE_CELL_ONSETS.indexOf(CHO_ONSET[cho] ?? 'none');
+/** 칸 하나를 낼 계획 (굽기 src/audio/bake.js 가 칸마다 synthPlan 으로 녹음) */
+export function voiceCellPlan(voiceId, index) {
+  const v = VOICES[voiceId] ?? QUIET;
+  const vowel = VOICE_CELL_VOWELS[Math.floor(index / VOICE_CELL_ONSETS.length)];
+  const cho = ONSET_CHO[VOICE_CELL_ONSETS[index % VOICE_CELL_ONSETS.length]];
+  const fs = v.formant, [F1, F2] = VOWEL[vowel];
+  const type = CHO[cho];
+  const [G1, G2] = type === 'nasal' ? [260, 1100] : type === 'liquid' ? [380, 1500] : [F1, F2];
+  const cons = CONS[type] ? { ...CONS[type], f: CHO_F[cho] * Math.sqrt(fs), lvl: CONS[type].lvl * (v.crisp ?? 1) } : null;
+  const dur = v.syl * VOICE_CELL_DUR;
+  const s = { t: 0, dur, f0a: v.f0, f0b: v.f0, F1a: G1 * fs, F2a: G2 * fs, F1b: F1 * fs, F2b: F2 * fs, F1c: F1 * fs, F2c: F2 * fs, vel: 1, cons, soft: type === 'nasal' || type === 'none' || type === 'liquid', jong: null };
+  return { syllables: [s], total: (cons?.len ?? 0) + dur, voice: v };
+}
 // 목소리 표를 아직 못 읽었을 때 (말하는 시간만 맞춘다)
 const QUIET = { name: '', f0: 320, syl: 0.085, gap: 0.02, formant: 1.08, jitter: 2, wave: 'glottal', gain: -0.4 };
 
@@ -133,6 +162,7 @@ export function planSpeech(text, voiceId) {
       F1a: G1 * fs, F2a: G2 * fs, F1b: F1 * fs, F2b: F2 * fs, F1c: C1 * fs, F2c: C2 * fs,
       vel: (u.bang ? 1.12 : 1) * (0.85 + r() * 0.15), cons, soft: type === 'nasal' || type === 'none' || type === 'liquid', jong: u.jong,
     });
+    Object.defineProperty(syllables.at(-1), 'cell', { value: voiceCellIndex(u.vowel, u.cho), enumerable: false });
     t += (cons?.len ?? 0) + dur + v.gap;
     idx++;
     lastWasPause = false;
@@ -154,6 +184,7 @@ function periodicWave(engine, kind) {
 }
 
 /** 계획대로 소리를 예약한다. 반환: { stop(), end } */
+export function synthPlan(engine, plan, t0, dest) { return synth(engine, plan, t0, dest); }
 function synth(engine, plan, t0, dest) {
   const { ac } = engine;
   const v = plan.voice;
@@ -245,8 +276,50 @@ function synth(engine, plan, t0, dest) {
   };
 }
 
-/** 목소리 담당: 한 번에 한 줄만 말하고, 새 줄이 오면 앞 줄을 끊는다 */
-export function createVoice(getEngine) {
+/** 구운 칸 묶음으로 계획을 예약 (sheet = { buffer, entry: { cellSec, gain, … } }). 반환: { stop(), end } */
+function playCells(engine, plan, sheet, t0, dest) {
+  const { ac } = engine;
+  const { buffer, entry } = sheet;
+  const v = plan.voice;
+  const grp = engine.group();
+  const out = grp.node(ac.createGain());
+  out.gain.value = entry.gain ?? 1;          // 목소리 gain(dB)은 칸에 들어 있다 — 여기는 줄여 담은 것만 되돌림
+  out.connect(dest.dry);
+  out.connect(dest.send);
+  const srcs = [];
+  for (const s of plan.syllables) {
+    const ts = t0 + s.t, len = (s.cons?.len ?? 0) + s.dur;
+    const src = grp.src(ac.createBufferSource());
+    src.buffer = buffer;
+    const r0 = s.f0a / v.f0, r1 = s.f0b / v.f0;
+    src.playbackRate.setValueAtTime(r0, ts);
+    src.playbackRate.exponentialRampToValueAtTime(r1, ts + len);
+    const g = grp.node(ac.createGain());
+    g.gain.setValueAtTime(s.vel, ts);
+    g.gain.setValueAtTime(s.vel, Math.max(ts, ts + len - 0.015));
+    g.gain.linearRampToValueAtTime(0, ts + len);
+    src.connect(g).connect(out);
+    src.start(ts, (s.cell ?? 0) * entry.cellSec, entry.cellSec);
+    src.stop(ts + len + 0.02);
+    srcs.push(src);
+  }
+  return {
+    end: t0 + plan.total + 0.08,
+    stop() {
+      const now = ac.currentTime;
+      out.gain.cancelScheduledValues(now);
+      out.gain.setValueAtTime(out.gain.value, now);
+      out.gain.linearRampToValueAtTime(0, now + 0.03);
+      for (const s of srcs) { try { s.stop(now + 0.04); } catch { /* 이미 끝남 */ } }
+    },
+  };
+}
+
+/**
+ * 목소리 담당: 한 번에 한 줄만 말하고, 새 줄이 오면 앞 줄을 끊는다.
+ * getBaked = () => 구운 파일 꾸러미(baked.js createBakedBank) | null — 그 목소리의 칸 묶음이 풀려 있으면 그것으로, 아니면 합성.
+ */
+export function createVoice(getEngine, getBaked = () => null) {
   let cur = null;   // { handle, timer, resolve }
   const finish = ok => {
     if (!cur) return;
@@ -264,7 +337,8 @@ export function createVoice(getEngine) {
         let handle = null;
         if (engine && plan.total > 0) {
           const dest = { dry: engine.voiceIn, send: engine.sends.voice };
-          handle = synth(engine, plan, engine.ac.currentTime + 0.02, dest);
+          const sheet = getBaked()?.voice?.(voiceId);
+          handle = sheet ? playCells(engine, plan, sheet, engine.ac.currentTime + 0.02, dest) : synth(engine, plan, engine.ac.currentTime + 0.02, dest);
         }
         cur = { handle, resolve, timer: setTimeout(() => { cur?.handle === handle && finish(true); }, (plan.total + 0.05) * 1000) };
       });
