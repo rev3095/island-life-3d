@@ -23,7 +23,7 @@ const FILE_KO = { items: '아이템', rules: '규칙', layout: '섬 지도', eve
 /* ---------- 상태 ---------- */
 let base = null;           // { items, rules, layout, events, night, tour, rooms: { slug: 방 }, places: { slug: 가게 } } — 게임에 들어간 파일
 let changes = {};          // 'items/fish/crucian/price' → 값
-let note = '', draftStatus = 'editing', applied = null, hist = [];   // hist = 반영 기록 (window.history 와 안 겹치게)
+let note = '', draftStatus = 'editing', applied = null, hist = [], roomAdds = [];   // roomAdds = 새 방 요청 (B-47 — 반영 때 리소스 편집기 res-requests kind:'add' 로 옮김)   // hist = 반영 기록 (window.history 와 안 겹치게)
 let group = 'shop', tab = 'shop', query = '';
 const invalid = new Map(); // 경로 → { why, raw } (저장하지 않은 잘못된 입력)
 let W = null;              // 지금 값 (파일 + 바뀐 칸)
@@ -103,7 +103,7 @@ async function connectStore() {
 }
 let store = null, me = null, writable = true, saveMsg = '저장소에 연결하는 중…', saveTimer = null, lastSaved = '';
 const versions = () => Object.fromEntries([...Object.keys(FILES).map(k => [k, base?.[k]?.version ?? 0])]);
-const draftBody = () => ({ changes, note, status: draftStatus, basedOn: versions() });
+const draftBody = () => ({ changes, note, status: draftStatus, basedOn: versions(), ...(roomAdds.length ? { roomAdds } : {}) });
 function saveSoon() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, 700);
@@ -631,6 +631,8 @@ async function start() {
     base: () => base, work: () => W, furn, interior,
     set: (p, v) => setChange(p, v),
     changedIn: changedPrefix,
+    roomAdds: () => roomAdds,
+    setRoomAdds: list => { roomAdds = list; draftStatus = 'editing'; saveSoon(); },
     onChange: () => { renderTabs(); renderChanges(); renderChecks(); renderStatus(); },
   });
 
@@ -657,6 +659,7 @@ async function start() {
     if (!first && (saveTimer || sig === lastSaved || document.activeElement?.closest?.('#sheet, #note, #customMap, #customRooms'))) return;
     first = false;
     ({ changes, note, status: draftStatus } = incoming);
+    roomAdds = Array.isArray(src?.roomAdds) ? src.roomAdds : [];
     lastSaved = moved ? '' : sig;
     $('note').value = note;
     rebuild(); refreshCustom(); renderAll();

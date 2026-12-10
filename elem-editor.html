@@ -207,6 +207,14 @@ table.obj tr.gh th { text-align: left; font-family: var(--display); font-size: 1
 .rp .dot.bad { left: -3px; background: var(--warn); }
 .roomgrid { width: 100%; max-width: 640px; aspect-ratio: var(--ar, 1); touch-action: none; user-select: none; -webkit-user-select: none; }
 .roomgrid svg { width: 100%; height: 100%; display: block; }
+/* B-47 비스듬히 보기 — 방 판을 눕혀 입체감만 (끌기는 위에서 보기에서) */
+.roomgrid { perspective: 900px; }
+.roomgrid.tilt svg { transform: rotateX(48deg) rotateZ(-28deg) scale(.86); transform-origin: 50% 60%; filter: drop-shadow(0 18px 14px rgba(60,40,20,.25)); pointer-events: none; transition: transform .35s ease; }
+.roomgrid svg { transition: transform .35s ease; }
+@media (prefers-reduced-motion: reduce) { .roomgrid svg, .roomgrid.tilt svg { transition: none; } }
+.newroom { display: grid; gap: 6px; }
+.newroom label { display: grid; gap: 2px; }
+.newroom input[type=number] { width: 4.5em; }
 .r-wall { fill: #CDBFA9; } .r-floor { fill: #F6EEDD; } .r-line { stroke: rgba(54,48,42,.12); stroke-width: .02; }
 .r-door { fill: rgba(201,112,31,.22); } .r-win { fill: #8CC7E8; }
 .r-lab { font-size: .32px; text-anchor: middle; fill: #6B645A; font-family: var(--body); }

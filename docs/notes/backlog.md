@@ -97,7 +97,7 @@ P39 에서 바로 고친 작은 것 6 (B-25 · B-26 · B-44 · B-45 · B-60 · B
 | B-44 | m6-p3-traits | `rules.json about` 글이 옛 이름 — 「표 편집기(data-editor.html)」·「town 칸은 연결 제안」 → 요소 편집기 · 연결됨 | 작음 | **고침 (p39)** | — | `assets/data/rules.json` |
 | B-45 | m6-p3-traits | 테스트 이름 「주민(town) 칸은 아직 town/rules.js 가 읽지 않는다 (연결 전)」 → 연결된 지금에 맞게 | 작음 | **고침 (p39)** | — | `tests/mapdata.test.mjs` 205줄 |
 | B-46 | p36-elem-editor | claude.ai 게시본에서 직접 끌기·저장 (`window.claude` db) — 사용자가 열어 볼 때 | 작음 | 남음 (사용자 몫) | — | `elem-editor.html` |
-| B-47 | p36-elem-editor | 방 배치 3D 보기·새 방 더하기(`kind:'add'`) — 새 방은 리소스 편집기 요청으로 | 큼 | 남음 | — | `elem-editor/room-tab.js` |
+| B-47 | p36-elem-editor | 방 배치 3D 보기·새 방 더하기(`kind:'add'`) — 새 방은 리소스 편집기 요청으로 | 큼 | 고침 (editor-polish, 2026-12-10) — 「새 방 더하기」 칸: 이름·자리·크기·바라는 것 → drafts/elem `roomAdds` (+ 채팅 글 복사 · 리소스 편집기 링크), 반영 때 res-requests `kind:'add'` 로 옮김 · 「🧊 비스듬히 보기」 (방 판 기울이기 — 진짜 3D 모델 보기는 아직) | — | `elem-editor/room-tab.js` |
 | B-48 | p36-elem-editor | 진열 `stock`·박물관 `cases`·말 거는 자리 `talk` 는 보기만 — 고치기 | 큼 | 고침 (editor-polish) — 끌기·화살표·「고른 것」 값 칸, 진열 줄·케이스 더하기/빼기, 매장 옮기기, 값 검사 `elem-checks.mjs checkPlaceRows` | — | `elem-editor/room-tab.js` |
 
 ### QA·자동 플레이
