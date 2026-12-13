@@ -559,8 +559,7 @@ const AI_GUIDE = [
   '- 배열 안 줄은 slug 나 id 로 부른다: items/fish/crucian/price (물고기 붕어 값). 방 배치는 rooms/<rm-NN>/furniture · places/<가게>/furniture · places/<가게>/phases/<day|night>/stock · places/<가게>/talk · places/<가게>/keeper · places/museum/cases · halls/<관>/furniture — 배열 칸은 통째로.',
   '- 방 칸 좌표: 가구 { item, gx, gz, rot 0~3 } (칸 정수, 0,0 = 북서쪽 안쪽 구석, 남쪽 끝 줄은 문 매트) · 벽 가구 { item, wall: n|w|e, slot } · 진열 줄 { group, lx, lz, y, count, dx?, dz?, fit? } · 서는 곳 { lx, lz, face: n|e|s|w }.',
   '- 지금 값에 있는 칸만 고친다 (새 칸·새 파일은 만들지 않는다). 숫자 칸 범위는 지금 값에 보이는 「범위」를 지킨다.',
-].join('
-');
+].join('\n');
 function aiContext() {
   const s = sheetOf(tab);
   if (s.custom === 'rooms') { const slug = roomTab?.current?.() ?? ''; const k = PLACE_KINDS.includes(slug) ? 'places' : slug.startsWith('hall-') ? 'halls' : 'rooms'; const key = k === 'halls' ? slug.slice(5) : slug; return { label: `방 배치 ${k}/${key}`, data: { [`${k}/${key}`]: getAt(W, `${k}/${key}`) } }; }

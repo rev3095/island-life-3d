@@ -828,8 +828,7 @@ createAiEdit($('#aiEdit'), {
     `- 경로: presets/<프리셋>/<값 키> (프리셋 ${PRESET_NAMES.join('·')}) · indoor/<프리셋>/<값 키> (집 안 덧씌우기 — 그 값만 덮음) · sky/<값 키> (하늘, 프리셋 공통).`,
     '- 값 키·이름·범위는 아래 「값 표」 그대로. range 는 min~max 숫자(step 단위), color 는 "#rrggbb".',
     '- 사용자가 프리셋을 말하지 않으면 「지금 프리셋」만 고친다.',
-  ].join('
-'),
+  ].join('\n'),
   examples: ['노을 때 그늘이 덜 보라색이게, 외곽선은 조금 얇게', '전체적으로 더 포근하고 따뜻한 색감으로'],
   context: () => ({ label: `지금 프리셋 ${cur}${indoorOn() ? ' (집 안 보는 중)' : ''}`, data: {
     지금프리셋: cur, 집안보는중: indoorOn(),
