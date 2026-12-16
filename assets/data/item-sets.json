@@ -4,7 +4,7 @@
   "catalog": {
     "categories": ["fish", "bug", "fossil", "fruit", "shell", "flower", "mat", "tool", "furn", "seed"],
     "categoryNames": {"fish": "물고기", "bug": "곤충", "fossil": "화석", "fruit": "과일", "shell": "조개", "flower": "꽃", "mat": "재료", "tool": "도구", "furn": "가구", "seed": "씨앗·묘목"},
-    "extraCategories": {"festival": {"key": "festival", "name": "축제", "stack": 5}, "event": {"key": "event", "name": "행사", "stack": 30}, "night": {"key": "night", "name": "밤", "stack": 30}, "art": {"key": "art", "name": "미술품", "stack": 1}, "sea": {"key": "sea", "name": "바다 생물"}},
+    "extraCategories": {"festival": {"key": "festival", "name": "축제", "stack": 5}, "event": {"key": "event", "name": "행사", "stack": 30}, "night": {"key": "night", "name": "밤", "stack": 30}, "art": {"key": "art", "name": "미술품", "stack": 1}, "sea": {"key": "sea", "name": "바다 생물"}, "veg": {"key": "veg", "name": "채소", "stack": 30}},
     "collectible": ["fish", "bug", "fossil", "art", "sea"],
     "caught": ["fish", "bug", "sea"],
     "fishColorDefault": ["#8FA7B5", "#6E8898", "#F7F1E4", "#7E98A8"],
@@ -79,6 +79,25 @@
     "packSeasons": {"봄": "spring", "여름": "summer", "가을": "autumn", "겨울": "winter"}
   },
   "offshore": {"habitat": "offshore", "place": "먼바다"},
+  "farm": {
+    "about": "M22 텃밭 (18차 보드 wave18 D289-A · D293-A · D294-A): 채소 씨앗 IC-SD-06–11 (분류 seed, crop = assets/farm/farm.json 작물 이름 — 꽃씨·묘목 진열에 안 섞임) · 채소 IC-VG-01–06 (분류 veg). 씨앗 ≈ 채소 판 값 ¼ · 사는 값 = price × 2. 아이콘 = seed-veg-bag_<crop>_thumb.png · veg-<slug>_thumb.png",
+    "seeds": [
+      {"crop": "potato", "code": "IC-SD-06", "name": "씨감자", "emoji": "🥔", "price": 20, "buy": 40},
+      {"crop": "carrot", "code": "IC-SD-07", "name": "당근 씨앗", "emoji": "🥕", "price": 15, "buy": 30},
+      {"crop": "tomato", "code": "IC-SD-08", "name": "토마토 모종", "emoji": "🍅", "price": 30, "buy": 60},
+      {"crop": "pumpkin", "code": "IC-SD-09", "name": "호박 씨앗", "emoji": "🎃", "price": 40, "buy": 80},
+      {"crop": "wheat", "code": "IC-SD-10", "name": "밀 씨앗", "emoji": "🌾", "price": 15, "buy": 30},
+      {"crop": "strawberry", "code": "IC-SD-11", "name": "딸기 모종", "emoji": "🍓", "price": 35, "buy": 70, "peddler": true}
+    ],
+    "crops": [
+      {"slug": "potato", "code": "IC-VG-01", "name": "감자", "emoji": "🥔", "price": 160, "desc": "흙 속에서 동글동글 자란 감자. 삶아도 구워도 맛있어요."},
+      {"slug": "carrot", "code": "IC-VG-02", "name": "당근", "emoji": "🥕", "price": 120, "desc": "주황빛이 선명한 당근. 아삭하고 달아요."},
+      {"slug": "tomato", "code": "IC-VG-03", "name": "토마토", "emoji": "🍅", "price": 100, "desc": "여름 햇볕을 듬뿍 받은 빨간 토마토. 이틀마다 또 열려요."},
+      {"slug": "pumpkin", "code": "IC-VG-04", "name": "호박", "emoji": "🎃", "price": 360, "desc": "두 팔로 안아야 할 만큼 큰 호박. 가을 요리의 주인공."},
+      {"slug": "wheat", "code": "IC-VG-05", "name": "밀", "emoji": "🌾", "price": 110, "desc": "황금빛으로 여문 밀 한 단. 빵과 케이크에 들어가요."},
+      {"slug": "strawberry", "code": "IC-VG-06", "name": "딸기", "emoji": "🍓", "price": 140, "desc": "봄에만 열리는 새빨간 딸기. 이틀마다 또 열려요."}
+    ]
+  },
   "seasons": {
     "list": ["spring", "summer", "autumn", "winter"],
     "ko": {"spring": "봄", "summer": "여름", "autumn": "가을", "winter": "겨울"},

@@ -8,6 +8,8 @@
 
 ## 현재 상태 (2026-12-10 기준)
 
+- **2026-12-17 — M22 시작 (브랜치 `m22`, 아직 안 합침)**: 18차 보드 wave18 (D288–D295 텃밭과 부엌, 반영 v1 모두 A) 게시 · M22-P1 텃밭 틀 (`src/gameplay/farm/`, 씨앗·채소 아이템 12 · 모델 7개 status review). 노트 `docs/notes/m22-p0-board.md`·`m22-p1-farm.md`.
+
 ### 한 줄 요약
 **2026-12-10 (오후) — main ecaf87f · 게임 버전 1796838244-317c.** PLAN 65 ① **`data-json`** 합침: 코드에 박혀 있던 아이템 표 밖 가구·아이템·분류 표(`src/data/*-items.js`·`items.js` 분류·이름표 등)를 `assets/data/furniture-sets.json`·`item-sets.json` 두 파일로 옮겼다 — 읽기는 `src/data/tables.js` (표 넷), 각 `*-items.js` 는 예전과 같은 모양을 내보낸다. 이제 새 가구·아이템 줄은 JSON 에 더한다 (`tests/data-json.test.mjs`). 요소 편집기 → "요소 반영"으로 고칠 수 있는 범위가 넓어졌다 (`docs/notes/data-json.md`). CONTRACTS 밀린 문서 일 B-55·B-57·B-61 도 채웠다.
 

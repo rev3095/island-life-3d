@@ -1,0 +1,45 @@
+{
+  "id": "IC-VG-05",
+  "slug": "veg-wheat",
+  "name": "밀",
+  "group": "veg",
+  "kind": "veg",
+  "version": "0.1",
+  "items": [
+    "veg.wheat"
+  ],
+  "hold": false,
+  "triangles": 3368,
+  "parts": 1,
+  "materials": [
+    "stem",
+    "veg",
+    "vegDark"
+  ],
+  "objects": [
+    "veg"
+  ],
+  "size": [
+    0.094,
+    0.076,
+    0.421
+  ],
+  "bounds": [
+    [
+      -0.047,
+      -0.038,
+      0.0
+    ],
+    [
+      0.047,
+      0.038,
+      0.421
+    ]
+  ],
+  "glbBytes": 65848,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "veg-wheat_main.png",
+    "veg-wheat_thumb.png"
+  ]
+}

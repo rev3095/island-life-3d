@@ -30,6 +30,7 @@
     "src/data/album-items.js",
     "src/data/sea-items.js",
     "src/data/offshore-items.js",
+    "src/data/farm-items.js",
     "src/core/assets.js",
     "src/core/packs.js",
     "tools/edits.mjs",

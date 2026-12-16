@@ -1,0 +1,130 @@
+{
+  "id": "IC-SD-06",
+  "slug": "seed-veg-bag",
+  "name": "채소 씨앗 봉투",
+  "group": "seed",
+  "category": "item",
+  "kind": "seed-bag",
+  "version": "0.1",
+  "status": "review",
+  "items": [
+    {
+      "item": "seed.potato",
+      "code": "IC-SD-06",
+      "variant": "potato"
+    },
+    {
+      "item": "seed.carrot",
+      "code": "IC-SD-07",
+      "variant": "carrot"
+    },
+    {
+      "item": "seed.tomato",
+      "code": "IC-SD-08",
+      "variant": "tomato"
+    },
+    {
+      "item": "seed.pumpkin",
+      "code": "IC-SD-09",
+      "variant": "pumpkin"
+    },
+    {
+      "item": "seed.wheat",
+      "code": "IC-SD-10",
+      "variant": "wheat"
+    },
+    {
+      "item": "seed.strawberry",
+      "code": "IC-SD-11",
+      "variant": "strawberry"
+    }
+  ],
+  "hold": false,
+  "prompt": {
+    "concept": "채소 그림이 그려진 종이 씨앗 봉투 (M22 텃밭, 18차 보드 wave18 D289-A). 작물마다 봉투·그림 색이 다르다.",
+    "keywords": [
+      "종이 봉투",
+      "채소 색 그림",
+      "씨앗 세 알"
+    ],
+    "references": [],
+    "avoid": [
+      "꽃씨 봉투와 같은 색"
+    ],
+    "notes": "seed-bag 빌더를 그대로 쓰고 색만 바꿈"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.004
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.6,
+      "step": 0.01,
+      "live": false
+    }
+  },
+  "palette": {
+    "bag": "#EAD9B8",
+    "bagDark": "#C9A86A",
+    "label": "#FFFFFF",
+    "emblem": "#B88A54",
+    "center": "#8C6A3A",
+    "leaf": "#5FAE5A",
+    "seed": "#8C6A3A"
+  },
+  "paletteLabels": {
+    "bag": "주머니",
+    "bagDark": "봉투 띠",
+    "label": "이름표",
+    "emblem": "꽃 그림",
+    "center": "꽃술",
+    "leaf": "잎",
+    "seed": "씨앗"
+  },
+  "variants": {
+    "potato": {
+      "label": "씨감자 (기본)",
+      "palette": {}
+    },
+    "carrot": {
+      "label": "당근",
+      "palette": {
+        "bag": "#FBE3C8",
+        "emblem": "#F08A2E"
+      }
+    },
+    "tomato": {
+      "label": "토마토",
+      "palette": {
+        "bag": "#F9D6D2",
+        "emblem": "#E8504F"
+      }
+    },
+    "pumpkin": {
+      "label": "호박",
+      "palette": {
+        "bag": "#FBE6C0",
+        "emblem": "#F2A23A"
+      }
+    },
+    "wheat": {
+      "label": "밀",
+      "palette": {
+        "bag": "#F6EFC9",
+        "emblem": "#D9B44A"
+      }
+    },
+    "strawberry": {
+      "label": "딸기",
+      "palette": {
+        "bag": "#FBDDE3",
+        "emblem": "#E84A5F"
+      }
+    }
+  }
+}

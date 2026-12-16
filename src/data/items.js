@@ -28,6 +28,8 @@ import { ART_CATEGORY as AC, artItems } from './art-items.js';
 import { SEA_CATEGORY as SC, seaItems } from './sea-items.js';
 // 먼바다 낚시 (east-fishboat): 어선 타고 나가야 잡히는 물고기 IC-OF-01–12 (분류 fish, 표 값은 items.json offshore)
 import { offshoreItems } from './offshore-items.js';
+// M22 텃밭: 채소 씨앗 IC-SD-06–11 · 채소 분류(IC-VG-01–06)는 farm-items.js 에서 (표 값은 item-sets.json farm)
+import { VEG_CATEGORY as VC, farmItems } from './farm-items.js';
 
 // 기본 분류·이름표는 assets/data/item-sets.json catalog (PLAN 65 ①), 차수마다 더한 분류는 각 *-items.js 의 분류 칸 (catalog.extraCategories)
 export const CATEGORIES = [...S.catalog.categories];
@@ -35,9 +37,10 @@ export const CATEGORY_NAMES = { ...S.catalog.categoryNames };
 CATEGORIES.push(FC.key, EC.key, NC.key); CATEGORY_NAMES[FC.key] = FC.name; CATEGORY_NAMES[EC.key] = EC.name; CATEGORY_NAMES[NC.key] = NC.name;
 CATEGORIES.push(AC.key); CATEGORY_NAMES[AC.key] = AC.name;   // P54 미술품
 CATEGORIES.push(SC.key); CATEGORY_NAMES[SC.key] = SC.name;   // M16 바다 생물
+CATEGORIES.push(VC.key); CATEGORY_NAMES[VC.key] = VC.name;   // M22 채소
 
 /** 한 칸에 쌓이는 최대 개수 (아이템에 stack 이 있으면 그 값) */
-export const STACK = { [SC.key]: 1, ...T.stack, [FC.key]: FC.stack, [EC.key]: EC.stack, [NC.key]: NC.stack, [AC.key]: AC.stack };
+export const STACK = { [SC.key]: 1, ...T.stack, [FC.key]: FC.stack, [EC.key]: EC.stack, [NC.key]: NC.stack, [AC.key]: AC.stack, [VC.key]: VC.stack };
 /** 계절 표기 → 달 목록 */
 export const SEASON_MONTHS = T.seasons;
 /** 시간 표기 → [시작, 끝) 시각 구간. 낮 = 새벽~저녁(5~19시), 밤 = 저녁~새벽(17~5시). 저녁엔 둘 다 나온다 */
@@ -133,6 +136,7 @@ ITEMS.push(...dailyItems(itemIcon));      // IC-MA-11 별 조각 셋 · IC-MA-12
 ITEMS.push(...artItems(T.art, itemIcon)); // IC-AR-01–16 미술품 진품 16 + 가품 (P54 밤 특별 상점)
 ITEMS.push(...offshoreItems(T, { itemIcon, weightOf }));   // 먼바다 물고기 IC-OF-01–12 (east-fishboat)
 ITEMS.push(...seaItems(T, { itemIcon, weightOf }));   // M16 잠수: 바다 생물 IC-SE-01–20 (+ M18-P1 계절 생물 IC-SE-21–38) + 스쿠버 키트 (TL-07)
+ITEMS.push(...farmItems(itemIcon));       // M22 텃밭: 채소 씨앗 IC-SD-06–11 (분류 seed) · 채소 IC-VG-01–06 (분류 veg)
 
 const deepFreeze = v => {
   if (v && typeof v === 'object' && !Object.isFrozen(v)) {

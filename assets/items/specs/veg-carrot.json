@@ -1,0 +1,67 @@
+{
+  "id": "IC-VG-02",
+  "slug": "veg-carrot",
+  "name": "당근",
+  "group": "veg",
+  "category": "item",
+  "kind": "veg",
+  "version": "0.1",
+  "status": "review",
+  "items": [
+    {
+      "item": "veg.carrot",
+      "code": "IC-VG-02"
+    }
+  ],
+  "hold": false,
+  "prompt": {
+    "concept": "주황 당근, 깃털 같은 잎 (M22 텃밭, 18차 보드 wave18 D289-A)",
+    "keywords": [
+      "채소",
+      "텃밭"
+    ],
+    "references": [],
+    "avoid": [],
+    "notes": ""
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.004,
+    "flat": [
+      "shine"
+    ]
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.6,
+      "step": 0.01,
+      "live": false
+    },
+    "shape": {
+      "label": "모양",
+      "value": "carrot",
+      "options": [
+        "carrot"
+      ],
+      "live": false
+    }
+  },
+  "palette": {
+    "veg": "#F08A2E",
+    "vegDark": "#C0661A",
+    "leaf": "#5FAE5A",
+    "stem": "#7F5636",
+    "shine": "#FFFFFF"
+  },
+  "paletteLabels": {
+    "veg": "몸",
+    "vegDark": "무늬·골",
+    "leaf": "잎",
+    "stem": "꼭지",
+    "shine": "빛"
+  }
+}

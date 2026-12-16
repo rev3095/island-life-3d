@@ -1,0 +1,46 @@
+{
+  "id": "IC-VG-03",
+  "slug": "veg-tomato",
+  "name": "토마토",
+  "group": "veg",
+  "kind": "veg",
+  "version": "0.1",
+  "items": [
+    "veg.tomato"
+  ],
+  "hold": false,
+  "triangles": 824,
+  "parts": 1,
+  "materials": [
+    "leaf",
+    "shine",
+    "stem",
+    "veg"
+  ],
+  "objects": [
+    "veg"
+  ],
+  "size": [
+    0.264,
+    0.251,
+    0.251
+  ],
+  "bounds": [
+    [
+      -0.132,
+      -0.125,
+      0.0
+    ],
+    [
+      0.132,
+      0.125,
+      0.251
+    ]
+  ],
+  "glbBytes": 18544,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "veg-tomato_main.png",
+    "veg-tomato_thumb.png"
+  ]
+}

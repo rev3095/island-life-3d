@@ -1,0 +1,67 @@
+{
+  "id": "IC-VG-06",
+  "slug": "veg-strawberry",
+  "name": "딸기",
+  "group": "veg",
+  "category": "item",
+  "kind": "veg",
+  "version": "0.1",
+  "status": "review",
+  "items": [
+    {
+      "item": "veg.strawberry",
+      "code": "IC-VG-06"
+    }
+  ],
+  "hold": false,
+  "prompt": {
+    "concept": "씨가 박힌 빨간 딸기, 초록 꼭지 (M22 텃밭, 18차 보드 wave18 D289-A)",
+    "keywords": [
+      "채소",
+      "텃밭"
+    ],
+    "references": [],
+    "avoid": [],
+    "notes": ""
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.004,
+    "flat": [
+      "shine"
+    ]
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.6,
+      "step": 0.01,
+      "live": false
+    },
+    "shape": {
+      "label": "모양",
+      "value": "strawberry",
+      "options": [
+        "strawberry"
+      ],
+      "live": false
+    }
+  },
+  "palette": {
+    "veg": "#E84A5F",
+    "vegDark": "#F6E7A0",
+    "leaf": "#5FAE5A",
+    "stem": "#7F5636",
+    "shine": "#FFFFFF"
+  },
+  "paletteLabels": {
+    "veg": "몸",
+    "vegDark": "무늬·골",
+    "leaf": "잎",
+    "stem": "꼭지",
+    "shine": "빛"
+  }
+}

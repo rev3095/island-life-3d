@@ -1,0 +1,67 @@
+{
+  "id": "IC-VG-03",
+  "slug": "veg-tomato",
+  "name": "토마토",
+  "group": "veg",
+  "category": "item",
+  "kind": "veg",
+  "version": "0.1",
+  "status": "review",
+  "items": [
+    {
+      "item": "veg.tomato",
+      "code": "IC-VG-03"
+    }
+  ],
+  "hold": false,
+  "prompt": {
+    "concept": "골이 진 빨간 토마토, 별 모양 꼭지 (M22 텃밭, 18차 보드 wave18 D289-A)",
+    "keywords": [
+      "채소",
+      "텃밭"
+    ],
+    "references": [],
+    "avoid": [],
+    "notes": ""
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.004,
+    "flat": [
+      "shine"
+    ]
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.6,
+      "step": 0.01,
+      "live": false
+    },
+    "shape": {
+      "label": "모양",
+      "value": "tomato",
+      "options": [
+        "tomato"
+      ],
+      "live": false
+    }
+  },
+  "palette": {
+    "veg": "#E8504F",
+    "vegDark": "#B5332F",
+    "leaf": "#5FAE5A",
+    "stem": "#7F5636",
+    "shine": "#FFFFFF"
+  },
+  "paletteLabels": {
+    "veg": "몸",
+    "vegDark": "무늬·골",
+    "leaf": "잎",
+    "stem": "꼭지",
+    "shine": "빛"
+  }
+}

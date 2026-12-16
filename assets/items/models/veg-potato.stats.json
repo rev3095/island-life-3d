@@ -1,0 +1,44 @@
+{
+  "id": "IC-VG-01",
+  "slug": "veg-potato",
+  "name": "감자",
+  "group": "veg",
+  "kind": "veg",
+  "version": "0.1",
+  "items": [
+    "veg.potato"
+  ],
+  "hold": false,
+  "triangles": 936,
+  "parts": 1,
+  "materials": [
+    "veg",
+    "vegDark"
+  ],
+  "objects": [
+    "veg"
+  ],
+  "size": [
+    0.363,
+    0.226,
+    0.186
+  ],
+  "bounds": [
+    [
+      -0.181,
+      -0.113,
+      0.0
+    ],
+    [
+      0.181,
+      0.113,
+      0.186
+    ]
+  ],
+  "glbBytes": 19296,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "veg-potato_main.png",
+    "veg-potato_thumb.png"
+  ]
+}

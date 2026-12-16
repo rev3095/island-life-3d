@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "about": "M22 텃밭과 부엌 (18차 검수 보드 wave18 반영 v1 — D288–D295 모두 A). 작물·자라기·텃밭 터 값. 아이템 이름·값은 assets/data/item-sets.json farm, 규칙(순수) src/gameplay/farm/rules.js, 노트 docs/notes/m22-p1-farm.md",
+  "opensAfterDay": 1,
+  "seasons": { "spring": [3, 4, 5], "summer": [6, 7, 8], "autumn": [9, 10, 11], "winter": [12, 1, 2] },
+  "restSeasons": ["winter"],
+  "crops": {
+    "potato":     { "name": "감자",   "days": 4, "seasons": ["spring", "autumn"],           "regrow": 0, "yield": [2, 3], "item": "veg.potato",     "seed": "seed.potato" },
+    "carrot":     { "name": "당근",   "days": 3, "seasons": ["spring", "autumn"],           "regrow": 0, "yield": [2, 3], "item": "veg.carrot",     "seed": "seed.carrot" },
+    "tomato":     { "name": "토마토", "days": 5, "seasons": ["summer"],                     "regrow": 2, "yield": [2, 3], "item": "veg.tomato",     "seed": "seed.tomato" },
+    "pumpkin":    { "name": "호박",   "days": 6, "seasons": ["summer", "autumn"],           "regrow": 0, "yield": [1, 1], "item": "veg.pumpkin",    "seed": "seed.pumpkin" },
+    "wheat":      { "name": "밀",     "days": 4, "seasons": ["spring", "summer", "autumn"], "regrow": 0, "yield": [2, 3], "item": "veg.wheat",      "seed": "seed.wheat" },
+    "strawberry": { "name": "딸기",   "days": 5, "seasons": ["spring"],                     "regrow": 2, "yield": [2, 3], "item": "veg.strawberry", "seed": "seed.strawberry", "peddler": true }
+  },
+  "plot": {
+    "about": "집 옆 텃밭 터. sizes[단계] = [가로, 세로] 칸 — 처음 0단계 3×4, 넓히기(M22-P4, 밤톨)로 4×5 → 4×6. 자리는 처음 열릴 때 가장 큰 크기가 들어가는 곳을 집 문 가까이에서 찾아 저장한다 (state.farm.plot)",
+    "sizes": [[3, 4], [4, 5], [4, 6]],
+    "growCost": [0, 8000, 15000],
+    "search": 14,
+    "doorClear": 2
+  },
+  "waterRadius": 1,
+  "starter": { "item": "seed.potato", "n": 6, "from": "모찌" },
+  "look": {
+    "soil": "#8A6440", "wet": "#5C412B", "leaf": "#5FAE5A", "leafDark": "#3F8A4A",
+    "potato": "#C9A06A", "carrot": "#F08A2E", "tomato": "#E8504F", "pumpkin": "#F2A23A", "wheat": "#E9C46A", "strawberry": "#E84A5F"
+  }
+}

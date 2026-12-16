@@ -1,0 +1,46 @@
+{
+  "id": "IC-VG-06",
+  "slug": "veg-strawberry",
+  "name": "딸기",
+  "group": "veg",
+  "kind": "veg",
+  "version": "0.1",
+  "items": [
+    "veg.strawberry"
+  ],
+  "hold": false,
+  "triangles": 1504,
+  "parts": 1,
+  "materials": [
+    "leaf",
+    "stem",
+    "veg",
+    "vegDark"
+  ],
+  "objects": [
+    "veg"
+  ],
+  "size": [
+    0.186,
+    0.187,
+    0.23
+  ],
+  "bounds": [
+    [
+      -0.093,
+      -0.094,
+      0.0
+    ],
+    [
+      0.093,
+      0.094,
+      0.23
+    ]
+  ],
+  "glbBytes": 31932,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "veg-strawberry_main.png",
+    "veg-strawberry_thumb.png"
+  ]
+}

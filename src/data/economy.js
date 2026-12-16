@@ -77,7 +77,10 @@ export function createEconomy({ inventory, wallet, getSeed = () => 0, getDayKey 
   const price = id => { const v = sellPrice(id, { native: native() }); return v > 0 ? Math.round(v * sellMult(catOf(id))) : v; };
   const buyNow = id => { const v = buyPrice(id); return v > 0 ? Math.round(v * buyMult(catOf(id))) : v; };
   /** 그날 파는 물건 목록 (상점 주인 「주문」 창). phase 'night' 면 밤 매장 것 */
-  const stock = (dayKey = getDayKey(), phase = 'day') => { const g = shopStock(dayKey, getSeed()); return phase === 'night' ? g.nightAll : g.all; };
+  // 다른 모듈이 더하는 진열 (M22 텃밭: 제철 채소 씨앗 — farm 이 addStock 으로). fn(dayKey, phase) → 아이템 id 목록 (값이 있는 것만 들어간다)
+  const extras = [];
+  const extraOf = (dayKey, phase) => extras.flatMap(fn => { try { return fn(dayKey, phase) ?? []; } catch (e) { console.warn('[economy] 더한 진열', e); return []; } }).filter(id => buyPrice(id) > 0);
+  const stock = (dayKey = getDayKey(), phase = 'day') => { const g = shopStock(dayKey, getSeed()); return [...new Set([...(phase === 'night' ? g.nightAll : g.all), ...extraOf(dayKey, phase)])]; };
 
   return {
     sellPrice: price,
@@ -88,6 +91,8 @@ export function createEconomy({ inventory, wallet, getSeed = () => 0, getDayKey 
     /** 낮 매장 시각 { open, close } (rules.json shop) */
     hours: SHOP_HOURS,
     stock,
+    /** 진열 더하기 (M22 텃밭 씨앗) → 해제 함수 */
+    addStock(fn) { extras.push(fn); return () => { const i = extras.indexOf(fn); if (i >= 0) extras.splice(i, 1); }; },
     stockGroups: (dayKey = getDayKey()) => shopStock(dayKey, getSeed()),
     /** 가방 칸 팔기 → 받은 도토리 (0 = 못 팜). 가구·도구도 팔린다 */
     sell(slotIndex, n = 1) {
