@@ -690,3 +690,8 @@ stats() → { ms, passes }
 
 ### M20 첫 30분 (`docs/notes/m20-firsthour.md`)
 - 이벤트 `intro:stuck` · `intro:card`. 기록 `state.flags.tips.last.cards`.
+
+### day-archive 일차별 기록 · PC 저장 (`docs/notes/day-archive.md`)
+- 상태 `state.archive = { v: 1, days: [{ d: dayKey, n: 일차, c: {종류: 횟수}, l: {종류: [id·이름]}, a: 번 도토리 }], backup: { at, n, remind, every, nagged } }` — 주인 gameplay/archive. 종류 표 `archive/rules.js KINDS`.
+- 서비스 `ctx.services.archive = { open, today(), days(), summary(day?), progress(), note(kind, what, n), markBackup(at), backup(), setRemind(on, every) }`, 창 `ui.archive.open()` (섬폰 APPS `archive`). 이벤트 `archive:day { n, dayKey }` (새 일차 칸).
+- PC 저장 파일 `{ kind: 'pogeun-save-file', format: 1, app, v, savedAt, exportedAt, build, day, island, player, state }` (`src/data/savefile.js`) — `parseSave` 가 읽고 `format` 이 1보다 크면 거절. 계정 백업 = 게임 저장소 `data/users/<uid>/save-backup` `{ kind, at, day, text }`. 불러오면 `save:imported { info, from: 'file' }`.

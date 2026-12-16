@@ -4,6 +4,7 @@ import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json — 
 import { panelShell, gridMove, button } from './panels.js';
 import { birthdayLabel, mmdd } from '../data/birthdays.js';
 import { TEXT_SIZES } from './access.js';
+import { pcSaveRows } from './pcsave.js';   // day-archive PC 저장 파일 · 불러오기 · 알림
 
 /** panel = 섬폰 위에 따로 여는 창 (ctx.services.ui[panel].open) — 그 창이 없으면 줄을 숨긴다 */
 export const APPS = [
@@ -17,6 +18,7 @@ export const APPS = [
   { id: 'decor', name: '섬 꾸미기', icon: '🪴', color: '#BFDDA4', panel: 'decor', closes: true },   // 9차 UI-16 (밖에서 놓기 모드 — gameplay/decor 가 ui.decor 로 채운다, 섬폰은 닫는다)
   { id: 'housing', name: '집 꾸미기', icon: '🛋️', color: '#E8CDA8', panel: 'housing', closes: true },   // home-housing UI-41 (내 집 안 꾸미기 모드 — gameplay/house 가 ui.housing 으로 채운다, 섬폰은 닫는다)
   { id: 'journal', name: '섬 일지', icon: '📔', color: '#F6D8A8', panel: 'journal' },
+  { id: 'archive', name: '지난 날들', icon: '📚', color: '#E6D2B5', panel: 'archive' },   // day-archive 일차별 기록 (창은 gameplay/archive 가 ui.archive 로 채운다)
   { id: 'rating', name: '섬 평가', icon: '⭐', color: '#F7E2A0', panel: 'rating' },   // M14 UI-25 (창은 gameplay/rating 이 ui.rating 으로 채운다)   // M13-P1 (창은 gameplay/journal 이 ui.journal 로 채운다)
   { id: 'album', name: '앨범', icon: '📷', color: '#F2C4B8', panel: 'album' },   // M15 UI-27 추억 앨범 (창은 ui/album.js — town 이 ui.album 으로 채운다)
   { id: 'memories', name: '추억', icon: '🎬', color: '#E9C2D8', panel: 'memories' },   // M19-P5 UI-36 본 장면 다시 보기 (앨범 창의 🎬 추억 칸 — town 이 ui.memories 로 채운다)
@@ -304,6 +306,7 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting, 
       !ctx.input?.touch && toggle('keyHint', t('phone.set.keyHint', '키 안내 보기')),   // 휴대폰엔 키 안내가 없다
       h('h3', { class: 'pk-set-head' }, t('phone.set.head.talk', '대화')), toggle('textLines', t('phone.set.textLines', '주민 글 대사 보기'), false),   // 5차 Z5: 끄면 이모티콘으로만 (검수 보드 z5 D14-A)
       ...visitRows(),
+      ...pcSaveRows(ctx, { toast }),   // day-archive 「PC에 저장 / 파일에서 불러오기」
     ].filter(Boolean));
   }
 
@@ -456,7 +459,8 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting, 
     const canSave = ctx.services.data?.save?.available !== false;
     view.append(h('div', { class: 'pk-save' }, h('div', { class: 'pk-save-icon', 'aria-hidden': 'true' }, '💾'),
       h('p', null, t('phone.save.ask', '지금까지의 섬 생활을 저장할까요?')), go, result,
-      h('p', { class: 'pk-muted pk-small' }, canSave ? t('phone.save.where', '진행은 이 기기의 이 브라우저에만 저장돼요.') : t('phone.save.cant', '이 창에서는 저장할 수 없어요. 닫으면 처음부터 다시 시작해요.'))));
+      h('p', { class: 'pk-muted pk-small' }, canSave ? t('phone.save.where', '진행은 이 기기의 이 브라우저에만 저장돼요.') : t('phone.save.cant', '이 창에서는 저장할 수 없어요. 닫으면 처음부터 다시 시작해요.'))),
+      ...pcSaveRows(ctx, { toast }));   // day-archive: 저장 화면에도 PC 저장 줄
   }
 
   return { open };

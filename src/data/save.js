@@ -174,6 +174,7 @@ function looksLikeState(st) {
  */
 export function parseSave(text) {
   if (typeof text !== 'string' || !text.trim()) return fail('붙여 넣은 글이 없어요.');
+  if (text.length > 8 * 1024 * 1024) return fail('너무 커서 포근섬 저장이 아닌 것 같아요.');
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
   let json, raw;
   if (lines[0]?.startsWith('{')) {
@@ -188,6 +189,8 @@ export function parseSave(text) {
     if (head[2] && checksum(json) !== head[2].toLowerCase()) return fail('글 일부가 빠졌거나 바뀌었어요 (확인 값이 달라요). 처음부터 끝까지 다시 복사해 주세요.');
   }
   try { raw = JSON.parse(json); } catch { return fail('저장 글을 읽지 못했어요. 글이 잘리지 않았는지 확인해 주세요.'); }
+  // PC 저장 파일 (savefile.js FILE_KIND·FILE_FORMAT): 더 새 파일 형식은 읽지 않는다
+  if (raw?.kind === 'pogeun-save-file' && !(Number(raw.format) <= 1)) return fail('더 새 버전 게임에서 만든 저장 파일이에요. 게임을 새로 고친 뒤 다시 해 주세요.');
   let data;
   try { data = migrate(raw); } catch (e) { return fail(`이 게임이 읽을 수 없는 저장이에요 (${e.message}).`); }
   if (!data) return fail('더 새 버전 게임에서 만든 저장이에요. 게임을 새로 고친 뒤 다시 해 주세요.');
