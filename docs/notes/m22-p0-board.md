@@ -2,7 +2,7 @@
 
 - 보드: `concept/wave18-board.html` (id `wave18`) — https://claude.ai/artifact/VhKyuPdJMRVawTLMCjv8pa (slug `e86154ae-d37f-4898-8b6d-b0b17818620b`, 버전 1797436957-544f, capabilities `db`(applied·history 쓰기 admin)·`user`, 공개 범위 owner)
 - 결정 D288–D295, **반영 v1 = 모두 A** (절대 규칙: 묻지 않고 추천안). 저장소 `boards/wave18`·`applied/wave18`·`history/wave18-v1` 에 기록.
-- 편집기 홈: `editors.html` `editors-list` 에 wave18, `archive-index` 에 `18-wave18` (seq 21), 바로 가기 링크 「18차 보드」. 홈 저장소 `archive/18-wave18` 는 홈 다시 게시와 함께 조정 세션이 `hub-archive.mjs` 로 씀.
+- 편집기 홈: `editors.html` `editors-list` 에 wave18, `archive-index` 에 `18-wave18` (seq 21), 바로 가기 링크 「18차 보드」. 홈 저장소 `archive/18-wave18` 은 `hub-archive.mjs` 로 만들어 써 둠 (홈 페이지 다시 게시는 조정 세션 — 바뀐 `editors.html`).
 
 ## 정한 것 (모두 A)
 
