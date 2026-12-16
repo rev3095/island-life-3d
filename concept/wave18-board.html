@@ -1,0 +1,484 @@
+<title>포근섬 18차 검수 보드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 11차 보드와 같은 섬 안내 책자 — 마일스톤 → 지금 섬 점검 → 결정(카드마다 스케치) → 고른 방향의 새 리소스 → 계획. 카드마다 의견 칸 */
+:root {
+  --bg: #EDF3EA;        /* 풀잎이 비치는 종이 */
+  --panel: #FBFDF8;
+  --stage: #F3F7EC;     /* 그림 받침 */
+  --ink: #26332D;
+  --muted: #5F7268;
+  --line: #D3DDD0;
+  --leaf: #3F8F5C;      /* 강조: 잎 */
+  --sea: #2F86A6;       /* 보조: 바다 */
+  --acorn: #A8642E;     /* ID 라벨: 도토리 */
+  --chip: #E3EEDD;
+  --new: #C9583B;       /* 새로 만드는 것 표시 */
+  --display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #18211D; --panel: #212C27; --stage: #2F3D36; --ink: #E6EEE8; --muted: #9DB2A6;
+    --line: #34443D; --leaf: #7DCB95; --sea: #6EC2E0; --acorn: #E2A26A; --chip: #2C3B34; --new: #F08F72;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #18211D; --panel: #212C27; --stage: #2F3D36; --ink: #E6EEE8; --muted: #9DB2A6;
+  --line: #34443D; --leaf: #7DCB95; --sea: #6EC2E0; --acorn: #E2A26A; --chip: #2C3B34; --new: #F08F72;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.65; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; line-height: 1.25; }
+h1 { font-size: clamp(32px, 6vw, 52px); color: var(--leaf); }
+h2 { font-size: 27px; }
+h3 { font-size: 18px; }
+p { margin: 0; }
+a { color: var(--sea); }
+code { font-family: var(--mono); font-size: .86em; overflow-wrap: anywhere; }
+.id { font-family: var(--mono); font-size: 12px; color: var(--acorn); letter-spacing: .04em; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.tag { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--chip); white-space: nowrap; }
+.tag.new { background: var(--new); color: var(--panel); }
+
+header.top { display: grid; gap: 14px; padding-bottom: 22px; border-bottom: 2px dashed var(--line); }
+.status { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { font-size: 13px; padding: 3px 12px; border-radius: 999px; background: var(--chip); font-variant-numeric: tabular-nums; }
+.pill.wait { background: var(--acorn); color: var(--panel); }
+.pill.ok { background: var(--leaf); color: var(--panel); }
+.lede { max-width: 70ch; font-size: 16px; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: flex; gap: 6px; overflow-x: auto; padding-block: 10px; margin-top: 4px; border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--ink); font-size: 14px; padding: 4px 10px; border-radius: 8px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--chip); outline: none; }
+
+section { padding-top: 44px; display: grid; gap: 18px; scroll-margin-top: 56px; }
+.sec-head { display: grid; gap: 4px; max-width: 72ch; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.grid.wide { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card .head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.stage { background: var(--stage); border-radius: 10px; display: grid; place-items: center; padding: 8px; }
+.stage svg { width: 100%; height: auto; display: block; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; min-width: 0; }
+.note { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 6px 9px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.note:focus-visible, button:focus-visible, input:focus-visible + label { outline: 2px solid var(--sea); outline-offset: 2px; }
+.note.filled { border-color: var(--acorn); }
+
+/* 결정: 스케치 + 선택지 */
+.dec { display: grid; gap: 10px; }
+.decbody { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 780px) { .decbody { grid-template-columns: 300px minmax(0, 1fr); align-items: start; } }
+.decside { display: grid; gap: 8px; min-width: 0; }
+.opts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.opt { position: relative; }
+.opt input { position: absolute; opacity: 0; pointer-events: none; }
+.opt label { display: grid; gap: 4px; height: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.opt input:checked + label { border-color: var(--leaf); box-shadow: inset 0 0 0 1px var(--leaf); }
+.opt .rec { font-size: 12px; color: var(--leaf); }
+.nowline { font-size: 13px; color: var(--muted); }
+.nowline b { color: var(--ink); font-weight: 400; }
+
+.tblwrap { overflow-x: auto; }
+table.tbl { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font-weight: 400; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.tbl td.id { white-space: nowrap; }
+td.st { font-size: 16px; text-align: center; }
+
+
+
+/* 요청 글 */
+.out { display: grid; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+textarea#reqText { width: 100%; box-sizing: border-box; min-height: 180px; font: 13px/1.6 var(--mono); padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+button { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--leaf); background: var(--leaf); color: var(--panel); cursor: pointer; }
+button.ghost { background: transparent; color: var(--leaf); }
+#copyMsg { font-size: 13px; color: var(--leaf); min-height: 1.2em; }
+.board { gap: 6px; }
+.board .btns button[disabled] { opacity: .45; cursor: default; }
+.hist { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.hist li span { margin-right: 8px; }
+.changed { outline: 2px solid var(--acorn); outline-offset: 2px; }
+.changedTag { background: var(--acorn); color: var(--panel); }
+details summary { cursor: pointer; font-size: 14px; }
+.miles { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.mile { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: baseline; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mile .small { grid-column: 1 / -1; }
+.mile.here { border-color: var(--leaf); box-shadow: inset 0 0 0 1px var(--leaf); }
+.mile.done { opacity: .78; }
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .15s; } }
+/* 행사 달력 · 행사 카드 */
+.cal { display: grid; gap: 4px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.cal .m { display: grid; gap: 3px; align-content: start; padding: 6px 4px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); text-align: center; font-size: 12px; min-width: 0; }
+.cal .m b { font-family: var(--display); font-weight: 400; font-size: 14px; }
+.cal .ev { font-size: 11px; padding: 1px 2px; border-radius: 6px; background: var(--acorn); color: var(--panel); overflow-wrap: anywhere; }
+.cal .fest { background: var(--sea); }
+@media (max-width: 640px) { .cal { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.res { display: flex; flex-wrap: wrap; gap: 4px; }
+.res .tag { font-family: var(--mono); font-size: 11px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <p class="id">ISLAND-LIFE-3D · 18차 · 검수 보드 v1 · 2026-12-17 · main e46efdf · 테스트 695</p>
+    <h1>포근섬 18차 검수 보드</h1>
+    <p class="lede">M21 「친구 섬 구경」과 12월 트랙들(집 꾸미기 · 축제 마음 열기 · 호감도 반응 · 스토리 타임라인 · UI 부품 · 소리 파일화 · 데이터 JSON)이 모두 main 에 들어갔어요. 남은 일은 사용자 몫(검수 · 두 계정 점검)뿐이에요. 이 보드는 <b>다음 마일스톤 M22 의 방향</b>을 정해요. 추천은 아직 게임에 없는 <b>「텃밭과 부엌」</b> — 채소를 심고 물 주고 거두어, 조리대에서 요리해 먹고·팔고·주민에게 대접해요. 결정 D288–D295 를 골라 주시고 카드에 의견을 적어 주세요. 고른 내용은 바로 저장되고, 채팅에 <b>"검수 보드 반영"</b>이라고 하면 진행해요.</p>
+    <p class="links"><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ">게임 링크</a><a href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv">편집기 홈 (보관함)</a><a href="https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV">리소스 편집기</a><a href="https://claude.ai/artifact/YSDCYaTUxgzq3CYZnWMLvq">17차 보드</a></p>
+    <div class="status" id="pills"></div>
+    <div id="boardPanel" class="out board" aria-live="polite"></div>
+  </header>
+
+  <nav class="toc" aria-label="목차">
+    <a href="#miles">로드맵</a><a href="#now">지금 섬 점검</a><a href="#cal">텃밭 한 바퀴</a><a href="#decide">결정 D288–D295</a><a href="#crops">작물·요리 표</a><a href="#res">M22 새 리소스 (D288-A)</a><a href="#plan">진행 계획</a><a href="#you">사용자 몫</a><a href="#send">요청 글</a>
+  </nav>
+
+  <section id="miles">
+    <div class="sec-head"><p class="id">ROADMAP</p><h2>마일스톤과 앞으로의 로드맵</h2>
+      <p class="muted">M0–M21 과 12월 트랙은 끝났어요. M22 는 D288 에서 골라요. 고르지 않은 묶음은 다음 보드에서 다시 물어요.</p></div>
+    <div class="miles" id="milesList"></div>
+  </section>
+
+  <section id="now">
+    <div class="sec-head"><p class="id">AUDIT · 2026-12-17 · main e46efdf · 테스트 695</p><h2>지금 섬 점검 — 이미 있는 것과 없는 것</h2>
+      <p class="muted">코드에서 직접 확인했어요. ✅ 있음 · △ 일부 · ❌ 없음. 후보는 「없는 것」 가운데서 골랐고, 이미 있는 낚시·곤충·박물관·축제·계절·밤·잠수·여행·친구 섬·집 증축·옷·꽃 교배·이사·그날만 날씨와 겹치지 않게 했어요.</p></div>
+    <div class="tblwrap"><table class="tbl" id="auditTable"><thead><tr><th>무엇</th><th>지금</th><th>상태</th><th>닿는 결정</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="cal">
+    <div class="sec-head"><p class="id">FARM LOOP · D288-A 기준</p><h2>텃밭 한 바퀴 — 고르면 이렇게 놀아요</h2>
+      <p class="muted">하루 몇 분이면 되는 작은 고리예요. 칸마다 아래 결정 번호가 닿아 있어요.</p></div>
+    <style>#calGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); } @media (max-width: 640px) { #calGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } } #calGrid .ev { text-align: left; padding: 3px 5px; line-height: 1.35; }</style>
+    <div class="cal" id="calGrid"></div>
+  </section>
+
+  <section id="decide">
+    <div class="sec-head"><p class="id">DECISIONS · D288 – D295</p><h2>먼저 정할 것 여덟 가지</h2>
+      <p class="muted">추천안이 미리 골라져 있어요. 다르게 하고 싶은 것만 바꿔 주세요. D289–D294 는 D288-A 「텃밭과 부엌」을 고를 때의 범위·밸런스예요.</p></div>
+    <div id="decisions" class="grid" style="grid-template-columns:1fr"></div>
+  </section>
+
+  <section id="crops">
+    <div class="sec-head"><p class="id">BALANCE · D289-A · D293-A</p><h2>작물 여섯 · 요리 열둘 (추천 값)</h2>
+      <p class="muted">값은 모두 설정 파일 하나 <code>assets/farm/farm.json</code> 에 두고, 요소 편집기에서 나중에 고칠 수 있어요. 도토리상점 값 기준: 씨앗 = 거둔 채소 판 값의 약 ¼, 요리 판 값 = 재료 값 합의 1.5배 안팎.</p></div>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>ID</th><th>작물</th><th>계절</th><th>다 자라기</th><th>다시 열림</th><th>씨앗 🌰</th><th>채소 판 값 🌰</th></tr></thead><tbody id="cropRows"></tbody></table></div>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>ID</th><th>요리</th><th>재료</th><th>판 값 🌰</th><th>먹으면 (D292-A)</th></tr></thead><tbody id="dishRows"></tbody></table></div>
+  </section>
+
+  <section id="res">
+    <div class="sec-head"><p class="id">TI-15 · EN-14–19 · FU-125–127 · IC-SD-06–11 · IC-VG-01–06 · IC-CK-01–12 · UI-46–47 · s82–s84</p><h2>M22 새 리소스 계획 — D288-A 를 고르면</h2>
+      <p class="muted">D288 을 다른 안으로 바꾸면 반영 때 그 안에 맞게 새로 짜요. 모델은 Blender 스크립트 → 리소스 편집기 검수(status review), 장면은 스토리 편집기 검수예요. <span class="tag new">새</span> = 새로 만드는 것.</p></div>
+    <div class="grid" id="resCards"></div>
+  </section>
+
+  <section id="plan">
+    <div class="sec-head"><p class="id">PLAN · M22</p><h2>승인 뒤 진행 계획 (D288-A 기준)</h2>
+      <p class="muted">트랙마다 브랜치를 나눠 만들어요. 사용자 원칙대로 테스트·검증은 최소로 하고 만들기에 집중해요 — 순수 규칙(자라기·물·거두기·요리 재료)만 단위 테스트로 지켜요.</p></div>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>트랙</th><th>만드는 것</th><th>맡는 파일</th><th>먼저 필요한 것</th></tr></thead><tbody id="planRows"></tbody></table></div>
+  </section>
+
+  <section id="you">
+    <div class="sec-head"><p class="id">YOUR TURN</p><h2>사용자가 할 것</h2>
+      <p class="muted">Claude 가 대신할 수 없는 것이에요. 이 보드와 따로, 편할 때 해 주세요.</p></div>
+    <div class="tblwrap"><table class="tbl" id="youTable"><thead><tr><th>ID</th><th>할 것</th><th>어떻게</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="send">
+    <div class="sec-head"><p class="id">REQUEST</p><h2>요청 글 만들기</h2>
+      <p class="muted">보통은 채팅에 "검수 보드 반영"만 보내면 돼요 (선택은 이미 저장돼 있어요). 아래 글은 저장소를 쓸 수 없는 창에서 쓰거나, 채팅에 그대로 남기고 싶을 때 써요.</p></div>
+    <div class="out">
+      <div class="btns"><button id="build" type="button">요청 글 만들기</button><button id="copy" type="button" class="ghost">복사</button><button id="clear" type="button" class="ghost">의견 모두 지우기</button><span id="copyMsg" role="status"></span></div>
+      <textarea id="reqText" aria-label="요청 글" placeholder="요청 글 만들기를 누르면 여기에 나와요."></textarea>
+    </div>
+  </section>
+</div>
+<script>
+const INK = '#4A3B32';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const noteBox = (id, label) => `<input class="note" id="note-${id}" data-id="${id}" data-label="${esc(label)}" placeholder="${id} 의견 (비우면 그대로 승인)" aria-label="${esc(label)} 의견">`;
+// 스케치 색 (밝은 받침 위에 그려서 어두운 화면에서도 같은 색)
+const P = { frame: '#FBF7F2', bar: '#3F8F5C', pane: '#E3EEDD', line: '#C9D3C5', acc: '#A8642E', sea: '#9CC3EA', soft: '#F3E7D3', red: '#C9583B', grass: '#8CCB6E', sand: '#EBD9A8', white: '#FBFDF8',
+  pink: '#F4B6C8', night: '#2E3A5C', gold: '#F2C14E', snow: '#EEF3F6', leafA: '#E8913A', wood: '#8A5A3B', fur: '#F2EEE8' };
+const T = (x, y, s, { size = 11, anchor = 'start', fill = INK, weight } = {}) =>
+  `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" fill="${fill}"${weight ? ` font-weight="${weight}"` : ''}>${esc(s)}</text>`;
+const R = (x, y, w, h, f = P.pane, r = 6, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${extra}/>`;
+const C = (x, y, r, f, extra = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${extra}/>`;
+const lines = (x, y, n, w, gap = 12) => Array.from({ length: n }, (_, i) => `<rect x="${x}" y="${y + i * gap}" width="${w - (i % 3) * 14}" height="5" rx="2.5" fill="${P.line}"/>`).join('');
+const btn = (x, y, w, label, solid = true) => R(x, y, w, 22, solid ? P.bar : P.white, 11, solid ? '' : ` stroke="${P.bar}" stroke-width="2"`) + T(x + w / 2, y + 15, label, { size: 10, anchor: 'middle', fill: solid ? P.white : P.bar });
+const arrow = (x1, y, x2) => `<path d="M${x1} ${y} H${x2 - 4}" stroke="${P.acc}" stroke-width="2.5"/><path d="M${x2 - 7} ${y - 5} L${x2} ${y} L${x2 - 7} ${y + 5}z" fill="${P.acc}"/>`;
+const island = (cx, cy, s = 1, g = P.grass) => `<path transform="translate(${cx} ${cy}) scale(${s})" d="M-40 0 C-40 -22 -14 -30 6 -28 C30 -26 42 -12 40 4 C38 20 16 28 -4 26 C-26 24 -40 16 -40 0z" fill="${g}" stroke="${P.sand}" stroke-width="5"/>`;
+const sketchFrame = (body, label, h = 130) => `<svg viewBox="0 0 320 ${h}" role="img" aria-label="${esc(label)}"><rect width="320" height="${h}" rx="10" fill="${P.frame}" stroke="${P.line}"/>${body}</svg>`;
+// 작은 그림 조각
+const villager = (x, y, col = P.acc, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${C(0, -14, 8, col)}<rect x="-6" y="-7" width="12" height="13" rx="5" fill="${col}"/></g>`;
+const cherry = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-4" width="6" height="22" rx="2" fill="${P.wood}"/>${C(-10, -12, 11, P.pink)}${C(9, -14, 12, P.pink)}${C(0, -24, 11, '#F7C9D6')}</g>`;
+const burst = (x, y, r, col) => Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${(x + Math.cos(a) * r * .35).toFixed(1)} ${(y + Math.sin(a) * r * .35).toFixed(1)} L${(x + Math.cos(a) * r).toFixed(1)} ${(y + Math.sin(a) * r).toFixed(1)}" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/>`; }).join('') + C(x, y, 2.5, col);
+const pot = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 -8 h44 l-5 24 h-34z" fill="#5A4636"/><rect x="-25" y="-12" width="50" height="6" rx="3" fill="#6E5644"/><path d="M-10 -16 q4 -8 0 -14 M2 -16 q4 -8 0 -14 M14 -16 q4 -8 0 -14" fill="none" stroke="${P.line}" stroke-width="2"/></g>`;
+const snowman = (x, y, s = 1, face = 'smile') => `<g transform="translate(${x} ${y}) scale(${s})">${C(0, 6, 14, P.white, ` stroke="${P.line}"`)}${C(0, -16, 10, P.white, ` stroke="${P.line}"`)}${C(-3, -18, 1.4, INK)}${C(3, -18, 1.4, INK)}<path d="M0 -15 l7 2 -7 1z" fill="${P.leafA}"/>${face === 'smile' ? `<path d="M-4 -11 q4 3 8 0" fill="none" stroke="${INK}" stroke-width="1.2"/>` : ''}</g>`;
+const flake = (x, y, r = 4, col = P.white) => `<path d="M${x - r} ${y} H${x + r} M${x} ${y - r} V${y + r} M${x - r * .7} ${y - r * .7} L${x + r * .7} ${y + r * .7} M${x - r * .7} ${y + r * .7} L${x + r * .7} ${y - r * .7}" stroke="${col}" stroke-width="1.4"/>`;
+const petal = (x, y, rot = 30) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="2.4" fill="${P.pink}" transform="rotate(${rot} ${x} ${y})"/>`;
+const leafBit = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="3" fill="${P.leafA}" transform="rotate(-25 ${x} ${y})"/>`;
+const path = (x, y, w, col) => `<rect x="${x}" y="${y}" width="${w}" height="14" rx="3" fill="${col}"/>` + Array.from({ length: Math.floor(w / 14) }, (_, i) => `<rect x="${x + 2 + i * 14}" y="${y + 2}" width="10" height="10" rx="2" fill="${P.white}" opacity=".35"/>`).join('');
+const fence = (x, y, n, col = P.wood) => Array.from({ length: n }, (_, i) => `<rect x="${x + i * 12}" y="${y}" width="4" height="18" rx="1" fill="${col}"/>`).join('') + `<rect x="${x}" y="${y + 5}" width="${(n - 1) * 12 + 4}" height="3" fill="${col}"/>`;
+const chair = (x, y, col = P.wood) => R(x, y, 18, 6, col, 2) + R(x, y - 14, 4, 14, col, 1) + R(x + 2, y + 6, 3, 8, col, 1) + R(x + 13, y + 6, 3, 8, col, 1);
+
+const house = (x, y, roof = P.red) => `<path d="M${x - 14} ${y - 18} L${x} ${y - 32} L${x + 14} ${y - 18}z" fill="${roof}"/>` + R(x - 11, y - 18, 22, 18, P.white, 2, ` stroke="${P.line}"`) + R(x - 3, y - 10, 6, 10, P.wood, 1);
+
+const balloon = (x, y, col = P.red, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="-14" rx="9" ry="11" fill="${col}"/><path d="M0 -3 q-3 8 0 16" stroke="${P.line}" fill="none"/><rect x="-6" y="12" width="12" height="9" rx="2" fill="${P.gold}"/></g>`;
+const bottle = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-8" width="12" height="18" rx="5" fill="#9FD4C8" opacity=".9"/><rect x="-3" y="-14" width="6" height="7" rx="2" fill="#9FD4C8"/><rect x="-4" y="-2" width="8" height="8" rx="1" fill="${P.soft}"/></g>`;
+const star = (x, y, r = 6, col = P.gold) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; d += `${i ? 'L' : 'M'}${(x + Math.cos(a) * rr).toFixed(1)} ${(y + Math.sin(a) * rr).toFixed(1)} `; } return `<path d="${d}z" fill="${col}"/>`; };
+const streak = (x, y, len, col = P.gold) => `<path d="M${x} ${y} l${len} ${len * .45}" stroke="${col}" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>` + star(x + len, y + len * .45, 4, col);
+const book = (x, y) => R(x, y, 46, 58, P.white, 5, ` stroke="${P.line}"`) + lines(x + 6, y + 10, 4, 34, 11) + `<path d="M${x + 8} ${y + 52} l4 4 7 -8" stroke="${P.bar}" stroke-width="2.5" fill="none"/>`;
+const coin = (x, y, n) => C(x, y, 9, P.gold) + T(x, y + 4, n, { size: 9, anchor: 'middle' });
+const sling = (x, y) => `<path d="M${x} ${y} v-14 M${x} ${y - 14} l-8 -10 M${x} ${y - 14} l8 -10" stroke="${P.wood}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M${x - 8} ${y - 24} q8 8 16 0" stroke="${P.red}" stroke-width="2" fill="none"/>`;
+const cart = (x, y) => R(x - 26, y - 22, 52, 22, P.soft, 4, ` stroke="${P.line}"`) + `<path d="M${x - 30} ${y - 22} h60 l-6 -12 h-48z" fill="${P.red}"/>` + C(x - 16, y + 4, 6, P.wood) + C(x + 16, y + 4, 6, P.wood);
+const fish = (x, y, s = 1, col = P.sea) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="12" ry="6" fill="${col}"/><path d="M10 0 l9 -6 v12z" fill="${col}"/>${C(-6, -1, 1.4, INK)}</g>`;
+const frameArt = (x, y, w = 40, h = 30, col = P.gold) => R(x, y, w, h, P.wood, 3) + R(x + 4, y + 4, w - 8, h - 8, col, 2);
+const moon = (x, y, r = 10) => C(x, y, r, P.gold) + C(x + r * .45, y - r * .3, r * .85, P.night);
+const rain = (x, y, w, h) => Array.from({ length: 12 }, (_, i) => `<path d="M${x + (i * 37) % w} ${y + (i * 23) % h} l-3 9" stroke="${P.sea}" stroke-width="1.6" stroke-linecap="round"/>`).join('');
+const trophy = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-12 -24 h24 v8 q0 14 -12 16 q-12 -2 -12 -16z" fill="${P.gold}"/><rect x="-3" y="0" width="6" height="8" fill="${P.gold}"/><rect x="-10" y="8" width="20" height="6" rx="2" fill="${P.wood}"/></g>`;
+const heart = (x, y, s = 1, col = P.red) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 4 C-8 -2 -8 -9 -3 -9 C-1 -9 0 -7 0 -6 C0 -7 1 -9 3 -9 C8 -9 8 -2 0 4z" fill="${col}"/>`;
+const bubble = (x, y, w, txt) => R(x, y, w, 20, P.white, 8, ` stroke="${P.line}"`) + T(x + w / 2, y + 14, txt, { size: 10, anchor: 'middle' });
+const letter = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-14" y="-9" width="28" height="18" rx="2" fill="${P.white}" stroke="${P.acc}"/><path d="M-14 -9 L0 2 L14 -9" fill="none" stroke="${P.acc}"/></g>`;
+const stampMark = (x, y, r = 10, col = P.red) => C(x, y, r, 'none', ` stroke="${col}" stroke-width="2.5"`) + C(x, y, r * .45, col);
+const boat = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 0 h44 l-8 10 h-28z" fill="${P.wood}"/><path d="M0 0 v-26 l14 22z" fill="${P.white}" stroke="${P.line}"/></g>`;
+const soil = (x, y, w, h) => R(x, y, w, h, '#8A6440', 4) + Array.from({ length: Math.max(1, Math.floor(h / 10)) }, (_, i) => `<rect x="${x + 3}" y="${y + 4 + i * 10}" width="${w - 6}" height="3" rx="1.5" fill="#6E4E32"/>`).join('');
+const sprout = (x, y, s = 1, col = P.grass) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 v-10" stroke="${col}" stroke-width="2.5"/><ellipse cx="-5" cy="-11" rx="5" ry="3" fill="${col}" transform="rotate(-25 -5 -11)"/><ellipse cx="5" cy="-13" rx="5" ry="3" fill="${col}" transform="rotate(25 5 -13)"/></g>`;
+const veg = (x, y, col, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${C(0, 0, 8, col)}<path d="M-3 -7 l3 -6 3 6" fill="${P.grass}"/></g>`;
+const can = (x, y) => R(x - 12, y - 10, 24, 18, P.sea, 4) + `<path d="M${x + 12} ${y - 6} l12 -8" stroke="${P.sea}" stroke-width="4" stroke-linecap="round"/>` + `<path d="M${x + 26} ${y - 12} q3 6 0 12 M${x + 30} ${y - 10} q3 6 0 12" stroke="${P.sea}" fill="none" stroke-width="1.5"/>`;
+const stove = (x, y) => R(x - 28, y - 30, 56, 30, P.white, 4, ` stroke="${P.line}"`) + C(x - 12, y - 22, 6, P.line) + C(x + 12, y - 22, 6, P.line) + pot(x - 12, y - 30, .45);
+const dish = (x, y, col = P.leafA) => `<ellipse cx="${x}" cy="${y}" rx="16" ry="6" fill="${P.white}" stroke="${P.line}"/>` + `<ellipse cx="${x}" cy="${y - 3}" rx="10" ry="5" fill="${col}"/>`;
+const cat = (x, y, col = P.acc) => `<g transform="translate(${x} ${y})">${C(0, -10, 8, col)}<path d="M-7 -15 l2 -8 4 5z M7 -15 l-2 -8 -4 5z" fill="${col}"/><ellipse cx="0" cy="2" rx="10" ry="7" fill="${col}"/></g>`;
+const cup = (x, y) => R(x - 9, y - 12, 18, 16, P.white, 3, ` stroke="${P.line}"`) + `<path d="M${x + 9} ${y - 8} q7 2 0 8" stroke="${P.line}" fill="none" stroke-width="2"/>` + `<path d="M${x - 3} ${y - 16} q3 -5 0 -9 M${x + 3} ${y - 16} q3 -5 0 -9" stroke="${P.line}" fill="none" stroke-width="1.5"/>`;
+
+/* ---------- 로드맵 ---------- */
+const MILES = [
+  ['M0–M18', '기본 게임 · 계절이 깊어진다', 'done', '섬·채집·주민·상점·박물관·집·축제·엔딩 · 행사·꾸미기·이사·옷·밤·투어 · 일지·증축·편지·잠수 · 계절 생물·대회·그날만 날씨'],
+  ['M19–M20', '섬 이야기 2부 · 출시 품질', 'done', '주민 사연 · 짝 · 등대 · 새 주민 둘 · 첫 30분 · 휴대폰 · 게시 파일 묶기 · 서쪽 등대 · 동쪽 어선'],
+  ['M21 · 12월', '친구 섬 구경 · 12월 트랙', 'done', '섬 코드 · 구경 · 방명록 · 집 꾸미기 · 축제 마음 열기 · 호감도 반응 · 스토리 타임라인 · UI 부품 · 소리 파일화 · 데이터 JSON'],
+  ['M22', '텃밭과 부엌 (추천)', 'here', '채소 여섯 심고 물 주고 거두기 · 조리대 요리 열둘 · 먹기·팔기·대접 · 장면 셋'],
+  ['M23', '섬 카페 · 섬 동물 · 공방', 'later', 'D288-B·C·D 로 앞당길 수 있음 — 고르지 않은 것은 19차 보드에서'],
+];
+const MS = { done: ['✅', '끝'], here: ['📝', '이 보드 (추천)'], later: ['·', '다음 보드'] };
+$('milesList').innerHTML = MILES.map(([id, name, st, what]) => `
+  <div class="mile ${st}"><span class="id">${id}</span><b>${name}</b><span class="tag">${MS[st][0]} ${MS[st][1]}</span><span class="small muted">${what}</span></div>`).join('');
+
+/* ---------- 지금 섬 점검 ---------- */
+const AUDIT = [
+  ['꽃 심기 · 교배', '꽃 세 종류 심기·물 주기·교배 색 (gather/garden.js · breeding.js)', '✅', '겹치지 않게 — 꽃은 그대로'],
+  ['나무 · 과일', '묘목·과일 심기, 나흘 뒤 다 자람', '✅', 'D293 (같은 물뿌리개)'],
+  ['채소 · 밭', '없음 — 씨앗은 꽃씨·묘목뿐', '❌', 'D288 · D289 · D290'],
+  ['요리', '축제 날 퐁의 부스에서 과일 요리만 (하루 3번, 축제 날만)', '△', 'D291 · D292'],
+  ['먹기 · 하루 기운', '없음 — 과일은 팔기·선물·심기뿐', '❌', 'D292'],
+  ['작업대 레시피', '가구 만들기 (레시피 쪽지·계절 레시피)', '✅', 'D291 (창 모양을 다시 씀)'],
+  ['주민 이사 오가기', '엔딩 뒤 7일마다 · 최대 12명 (town/moving.js)', '✅', '후보에서 뺌'],
+  ['날씨 큰 날', '장마·태풍·첫눈·큰 유성우 (sky/special.js)', '✅', '후보에서 뺌'],
+  ['주민 카페 · 동물 돌보기 · 공방', '없음', '❌', 'D288-B·C·D'],
+];
+$('auditTable').tBodies[0].innerHTML = AUDIT.map(([a, b, c, d]) => `<tr><td>${a}</td><td class="small">${b}</td><td class="st">${c}</td><td class="small">${d}</td></tr>`).join('');
+
+/* ---------- 텃밭 한 바퀴 (D288-A) ---------- */
+const FLOW = [
+  ['① 씨앗', '도토리상점 계절 씨앗 넷 · 행상 송이의 딸기 씨앗 · 처음 한 봉지는 모찌가 선물', 'D294'],
+  ['② 심기', '집 옆 텃밭 터(처음 12칸)에서 Space — 가방의 씨앗을 골라 심어요', 'D290'],
+  ['③ 물 주기', '물뿌리개로 하루 한 번 (비 오는 날은 저절로). 물 준 날만 하루씩 자라요', 'D293'],
+  ['④ 거두기', '다 자라면 Space 로 거둬요. 토마토·딸기는 이틀마다 다시 열려요', 'D289'],
+  ['⑤ 부엌', '조리대에서 레시피를 골라 요리 → 먹기(하루 기운) · 팔기 · 주민 대접', 'D291 · D292'],
+];
+$('calGrid').innerHTML = FLOW.map(([t, d, k]) => `<div class="m"><b>${t}</b><span class="ev">${d}</span><span class="small muted"><span class="tag new">${k}</span></span></div>`).join('');
+
+/* ---------- 결정 스케치 ---------- */
+function sketch(id) {
+  let b = '';
+  if (id === 'D288') {
+    b += R(8, 10, 74, 100, P.pane, 10) + soil(18, 56, 54, 30) + sprout(30, 56) + veg(52, 52, P.red, .8) + T(45, 124, 'A 텃밭과 부엌', { size: 9, anchor: 'middle' });
+    b += R(86, 10, 74, 100, P.soft, 10) + cup(110, 70) + cup(136, 70) + villager(123, 50, P.wood, .8) + T(123, 124, 'B 섬 카페', { size: 9, anchor: 'middle' });
+    b += R(164, 10, 74, 100, P.soft, 10) + cat(190, 80) + cat(214, 84, P.fur) + T(201, 124, 'C 섬 동물 돌보기', { size: 9, anchor: 'middle' });
+    b += R(242, 10, 70, 100, P.soft, 10) + `<path d="M262 84 q15 -40 30 0z" fill="${P.leafA}"/>` + R(258, 84, 38, 6, P.wood, 2) + T(277, 124, 'D 공방 배우기', { size: 9, anchor: 'middle' });
+  } else if (id === 'D289') {
+    b += R(8, 12, 96, 96, P.pane, 10) + [P.red, P.leafA, '#E9C46A', P.gold, '#C58B4E', P.pink].map((c, i) => veg(26 + (i % 3) * 30, 44 + Math.floor(i / 3) * 30, c, .9)).join('') + T(56, 124, 'A 여섯 (계절 나눔)', { size: 9, anchor: 'middle' });
+    b += R(112, 12, 96, 96, P.soft, 10) + [P.red, P.leafA, P.gold].map((c, i) => veg(132 + i * 28, 60, c, .9)).join('') + T(160, 124, 'B 셋 (늘 자람)', { size: 9, anchor: 'middle' });
+    b += R(216, 12, 96, 96, P.soft, 10) + Array.from({ length: 12 }, (_, i) => veg(232 + (i % 4) * 22, 34 + Math.floor(i / 4) * 24, [P.red, P.leafA, P.gold, P.pink][i % 4], .6)).join('') + T(264, 124, 'C 열둘', { size: 9, anchor: 'middle' });
+  } else if (id === 'D290') {
+    b += R(8, 12, 146, 96, P.pane, 10) + house(40, 74) + soil(64, 46, 70, 40) + fence(62, 86, 7) + T(81, 124, 'A 집 옆 텃밭 터 (12 → 24칸)', { size: 9, anchor: 'middle' });
+    b += R(166, 12, 146, 96, P.soft, 10) + island(239, 64, .55) + soil(206, 50, 18, 12) + soil(250, 70, 18, 12) + soil(230, 80, 18, 12) + T(239, 124, 'B 어디든 괭이로', { size: 9, anchor: 'middle' });
+  } else if (id === 'D291') {
+    b += R(8, 12, 146, 96, P.pane, 10) + stove(60, 84) + book(98, 28) + T(81, 124, 'A 조리대 · 레시피 고르기', { size: 9, anchor: 'middle' });
+    b += R(166, 12, 146, 96, P.soft, 10) + pot(239, 70, 1.1) + R(196, 92, 86, 8, P.line, 4) + R(230, 92, 16, 8, P.red, 4) + T(239, 124, 'B 냄비 타이밍 놀이', { size: 9, anchor: 'middle' });
+  } else if (id === 'D292') {
+    b += R(8, 12, 96, 96, P.pane, 10) + dish(56, 46) + T(28, 80, '🏃', { size: 13 }) + coin(56, 76, '🌰') + heart(82, 76, 1.4) + T(56, 124, 'A 먹기·팔기·대접', { size: 9, anchor: 'middle' });
+    b += R(112, 12, 96, 96, P.soft, 10) + dish(160, 50) + coin(146, 80, '🌰') + heart(176, 80, 1.4) + T(160, 124, 'B 팔기·선물만', { size: 9, anchor: 'middle' });
+    b += R(216, 12, 96, 96, P.soft, 10) + dish(264, 60) + T(264, 124, 'C 모으기만', { size: 9, anchor: 'middle' });
+  } else if (id === 'D293') {
+    b += R(8, 12, 146, 96, P.pane, 10) + can(46, 60) + sprout(100, 66) + sprout(120, 66, 1.3) + T(81, 92, '물 준 날만 자람 · 안 시듦', { size: 9, anchor: 'middle' }) + T(81, 124, 'A 느긋하게', { size: 9, anchor: 'middle' });
+    b += R(166, 12, 146, 96, P.soft, 10) + sprout(220, 66, 1.3, P.wood) + T(260, 62, '사흘째 시듦', { size: 9 }) + T(239, 124, 'B 시들기 있음', { size: 9, anchor: 'middle' });
+  } else if (id === 'D294') {
+    b += R(8, 12, 146, 96, P.pane, 10) + cart(56, 76) + R(96, 40, 40, 40, P.white, 4, ` stroke="${P.line}"`) + T(116, 64, '씨앗', { size: 10, anchor: 'middle' }) + T(81, 124, 'A 둘째 날부터 · 상점·행상', { size: 9, anchor: 'middle' });
+    b += R(166, 12, 146, 96, P.soft, 10) + T(239, 60, '엔딩 뒤', { size: 12, anchor: 'middle' }) + T(239, 124, 'B 엔딩 뒤부터', { size: 9, anchor: 'middle' });
+  } else if (id === 'D295') {
+    b += R(8, 12, 146, 96, P.pane, 10) + R(24, 28, 70, 46, P.white, 6, ` stroke="${P.line}"`) + T(59, 56, '🎬 ×3', { size: 14, anchor: 'middle' }) + book(100, 22) + T(81, 124, 'A 장면 셋 · 일지 · 별점', { size: 9, anchor: 'middle' });
+    b += R(166, 12, 146, 96, P.soft, 10) + book(216, 26) + T(239, 124, 'B 일지만', { size: 9, anchor: 'middle' });
+  }
+  return sketchFrame(b, id);
+}
+
+/* ---------- 결정 ---------- */
+const DECISIONS = [
+  { id: 'D288', q: 'M22 에서 먼저 할 묶음은?', now: '꽃·나무는 키우지만 먹을 것을 키우고 만드는 고리가 없음 (요리는 축제 날 퐁 부스뿐)', opts: [
+    ['A', '텃밭과 부엌', '집 옆 텃밭에 채소를 심고 물 주고 거둬, 조리대에서 요리해요. 먹으면 하루 기운, 팔면 도토리, 주민에게 대접하면 친밀도. 매일 몇 분짜리 새 고리이고 낚시·과일·행상과 이어져요.', true],
+    ['B', '섬 카페', '광장 옆 주민 카페 건물 · 커피 내리기 놀이 · 단골 주민 · 카페 가구.'],
+    ['C', '섬 동물 돌보기', '길고양이·새집·벌통 — 밥 주기·이름 짓기·꿀.'],
+    ['D', '공방 배우기', '주민에게 도예·염색을 배워 가구 색·무늬를 바꾸기.'] ] },
+  { id: 'D289', q: '채소는 몇 가지? (D288-A)', now: '—', opts: [
+    ['A', '여섯 — 계절 나눔', '감자·당근(봄·가을) · 토마토(여름) · 호박(여름·가을) · 밀(봄–가을) · 딸기(봄). 토마토·딸기는 거둔 뒤 이틀마다 다시 열려요. 겨울은 쉼.', true],
+    ['B', '셋 — 늘 자람', '감자·토마토·호박만, 계절 없이.'],
+    ['C', '열둘', '계절마다 셋씩 — 모델·아이콘이 두 배.'] ] },
+  { id: 'D290', q: '어디에 심나요? (D288-A)', now: '꽃·나무는 삽으로 판 구덩이 어디든', opts: [
+    ['A', '집 옆 텃밭 터 (12 → 24칸)', '내 집 옆에 울타리 친 텃밭 터 하나. 처음 3×4 = 12칸, 밤톨에게 도토리를 내고 두 번 넓혀 4×6 = 24칸. 주민 길찾기·꾸미기와 안 부딪혀요.', true],
+    ['B', '어디든 괭이로', '새 도구 괭이로 땅을 갈아 아무 데나 — 자유롭지만 섬이 밭투성이가 되고 꾸미기·길찾기와 부딪혀요.'] ] },
+  { id: 'D291', q: '요리는 어떻게 하나요? (D288-A)', now: '축제 부스에서만 과일 요리', opts: [
+    ['A', '조리대에서 레시피 고르기', '조리대 FU-125(집 안·밖 어디든 놓기)에서 Space → 요리 창(작업대 창 모양)에서 고르면 바로 완성, 실패 없음. 레시피는 재료를 한 번씩 다 가져 보면 열려요.', true],
+    ['B', '냄비 타이밍 놀이', '불 세기 맞추기 놀이 — 재미는 있지만 매일 하면 번거로워요.'] ] },
+  { id: 'D292', q: '요리는 어디에 쓰나요? (D288-A)', now: '—', opts: [
+    ['A', '먹기 · 팔기 · 대접', '먹으면 그날 기운 하나(걷기 조금 빠르게·입질 빨리·바위 한 번 더·곤충 다가가기 쉽게, 게임 2시간 또는 오늘) — 하루 한 번만. 팔면 재료 값의 1.5배 안팎. 주민 선물이면 좋아하는 요리일 때 친밀도 크게.', true],
+    ['B', '팔기 · 선물만', '기운 없이.'],
+    ['C', '모으기만', '도감처럼 모으기.'] ] },
+  { id: 'D293', q: '자라기 밸런스는? (D288-A)', now: '꽃 = 다음 날 핌 · 나무 = 나흘', opts: [
+    ['A', '느긋하게 — 안 시듦', '다 자라기 3–6일, 물 준 날만 하루씩 자람(비 오는 날은 저절로), 물을 안 줘도 시들지 않고 멈추기만. 씨앗 값 ≈ 채소 판 값 ¼. 겨울엔 텃밭이 눈에 덮여 쉼(심어 둔 것은 봄까지 그대로).', true],
+    ['B', '시들기 있음', '사흘 물을 안 주면 시듦 — 긴장감은 있지만 며칠 못 열면 아까워요.'],
+    ['C', '겨울에도 자람', '계절 없이 늘.'] ] },
+  { id: 'D294', q: '언제부터 · 씨앗은 어디서? (D288-A)', now: '—', opts: [
+    ['A', '둘째 날부터 · 상점·행상', '첫날 안내가 끝난 다음 날 아침 모찌가 텃밭 터와 씨앗 한 봉지를 줘요. 그 뒤 도토리상점에 계절 씨앗 넷, 행상 송이는 딸기 씨앗. 레시피는 엔딩 전에도 열려요.', true],
+    ['B', '엔딩 뒤부터', '첫 축제가 끝난 뒤 열림 — 처음 며칠이 가벼워지지만 새 고리를 늦게 만나요.'] ] },
+  { id: 'D295', q: '이야기 · 다른 놀이와 잇기는? (D288-A)', now: '—', opts: [
+    ['A', '장면 셋 · 일지 · 별점', '장면 s82 모찌의 텃밭 소개 · s83 첫 수확 · s84 퐁에게 첫 요리 대접. 섬 일지 할 일(물 주기·거두기·요리) · 오래 하는 목표 · 섬 별점 「텃밭」 칸.', true],
+    ['B', '일지만', '장면 없이 일지 할 일만.'] ] },
+];
+const decCard = d => `
+  <div class="card dec" id="dec-${d.id}"><div class="head"><span class="id">${d.id}</span><h3>${d.q}</h3></div>
+    <div class="decbody"><div class="stage">${sketch(d.id)}</div>
+      <div class="decside"><p class="nowline">지금: <b>${d.now}</b></p>
+        <div class="opts">${d.opts.map(([k, t, desc, rec]) => `
+          <div class="opt"><input type="radio" name="${d.id}" id="${d.id}${k}" value="${k}" ${rec ? 'checked' : ''}>
+            <label for="${d.id}${k}"><span><b>${d.id}-${k}</b> ${t}</span><span class="small muted">${desc}</span>${rec ? '<span class="rec">추천</span>' : ''}</label></div>`).join('')}</div></div></div>
+    ${noteBox(d.id, d.q)}</div>`;
+$('decisions').innerHTML = DECISIONS.map(decCard).join('');
+
+/* ---------- 작물 · 요리 표 (assets/farm/farm.json 과 같은 값) ---------- */
+const CROPS = [
+  ['IC-VG-01', '감자', '봄·가을', '4일', '—', 40, 160],
+  ['IC-VG-02', '당근', '봄·가을', '3일', '—', 30, 120],
+  ['IC-VG-03', '토마토', '여름', '5일', '2일마다', 60, 100],
+  ['IC-VG-04', '호박', '여름·가을', '6일', '—', 80, 360],
+  ['IC-VG-05', '밀', '봄·여름·가을', '4일', '—', 30, 110],
+  ['IC-VG-06', '딸기', '봄', '5일', '2일마다', 70, 140],
+];
+$('cropRows').innerHTML = CROPS.map(r => `<tr><td class="id">${r[0]}</td>${r.slice(1).map(v => `<td>${v}</td>`).join('')}</tr>`).join('');
+const DISHES = [
+  ['IC-CK-01', '감자 수프', '감자 2', 480, '🏃 걷기 조금 빠르게 (2시간)'],
+  ['IC-CK-02', '당근 케이크', '당근 2 · 밀 1', 560, '💝 다음 선물 친밀도 +2'],
+  ['IC-CK-03', '토마토 파스타', '토마토 2 · 밀 1', 520, '🎣 입질 빨리 (2시간)'],
+  ['IC-CK-04', '호박 파이', '호박 1 · 밀 1', 760, '🪨 바위 한 번 더 (오늘)'],
+  ['IC-CK-05', '딸기잼', '딸기 3', 620, '💝 다음 선물 친밀도 +2'],
+  ['IC-CK-06', '채소 볶음', '감자 · 당근 · 토마토', 540, '🏃 걷기 조금 빠르게 (2시간)'],
+  ['IC-CK-07', '생선구이', '물고기 아무거나 1 · 감자 1', 420, '🎣 입질 빨리 (2시간)'],
+  ['IC-CK-08', '과일 샐러드', '과일 2 · 딸기 1', 400, '🦋 곤충 다가가기 쉽게 (2시간)'],
+  ['IC-CK-09', '갓 구운 빵', '밀 2', 320, '🏃 걷기 조금 빠르게 (2시간)'],
+  ['IC-CK-10', '호박 수프', '호박 1 · 당근 1', 680, '🪨 바위 한 번 더 (오늘)'],
+  ['IC-CK-11', '토마토 주스', '토마토 2', 300, '🦋 곤충 다가가기 쉽게 (2시간)'],
+  ['IC-CK-12', '섬 정식', '물고기 1 · 감자 · 당근 · 밀', 980, '✨ 오늘 기운 둘 (걷기 + 입질)'],
+];
+$('dishRows').innerHTML = DISHES.map(r => `<tr><td class="id">${r[0]}</td>${r.slice(1).map(v => `<td>${v}</td>`).join('')}</tr>`).join('');
+
+/* ---------- 새 리소스 (D288-A) ---------- */
+const icon = (body, h = 110) => `<svg viewBox="0 0 200 ${h}" role="img"><rect width="200" height="${h}" rx="10" fill="${P.frame}" stroke="${P.line}"/>${body}</svg>`;
+const RES = [
+  ['TI-15', '텃밭 흙 · 텃밭 터', '배경 타일', true, '갈아 놓은 이랑 흙 칸 + 젖은 흙 색(물 준 날) · 둘레 낮은 나무 울타리(PR-24 다시 씀) · 「텃밭」 팻말.', () => soil(40, 30, 120, 50) + fence(36, 82, 11)],
+  ['EN-14–19', '작물 여섯 × 세 단계', '배경 (자연)', true, '감자·당근·토마토·호박·밀·딸기 — 새싹 · 자라는 중 · 다 자람 (토마토·딸기는 열매 단 것/딴 것). 한 칸 0.8 크기, 바람에 살랑(SWAY).', () => sprout(40, 80, 1.4) + sprout(90, 80, 2) + veg(150, 64, P.red, 1.6)],
+  ['IC-SD-06–11', '채소 씨앗 여섯', '아이템 (씨앗)', true, '씨앗 봉지 IC-SD-01 모양에 채소 그림 색만 바꿈.', () => [0, 1, 2].map(i => R(40 + i * 44, 30, 32, 44, P.soft, 4, ` stroke="${P.line}"`) + veg(56 + i * 44, 56, [P.red, P.leafA, P.gold][i], .7)).join('')],
+  ['IC-VG-01–06', '채소 여섯', '아이템 (새 분류 「채소」)', true, '거둔 채소 — 가방·상점·요리 재료. 손에 드는 모델 겸 아이콘.', () => [P.red, P.leafA, '#E9C46A', P.gold, '#C58B4E', P.pink].map((c, i) => veg(30 + i * 28, 56, c, 1.1)).join('')],
+  ['IC-CK-01–12', '요리 열둘', '아이템 (새 분류 「요리」)', true, '접시 위 요리 — 표 위 「요리 열둘」. 아이콘 위주, 손에 들 때는 접시 모델 하나 + 색.', () => dish(60, 60, P.leafA) + dish(100, 60, P.red) + dish(140, 60, P.gold)],
+  ['FU-125', '조리대', '가구', true, '화구 둘 + 냄비 + 도마. 집 안·밖 놓기. Space → 요리 창.', () => stove(100, 88)],
+  ['FU-126 · FU-127', '채소 바구니 · 레시피 책장', '가구', true, '거둔 채소를 담아 두는 바구니(장식) · 요리 레시피 책장 — 요리 열둘을 모으면 기념으로.', () => R(40, 50, 50, 30, P.wood, 6) + veg(55, 48, P.red, .8) + veg(75, 48, P.gold, .8) + book(120, 24)],
+  ['UI-46 · UI-47', '텃밭 칸 안내 · 요리 창', '화면', true, '텃밭 칸 앞 머리 위 표(🌱 2/4일 · 💧) · 요리 창(레시피 목록 · 재료 있음/없음 · 만들기·먹기).', () => R(30, 20, 140, 70, P.white, 6, ` stroke="${P.line}"`) + lines(42, 34, 4, 80, 12) + dish(150, 60)],
+  ['s82–s84', '장면 셋', '스토리', true, 's82 모찌의 텃밭 소개 · s83 첫 수확 · s84 퐁에게 첫 요리 대접.', () => R(30, 24, 140, 66, P.white, 6, ` stroke="${P.line}"`) + T(100, 62, '🎬 ×3', { size: 18, anchor: 'middle' })],
+];
+$('resCards').innerHTML = RES.map(([id, name, kind, isNew, desc, art]) => `
+  <div class="card" id="res-${id.split(' ')[0]}"><div class="head"><span class="id">${id}</span><h3>${name}</h3>${isNew ? '<span class="tag new">새</span>' : '<span class="tag">다시 씀</span>'}</div>
+    <div class="stage">${icon(art())}</div>
+    <p class="small"><span class="tag">${kind}</span></p>
+    <p class="small muted">${desc}</p>${noteBox(id.split(' ')[0], name)}</div>`).join('');
+
+/* ---------- 계획 ---------- */
+const PLAN = [
+  ['M22-P0', '18차 검수 보드 (<b>이 보드</b>) → 반영 v1', '<code>concept/wave18-board.html</code>', '—'],
+  ['M22-P1', '텃밭 틀 — 작물 표·자라기·물·거두기 순수 규칙 · 설정 <code>farm.json</code> · 집 옆 텃밭 터 · 심기·물 주기·거두기 행동 · 저장 <code>state.farm</code> · 씨앗·채소 아이템 줄 · 임시 코드 모양', '<code>src/gameplay/farm/</code> (새) · <code>assets/farm/</code> · <code>item-sets.json</code>', '반영'],
+  ['M22-P2', '새 모델 — 텃밭 흙 TI-15 · 작물 EN-14–19 · 조리대·바구니·책장 FU-125–127 · 씨앗·채소·요리 아이콘 (모두 검수 대기)', '<code>assets/blender/farm_*.py</code> · 스펙', 'P1 (모델 이름)'],
+  ['M22-P3', '부엌 — 조리대 · 요리 창 UI-47 · 레시피 열둘·여는 규칙 · 먹기 기운(하루 하나) · 팔기 · 주민 대접 반응', '<code>src/gameplay/farm/kitchen*.js</code> · <code>town</code> 선물 고리', 'P1'],
+  ['M22-P4', '이야기 · 잇기 — 장면 s82–s84 · 일지 할 일·목표 · 섬 별점 「텃밭」 · 상점·행상 씨앗 진열 · 텃밭 넓히기(밤톨) · 텃밭 칸 안내 UI-46', '<code>assets/story/scenes</code> · <code>journal</code> · <code>rating</code> · <code>rules.json shop</code>', 'P1 · P3'],
+  ['M22-P5', '마무리 — 합치기 · 게시 · 문서 (조정 세션)', '<code>docs/notes/m22-*.md</code>', 'P1–P4'],
+];
+$('planRows').innerHTML = PLAN.map(([id, what, files, need]) => `<tr><td class="id">${id}</td><td>${what}</td><td class="small">${files}</td><td class="small">${need}</td></tr>`).join('');
+
+/* ---------- 사용자 몫 ---------- */
+const YOU = [
+  ['검수', '새 모델 보기 (M22-P2 뒤)', '<a href="https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV">리소스 편집기</a> 에서 텃밭 흙·작물·조리대 — 고칠 것은 거기서 요청. 지난 검수 FU-113–124 도 그대로 기다려요'],
+  ['손 점검', '텃밭 한 바퀴', '둘째 날 씨앗 받기 → 심기 → 물 → 거두기 → 요리 (테스트 최소화 원칙으로 제가 화면을 보지 않아요)'],
+  ['두 계정', '친구 섬 (M21)', '지난 보드에서 남은 두 계정 손 점검'],
+];
+$('youTable').tBodies[0].innerHTML = YOU.map(([a, b, c]) => `<tr><td class="id">${a}</td><td>${b}</td><td class="small">${c}</td></tr>`).join('');
+
+/* ---------- 머리 숫자 ---------- */
+const newCount = RES.filter(r => r[3]).length;
+$('pills').innerHTML = ['<span class="pill wait">사용자 선택 대기</span>', `결정 ${DECISIONS.length} (D288–D295)`, `리소스 ${RES.length} 묶음 (새 ${newCount}, D288-A 기준)`, `트랙 ${PLAN.length} (M22-P0–P5)`]
+  .map((t, i) => i ? `<span class="pill">${t}</span>` : t).join('');
+
+/* ---------- 요청 글 ---------- */
+const notes = [...document.querySelectorAll('.note')];
+window.BOARD = { id: 'wave18', decisions: DECISIONS };   // 선택·의견 저장·반영 비교·되돌리기는 board-kit.js
+$('build').addEventListener('click', () => {
+  const lines = ['[포근섬 18차 검수 보드 v1 의견]', '', '■ 결정'];
+  for (const d of DECISIONS) {
+    const r = document.querySelector(`input[name="${d.id}"]:checked`);
+    const opt = d.opts.find(o => o[0] === r?.value);
+    lines.push(`${d.id}-${r?.value ?? '?'} ${opt ? opt[1] : ''}${opt && !opt[3] ? ' (추천안에서 바꿈)' : ''}`);
+  }
+  const filled = notes.filter(n => n.value.trim());
+  lines.push('', '■ 의견');
+  if (filled.length) for (const n of filled) lines.push(`${n.dataset.id} ${n.dataset.label}: ${n.value.trim()}`);
+  else lines.push('(의견 없음 — 나머지는 그대로 승인)');
+  const ch = window.boardKit?.changed() ?? [];
+  const ap = window.boardKit?.applied();
+  if (ap) lines.push('', ch.length ? `■ 마지막 반영 v${ap.version} 뒤 바뀐 것: ${ch.join(', ')}` : `■ 마지막 반영 v${ap.version} 뒤 바뀐 것 없음`);
+  lines.push('', '의견을 적지 않은 ID 는 그대로 승인.');
+  $('reqText').value = lines.join('\n');
+  $('copyMsg').textContent = '';
+});
+$('copy').addEventListener('click', () => {
+  const t = $('reqText');
+  if (!t.value) $('build').click();
+  navigator.clipboard.writeText(t.value).then(() => { $('copyMsg').textContent = '복사했어요. 채팅에 붙여 넣어 주세요.'; })
+    .catch(() => { t.focus(); t.select(); $('copyMsg').textContent = '자동 복사가 막혀 있어요. 글을 선택해 두었으니 Ctrl+C 로 복사해 주세요.'; });
+});
+$('clear').addEventListener('click', () => {
+  for (const n of notes) { n.value = ''; n.classList.remove('filled'); }
+  window.boardKit?.saveNow();
+  $('copyMsg').textContent = '의견을 모두 지웠어요.';
+});
+</script>
+<script src="board-kit.js"></script>

@@ -3507,6 +3507,70 @@
       "status": "approved"
     },
     {
+      "id": "IC-SD-06",
+      "slug": "seed-veg-bag",
+      "name": "채소 씨앗 봉투",
+      "group": "seed",
+      "kind": "seed-bag",
+      "hold": false,
+      "items": [
+        {
+          "item": "seed.potato",
+          "code": "IC-SD-06",
+          "variant": "potato",
+          "icon": "assets/items/renders/seed-veg-bag_potato_thumb.png"
+        },
+        {
+          "item": "seed.carrot",
+          "code": "IC-SD-07",
+          "variant": "carrot",
+          "icon": "assets/items/renders/seed-veg-bag_carrot_thumb.png"
+        },
+        {
+          "item": "seed.tomato",
+          "code": "IC-SD-08",
+          "variant": "tomato",
+          "icon": "assets/items/renders/seed-veg-bag_tomato_thumb.png"
+        },
+        {
+          "item": "seed.pumpkin",
+          "code": "IC-SD-09",
+          "variant": "pumpkin",
+          "icon": "assets/items/renders/seed-veg-bag_pumpkin_thumb.png"
+        },
+        {
+          "item": "seed.wheat",
+          "code": "IC-SD-10",
+          "variant": "wheat",
+          "icon": "assets/items/renders/seed-veg-bag_wheat_thumb.png"
+        },
+        {
+          "item": "seed.strawberry",
+          "code": "IC-SD-11",
+          "variant": "strawberry",
+          "icon": "assets/items/renders/seed-veg-bag_strawberry_thumb.png"
+        }
+      ],
+      "variants": [
+        "potato",
+        "carrot",
+        "tomato",
+        "pumpkin",
+        "wheat",
+        "strawberry"
+      ],
+      "size": [
+        0.25,
+        0.087,
+        0.355
+      ],
+      "style": {
+        "outlineWidth": 0.004
+      },
+      "version": "0.1",
+      "status": "review"
+    },
+    {
       "id": "IC-SE-01",
       "slug": "sea-seaweed",
       "name": "미역",
@@ -4904,6 +4968,180 @@
       },
       "version": "0.1",
       "status": "approved"
+    },
+    {
+      "id": "IC-VG-01",
+      "slug": "veg-potato",
+      "name": "감자",
+      "group": "veg",
+      "kind": "veg",
+      "hold": false,
+      "items": [
+        {
+          "item": "veg.potato",
+          "code": "IC-VG-01",
+          "icon": "assets/items/renders/veg-potato_thumb.png"
+        }
+      ],
+      "variants": [],
+      "size": [
+        0.363,
+        0.226,
+        0.186
+      ],
+      "style": {
+        "outlineWidth": 0.004,
+        "flat": [
+          "shine"
+        ]
+      },
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "IC-VG-02",
+      "slug": "veg-carrot",
+      "name": "당근",
+      "group": "veg",
+      "kind": "veg",
+      "hold": false,
+      "items": [
+        {
+          "item": "veg.carrot",
+          "code": "IC-VG-02",
+          "icon": "assets/items/renders/veg-carrot_thumb.png"
+        }
+      ],
+      "variants": [],
+      "size": [
+        0.492,
+        0.189,
+        0.245
+      ],
+      "style": {
+        "outlineWidth": 0.004,
+        "flat": [
+          "shine"
+        ]
+      },
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "IC-VG-03",
+      "slug": "veg-tomato",
+      "name": "토마토",
+      "group": "veg",
+      "kind": "veg",
+      "hold": false,
+      "items": [
+        {
+          "item": "veg.tomato",
+          "code": "IC-VG-03",
+          "icon": "assets/items/renders/veg-tomato_thumb.png"
+        }
+      ],
+      "variants": [],
+      "size": [
+        0.264,
+        0.251,
+        0.251
+      ],
+      "style": {
+        "outlineWidth": 0.004,
+        "flat": [
+          "shine"
+        ]
+      },
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "IC-VG-04",
+      "slug": "veg-pumpkin",
+      "name": "호박",
+      "group": "veg",
+      "kind": "veg",
+      "hold": false,
+      "items": [
+        {
+          "item": "veg.pumpkin",
+          "code": "IC-VG-04",
+          "icon": "assets/items/renders/veg-pumpkin_thumb.png"
+        }
+      ],
+      "variants": [],
+      "size": [
+        0.42,
+        0.42,
+        0.359
+      ],
+      "style": {
+        "outlineWidth": 0.004,
+        "flat": [
+          "shine"
+        ]
+      },
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "IC-VG-05",
+      "slug": "veg-wheat",
+      "name": "밀",
+      "group": "veg",
+      "kind": "veg",
+      "hold": false,
+      "items": [
+        {
+          "item": "veg.wheat",
+          "code": "IC-VG-05",
+          "icon": "assets/items/renders/veg-wheat_thumb.png"
+        }
+      ],
+      "variants": [],
+      "size": [
+        0.094,
+        0.076,
+        0.421
+      ],
+      "style": {
+        "outlineWidth": 0.004,
+        "flat": [
+          "shine"
+        ]
+      },
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "IC-VG-06",
+      "slug": "veg-strawberry",
+      "name": "딸기",
+      "group": "veg",
+      "kind": "veg",
+      "hold": false,
+      "items": [
+        {
+          "item": "veg.strawberry",
+          "code": "IC-VG-06",
+          "icon": "assets/items/renders/veg-strawberry_thumb.png"
+        }
+      ],
+      "variants": [],
+      "size": [
+        0.186,
+        0.187,
+        0.23
+      ],
+      "style": {
+        "outlineWidth": 0.004,
+        "flat": [
+          "shine"
+        ]
+      },
+      "version": "0.1",
+      "status": "review"
     }
   ]
 }

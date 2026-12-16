@@ -1,0 +1,46 @@
+{
+  "id": "IC-VG-04",
+  "slug": "veg-pumpkin",
+  "name": "호박",
+  "group": "veg",
+  "kind": "veg",
+  "version": "0.1",
+  "items": [
+    "veg.pumpkin"
+  ],
+  "hold": false,
+  "triangles": 2708,
+  "parts": 1,
+  "materials": [
+    "leaf",
+    "stem",
+    "veg",
+    "vegDark"
+  ],
+  "objects": [
+    "veg"
+  ],
+  "size": [
+    0.42,
+    0.42,
+    0.359
+  ],
+  "bounds": [
+    [
+      -0.21,
+      -0.21,
+      0.0
+    ],
+    [
+      0.21,
+      0.21,
+      0.359
+    ]
+  ],
+  "glbBytes": 54016,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "veg-pumpkin_main.png",
+    "veg-pumpkin_thumb.png"
+  ]
+}

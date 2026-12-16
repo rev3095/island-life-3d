@@ -1667,6 +1667,7 @@ exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'item
 BUILDERS.update(SEA_BUILDERS)
 KIND_RENDER = {'butterfly': (165, 68), 'dragonfly': (165, 66), 'bee': (150, 45)}
 import night_special_items; BUILDERS.update(night_special_items.builders(globals()))   # P54 밤 특별 상점 미술품 (IC-AR, RENDER['art'] 도 더함)
+import farm_items; BUILDERS.update(farm_items.builders(globals()))   # M22 텃밭 채소 (IC-VG, RENDER['veg'] 도 더함)
 
 
 def build(palette, suffix=''):

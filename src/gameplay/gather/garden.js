@@ -107,6 +107,7 @@ export function createGarden(ctx, kit, { fx, act }) {
     const colors = Object.fromEntries([...FLOWER_KINDS].map(k => [k, colorsOf(k)]));
     const free = (tx, tz) => {
       if (isl.tileAt(tx, tz) !== 'grass' || world.objects.at(tx, tz) || holes.has(keyOf(tx, tz))) return false;
+      if (ctx.services.farm?.isPlot?.(tx, tz)) return false;   // M22 텃밭 터에는 꽃이 번지지 않는다
       const c = isl.toWorld(tx, tz);
       return isl.isWalkable(c.x, c.z);
     };

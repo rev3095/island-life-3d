@@ -1,0 +1,67 @@
+{
+  "id": "IC-VG-04",
+  "slug": "veg-pumpkin",
+  "name": "호박",
+  "group": "veg",
+  "category": "item",
+  "kind": "veg",
+  "version": "0.1",
+  "status": "review",
+  "items": [
+    {
+      "item": "veg.pumpkin",
+      "code": "IC-VG-04"
+    }
+  ],
+  "hold": false,
+  "prompt": {
+    "concept": "골이 깊은 주황 호박, 굵은 꼭지와 잎 (M22 텃밭, 18차 보드 wave18 D289-A)",
+    "keywords": [
+      "채소",
+      "텃밭"
+    ],
+    "references": [],
+    "avoid": [],
+    "notes": ""
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.004,
+    "flat": [
+      "shine"
+    ]
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.6,
+      "step": 0.01,
+      "live": false
+    },
+    "shape": {
+      "label": "모양",
+      "value": "pumpkin",
+      "options": [
+        "pumpkin"
+      ],
+      "live": false
+    }
+  },
+  "palette": {
+    "veg": "#F2A23A",
+    "vegDark": "#D9822A",
+    "leaf": "#5FAE5A",
+    "stem": "#7F5636",
+    "shine": "#FFFFFF"
+  },
+  "paletteLabels": {
+    "veg": "몸",
+    "vegDark": "무늬·골",
+    "leaf": "잎",
+    "stem": "꼭지",
+    "shine": "빛"
+  }
+}

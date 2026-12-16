@@ -381,13 +381,13 @@ test('보관함 계산 (HubLogic.archiveDoc · archiveRows · tools/hub-archive.
   assert.equal(cd.source, 'docs');
   assert.equal(cd.picksFrom, 'recommended');
   assert.equal(cd.applied.version, 0);
-  // 화면: 차례 순서, 저장소 문서가 있으면 그것, 차례에 없는 새 문서(18차)는 끝에
-  const rows = plain(H.archiveRows(AINDEX, LIST, { '07-wave7': doc, '18-wave18': { seq: 21, cha: 18, label: '18차', board: 'wave18', name: '18차', history: [] } }));
+  // 화면: 차례 순서, 저장소 문서가 있으면 그것, 차례에 없는 새 문서(19차)는 끝에
+  const rows = plain(H.archiveRows(AINDEX, LIST, { '07-wave7': doc, '19-wave19': { seq: 22, cha: 19, label: '19차', board: 'wave19', name: '19차', history: [] } }));
   assert.equal(rows.length, AINDEX.length + 1);
   assert.deepEqual(rows.slice(0, AINDEX.length).map(r => r.id), AINDEX.map(a => a.id));
   assert.equal(rows.find(r => r.id === '07-wave7').stored, true);
   assert.equal(rows.find(r => r.id === '05-wave5').stored, false, '저장소 문서 없으면 차례만 (stored false)');
-  assert.equal(rows.at(-1).id, '18-wave18');
+  assert.equal(rows.at(-1).id, '19-wave19');
 
   const { buildArchive } = await import('../tools/hub-archive.mjs');
   const boards = Object.fromEntries(AINDEX.filter(a => a.kind !== 'concept').map(a => [a.board, { applied: { ...v1, board: a.board }, history: [{ ...v1, board: a.board }] }]));

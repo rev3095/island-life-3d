@@ -1,0 +1,45 @@
+{
+  "id": "IC-VG-02",
+  "slug": "veg-carrot",
+  "name": "당근",
+  "group": "veg",
+  "kind": "veg",
+  "version": "0.1",
+  "items": [
+    "veg.carrot"
+  ],
+  "hold": false,
+  "triangles": 670,
+  "parts": 1,
+  "materials": [
+    "leaf",
+    "veg",
+    "vegDark"
+  ],
+  "objects": [
+    "veg"
+  ],
+  "size": [
+    0.492,
+    0.189,
+    0.245
+  ],
+  "bounds": [
+    [
+      -0.246,
+      -0.094,
+      0.0
+    ],
+    [
+      0.246,
+      0.094,
+      0.245
+    ]
+  ],
+  "glbBytes": 19436,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "veg-carrot_main.png",
+    "veg-carrot_thumb.png"
+  ]
+}
