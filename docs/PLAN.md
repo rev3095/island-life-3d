@@ -219,3 +219,5 @@
 
 각 트랙은 자기 브랜치에 커밋만 하고, 합치기(merge)는 사용자 확인 후 `main` 에서 한다.
 합칠 때 `src/main.js` 의 `MODULES` 순서대로 모듈이 자동으로 붙는다.
+
+- day-archive (2026-12-17): 일차별 진도 아카이브(섬폰 📚 지난 날들) · PC 저장 파일·저장 코드·계정 백업·알림 — 브랜치 `day-archive`, 노트 `docs/notes/day-archive.md`.

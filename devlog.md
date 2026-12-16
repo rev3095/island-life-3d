@@ -635,3 +635,5 @@ CONTRACTS.md 에 W3(‘2차 준비’ 앞)·W1·W2·W4 절이 모두 들어감. 
 - 검증: main b355184 테스트 525 통과 · 섬 일지 개발판·게시본 묶음 확인 · P51 자동 플레이 30✅ · 각 트랙은 자기 보고(테스트·자동 플레이·check-interiors) 기준.
 - 확인 못 함: 합친 main 에서 전체 자동 플레이·check-interiors 는 아직 안 돌림 · M15 는 main 합친 뒤 자동 플레이 다시 안 돌림 · 병렬 트랙 결과는 게임 링크에 아직 없음 (v39 그대로) · 보관함 홈은 claude.ai 에서 직접 열어 보지 못함 (세션이 로컬 흉내로 확인).
 
+
+- 2026-12-17 day-archive 트랙: 일차별 진도 아카이브 (`src/gameplay/archive/`, 섬폰 📚) + PC 저장 파일 (`src/data/savefile.js`·`src/ui/pcsave.js`, downloads → 코드 복사 → 계정 백업, 며칠마다 알림). 브라우저 확인 안 함. 노트 `docs/notes/day-archive.md`.
