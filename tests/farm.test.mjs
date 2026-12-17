@@ -133,3 +133,62 @@ test('도토리상점: 더한 진열(addStock)은 값이 있는 것만 낮 매�
   off();
   assert.deepEqual(eco.stock('2027-04-02', 'day'), before);
 });
+
+// ── M22-P3 부엌 (D291-A · D292-A) ──
+import { recipeRows, recipeKnown, makeBuff, buffLive } from '../src/gameplay/farm/kitchen.js';
+import { createRecipes } from '../src/data/recipes.js';
+import { giftReaction } from '../src/gameplay/town/rules.js';
+
+test('부엌: 레시피 열둘 = 요리 아이템 IC-CK-01–12, 재료는 있는 아이템·분류, 기운은 표에 있다', () => {
+  const rows = recipeRows(cfg);
+  assert.equal(rows.length, 12);
+  assert.deepEqual(rows.map(r => get(r.id)?.code), Array.from({ length: 12 }, (_, i) => `IC-CK-${String(i + 1).padStart(2, '0')}`));
+  for (const r of rows) {
+    assert.equal(get(r.id).category, 'dish', `${r.id}: 분류 요리`);
+    assert.ok(cfg.kitchen.buffs[r.buff], `${r.id}: 기운 ${r.buff}`);
+    for (const nd of r.needs) assert.ok(nd.id ? get(nd.id) : ['fish', 'fruit'].includes(nd.category), `${r.id}: 재료 ${nd.id ?? nd.category}`);
+    const mats = r.needs.reduce((s, nd) => s + (nd.id ? get(nd.id).price : 100) * nd.n, 0);
+    assert.ok(get(r.id).price >= mats * 0.9, `${r.id}: 요리 값 ${get(r.id).price} ≥ 재료 값 ${mats}의 0.9배 (요리할 맛)`);
+  }
+  for (const id of ['furn.kitchen-stove', 'furn.veg-basket', 'furn.recipe-shelf']) assert.ok(get(id), id);
+});
+
+test('부엌: 재료를 한 번씩 가져 보면 레시피가 열리고, 만들면 재료가 빠지고 요리가 들어온다', () => {
+  const rows = recipeRows(cfg), soup = rows.find(r => r.id === 'dish.potato-soup'), fish = rows.find(r => r.id === 'dish.grilled-fish');
+  assert.equal(recipeKnown(soup, { ids: {}, cats: {} }), false);
+  assert.equal(recipeKnown(soup, { ids: { 'veg.potato': 1 }, cats: {} }), true);
+  assert.equal(recipeKnown(fish, { ids: { 'veg.potato': 1 }, cats: {} }), false, '물고기 분류도 가져 봐야');
+  assert.equal(recipeKnown(fish, { ids: { 'veg.potato': 1 }, cats: { fish: 1 } }), true);
+  // 가방 흉내
+  const bag = new Map([['veg.potato', 3]]);
+  const inv = {
+    get slots() { return [...bag].map(([id, count]) => ({ id, count })); },
+    count: id => bag.get(id) ?? 0, countCategory: () => 0,
+    removeId(id, n) { const h = bag.get(id) ?? 0, k = Math.min(h, n); bag.set(id, h - k); return k; },
+    add(id, n) { bag.set(id, (bag.get(id) ?? 0) + n); return n; },
+    snapshot: () => new Map(bag), restore(s) { bag.clear(); for (const [k, v] of s) bag.set(k, v); }, batch: fn => fn(),
+  };
+  const seen = { ids: { 'veg.potato': 1 }, cats: {} };
+  const R2 = createRecipes(inv, { recipes: rows, known: id => recipeKnown(rows.find(r => r.id === id), seen) });
+  assert.deepEqual(R2.list().map(r => r.id), ['dish.potato-soup', 'dish.fresh-bread'].filter(id => recipeKnown(rows.find(r => r.id === id), seen)));
+  assert.equal(R2.canCraft('dish.potato-soup'), true);
+  assert.equal(R2.craft('dish.potato-soup'), true);
+  assert.equal(bag.get('veg.potato'), 1);
+  assert.equal(bag.get('dish.potato-soup'), 1);
+  assert.equal(R2.canCraft('dish.potato-soup'), false, '감자 하나뿐');
+});
+
+test('부엌: 기운 — 2시간 · 오늘만 · 다음 선물, 요리는 누구나 좋아한다', () => {
+  const n = { ms: 1000, dayKey: '2027-04-02' };
+  const walk = makeBuff(cfg, 'walk', n);
+  assert.equal(walk.until, 1000 + 2 * 3600000);
+  assert.ok(buffLive(walk, { ms: 1000 + 3600000, dayKey: n.dayKey }));
+  assert.ok(!buffLive(walk, { ms: 1000 + 3 * 3600000, dayKey: n.dayKey }));
+  const rock = makeBuff(cfg, 'rock', n);
+  assert.equal(rock.luck.rockHits, 1);
+  assert.ok(buffLive(rock, { ms: 9e9, dayKey: n.dayKey }) && !buffLive(rock, { ms: 9e9, dayKey: '2027-04-03' }));
+  assert.equal(makeBuff(cfg, 'gift', n).once, 'town:gift');
+  assert.equal(makeBuff(cfg, 'nope', n), null);
+  assert.equal(giftReaction({ loves: [], likes: [], dislikes: [] }, get('dish.potato-soup')), 'like');
+  assert.equal(giftReaction({ loves: [], likes: [], dislikes: ['dish'] }, get('dish.potato-soup')), 'dislike', '싫어하는 주민은 그대로');
+});

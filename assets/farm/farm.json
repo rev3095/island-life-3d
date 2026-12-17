@@ -21,6 +21,34 @@
   },
   "waterRadius": 1,
   "starter": { "item": "seed.potato", "n": 6, "from": "모찌" },
+  "kitchen": {
+    "about": "M22-P3 부엌 (D291-A · D292-A): 조리대 FU-125 Space(집 안은 가구 메뉴 「요리하기」) → 요리 창 UI-47. 레시피는 재료를 한 번씩 다 가져 보면 열린다 (state.farm.seen). 기운은 하나만 — 새로 먹으면 바뀐다. 기운 열쇠는 data.luck (walk 걷기 비율 · bite 입질 확률 · shakeBug 흔들기 곤충 · rockHits 바위 횟수 · giftBonus 다음 선물 친밀도).",
+    "stove": "furn.kitchen-stove",
+    "giveStoveAfterHarvest": 1,
+    "basketAt": 20,
+    "buffs": {
+      "walk": {"label": "🏃 걸음이 조금 가벼워요", "luck": {"walk": 0.15}, "hours": 2},
+      "bite": {"label": "🎣 물고기가 빨리 물어요", "luck": {"bite": 0.2}, "hours": 2},
+      "bug": {"label": "🦋 곤충이 잘 나와요", "luck": {"shakeBug": 0.15}, "hours": 2},
+      "rock": {"label": "🪨 바위를 한 번 더 두드려요", "luck": {"rockHits": 1}, "today": true},
+      "gift": {"label": "💝 다음 선물이 더 반가워요", "luck": {"giftBonus": 2}, "today": true, "once": "town:gift"},
+      "feast": {"label": "✨ 걸음도 가볍고 물고기도 빨리 물어요", "luck": {"walk": 0.15, "bite": 0.2}, "hours": 2}
+    },
+    "recipes": [
+      {"id": "dish.potato-soup", "needs": [{"id": "veg.potato", "n": 2}], "buff": "walk"},
+      {"id": "dish.carrot-cake", "needs": [{"id": "veg.carrot", "n": 2}, {"id": "veg.wheat", "n": 1}], "buff": "gift"},
+      {"id": "dish.tomato-pasta", "needs": [{"id": "veg.tomato", "n": 2}, {"id": "veg.wheat", "n": 1}], "buff": "bite"},
+      {"id": "dish.pumpkin-pie", "needs": [{"id": "veg.pumpkin", "n": 1}, {"id": "veg.wheat", "n": 1}], "buff": "rock"},
+      {"id": "dish.strawberry-jam", "needs": [{"id": "veg.strawberry", "n": 3}], "buff": "gift"},
+      {"id": "dish.veg-stirfry", "needs": [{"id": "veg.potato", "n": 1}, {"id": "veg.carrot", "n": 1}, {"id": "veg.tomato", "n": 1}], "buff": "walk"},
+      {"id": "dish.grilled-fish", "needs": [{"category": "fish", "n": 1}, {"id": "veg.potato", "n": 1}], "buff": "bite"},
+      {"id": "dish.fruit-salad", "needs": [{"category": "fruit", "n": 2}, {"id": "veg.strawberry", "n": 1}], "buff": "bug"},
+      {"id": "dish.fresh-bread", "needs": [{"id": "veg.wheat", "n": 2}], "buff": "walk"},
+      {"id": "dish.pumpkin-soup", "needs": [{"id": "veg.pumpkin", "n": 1}, {"id": "veg.carrot", "n": 1}], "buff": "rock"},
+      {"id": "dish.tomato-juice", "needs": [{"id": "veg.tomato", "n": 2}], "buff": "bug"},
+      {"id": "dish.island-set", "needs": [{"category": "fish", "n": 1}, {"id": "veg.potato", "n": 1}, {"id": "veg.carrot", "n": 1}, {"id": "veg.wheat", "n": 1}], "buff": "feast"}
+    ]
+  },
   "assets": { "env": ["farm-soil", "crop-potato", "crop-carrot", "crop-tomato", "crop-pumpkin", "crop-wheat", "crop-strawberry"] },
   "look": {
     "soil": "#8A6440", "wet": "#5C412B", "leaf": "#5FAE5A", "leafDark": "#3F8A4A",

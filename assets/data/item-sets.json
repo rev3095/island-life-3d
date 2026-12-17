@@ -105,10 +105,10 @@
       {"slug": "strawberry-jam", "code": "IC-CK-05", "name": "딸기잼", "emoji": "🍓", "price": 620, "model": "dish-bake", "desc": "봄 딸기로 만든 잼. 먹고 나면 다음 선물이 더 반가워요."},
       {"slug": "veg-stirfry", "code": "IC-CK-06", "name": "채소 볶음", "emoji": "🥘", "price": 540, "model": "dish-plate", "desc": "감자·당근·토마토를 볶은 한 접시. 걸음이 조금 가벼워져요."},
       {"slug": "grilled-fish", "code": "IC-CK-07", "name": "생선구이", "emoji": "🐟", "price": 420, "model": "dish-plate", "desc": "노릇하게 구운 생선과 감자. 먹으면 물고기가 빨리 물어요."},
-      {"slug": "fruit-salad", "code": "IC-CK-08", "name": "과일 샐러드", "emoji": "🥗", "price": 400, "model": "dish-plate", "desc": "과일과 딸기를 담은 샐러드. 곤충에게 다가가기 쉬워져요."},
+      {"slug": "fruit-salad", "code": "IC-CK-08", "name": "과일 샐러드", "emoji": "🥗", "price": 400, "model": "dish-plate", "desc": "과일과 딸기를 담은 샐러드. 나무를 흔들면 곤충이 잘 나와요."},
       {"slug": "fresh-bread", "code": "IC-CK-09", "name": "갓 구운 빵", "emoji": "🍞", "price": 320, "model": "dish-bake", "desc": "밀로 구운 따끈한 빵. 걸음이 조금 가벼워져요."},
       {"slug": "pumpkin-soup", "code": "IC-CK-10", "name": "호박 수프", "emoji": "🍲", "price": 680, "model": "dish-bowl", "desc": "진한 호박 수프. 먹으면 오늘 바위를 한 번 더 두드릴 수 있어요."},
-      {"slug": "tomato-juice", "code": "IC-CK-11", "name": "토마토 주스", "emoji": "🧃", "price": 300, "model": "dish-bowl", "desc": "시원한 토마토 주스. 곤충에게 다가가기 쉬워져요."},
+      {"slug": "tomato-juice", "code": "IC-CK-11", "name": "토마토 주스", "emoji": "🧃", "price": 300, "model": "dish-bowl", "desc": "시원한 토마토 주스. 나무를 흔들면 곤충이 잘 나와요."},
       {"slug": "island-set", "code": "IC-CK-12", "name": "섬 정식", "emoji": "🍱", "price": 980, "model": "dish-plate", "desc": "섬에서 난 것으로 차린 한 상. 걸음도 가볍고 물고기도 잘 물어요."}
     ]
   },

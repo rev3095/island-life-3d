@@ -8,9 +8,11 @@
 // 새 날(time:newday): 어제 물 준 칸만 하루 자람 (rules.grow). 비 오는 동안은 심은 칸이 저절로 젖는다.
 // 상태 ctx.state.farm (주인 gameplay/farm — rules.ensure 모양). 텃밭 칸은 world 물체가 아니라 이 모듈의 메시 (저장은 state.farm 만).
 // 이벤트 (보냄): farm:open { first } · farm:plant { crop, tx, tz } · farm:water { n } · farm:harvest { crop, item, n, first } · farm:grow { n }
-// 서비스 ctx.services.farm = { config, open(), plot(), isPlot(tx, tz), cells(), describe(tx, tz), cropsInSeason(), debug }
+// 서비스 ctx.services.farm = { config, open(), plot(), isPlot(tx, tz), cells(), describe(tx, tz), cropsInSeason(), kitchen, debug }
+// P3 부엌 kitchen.js — 이벤트 farm:cook · farm:eat · farm:treat · farm:reward
 import * as R from './rules.js';
 import { createFarmLook } from './look.js';
+import { createKitchen } from './kitchen.js';
 
 export const CONFIG_FILE = 'assets/farm/farm.json';
 
@@ -210,8 +212,12 @@ export function createFarm(ctx, cfg) {
     draw();
   }
 
+  // ── 부엌 (P3, kitchen.js) ──
+  const kitchen = createKitchen(ctx, cfg, { st, now, toast, emit, nameOf, emojiOf });
+
   function register(gp) {
     gp.add({ name: 'farm-plot', intent: 'action', priority: 58, label: t => label(t), test: () => front(), run: t => act(t) });
+    kitchen.register(gp);
   }
 
   // 비 오는 동안: 심은 칸이 저절로 젖는다
@@ -236,7 +242,9 @@ export function createFarm(ctx, cfg) {
       cells: () => JSON.parse(JSON.stringify(st().cells)),
       describe: (tx, tz) => { const f = st(), k = R.cellAt(cfg, f.plot, f.level, tx, tz); return k ? R.describe(cfg, f.cells[k], now()?.dayKey) : null; },
       cropsInSeason: () => { const n = now(); return n ? R.cropsInSeason(cfg, n.month) : []; },
-      debug: { sync, draw: () => draw(true) },
+      /** 부엌 (P3): open() 조리대 창 · isStove(아이템 id) — house 가구 메뉴가 묻는다 · buff() 지금 기운 · known() 열린 레시피 */
+      kitchen: { open: () => kitchen.open(), isStove: id => kitchen.isStove(id), buff: () => kitchen.buff(), known: () => kitchen.known() },
+      debug: { sync, draw: () => draw(true), kitchen },
     },
   };
 }
@@ -253,6 +261,8 @@ export default {
     if (gp) F.register(gp);
     // 도토리상점 주문 창: 텃밭이 열린 뒤 낮 매장에 제철 채소 씨앗 (행상 전용 딸기 모종은 빼고 — D294-A)
     ctx.services.data?.economy?.addStock?.((dayKey, phase) => (phase === 'day' && F.service.open() ? F.service.cropsInSeason().map(k => cfg.crops[k]).filter(c => !c.peddler).map(c => c.seed) : []));
+    // P3: 조리대를 한 번 받은 뒤엔 낮 매장에서도 산다 (하나 더 놓고 싶을 때)
+    ctx.services.data?.economy?.addStock?.((dayKey, phase) => (phase === 'day' && ctx.state.farm?.gave?.stove ? [cfg.kitchen?.stove ?? 'furn.kitchen-stove'] : []));
   },
   update(dt) { F?.update(dt); },
 };

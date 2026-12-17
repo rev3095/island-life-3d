@@ -36,6 +36,8 @@ export const KINDS = {
   bug:      { icon: '🦋', label: '잡은 곤충', list: 'item', pri: 6, say: ['곤충 {n}마리를 잡고', '곤충 {n}마리를 잡았어요'] },
   sea:      { icon: '🐚', label: '바다 생물', list: 'item', pri: 7, say: ['바다 생물 {n}마리를 건지고', '바다 생물 {n}마리를 건졌어요'] },
   fossil:   { icon: '🦴', label: '화석', list: 'none', pri: 8, say: ['화석 {n}개를 파내고', '화석 {n}개를 파냈어요'] },
+  harvest:  { icon: '🥕', label: '거둔 채소', list: 'item', pri: 6, say: ['채소 {n}개를 거두고', '채소 {n}개를 거뒀어요'] },   // M22 텃밭 farm:harvest
+  cook:     { icon: '🍳', label: '만든 요리', list: 'item', pri: 7, say: ['요리 {n}가지를 만들고', '요리 {n}가지를 만들었어요'] },   // M22-P3 부엌 farm:cook
   craft:    { icon: '🔨', label: '만든 것', list: 'item', pri: 7, say: ['{n}가지를 만들고', '{n}가지를 만들었어요'] },
   house:    { icon: '🛋️', label: '집 꾸미기', list: 'item', pri: 8, say: ['집에 가구 {n}개를 놓고', '집에 가구 {n}개를 놓았어요'] },
   decor:    { icon: '🪴', label: '섬 꾸미기', list: 'none', pri: 9, say: ['섬을 {n}군데 꾸미고', '섬을 {n}군데 꾸몄어요'] },

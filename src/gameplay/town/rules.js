@@ -281,6 +281,7 @@ export function giftReaction(person, item) {
   if (matchAny(person.loves, item)) return 'love';
   if (matchAny(person.dislikes, item)) return 'dislike';
   if (matchAny(person.likes, item)) return 'like';
+  if (item.category === 'dish') return 'like';   // M22-P3 대접 (D292-A): 요리는 누구나 좋아한다 (싫어하는 게 아니면)
   return 'normal';
 }
 
