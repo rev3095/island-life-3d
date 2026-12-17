@@ -83,6 +83,9 @@
     {"scene":"s76-first-keepsake"},
     {"scene":"s79-home-grow-hint"},
     {"scene":"s80-home-grow-built"},
-    {"scene":"s81-home-grow-upstairs"}
+    {"scene":"s81-home-grow-upstairs"},
+    {"scene":"s82-farm-open"},
+    {"scene":"s83-first-harvest"},
+    {"scene":"s84-first-treat"}
   ]
 }

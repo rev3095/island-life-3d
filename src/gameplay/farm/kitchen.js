@@ -144,6 +144,10 @@ export function createKitchen(ctx, cfg, { st, now, toast, emit, nameOf, emojiOf 
     const f = st(), first = !f.firsts.treat;
     if (first) f.firsts.treat = now()?.dayKey ?? true;
     emit('farm:treat', { slug, id: item, first });
+    if (first) {   // 장면 s84 — 배우 mochi 자리에 그 주민 (cast), 자리 = 그 주민
+      const p = S().town?.villagers?.find?.(x => x.slug === slug)?.actor?.position ?? null;
+      emit('farm:story', { kind: 'treat', slug, cast: slug === 'mochi' ? {} : { mochi: slug }, ...(p ? { x: p.x, z: p.z } : {}) });
+    }
   });
 
   return {

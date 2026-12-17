@@ -84,6 +84,7 @@ export default {
       tileAt: isl.tileAt, levelAt: isl.levelAt, flagsAt: isl.flagsAt,
       on: (tx, tz) => objs.on(tx, tz).map(o => ({ ...o, layer: layerOf(o.kind) })),
       reserved: (tx, tz) => reservedSet.has(`${tx},${tz}`),
+      farm: (tx, tz) => !!ctx.services.farm?.isPlot?.(tx, tz),   // M22-P4 텃밭 터에는 못 놓음
       playerAt: (tx, tz) => { const t = isl.toTile(player.position.x, player.position.z); return t.tx === tx && t.tz === tz; },
       count: decorObjs().length, limit: cfg.limit ?? 400,
     });

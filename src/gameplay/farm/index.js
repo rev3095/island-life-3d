@@ -10,9 +10,11 @@
 // 이벤트 (보냄): farm:open { first } · farm:plant { crop, tx, tz } · farm:water { n } · farm:harvest { crop, item, n, first } · farm:grow { n }
 // 서비스 ctx.services.farm = { config, open(), plot(), isPlot(tx, tz), cells(), describe(tx, tz), cropsInSeason(), kitchen, debug }
 // P3 부엌 kitchen.js — 이벤트 farm:cook · farm:eat · farm:treat · farm:reward
+// P4 farm:story { kind: open|harvest|treat } (장면 s82–s84) · farm:grow-plot { level, size } (팻말 앞 Space 59 텃밭 넓히기)
 import * as R from './rules.js';
 import { createFarmLook } from './look.js';
 import { createKitchen } from './kitchen.js';
+import { createFarmHint } from './hint.js';
 
 export const CONFIG_FILE = 'assets/farm/farm.json';
 
@@ -107,6 +109,7 @@ export function createFarm(ctx, cfg) {
       f.opened = n.dayKey;
       emit('farm:open', { first: true });
       giveStarter();
+      emit('farm:story', { kind: 'open' });   // 장면 s82
     }
     if (f.day !== n.dayKey) {
       const grown = R.grow(cfg, f.cells, f.day, n.month);
@@ -209,7 +212,30 @@ export function createFarm(ctx, cfg) {
     sfx('pickup');
     toast(`${nameOf(r.item)} ${got}개를 거뒀어요!${r.regrow ? ' 이틀 뒤 또 열려요' : ''}`, emojiOf(r.item));
     emit('farm:harvest', { crop: r.crop, item: r.item, n: got, first });
+    if (first) emit('farm:story', { kind: 'harvest' });   // 장면 s83
     draw();
+  }
+
+  // ── 텃밭 넓히기 (P4, 팻말 앞 Space — plot.growCost 도토리, 밤톨이 일꾼을 보내 준다) ──
+  function signInFront() {
+    const f = st(), pl = S().player, n = now();
+    if (!f.plot || !pl || !n || away() || !isOpen(n)) return null;
+    const t = pl.tileInFront?.();
+    return t && t.tx === f.plot.tx - 1 && t.tz === f.plot.tz - 1 ? t : null;
+  }
+  async function askGrow() {
+    const f = st(), next = R.nextGrow(cfg, f.level ?? 0), ui = S().ui, wallet = S().data?.wallet;
+    const [w, h] = R.sizeAt(cfg, f.level, f.plot);
+    if (!next) { toast(`텃밭이 가장 넓어요 (${w}×${h}칸)`, '🥕'); return; }
+    if (!ui?.dialog?.open) return;
+    const pick = await ui.dialog.open({ speaker: '텃밭 팻말', color: '#8A6A3F', lines: [`지금 텃밭 ${w}×${h}칸 — 🌰 ${next.cost.toLocaleString()} 이면 밤톨이 일꾼을 보내 ${next.size[0]}×${next.size[1]}칸으로 넓혀 줘요.`], choices: ['넓힐게요', '다음에요'] });
+    if (pick !== 0) return;
+    if (!wallet?.spend?.(next.cost)) { toast('도토리가 모자라요', '🌰'); return; }
+    f.level = next.level;
+    sfx('dig', { volume: 0.7 });
+    toast(`텃밭이 ${next.size[0]}×${next.size[1]}칸으로 넓어졌어요!`, '🥕');
+    emit('farm:grow-plot', { level: next.level, size: next.size });
+    draw(true);
   }
 
   // ── 부엌 (P3, kitchen.js) ──
@@ -218,11 +244,16 @@ export function createFarm(ctx, cfg) {
   function register(gp) {
     gp.add({ name: 'farm-plot', intent: 'action', priority: 58, label: t => label(t), test: () => front(), run: t => act(t) });
     kitchen.register(gp);
+    gp.add({ name: 'farm-sign', intent: 'action', priority: 59, label: () => '텃밭 넓히기', test: () => signInFront(), run: () => askGrow() });
   }
+
+  // UI-46 텃밭 칸 안내 (P4, hint.js) — DOM 이 없으면(node 테스트) 건너뜀
+  const hint = typeof document !== 'undefined' ? createFarmHint(ctx, cfg, { st, now, front, nameOf, emojiOf }) : null;
 
   // 비 오는 동안: 심은 칸이 저절로 젖는다
   let tick = 0;
   function update(dt) {
+    hint?.update(dt);
     if ((tick += dt) < 2) return;
     tick = 0;
     const n = now(), f = st();

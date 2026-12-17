@@ -128,9 +128,9 @@
     "saplingPool": ["seed.sapling", "seed.cedar-sapling"],
     "wallpaper": { "slug": "wp-09", "price": 2600 },
     "seasonal": {
-      "note": "M18-P4 D196-A 행상 계절 진열: 그 계절 꽃씨 묶음(seedPack 개) · 계절 벽지 하나 (WP-10–13, 값 0 + peddler — 도토리상점 코너엔 안 나옴). 들꽃 수레 WP-09 는 늘",
+      "note": "M18-P4 D196-A 행상 계절 진열: 그 계절 꽃씨 묶음(seedPack 개 — 봄엔 M22 D294-A 딸기 모종 seed.strawberry 도, 행상 전용) · 계절 벽지 하나 (WP-10–13, 값 0 + peddler — 도토리상점 코너엔 안 나옴). 들꽃 수레 WP-09 는 늘",
       "seedPack": 5,
-      "spring": { "seeds": ["seed.tulip", "seed.pansy"], "wallpaper": { "slug": "wp-10", "price": 2400 } },
+      "spring": { "seeds": ["seed.tulip", "seed.pansy", "seed.strawberry"], "wallpaper": { "slug": "wp-10", "price": 2400 } },
       "summer": { "seeds": ["seed.cosmos"], "wallpaper": { "slug": "wp-11", "price": 2400 } },
       "autumn": { "seeds": ["seed.cosmos", "seed.pansy"], "wallpaper": { "slug": "wp-12", "price": 2400 } },
       "winter": { "seeds": ["seed.pansy"], "wallpaper": { "slug": "wp-13", "price": 2400 } }

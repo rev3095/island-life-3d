@@ -33,6 +33,7 @@ export const TRIGGERS = {
   'visit-letter': { label: '친구 섬 편지를 처음 받았을 때 (M21-P4 — 우편함에 넣으며 보내는 visit:letter 의 first)', event: 'visit:letter', test: p => !!p?.first },
   'keepsake-first': { label: '주민만의 선물을 처음 받았을 때 (fest-bond-gifts — town/keepsake.js 가 보내는 town:keepsake 의 first, 배우 바꾸기 cast · 자리 x·z = 그 주민)', event: 'town:keepsake', test: p => !!p?.first },
   'home-grow': { label: '집 넓히기 안내 (home-housing — trigger.kind = hint · built · upstairs, house 가 보내는 house:tutorial)', event: 'house:tutorial', test: (p, t) => !!t.kind && p?.kind === t.kind },
+  farm: { label: '텃밭과 부엌 (M22 — trigger.kind = open 텃밭이 처음 열린 날 · harvest 첫 수확 · treat 처음 요리 대접, farm 이 보내는 farm:story)', event: 'farm:story', test: (p, t) => !!t.kind && p?.kind === t.kind },
   manual: { label: '직접 부를 때만 (story.play)', event: null },
 };
 /** bond-tier 트리거의 tier (rules.json town.tiers 의 이름 — 사연 ① 친구 · ② 단짝) */
@@ -63,6 +64,8 @@ export const NIGHT_KINDS = { moonshop: '달빛 가게 (22–3시)', tent: '새�
 /** special-day 트리거의 kind (M18-P2 그날만 날씨 — 날짜 규칙 src/sky/special.js) */
 /** home-grow 트리거의 kind (home-housing 집 넓히기 안내) */
 export const HOME_GROW_KINDS = { hint: '밤톨이 집을 넓힐 수 있다고 먼저 알려 줄 때 (s79)', built: '처음 넓힌 집이 다 지어진 아침 (s80)', upstairs: '계단으로 2층에 처음 올라갔을 때 (s81 — 집을 나온 뒤 튼다)' };
+/** farm 트리거의 kind (M22 텃밭과 부엌) */
+export const FARM_KINDS = { open: '텃밭 터가 처음 열린 날 (s82)', harvest: '처음 채소를 거뒀을 때 (s83)', treat: '처음 요리를 주민에게 대접했을 때 (s84, 자리 x·z = 그 주민)' };
 export const SPECIAL_KINDS = { monsoon: '장마 하루 (6월 셋째 수요일)', 'first-snow': '첫눈 하루 (12월 첫째 토요일, 눈이 오기 시작할 때)' };
 Object.assign(NIGHT_KINDS, { foxshop: '여우 상인 가게 (오는 밤 20–5시, P54)', oddtent: '이상한 천막 (오는 밤 21–5시, P54)', fortune: '운세 부스 (20–3시, P54)' });
 
@@ -329,6 +332,7 @@ export function validateScene(sc, { cast = null, ids = null } = {}) {
     if (t.on === 'event-start' && !/^EV-0[1-4]$/.test(t.event ?? '')) err.push(at('event-start 의 event 는 EV-01~04'));
     if (t.on === 'move-in' && !/^[a-z][a-z0-9-]*$/.test(t.slug ?? '')) err.push(at('move-in 의 slug 는 주민 slug'));
     if (t.on === 'night-first' && !NIGHT_KINDS[t.kind]) err.push(at(`night-first 의 kind 는 ${Object.keys(NIGHT_KINDS).join(' · ')}`));
+    if (t.on === 'farm' && !FARM_KINDS[t.kind]) err.push(at(`farm 의 kind 는 ${Object.keys(FARM_KINDS).join(' · ')}`));
     if (t.on === 'home-grow' && !HOME_GROW_KINDS[t.kind]) err.push(at(`home-grow 의 kind 는 ${Object.keys(HOME_GROW_KINDS).join(' · ')}`));
     if (t.on === 'special-day' && !SPECIAL_KINDS[t.kind]) err.push(at(`special-day 의 kind 는 ${Object.keys(SPECIAL_KINDS).join(' · ')}`));
     if (t.on === 'bond-tier' && !/^[a-z][a-z0-9-]*$/.test(t.slug ?? '')) err.push(at('bond-tier 의 slug 는 주민 slug'));

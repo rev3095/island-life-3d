@@ -43,7 +43,8 @@ function createJournal(ctx, cfg) {
     return dayKey() > f;
   };
   // M17-P2 (D183-A) 할 일 조건 needs: 그 아이템(스쿠버 키트·새총 …)을 가방에 가졌나 — 그날 할 일을 처음 뽑을 때 본다
-  const has = id => (S().data?.inventory?.count?.(id) ?? 0) > 0;
+  // M22-P4: needs 'farm:open' = 텃밭이 열렸나 · 'farm:stove' = 조리대를 받았나 (아이템이 아닌 조건)
+  const has = id => (id === 'farm:open' ? !!S().farm?.open?.() : id === 'farm:stove' ? !!ctx.state.farm?.gave?.stove : (S().data?.inventory?.count?.(id) ?? 0) > 0);
   const J = () => R.ensure(ctx.state, cfg, dayKey(), ctx.state.island?.seed ?? 0, S().data?.inventory ? has : null);
   let shopOpen = false, acorns = null;
 
@@ -147,6 +148,9 @@ function createJournal(ctx, cfg) {
     ev.on('lighthouse:stage', () => count('lighthouse'));
     ev.on('visit:stamp', ({ newIsland } = {}) => { if (newIsland) count('stamp'); });   // M21-P4 친구 섬 방명록 도장 (처음 찍는 섬만 — gameplay/visit/guestbook.js)
     ev.on('boat:catch', () => count('offshore'));   // east-fishboat 먼바다 물고기 잡기 (gameplay/boat)   // M19-P4 등대 다시 켜기 단계 (gameplay/lighthouse)
+    ev.on('farm:water', ({ n } = {}) => count('farmwater', Math.max(1, n ?? 1)));   // M22 텃밭 물 주기 (gameplay/farm)
+    ev.on('farm:harvest', ({ n } = {}) => count('harvest', Math.max(1, n ?? 1)));   // M22 텃밭 거두기
+    ev.on('farm:cook', () => count('cook'));   // M22-P3 조리대 요리 (farm/kitchen.js)
     ev.on('museum:changed', ({ id } = {}) => { if (id) count('donate'); });
     ev.on('dialog:line', ({ speaker } = {}) => {
       if (!live() || !isVillager(speaker)) return;

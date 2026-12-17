@@ -170,3 +170,11 @@ export function describe(cfg, c, dayKey) {
   if (c.ripe) return `${crop.name} 다 자랐어요!`;
   return `${crop.name} ${c.g}/${crop.days}일${c.wet === dayKey ? ' · 💧' : ' · 물이 필요해요'}`;
 }
+
+/** M22-P4 텃밭 넓히기 (순수): 다음 단계 → { level, size: [w, h], cost } | null (다 넓힘) */
+export function nextGrow(cfg, level = 0) {
+  const sizes = cfg.plot?.sizes ?? [[3, 4]], costs = cfg.plot?.growCost ?? [];
+  const n = level + 1;
+  if (n >= sizes.length) return null;
+  return { level: n, size: [...sizes[n]], cost: costs[n] ?? 0 };
+}

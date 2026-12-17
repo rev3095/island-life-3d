@@ -192,3 +192,40 @@ test('부엌: 기운 — 2시간 · 오늘만 · 다음 선물, 요리는 누구
   assert.equal(giftReaction({ loves: [], likes: [], dislikes: [] }, get('dish.potato-soup')), 'like');
   assert.equal(giftReaction({ loves: [], likes: [], dislikes: ['dish'] }, get('dish.potato-soup')), 'dislike', '싫어하는 주민은 그대로');
 });
+
+// ── M22-P4 이야기 · 잇기 ──
+import { TRIGGERS, validateScene } from '../src/gameplay/story/rules.js';
+import { SCENE_FILES } from '../src/gameplay/story/files.js';
+import { hintText } from '../src/gameplay/farm/hint.js';
+import { canPlace } from '../src/gameplay/decor/rules.js';
+
+test('P4 장면 s82–s84: trigger farm (open · harvest · treat), 목록에 있고 검사를 통과한다', () => {
+  for (const [id, kind] of [['s82-farm-open', 'open'], ['s83-first-harvest', 'harvest'], ['s84-first-treat', 'treat']]) {
+    const sc = JSON.parse(readFileSync(resolve(root, `assets/story/scenes/${id}.json`), 'utf8'));
+    assert.equal(sc.trigger.on, 'farm');
+    assert.equal(sc.trigger.kind, kind);
+    assert.ok(SCENE_FILES.includes(`assets/story/scenes/${id}.json`), id);
+    assert.ok(TRIGGERS.farm.test({ kind }, sc.trigger));
+    assert.ok(!TRIGGERS.farm.test({ kind: 'nope' }, sc.trigger));
+    assert.deepEqual(validateScene(sc), [], id);
+    assert.equal(validateScene({ ...sc, trigger: { on: 'farm', kind: 'nope' } }).filter(e => /farm/.test(e)).length, 1);
+  }
+  assert.equal(TRIGGERS.farm.event, 'farm:story');
+});
+
+test('P4 텃밭 넓히기 · UI-46 칸 안내 · 섬 꾸미기는 텃밭 칸을 피한다', () => {
+  assert.deepEqual(R.nextGrow(cfg, 0), { level: 1, size: cfg.plot.sizes[1], cost: cfg.plot.growCost[1] });
+  assert.equal(R.nextGrow(cfg, cfg.plot.sizes.length - 1), null);
+  const day = '2027-04-02';
+  assert.match(hintText(cfg, null, day), /빈 칸/);
+  assert.equal(hintText(cfg, { crop: 'potato', g: 2, wet: day }, day, { emojiOf: () => '🥔' }), `🥔 감자 2/${cfg.crops.potato.days}일 · 💧`);
+  assert.match(hintText(cfg, { crop: 'potato', g: 1, wet: null }, day), /목말라요/);
+  assert.match(hintText(cfg, { crop: 'potato', g: 9, ripe: true }, day), /다 자랐어요/);
+  const env = { inside: () => true, tileAt: () => 'grass', levelAt: () => 0, flagsAt: () => 0, on: () => [], count: 0, limit: 10, farm: (tx, tz) => tx === 3 && tz === 3 };
+  assert.deepEqual(canPlace([{ tx: 3, tz: 3 }], 'top', env), { ok: false, why: 'farm' });
+  assert.equal(canPlace([{ tx: 4, tz: 3 }], 'top', env).ok, true);
+  const daily = JSON.parse(readFileSync(resolve(root, 'assets/daily/daily.json'), 'utf8'));
+  assert.ok(daily.peddler.seasonal.spring.seeds.includes(cfg.crops.strawberry.seed), '봄 행상이 딸기 모종 (D294-A)');
+  const rating = JSON.parse(readFileSync(resolve(root, 'assets/rating/rating.json'), 'utf8'));
+  assert.ok(rating.parts.some(p => p.id === 'farm'));
+});
