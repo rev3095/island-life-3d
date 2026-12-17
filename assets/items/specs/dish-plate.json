@@ -1,0 +1,130 @@
+{
+  "id": "IC-CK-03",
+  "slug": "dish-plate",
+  "name": "요리 접시",
+  "group": "dish",
+  "category": "item",
+  "kind": "dish",
+  "version": "0.1",
+  "status": "review",
+  "items": [
+    {
+      "item": "dish.tomato-pasta",
+      "code": "IC-CK-03",
+      "variant": "tomato-pasta"
+    },
+    {
+      "item": "dish.veg-stirfry",
+      "code": "IC-CK-06",
+      "variant": "veg-stirfry"
+    },
+    {
+      "item": "dish.grilled-fish",
+      "code": "IC-CK-07",
+      "variant": "grilled-fish"
+    },
+    {
+      "item": "dish.fruit-salad",
+      "code": "IC-CK-08",
+      "variant": "fruit-salad"
+    },
+    {
+      "item": "dish.island-set",
+      "code": "IC-CK-12",
+      "variant": "island-set"
+    }
+  ],
+  "hold": false,
+  "prompt": {
+    "concept": "요리 접시 — 접시·그릇 위 요리 아이콘 (요리마다 색 변형). M22 부엌 요리 IC-CK.",
+    "keywords": [
+      "툰 접시",
+      "김 대신 색",
+      "아이콘 위주"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "18차 보드 wave18 D291-A · D292-A — M22-P2 모델, 요리 창은 M22-P3"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.004,
+    "flat": [
+      "shine"
+    ]
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.6,
+      "step": 0.01,
+      "live": false
+    },
+    "shape": {
+      "label": "모양",
+      "value": "plate",
+      "options": [
+        "plate"
+      ],
+      "live": false
+    }
+  },
+  "palette": {
+    "plate": "#FFFFFF",
+    "plateRim": "#8FB8D9",
+    "food": "#F2D58A",
+    "foodB": "#E8504F",
+    "garnish": "#E8435A",
+    "shine": "#FFFFFF",
+    "leaf": "#5FAE5A"
+  },
+  "paletteLabels": {
+    "plate": "접시",
+    "plateRim": "테",
+    "food": "요리",
+    "foodB": "둘째 색",
+    "garnish": "얹은 것",
+    "shine": "빛",
+    "leaf": "잎"
+  },
+  "variants": {
+    "tomato-pasta": {
+      "label": "토마토 파스타 (기본)",
+      "palette": {}
+    },
+    "veg-stirfry": {
+      "label": "채소 볶음",
+      "palette": {
+        "food": "#E8B46A",
+        "foodB": "#F08A2E"
+      }
+    },
+    "grilled-fish": {
+      "label": "생선구이",
+      "palette": {
+        "food": "#C98A55",
+        "foodB": "#F2EBDD"
+      }
+    },
+    "fruit-salad": {
+      "label": "과일 샐러드",
+      "palette": {
+        "food": "#F7E8A8",
+        "foodB": "#E8435A"
+      }
+    },
+    "island-set": {
+      "label": "섬 정식",
+      "palette": {
+        "food": "#F2E3C0",
+        "foodB": "#D9B26F"
+      }
+    }
+  }
+}

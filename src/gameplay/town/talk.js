@@ -310,6 +310,10 @@ export function createTalk(ctx, { lines, party = null, companion = null, keepsak
       ctx.events.emit('sfx', { name: 'pickup' });
       const res = receiveGift(v, P, item, c.dayKey, bday ? BIRTHDAY_GIFT_MULT : 1);
       note(res.up);
+      // M22-P3 요리 기운 「다음 선물 친밀도 +2」(data.luck giftBonus — farm/kitchen.js 가 걸고, 이 이벤트를 듣고 지운다)
+      const giftExtra = res.points > 0 ? Math.max(0, Math.round(ctx.services.data?.luck?.get?.('giftBonus') ?? 0)) : 0;
+      if (giftExtra > 0) note(addFriendship(v, giftExtra).up);
+      ctx.events.emit('town:gift', { slug: V.slug, item: item.id, reaction: res.reaction, extra: giftExtra });
       vars.item = item.name;
       if (res.reaction === 'love' || res.reaction === 'like' || bday) V.happy();
       const said = pickLines(v.giftsToday > 3 ? L.gift.many : L.gift[res.reaction], r, recent);

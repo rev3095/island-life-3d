@@ -1,0 +1,73 @@
+{
+  "id": "FU-125",
+  "slug": "kitchen-stove",
+  "item": "furn.kitchen-stove",
+  "name": "조리대",
+  "category": "furniture",
+  "kind": "kitchen-stove",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 4128,
+  "parts": 6,
+  "materials": [
+    "blade",
+    "board",
+    "brass",
+    "carrot",
+    "egg",
+    "glow",
+    "iron",
+    "ironDark",
+    "jarA",
+    "jarB",
+    "jarC",
+    "leaf",
+    "pot",
+    "potDark",
+    "soup",
+    "steam",
+    "top",
+    "wood",
+    "woodDark",
+    "woodLight",
+    "yolk"
+  ],
+  "objects": [
+    "board",
+    "body",
+    "fire",
+    "pan",
+    "pot",
+    "shelf"
+  ],
+  "animations": {},
+  "size": [
+    1.9,
+    0.81,
+    1.29
+  ],
+  "bounds": [
+    [
+      -0.95,
+      -0.409,
+      0.0
+    ],
+    [
+      0.95,
+      0.403,
+      1.29
+    ]
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "glbBytes": 92736,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "kitchen-stove_front.png",
+    "kitchen-stove_main.png",
+    "kitchen-stove_thumb.png",
+    "kitchen-stove_top.png"
+  ]
+}

@@ -241,7 +241,7 @@ export default {
     const still = P.frozen || P.motions.locked;
     let mx = still ? 0 : input.move.x, mz = still ? 0 : input.move.z;
     const mag = Math.min(1, Math.hypot(mx, mz));
-    const top = input.run && !still ? RUN : WALK;
+    const top = (input.run && !still ? RUN : WALK) * (1 + Math.min(0.5, Math.max(0, ctx.services.data?.luck?.get?.('walk') ?? 0)));   // M22-P3 요리 기운 「걷기 조금 빠르게」
     const tx = mag > 0.05 ? (mx / (mag || 1)) * top * mag : 0, tz = mag > 0.05 ? (mz / (mag || 1)) * top * mag : 0;
     const k = 1 - Math.exp(-dt * ACCEL);
     P.vx += (tx - P.vx) * k;

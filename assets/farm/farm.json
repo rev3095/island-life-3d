@@ -21,6 +21,7 @@
   },
   "waterRadius": 1,
   "starter": { "item": "seed.potato", "n": 6, "from": "모찌" },
+  "assets": { "env": ["farm-soil", "crop-potato", "crop-carrot", "crop-tomato", "crop-pumpkin", "crop-wheat", "crop-strawberry"] },
   "look": {
     "soil": "#8A6440", "wet": "#5C412B", "leaf": "#5FAE5A", "leafDark": "#3F8A4A",
     "potato": "#C9A06A", "carrot": "#F08A2E", "tomato": "#E8504F", "pumpkin": "#F2A23A", "wheat": "#E9C46A", "strawberry": "#E84A5F"

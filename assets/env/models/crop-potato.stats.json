@@ -1,0 +1,36 @@
+{
+  "id": "EN-14",
+  "slug": "crop-potato",
+  "name": "감자 작물",
+  "category": "nature",
+  "kind": "farm-crop",
+  "version": "0.1",
+  "triangles": 1276,
+  "parts": 3,
+  "materials": [
+    "flower",
+    "fruit",
+    "leaf",
+    "leafDark",
+    "stem"
+  ],
+  "animations": {},
+  "size": [
+    2.14,
+    0.53,
+    0.42
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 29776,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "crop-potato_front.png",
+    "crop-potato_hero.jpg",
+    "crop-potato_main.png",
+    "crop-potato_thumb.png",
+    "crop-potato_top.png"
+  ]
+}

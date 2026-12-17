@@ -1,0 +1,36 @@
+{
+  "id": "EN-16",
+  "slug": "crop-tomato",
+  "name": "토마토 작물",
+  "category": "nature",
+  "kind": "farm-crop",
+  "version": "0.1",
+  "triangles": 3976,
+  "parts": 4,
+  "materials": [
+    "fruit",
+    "leaf",
+    "leafDark",
+    "post",
+    "stem"
+  ],
+  "animations": {},
+  "size": [
+    2.96,
+    0.31,
+    0.65
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 82000,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "crop-tomato_front.png",
+    "crop-tomato_hero.jpg",
+    "crop-tomato_main.png",
+    "crop-tomato_thumb.png",
+    "crop-tomato_top.png"
+  ]
+}

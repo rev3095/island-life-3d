@@ -1,5 +1,5 @@
 // M22 텃밭과 부엌 — P1 텃밭 틀 (18차 검수 보드 wave18 https://claude.ai/artifact/VhKyuPdJMRVawTLMCjv8pa, 반영 v1 D288–D295 모두 A).
-// 노트 docs/notes/m22-p1-farm.md · 설정 assets/farm/farm.json · 규칙(순수) rules.js · 임시 코드 모양 look.js.
+// 노트 docs/notes/m22-p1-farm.md · m22-p2-models.md · 설정 assets/farm/farm.json · 규칙(순수) rules.js · 모양 look.js (Blender 모델, 받기 전엔 코드 모양).
 //
 // 첫날 안내를 마친 다음 날(opensAfterDay)부터 내 집 문 가까이에 텃밭 터(가장 큰 4×6 이 들어가는 자리, 지금은 3×4 칸)가 생긴다.
 // 처음 열린 날 모찌가 씨감자 한 봉지를 놓고 간다(starter). 씨앗은 도토리상점 주문 창 「제철 채소 씨앗」(economy.shopStock crops).
@@ -64,6 +64,7 @@ export function createFarm(ctx, cfg) {
   root.name = 'farm';
   ctx.scene.add(root);
   let drawn = '';
+  let wantModels = false;   // 텃밭이 처음 보일 때 Blender 모델을 받는다 (daily 묶음 — 처음엔 안 받음)
   function draw(force = false) {
     const f = st(), I = home(), n = now();
     const show = !!f.plot && !!I && !!n && isOpen(n);
@@ -72,6 +73,7 @@ export function createFarm(ctx, cfg) {
     drawn = sig;
     root.clear();
     if (!show) return;
+    if (!wantModels) { wantModels = true; look.load(() => draw(true)); }
     for (const c of R.openCells(cfg, f.plot, f.level)) {
       const p = I.toWorld(c.tx, c.tz), y = I.heightAt(p.x, p.z);
       const cell = f.cells[c.key];
@@ -79,13 +81,13 @@ export function createFarm(ctx, cfg) {
       s.position.set(p.x, y, p.z);
       root.add(s);
       if (cell) {
-        const m = look.crop(cell.crop, R.stageOf(cfg, cell));
-        m.position.set(p.x, y + 0.04, p.z);
+        const m = look.crop(cell.crop, R.stageOf(cfg, cell), !!cell.picked);
+        m.position.set(p.x, y + (look.ready ? 0.07 : 0.04), p.z);
         m.rotation.y = ((c.dx * 7 + c.dz * 13) % 6) * 0.5;
         root.add(m);
       }
     }
-    // 팻말: 텃밭 터 왼쪽 위 모서리 바깥
+    // 팻말: 텃밭 터 왼쪽 위 모서리 바깥 (UI-46 텃밭 안내 칸은 farm/hint.js — P4)
     const sp = I.toWorld(f.plot.tx, f.plot.tz);
     const sign = look.sign();
     sign.position.set(sp.x - 0.7, I.heightAt(sp.x - 0.7, sp.z - 0.7), sp.z - 0.7);

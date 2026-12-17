@@ -1,0 +1,106 @@
+{
+  "id": "IC-CK-01",
+  "slug": "dish-bowl",
+  "name": "요리 그릇",
+  "group": "dish",
+  "category": "item",
+  "kind": "dish",
+  "version": "0.1",
+  "status": "review",
+  "items": [
+    {
+      "item": "dish.potato-soup",
+      "code": "IC-CK-01",
+      "variant": "potato-soup"
+    },
+    {
+      "item": "dish.pumpkin-soup",
+      "code": "IC-CK-10",
+      "variant": "pumpkin-soup"
+    },
+    {
+      "item": "dish.tomato-juice",
+      "code": "IC-CK-11",
+      "variant": "tomato-juice"
+    }
+  ],
+  "hold": false,
+  "prompt": {
+    "concept": "요리 그릇 — 접시·그릇 위 요리 아이콘 (요리마다 색 변형). M22 부엌 요리 IC-CK.",
+    "keywords": [
+      "툰 접시",
+      "김 대신 색",
+      "아이콘 위주"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "18차 보드 wave18 D291-A · D292-A — M22-P2 모델, 요리 창은 M22-P3"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.004,
+    "flat": [
+      "shine"
+    ]
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.6,
+      "step": 0.01,
+      "live": false
+    },
+    "shape": {
+      "label": "모양",
+      "value": "bowl",
+      "options": [
+        "bowl"
+      ],
+      "live": false
+    }
+  },
+  "palette": {
+    "plate": "#FFFFFF",
+    "plateRim": "#8FB8D9",
+    "food": "#EBD7A2",
+    "foodB": "#C9A35C",
+    "garnish": "#E8435A",
+    "shine": "#FFFFFF",
+    "leaf": "#5FAE5A"
+  },
+  "paletteLabels": {
+    "plate": "접시",
+    "plateRim": "테",
+    "food": "요리",
+    "foodB": "둘째 색",
+    "garnish": "얹은 것",
+    "shine": "빛",
+    "leaf": "잎"
+  },
+  "variants": {
+    "potato-soup": {
+      "label": "감자 수프 (기본)",
+      "palette": {}
+    },
+    "pumpkin-soup": {
+      "label": "호박 수프",
+      "palette": {
+        "food": "#F2A03D",
+        "foodB": "#FFF1D6"
+      }
+    },
+    "tomato-juice": {
+      "label": "토마토 주스",
+      "palette": {
+        "food": "#E8504F",
+        "foodB": "#F7A59B"
+      }
+    }
+  }
+}

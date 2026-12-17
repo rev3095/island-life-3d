@@ -1,0 +1,66 @@
+{
+  "id": "EN-14",
+  "slug": "crop-potato",
+  "name": "감자 작물",
+  "category": "nature",
+  "kind": "farm-crop",
+  "prompt": {
+    "concept": "텃밭에서 자라는 감자 — 새싹 · 자라는 중 · 다 자람 (부품 stage0–2). 한 칸 0.8 크기.",
+    "keywords": [
+      "세 단계 나란히",
+      "툰 잎",
+      "감자"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "18차 보드 wave18 D288-A · D289-A — M22 텃밭 (M22-P2 모델, 게임은 src/gameplay/farm/look.js 가 부품 하나씩 꺼내 씀)"
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    },
+    "shape": {
+      "label": "작물 모양",
+      "value": "potato"
+    }
+  },
+  "palette": {
+    "leaf": "#5FAE5A",
+    "leafDark": "#3F8A4A",
+    "stem": "#4E8A3E",
+    "fruit": "#D9B26F",
+    "flower": "#F2F2E6",
+    "post": "#9C7A52",
+    "straw": "#C9A44C"
+  },
+  "paletteLabels": {
+    "leaf": "잎",
+    "leafDark": "짙은 잎",
+    "stem": "줄기",
+    "fruit": "열매",
+    "flower": "꽃",
+    "post": "지지대",
+    "straw": "밀대"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "version": "0.1",
+  "status": "review",
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.008
+  },
+  "heroGround": "grass",
+  "animations": []
+}

@@ -1,0 +1,65 @@
+{
+  "id": "FU-126",
+  "slug": "veg-basket",
+  "item": "furn.veg-basket",
+  "name": "채소 바구니",
+  "category": "furniture",
+  "kind": "veg-basket",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "엮은 둥근 바구니에 거둔 채소 — 토마토·감자·당근·밀 다발 — 가 수북하고 옆에 작은 호박 하나.",
+    "keywords": [
+      "엮은 바구니",
+      "수북한 채소",
+      "작은 호박"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "18차 보드 wave18 D291-A · D292-A — M22 텃밭과 부엌 (M22-P2 모델, 요리 창은 M22-P3)"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "palette": {
+    "basket": "#D9A866",
+    "basketDark": "#9C6E3C",
+    "tomato": "#E8504F",
+    "potato": "#D9B26F",
+    "carrot": "#F08A2E",
+    "leaf": "#5FAE5A",
+    "wheat": "#E2B955",
+    "pumpkin": "#F2A03D"
+  },
+  "paletteLabels": {
+    "basket": "바구니",
+    "basketDark": "엮은 띠",
+    "tomato": "토마토",
+    "potato": "감자",
+    "carrot": "당근",
+    "leaf": "잎",
+    "wheat": "밀",
+    "pumpkin": "호박"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}

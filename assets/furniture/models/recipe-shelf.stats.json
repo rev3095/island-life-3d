@@ -1,0 +1,64 @@
+{
+  "id": "FU-127",
+  "slug": "recipe-shelf",
+  "item": "furn.recipe-shelf",
+  "name": "레시피 책장",
+  "category": "furniture",
+  "kind": "recipe-shelf",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 2616,
+  "parts": 4,
+  "materials": [
+    "bookA",
+    "bookB",
+    "bookC",
+    "bookD",
+    "brass",
+    "carrot",
+    "cover",
+    "paper",
+    "plate",
+    "pot",
+    "potDark",
+    "wood",
+    "woodDark",
+    "woodLight"
+  ],
+  "objects": [
+    "books",
+    "hooks",
+    "shelf",
+    "stand"
+  ],
+  "animations": {},
+  "size": [
+    0.86,
+    0.36,
+    1.0
+  ],
+  "bounds": [
+    [
+      -0.43,
+      -0.18,
+      0.0
+    ],
+    [
+      0.43,
+      0.18,
+      1.0
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 54044,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "recipe-shelf_front.png",
+    "recipe-shelf_main.png",
+    "recipe-shelf_thumb.png",
+    "recipe-shelf_top.png"
+  ]
+}

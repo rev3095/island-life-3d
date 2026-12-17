@@ -1,0 +1,61 @@
+{
+  "id": "IC-CK-03",
+  "slug": "dish-plate",
+  "name": "요리 접시",
+  "group": "dish",
+  "kind": "dish",
+  "version": "0.1",
+  "items": [
+    "dish.tomato-pasta",
+    "dish.veg-stirfry",
+    "dish.grilled-fish",
+    "dish.fruit-salad",
+    "dish.island-set"
+  ],
+  "hold": false,
+  "triangles": 1356,
+  "parts": 1,
+  "materials": [
+    "food",
+    "foodB",
+    "leaf",
+    "plate",
+    "plateRim"
+  ],
+  "objects": [
+    "dish"
+  ],
+  "size": [
+    0.48,
+    0.48,
+    0.173
+  ],
+  "bounds": [
+    [
+      -0.24,
+      -0.24,
+      0.0
+    ],
+    [
+      0.24,
+      0.24,
+      0.173
+    ]
+  ],
+  "glbBytes": 31692,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "dish-plate_fruit-salad_main.png",
+    "dish-plate_fruit-salad_thumb.png",
+    "dish-plate_grilled-fish_main.png",
+    "dish-plate_grilled-fish_thumb.png",
+    "dish-plate_island-set_main.png",
+    "dish-plate_island-set_thumb.png",
+    "dish-plate_main.png",
+    "dish-plate_thumb.png",
+    "dish-plate_tomato-pasta_main.png",
+    "dish-plate_tomato-pasta_thumb.png",
+    "dish-plate_veg-stirfry_main.png",
+    "dish-plate_veg-stirfry_thumb.png"
+  ]
+}

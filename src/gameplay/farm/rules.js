@@ -112,7 +112,7 @@ export function grow(cfg, cells, lastDay, month) {
     const crop = cfg?.crops?.[c?.crop];
     if (!crop || c.ripe || c.wet !== lastDay) continue;
     c.g += 1;
-    if (c.g >= crop.days) { c.g = crop.days; c.ripe = true; }
+    if (c.g >= crop.days) { c.g = crop.days; c.ripe = true; delete c.picked; }
     out.push(k);
   }
   return out;
@@ -138,7 +138,7 @@ export function harvest(cfg, cells, k, rng = Math.random) {
   if (!c || !crop || !c.ripe) return null;
   const [lo, hi] = crop.yield ?? [1, 1];
   const n = lo + Math.floor(rng() * (hi - lo + 1));
-  if (crop.regrow > 0) { c.g = Math.max(0, crop.days - crop.regrow); c.ripe = false; c.wet = null; }
+  if (crop.regrow > 0) { c.g = Math.max(0, crop.days - crop.regrow); c.ripe = false; c.wet = null; c.picked = true; }
   else delete cells[k];
   return { item: crop.item, n, regrow: crop.regrow > 0, crop: c.crop };
 }

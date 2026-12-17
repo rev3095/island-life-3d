@@ -1,0 +1,36 @@
+{
+  "id": "EN-17",
+  "slug": "crop-pumpkin",
+  "name": "호박 작물",
+  "category": "nature",
+  "kind": "farm-crop",
+  "version": "0.1",
+  "triangles": 1264,
+  "parts": 3,
+  "materials": [
+    "flower",
+    "fruit",
+    "leaf",
+    "leafDark",
+    "stem"
+  ],
+  "animations": {},
+  "size": [
+    2.16,
+    0.64,
+    0.41
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 30008,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "crop-pumpkin_front.png",
+    "crop-pumpkin_hero.jpg",
+    "crop-pumpkin_main.png",
+    "crop-pumpkin_thumb.png",
+    "crop-pumpkin_top.png"
+  ]
+}

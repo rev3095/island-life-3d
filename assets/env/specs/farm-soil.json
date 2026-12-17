@@ -1,0 +1,66 @@
+{
+  "id": "TI-15",
+  "slug": "farm-soil",
+  "name": "텃밭 흙",
+  "category": "tile",
+  "kind": "farm-soil",
+  "prompt": {
+    "concept": "갈아 놓은 이랑 흙 한 칸 (마른 흙 · 물 준 흙) + 텃밭 팻말. 게임은 칸마다 dry/wet 부품 하나를 놓는다.",
+    "keywords": [
+      "이랑 셋",
+      "젖으면 짙은 흙 + 물방울 빛",
+      "그림 팻말"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "18차 보드 wave18 D288-A · D289-A — M22 텃밭 (M22-P2 모델, 게임은 src/gameplay/farm/look.js 가 부품 하나씩 꺼내 씀)"
+  },
+  "palette": {
+    "soil": "#8A6440",
+    "ridge": "#76553A",
+    "soilWet": "#5C412B",
+    "ridgeWet": "#4A3423",
+    "shine": "#CFE8F2",
+    "post": "#8A5A3B",
+    "board": "#E9D3A8",
+    "leaf": "#5FAE5A",
+    "carrot": "#F08A2E"
+  },
+  "paletteLabels": {
+    "soil": "마른 흙",
+    "ridge": "마른 이랑",
+    "soilWet": "젖은 흙",
+    "ridgeWet": "젖은 이랑",
+    "shine": "물방울 빛",
+    "post": "팻말 기둥",
+    "board": "팻말 판",
+    "leaf": "팻말 잎",
+    "carrot": "팻말 당근"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "version": "0.1",
+  "status": "review",
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.008
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    }
+  },
+  "heroGround": "grass",
+  "animations": []
+}

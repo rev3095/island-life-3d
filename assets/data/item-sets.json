@@ -4,7 +4,7 @@
   "catalog": {
     "categories": ["fish", "bug", "fossil", "fruit", "shell", "flower", "mat", "tool", "furn", "seed"],
     "categoryNames": {"fish": "물고기", "bug": "곤충", "fossil": "화석", "fruit": "과일", "shell": "조개", "flower": "꽃", "mat": "재료", "tool": "도구", "furn": "가구", "seed": "씨앗·묘목"},
-    "extraCategories": {"festival": {"key": "festival", "name": "축제", "stack": 5}, "event": {"key": "event", "name": "행사", "stack": 30}, "night": {"key": "night", "name": "밤", "stack": 30}, "art": {"key": "art", "name": "미술품", "stack": 1}, "sea": {"key": "sea", "name": "바다 생물"}, "veg": {"key": "veg", "name": "채소", "stack": 30}},
+    "extraCategories": {"festival": {"key": "festival", "name": "축제", "stack": 5}, "event": {"key": "event", "name": "행사", "stack": 30}, "night": {"key": "night", "name": "밤", "stack": 30}, "art": {"key": "art", "name": "미술품", "stack": 1}, "sea": {"key": "sea", "name": "바다 생물"}, "veg": {"key": "veg", "name": "채소", "stack": 30}, "dish": {"key": "dish", "name": "요리", "stack": 10}},
     "collectible": ["fish", "bug", "fossil", "art", "sea"],
     "caught": ["fish", "bug", "sea"],
     "fishColorDefault": ["#8FA7B5", "#6E8898", "#F7F1E4", "#7E98A8"],
@@ -96,6 +96,20 @@
       {"slug": "pumpkin", "code": "IC-VG-04", "name": "호박", "emoji": "🎃", "price": 360, "desc": "두 팔로 안아야 할 만큼 큰 호박. 가을 요리의 주인공."},
       {"slug": "wheat", "code": "IC-VG-05", "name": "밀", "emoji": "🌾", "price": 110, "desc": "황금빛으로 여문 밀 한 단. 빵과 케이크에 들어가요."},
       {"slug": "strawberry", "code": "IC-VG-06", "name": "딸기", "emoji": "🍓", "price": 140, "desc": "봄에만 열리는 새빨간 딸기. 이틀마다 또 열려요."}
+    ],
+    "dishes": [
+      {"slug": "potato-soup", "code": "IC-CK-01", "name": "감자 수프", "emoji": "🥣", "price": 480, "model": "dish-bowl", "desc": "포근하게 끓인 감자 수프. 먹으면 걸음이 조금 가벼워져요."},
+      {"slug": "carrot-cake", "code": "IC-CK-02", "name": "당근 케이크", "emoji": "🍰", "price": 560, "model": "dish-bake", "desc": "촉촉한 당근 케이크. 먹고 나면 다음 선물이 더 반가워요."},
+      {"slug": "tomato-pasta", "code": "IC-CK-03", "name": "토마토 파스타", "emoji": "🍝", "price": 520, "model": "dish-plate", "desc": "새콤한 토마토 파스타. 먹으면 물고기가 빨리 물어요."},
+      {"slug": "pumpkin-pie", "code": "IC-CK-04", "name": "호박 파이", "emoji": "🥧", "price": 760, "model": "dish-bake", "desc": "달콤한 호박 파이. 먹으면 오늘 바위를 한 번 더 두드릴 수 있어요."},
+      {"slug": "strawberry-jam", "code": "IC-CK-05", "name": "딸기잼", "emoji": "🍓", "price": 620, "model": "dish-bake", "desc": "봄 딸기로 만든 잼. 먹고 나면 다음 선물이 더 반가워요."},
+      {"slug": "veg-stirfry", "code": "IC-CK-06", "name": "채소 볶음", "emoji": "🥘", "price": 540, "model": "dish-plate", "desc": "감자·당근·토마토를 볶은 한 접시. 걸음이 조금 가벼워져요."},
+      {"slug": "grilled-fish", "code": "IC-CK-07", "name": "생선구이", "emoji": "🐟", "price": 420, "model": "dish-plate", "desc": "노릇하게 구운 생선과 감자. 먹으면 물고기가 빨리 물어요."},
+      {"slug": "fruit-salad", "code": "IC-CK-08", "name": "과일 샐러드", "emoji": "🥗", "price": 400, "model": "dish-plate", "desc": "과일과 딸기를 담은 샐러드. 곤충에게 다가가기 쉬워져요."},
+      {"slug": "fresh-bread", "code": "IC-CK-09", "name": "갓 구운 빵", "emoji": "🍞", "price": 320, "model": "dish-bake", "desc": "밀로 구운 따끈한 빵. 걸음이 조금 가벼워져요."},
+      {"slug": "pumpkin-soup", "code": "IC-CK-10", "name": "호박 수프", "emoji": "🍲", "price": 680, "model": "dish-bowl", "desc": "진한 호박 수프. 먹으면 오늘 바위를 한 번 더 두드릴 수 있어요."},
+      {"slug": "tomato-juice", "code": "IC-CK-11", "name": "토마토 주스", "emoji": "🧃", "price": 300, "model": "dish-bowl", "desc": "시원한 토마토 주스. 곤충에게 다가가기 쉬워져요."},
+      {"slug": "island-set", "code": "IC-CK-12", "name": "섬 정식", "emoji": "🍱", "price": 980, "model": "dish-plate", "desc": "섬에서 난 것으로 차린 한 상. 걸음도 가볍고 물고기도 잘 물어요."}
     ]
   },
   "seasons": {

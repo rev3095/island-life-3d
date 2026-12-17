@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "아이템 표(items.json furniture) 밖 가구 줄 — 차수·출처마다 한 묶음 (맨 위 칸 하나 = 묶음 하나: festival·event·decor·favor·night·daily·album·contest·seasonal·story·visit·keepsake). 칸: slug · name · size(가로×세로|벽|창문) · from(얻는 법) · emoji · price(팔 때) · buy(살 때, 0 = 안 팜) · source(출처) · id(보드 ID = 아이템 code, 없으면 순번 FU-NN) · season(계절 가구) · outdoor(섬에도 놓음). 읽기 src/data/tables.js → 각 *-items.js (docs/notes/data-json.md)",
+  "about": "아이템 표(items.json furniture) 밖 가구 줄 — 차수·출처마다 한 묶음 (맨 위 칸 하나 = 묶음 하나: festival·event·decor·favor·night·daily·album·contest·seasonal·story·visit·keepsake·farm). 칸: slug · name · size(가로×세로|벽|창문) · from(얻는 법) · emoji · price(팔 때) · buy(살 때, 0 = 안 팜) · source(출처) · id(보드 ID = 아이템 code, 없으면 순번 FU-NN) · season(계절 가구) · outdoor(섬에도 놓음). 읽기 src/data/tables.js → 각 *-items.js (docs/notes/data-json.md)",
   "outdoor": [
     "campfire",
     "log-chair",
@@ -98,5 +98,10 @@
     {"slug": "sea-chest", "name": "파도 바다 탐험 상자", "size": "1×1", "from": "파도와 절친이 된 기념 선물", "emoji": "🧭", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-122"},
     {"slug": "seed-drawer", "name": "쌀알 해바라기씨 서랍장", "size": "1×1", "from": "쌀알과 절친이 된 기념 선물", "emoji": "🌻", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-123"},
     {"slug": "rocking-chair", "name": "보름 흔들의자", "size": "1×1", "from": "보름과 절친이 된 기념 선물", "emoji": "🪑", "price": 2000, "buy": 0, "source": "keepsake", "id": "FU-124"}
+  ],
+  "farm": [
+    {"slug": "kitchen-stove", "name": "조리대", "size": "2×1", "from": "첫 수확 뒤 모찌가 · 도토리상점 (텃밭을 열면)", "emoji": "🍳", "price": 1200, "buy": 2400, "source": "farm", "id": "FU-125", "outdoor": true},
+    {"slug": "veg-basket", "name": "채소 바구니", "size": "1×1", "from": "채소 스무 개를 거두면", "emoji": "🧺", "price": 600, "buy": 0, "source": "farm", "id": "FU-126", "outdoor": true},
+    {"slug": "recipe-shelf", "name": "레시피 책장", "size": "1×1", "from": "요리 열둘을 다 만들면", "emoji": "📚", "price": 1500, "buy": 0, "source": "farm", "id": "FU-127"}
   ]
 }
