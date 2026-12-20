@@ -1,33 +1,43 @@
 // M12 밤·새벽 화면 (보드 night D112-A): UI-20 카드 뽑기 창 · UI-21 오늘 운세 칸 · 야시장 고리 던지기 결과.
 // 창 겉모양은 events/eventsui.js 와 같게 ui.css 의 .pk-scrim·.pk-card 를 빌리고 안쪽만 아래 CSS (.nt-*). 창은 ctx.services.ui.panel 로 쌓는다.
-// 카드 그림은 모델이 아니라 SVG (TA-01–12, 섬 이야기로 새로 그린 카드 — 실제 타로 그림을 쓰지 않는다).
+// 카드 그림은 모델이 아니라 CSS 로 그린 카드 (TA-01–12, 섬 이야기로 새로 그린 카드 — 실제 타로 그림을 쓰지 않는다).
 
 const CSS = `
 .nt-chip { position: absolute; right: calc(12px + var(--safe-r, 0px)); bottom: calc(196px + var(--safe-b, 0px)); z-index: 6;
-  display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 999px; border: 2px solid #B9A6E0;
-  background: rgba(251, 253, 248, .94); color: #26332D; font: 14px/1.2 var(--pk-font, "Gowun Dodum", sans-serif); cursor: pointer; pointer-events: auto;
-  box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 999px; border: 1px solid #B9A6E0;
+  background: rgb(var(--pk-night-rgb) / .5); color: var(--pk-ink); font: 14px/1.2 var(--pk-font, "Gowun Dodum", sans-serif); cursor: pointer; pointer-events: auto;
+  box-shadow: none; }
 .nt-chip[hidden] { display: none; }
-.nt-chip svg { width: 26px; height: 36px; display: block; }
-.nt-chip:focus-visible { outline: 3px solid #2F86A6; outline-offset: 2px; }
+.nt-chip .nt-tarot { width: 26px; }
+/* 카드 한 장: 얇은 테 + 색 판 + 별 글자 + 기호 + 이름 (120:170) */
+.nt-tarot { container-type: inline-size; display: grid; width: 100%; aspect-ratio: 120 / 170; padding: 7%; border-radius: 9% / 6.4%; background: rgb(var(--pk-ink-rgb) / .14); box-shadow: inset 0 0 0 1px rgb(var(--pk-ink-rgb) / .45); text-shadow: none; }
+.nt-tarot-in { position: relative; display: grid; grid-template-rows: 1fr auto auto; justify-items: center; align-items: center; min-height: 0; padding: 6% 2%; border-radius: 6% / 4.2%; background: var(--c, #3A3360); color: #FBF7F2; overflow: hidden; }
+.nt-tarot.is-back .nt-tarot-in { grid-template-rows: 1fr; background: #3A3360; }
+.nt-tarot-stars { position: absolute; left: 6%; right: 6%; top: 5%; height: 26%; font-style: normal; color: #F6E7A8; }
+.nt-tarot-stars.is-all { height: 88%; }
+.nt-tarot-stars s { position: absolute; text-decoration: none; line-height: 1; transform: translate(-50%, -50%); }
+.nt-tarot b { grid-row: 2; font-weight: 400; font-size: 40cqw; line-height: 1.1; }
+.nt-tarot em { grid-row: 3; font: 400 13cqw/1.3 var(--pk-display, "Jua", sans-serif); letter-spacing: .04em; }
+.nt-tarot .nt-tarot-seal { grid-row: 1; display: grid; place-items: center; width: 38cqw; height: 38cqw; border-radius: 50%; box-shadow: inset 0 0 0 1px #B9A6E0; color: #F2C14E; font-size: 30cqw; }
+.nt-chip:focus-visible { outline: 2px solid var(--pk-focus); outline-offset: 2px; }
 @media (max-width: 600px) and (orientation: portrait) { .nt-chip { bottom: auto; top: calc(144px + var(--safe-t, 0px)); right: auto; left: calc(10px + var(--safe-l, 0px)); font-size: 13px; } }
 .nt-card { width: min(520px, calc(100vw - 24px)); }
 .nt-body { display: grid; gap: 14px; justify-items: center; text-align: center; }
-.nt-lead { margin: 0; color: #5F7268; font-size: 14px; }
+.nt-lead { margin: 0; color: var(--pk-ink-soft); font-size: 14px; }
 .nt-spread { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-.nt-pick { width: 104px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; perspective: 600px; }
-.nt-pick svg { width: 100%; height: auto; display: block; transition: transform .35s ease; }
-.nt-pick:hover svg, .nt-pick:focus-visible svg { transform: translateY(-6px); }
-.nt-pick:focus-visible { outline: 3px solid #2F86A6; outline-offset: 3px; }
+.nt-pick { width: 104px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; perspective: 600px; }
+.nt-pick .nt-tarot { transition: transform .35s ease; }
+.nt-pick:hover .nt-tarot, .nt-pick:focus-visible .nt-tarot { transform: translateY(-6px); }
+.nt-pick:focus-visible { outline: 2px solid var(--pk-focus); outline-offset: 3px; }
 .nt-pick[disabled] { cursor: default; opacity: .45; }
-.nt-pick.is-flip svg { animation: nt-flip .5s ease; }
+.nt-pick.is-flip .nt-tarot { animation: nt-flip .5s ease; }
 @keyframes nt-flip { 0% { transform: rotateY(0) } 50% { transform: rotateY(90deg) } 100% { transform: rotateY(0) } }
-@media (prefers-reduced-motion: reduce) { .nt-pick svg, .nt-pick.is-flip svg { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .nt-pick .nt-tarot, .nt-pick.is-flip .nt-tarot { transition: none; animation: none; } }
 .nt-result { display: grid; gap: 6px; max-width: 34ch; }
 .nt-result h3 { margin: 0; font-size: 20px; }
 .nt-result p { margin: 0; }
-.nt-eff { color: #7A6A9A; font-weight: 700; }
-.nt-note { font-size: 12px; color: #5F7268; margin: 0; }
+.nt-eff { color: var(--pk-ink-soft); font-weight: 700; }
+.nt-note { font-size: 12px; color: var(--pk-ink-soft); margin: 0; }
 `;
 
 export function ensureNightCss() {
@@ -53,28 +63,22 @@ function el(tag, attrs = {}, ...kids) {
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-/** 작은 별 몇 개 (카드 무늬, 씨앗 n 으로 늘 같은 자리) */
-function stars(n, x, y, w, h, k = 5) {
+/** 작은 별 몇 개 (카드 무늬, 씨앗 n 으로 늘 같은 자리) — 글자 ✦ 를 % 자리에 놓는다 */
+function stars(n, k = 5) {
   let out = '';
   for (let i = 0; i < k; i++) {
-    const a = ((i * 37 + n * 11) % 100) / 100, b = ((i * 59 + n * 7) % 100) / 100, r = 1.6 + (i % 3);
-    const cx = (x + a * w).toFixed(1), cy = (y + b * h).toFixed(1);
-    out += `<path d="M${cx} ${cy - r}L${+cx + r * .3} ${cy - r * .3}L${+cx + r} ${cy}L${+cx + r * .3} ${+cy + r * .3}L${cx} ${+cy + r}L${cx - r * .3} ${+cy + r * .3}L${cx - r} ${cy}L${cx - r * .3} ${cy - r * .3}z" fill="#F6E7A8"/>`;
+    const a = ((i * 37 + n * 11) % 100), b = ((i * 59 + n * 7) % 100), r = 7 + (i % 3) * 3;
+    out += `<s style="left:${a}%;top:${b}%;font-size:${r}cqw">✦</s>`;
   }
   return out;
 }
-/** 카드 앞면 SVG (card = night.json tarot.cards 한 줄) */
+/** 카드 앞면 (card = night.json tarot.cards 한 줄) — CSS 로 그린 카드 (ui-mood: SVG 를 쓰지 않는다) */
 export function cardFace(card, i = 1) {
-  return `<svg viewBox="0 0 120 170" role="img" aria-label="${esc(card.name)} 카드"><rect x="2" y="2" width="116" height="166" rx="10" fill="#FBF7F2" stroke="#7A6A9A" stroke-width="3"/>`
-    + `<rect x="12" y="12" width="96" height="146" rx="6" fill="${esc(card.color)}"/>${stars(i, 18, 20, 84, 36)}`
-    + `<text x="60" y="106" font-size="46" text-anchor="middle" fill="#FBF7F2">${esc(card.sym)}</text>`
-    + `<text x="60" y="146" font-size="15" text-anchor="middle" fill="#FBF7F2">${esc(card.name)}</text></svg>`;
+  return `<span class="nt-tarot" role="img" aria-label="${esc(card.name)} 카드" style="--c:${esc(card.color)}"><span class="nt-tarot-in"><i class="nt-tarot-stars">${stars(i)}</i><b>${esc(card.sym)}</b><em>${esc(card.name)}</em></span></span>`;
 }
-/** 카드 뒷면 SVG */
+/** 카드 뒷면 */
 export function cardBack(i = 1) {
-  return `<svg viewBox="0 0 120 170" role="img" aria-label="엎어 둔 카드"><rect x="2" y="2" width="116" height="166" rx="10" fill="#FBF7F2" stroke="#7A6A9A" stroke-width="3"/>`
-    + `<rect x="12" y="12" width="96" height="146" rx="6" fill="#3A3360"/>${stars(i + 20, 16, 16, 88, 138, 9)}`
-    + `<circle cx="60" cy="85" r="22" fill="none" stroke="#B9A6E0" stroke-width="3"/><path d="M60 67 L64 81 L78 85 L64 89 L60 103 L56 89 L42 85 L56 81z" fill="#F2C14E"/></svg>`;
+  return `<span class="nt-tarot is-back" role="img" aria-label="엎어 둔 카드"><span class="nt-tarot-in"><i class="nt-tarot-stars is-all">${stars(i + 20, 9)}</i><b class="nt-tarot-seal">✦</b></span></span>`;
 }
 
 function shell(ctx, { title, icon }) {

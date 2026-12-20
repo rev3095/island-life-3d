@@ -11,25 +11,25 @@ import { injectCss } from '../../ui/report.js';
 const CSS = `
 .pk-archive { width: min(520px, 100%); }
 .pk-archive .pk-card-body { display: grid; gap: 12px; max-height: min(72vh, 640px); overflow: auto; }
-.ar-now { margin: 0; padding: 12px 14px; border-radius: 14px; background: #FFF4D6; font-size: 16px; line-height: 1.5; word-break: keep-all; }
+.ar-now { margin: 0; padding: 12px 14px; border-radius: 10px; background: rgb(var(--pk-cream-rgb) / .78); font-size: 16px; line-height: 1.5; word-break: keep-all; }
 .ar-now b { font-size: 18px; }
 .ar-prog { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
-.ar-prog div { padding: 8px 10px; border-radius: 12px; background: #F3F7EF; display: grid; gap: 2px; }
+.ar-prog div { padding: 8px 10px; border-radius: 10px; background: rgb(var(--pk-cream-rgb) / .78); display: grid; gap: 2px; }
 .ar-prog b { font-size: 15px; }
-.ar-prog span { font-size: 12px; color: #6B5B4E; }
-.ar-h { margin: 4px 0 0; font-size: 14px; color: #6B5B4E; }
+.ar-prog span { font-size: 12px; color: var(--pk-ink-soft); }
+.ar-h { margin: 4px 0 0; font-size: 14px; color: var(--pk-ink-soft); }
 .ar-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.ar-day { padding: 10px 12px; border-radius: 14px; border: 2px solid #E3D6BF; background: #FFFDF8; display: grid; gap: 6px; }
+.ar-day { padding: 10px 12px; border-radius: 10px; border: 1px solid rgb(var(--pk-ink-rgb) / .22); background: rgb(var(--pk-cream-rgb) / .78); display: grid; gap: 6px; }
 .ar-day.is-today { border-color: #E9B44C; }
 .ar-day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .ar-day-head b { font-size: 16px; }
-.ar-day-head small { color: #6B5B4E; }
+.ar-day-head small { color: var(--pk-ink-soft); }
 .ar-day-say { margin: 0; font-size: 14px; line-height: 1.5; word-break: keep-all; }
 .ar-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
-.ar-lines li { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: #F3EEE4; font-size: 12.5px; }
+.ar-lines li { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: rgb(var(--pk-cream-rgb) / .78); font-size: 12.5px; }
 .ar-lines .pk-icon { width: 18px; height: 18px; }
 .ar-more { justify-self: center; }
-.ar-note { margin: 0; font-size: 13px; color: #6B5B4E; }
+.ar-note { margin: 0; font-size: 13px; color: var(--pk-ink-soft); }
 `;
 
 const TIER_NAME = { known: '아는 사이', friend: '친구', close: '단짝', best: '절친' };

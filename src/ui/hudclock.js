@@ -18,29 +18,25 @@ const CSS = `
 .pk-clock.has-dial > .pk-clock-time, .pk-clock.has-dial > .pk-clock-row { grid-column: 2; }
 .pk-clock.has-dial > .pk-clock-time { align-self: end; }
 .pk-clock.has-dial > .pk-clock-row { align-self: start; }
-.pk-hclock-dial { grid-row: 1 / span 2; width: 52px; height: 52px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: 50%; display: block; }
+.pk-hclock-dial { position: relative; grid-row: 1 / span 2; width: 52px; height: 52px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: 50%; display: block; }
 .pk-hclock-dial:active { cursor: grabbing; }
-.pk-hclock-dial:focus-visible { outline: 3px solid var(--pk-focus); outline-offset: 2px; }
-.pk-hclock-dial .face { transition: fill .6s; }
-.pk-hclock-dial .hand { stroke-linecap: round; }
-.pk-hclock-dial .hit { stroke: transparent; stroke-width: 40; stroke-linecap: round; }
-.pk-hclock-dial .pk-dial-day { font-family: var(--pk-display); text-anchor: middle; dominant-baseline: central; pointer-events: none; }   /* P46 FB-04 바늘이 내일로 넘어가면 */
-.pk-hclock-dial.is-preview .h-minute .hand { stroke: var(--pk-focus, #E0663A) !important; }
+.pk-hclock-dial:focus-visible { outline: 2px solid var(--pk-focus); outline-offset: 2px; }
+/* 판 그림·잡는 자리 모양은 ui/clock.js 의 공용 규칙 (캔버스) */
 .pk-hclock-strip { grid-column: 1 / span 2; display: flex; align-items: center; gap: 4px; margin-top: 6px; font: 13px var(--pk-display); }
 .pk-hclock-strip[hidden] { display: none; }
-.pk-hclock-strip button { min-width: 34px; min-height: 30px; padding: 2px 7px; border: 2px solid var(--pk-edge); border-radius: 999px; background: var(--pk-slot); color: var(--pk-ink); font: 13px var(--pk-display); }
-.pk-hclock-strip button:focus-visible { outline: 3px solid var(--pk-focus); outline-offset: 1px; }
+.pk-hclock-strip button { min-width: 34px; min-height: 30px; padding: 2px 7px; border: 1px solid var(--pk-hair); border-radius: 999px; background: rgb(var(--pk-night-rgb) / .3); color: var(--pk-ink); font: 13px var(--pk-display); }
+.pk-hclock-strip button:focus-visible { outline: 2px solid var(--pk-focus); outline-offset: 1px; }
 .pk-hclock-strip button:disabled { opacity: .45; cursor: default; }
 .pk-hclock-speed { flex: 1; white-space: nowrap; }
-.pk-hclock-speed[data-speed="real"] { background: var(--pk-cream); }
-.pk-hclock-speed[data-speed="faster"] { background: #FBE2C4; }
+.pk-hclock-speed[data-speed="real"] { border-color: rgb(var(--pk-sky-rgb) / .7); }
+.pk-hclock-speed[data-speed="faster"] { border-color: rgb(var(--pk-accent-rgb) / .7); }
 .pk-hclock-peek { grid-column: 1 / span 2; margin-top: 2px; font-size: 12px; color: var(--pk-accent-deep); min-height: 0; }
 .pk-hclock-peek:empty { display: none; }
 .pk-hclock-strip .sm { display: none; }
 .pk-hclock-parts { margin-top: 4px; }   /* P47 낮·밤 바로 가기 */
 .pk-hclock-parts .pk-hclock-jump { min-width: 30px; padding: 2px 4px; font-size: 14px; }
 .pk-hclock-parts .pk-hclock-next { margin-left: auto; white-space: nowrap; }
-.pk-hclock-parts .pk-hclock-next.is-armed { background: var(--pk-accent, #F2B36B); }
+.pk-hclock-parts .pk-hclock-next.is-armed { background: rgb(var(--pk-accent-rgb) / .3); border-color: var(--pk-accent); }
 @media ${NARROW} {
   .pk-hclock-dial { width: 44px; height: 44px; }
   .pk-hclock-strip { gap: 3px; }

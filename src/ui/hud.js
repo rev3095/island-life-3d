@@ -1,7 +1,7 @@
 // HUD: 왼쪽 위 시계·날짜·날씨, 오른쪽 위 도토리와 메뉴 단추, 오른쪽 아래 지금 든 도구, 왼쪽 아래 키 안내,
 // 아래 가운데 '지금 Space·F 를 누르면' 안내 (키보드만 — 휴대폰은 A·B 버튼 글자가 바뀐다).
 import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
-import { h, fmt, clockText, nowFromDate, toolSvg, TOOL_NAME, WEATHER_ICON, WEATHER_NAME, iconEl } from './dom.js';
+import { h, fmt, clockText, nowFromDate, toolIcon, TOOL_NAME, WEATHER_ICON, WEATHER_NAME, iconEl } from './dom.js';
 
 // 키 안내 (글은 hud.hint.<키 이름> — 키 글자 자체는 바꾸지 않는다)
 const HINT_KEYS = () => [['WASD', t('hud.hint.move', '이동')], ['클릭', t('hud.hint.click', '그 자리로')], [t('hud.hint.lookKey', '우클릭 끌기 · R/V'), t('hud.hint.look', '올려다보기')], ['Shift', t('hud.hint.run', '달리기')], ['Space', t('hud.hint.action', '행동')], ['F', t('hud.hint.pickup', '줍기')], ['Q/E', t('hud.hint.tool', '도구')], ['I', t('hud.bag', '가방')], ['P', t('hud.phone', '섬폰')], ['M', t('hud.map', '지도')], ['H', t('hud.hint.hide', '안내 숨기기')]];
@@ -68,7 +68,7 @@ export function createHud(ctx, { parts, openBag, openPhone, openMap, openTools, 
     },
     setTool(id) {
       const key = id && TOOL_NAME[id] ? id : 'none';
-      toolRing.innerHTML = toolSvg(key);
+      toolRing.replaceChildren(toolIcon(key));
       toolName.textContent = TOOL_NAME[key];
       tool.setAttribute('aria-label', t('hud.tool', '지금 든 도구: {name}. 눌러서 도구 고르기', { name: TOOL_NAME[key] }));
       tool.classList.remove('is-swap'); void tool.offsetWidth; tool.classList.add('is-swap');

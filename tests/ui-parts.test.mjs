@@ -20,7 +20,7 @@ test('theme.json 의 색·글꼴·둥글기가 ui.css :root 기본값과 같다 
     assert.ok(m, `ui.css :root 에 ${k} 가 없어요`);
     assert.equal(m[1].trim().toUpperCase(), v.toUpperCase(), k);
   }
-  assert.equal(vars['--pk-ink-rgb'], '74 59 50');
+  assert.equal(vars['--pk-ink-rgb'], '246 239 221');   // ui-mood: 글자색 = 크림빛 흰색
 });
 
 test('strings.json 이 코드의 문구 키를 모두 담는다 (node tools/apply-ui.mjs --scan)', () => {

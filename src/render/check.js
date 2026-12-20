@@ -180,30 +180,28 @@ export async function saveCheck(rec) {
 }
 
 const CSS = `
-.ck-pill,.ck-card{position:fixed;z-index:90;left:max(12px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));box-sizing:border-box;color:#4A3B32;background:#FFF8E6;box-shadow:0 3px 0 #E2D2AE,0 0 0 2px #E2D2AE inset;font:400 15px/1.4 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.ck-pill,.ck-card{position:fixed;z-index:90;left:max(12px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));box-sizing:border-box;color:var(--pk-ink);background:rgb(var(--pk-cream-rgb) / .78);box-shadow:inset 0 0 0 1px rgb(var(--pk-ink-rgb) / .22);font:400 15px/1.4 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .ck-pill{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;pointer-events:none}
-.ck-ring{width:34px;height:34px;flex:none}
-.ck-ring circle{fill:none;stroke-width:4}
+.ck-ring{width:30px;height:30px;flex:none;border-radius:50%;background:conic-gradient(#8FCF7A calc(var(--p,0)*1turn),rgba(246,239,221,.25) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
 .ck-pill b,.ck-card h2{font:400 17px/1.2 "Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-.ck-card{word-break:keep-all;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px;border-radius:18px;display:grid;gap:10px}
+.ck-card{word-break:keep-all;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px;border-radius:12px;display:grid;gap:10px}
 .ck-card h2{margin:0;font-size:21px}
 .ck-card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
-.ck-card dt{color:#76675B}
+.ck-card dt{color:var(--pk-ink-soft)}
 .ck-card dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .ck-card table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.ck-card th,.ck-card td{padding:4px 6px;text-align:right;border-bottom:1px solid #E2D2AE}
+.ck-card th,.ck-card td{padding:4px 6px;text-align:right;border-bottom:1px solid rgb(var(--pk-ink-rgb) / .22)}
 .ck-card th:first-child,.ck-card td:first-child{text-align:left}
-.ck-card th{font-weight:400;color:#76675B;font-size:13px}
-.ck-goal{padding:8px 12px;border-radius:12px;background:#E6F2D9}
-.ck-goal.is-bad{background:#F8E0D4;color:#8A3B1C}
+.ck-card th{font-weight:400;color:var(--pk-ink-soft);font-size:13px}
+.ck-goal{padding:8px 12px;border-radius:10px;background:color-mix(in srgb, #E6F2D9 34%, var(--pk-paper))}
+.ck-goal.is-bad{background:color-mix(in srgb, #F8E0D4 34%, var(--pk-paper));color:#BF8F75}
 .ck-btns{display:flex;flex-wrap:wrap;gap:8px}
-.ck-btns button{font:400 16px/1 "Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:11px 18px;border:0;border-radius:999px;cursor:pointer;background:#4A3B32;color:#FFF8E6;box-shadow:0 3px 0 #2E2420}
-.ck-btns button.is-soft{background:#FFF8E6;color:#4A3B32;box-shadow:0 3px 0 #E2D2AE,0 0 0 2px #E2D2AE inset}
+.ck-btns button{font:400 16px/1 "Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:11px 18px;border:0;border-radius:999px;cursor:pointer;background:rgb(var(--pk-night-rgb) / .72);color:var(--pk-ink);box-shadow:none}
+.ck-btns button.is-soft{background:rgb(var(--pk-cream-rgb) / .78);color:var(--pk-ink);box-shadow:inset 0 0 0 1px rgb(var(--pk-ink-rgb) / .22)}
 .ck-btns button:disabled{opacity:.5;cursor:default}
-.ck-btns button:focus-visible{outline:3px solid #7DB356;outline-offset:3px}
-.ck-msg{margin:0;min-height:1.4em;color:#76675B}
-.ck-card details textarea{width:100%;box-sizing:border-box;height:9em;font:12px/1.4 ui-monospace,monospace;color:#4A3B32;background:#fff;border:1px solid #E2D2AE;border-radius:8px}
-@media (prefers-reduced-motion: reduce){.ck-ring circle{transition:none}}
+.ck-btns button:focus-visible{outline: 2px solid var(--pk-focus);outline-offset:3px}
+.ck-msg{margin:0;min-height:1.4em;color:var(--pk-ink-soft)}
+.ck-card details textarea{width:100%;box-sizing:border-box;height:9em;font:12px/1.4 ui-monospace,monospace;color:var(--pk-ink);background:rgb(var(--pk-cream-rgb) / .78);border:1px solid rgb(var(--pk-ink-rgb) / .22);border-radius:8px}
 `;
 
 const el = (tag, attrs = {}, ...kids) => {
@@ -244,14 +242,9 @@ export function createCheck(ctx, { service } = {}) {
     if (p) { home = { x: p.position.x, z: p.position.z, facing: p.facing }; froze = !p.frozen; if (froze) p.freeze(true); }
     card?.remove(); card = null;
     css();
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'ck-ring'); svg.setAttribute('viewBox', '0 0 34 34'); svg.setAttribute('aria-hidden', 'true');
-    const back = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    Object.entries({ cx: 17, cy: 17, r: 14, stroke: '#E2D2AE' }).forEach(([k, v]) => back.setAttribute(k, v));
-    const fg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    Object.entries({ cx: 17, cy: 17, r: 14, stroke: '#7DB356', 'stroke-dasharray': '88 88', 'stroke-dashoffset': '88', transform: 'rotate(-90 17 17)' }).forEach(([k, v]) => fg.setAttribute(k, v));
-    svg.append(back, fg);
-    ring = fg;
+    // 진행 고리: CSS 원뿔 그라데이션 (--p = 0~1) — SVG 를 쓰지 않는다
+    const svg = el('i', { class: 'ck-ring', 'aria-hidden': 'true' });
+    ring = svg;
     pillText = el('span', {}, '');
     pill = el('div', { class: 'ck-pill', role: 'status', 'aria-live': 'polite' }, svg, el('b', {}, '기기 점검'), pillText);
     document.body.append(pill);
@@ -359,7 +352,7 @@ export function createCheck(ctx, { service } = {}) {
       if (i !== spot) { spot = i; place(s, 0); skipGap = true; }
       place(s, inSpot);
       // 고리·글
-      ring?.setAttribute('stroke-dashoffset', String(88 * (1 - Math.min(1, sec / total))));
+      ring?.style.setProperty('--p', String(Math.min(1, sec / total)));
       if (pillText) pillText.textContent = `${s.label} · ${Math.max(0, Math.ceil(total - sec))}초`;
       if (inSpot < CHECK.settle || document.hidden) { skipGap = true; return; }
       const m = samples[s.id];

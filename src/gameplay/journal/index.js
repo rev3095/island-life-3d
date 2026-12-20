@@ -9,20 +9,20 @@ export const CONFIG_FILE = 'assets/journal/journal.json';
 
 const CSS = `
 .jn-body { display: grid; gap: 12px; }
-.jn-pts { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #FFF4D6; font-weight: 700; }
-.jn-pts small { font-weight: 400; color: #6B5B4E; }
-.jn-h { margin: 4px 0 0; font-size: 14px; color: #6B5B4E; }
+.jn-pts { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 10px; background: rgb(var(--pk-cream-rgb) / .78); font-weight: 700; }
+.jn-pts small { font-weight: 400; color: var(--pk-ink-soft); }
+.jn-h { margin: 4px 0 0; font-size: 14px; color: var(--pk-ink-soft); }
 .jn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.jn-list li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: #F3F7EF; }
-.jn-list li.is-done { background: #E2F1DA; }
-.jn-list li.is-done .jn-t { text-decoration: line-through; color: #6B7F66; }
-.jn-n { font-size: 13px; color: #6B5B4E; white-space: nowrap; }
+.jn-list li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; background: rgb(var(--pk-cream-rgb) / .78); }
+.jn-list li.is-done { background: color-mix(in srgb, #E2F1DA 34%, var(--pk-paper)); }
+.jn-list li.is-done .jn-t { text-decoration: line-through; color: var(--pk-ink-soft); }
+.jn-n { font-size: 13px; color: var(--pk-ink-soft); white-space: nowrap; }
 .jn-shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
-.jn-shop button { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 2px solid #E3D6BF; background: #FFFDF8; font: inherit; color: inherit; cursor: pointer; }
+.jn-shop button { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid rgb(var(--pk-ink-rgb) / .22); background: rgb(var(--pk-cream-rgb) / .78); font: inherit; color: inherit; cursor: pointer; }
 .jn-shop button[disabled] { opacity: .5; cursor: default; }
 .jn-shop b { font-size: 14px; }
-.jn-shop span { font-size: 12px; color: #6B5B4E; }
-.jn-note { margin: 0; font-size: 13px; color: #6B5B4E; }
+.jn-shop span { font-size: 12px; color: var(--pk-ink-soft); }
+.jn-note { margin: 0; font-size: 13px; color: var(--pk-ink-soft); }
 `;
 let cssDone = false;
 function ensureCss() {

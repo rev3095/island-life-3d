@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- 휴대폰: 노치까지 화면을 쓰고(안전 영역은 --safe-* 로 피한다), 글자 입력 때 자판만큼 화면이 줄어든다 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#BFE6F7">
+<meta name="theme-color" content="#221C24">
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,21 +15,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
-  /* 게임 화면 기본 틀. HUD·창 모양은 ui 모듈(src/ui/ui.css), 휴대폰 패드·A/B 모양은 core/input.js 가 맡는다. */
+  /* 게임 화면 기본 틀 (ui-mood: 어두운 따뜻한 바탕 + 크림빛 글씨). HUD·창 모양은 ui 모듈(src/ui/ui.css), 휴대폰 패드·A/B 모양은 core/input.js 가 맡는다. */
   :root {
-    --ink: #4A3B32; --cream: #FFF8E6; --display: "Jua", "Malgun Gothic", sans-serif; --body: "Gowun Dodum", "Malgun Gothic", sans-serif;
+    --ink: #F6EFDD; --cream: #2D252C; --display: "Jua", "Malgun Gothic", sans-serif; --body: "Gowun Dodum", "Malgun Gothic", sans-serif;
     /* 안전 영역(노치·홈 막대). ui.css·input.js 가 이 값을 쓴다 — 확인할 때 html 에 덮어써서 노치를 흉내 낼 수 있다 */
     --safe-top: env(safe-area-inset-top, 0px); --safe-right: env(safe-area-inset-right, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px); --safe-left: env(safe-area-inset-left, 0px);
   }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #BFE6F7; color: var(--ink); font-family: var(--body);
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #221C24; color: var(--ink); font-family: var(--body);
     overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-touch-callout: none; }
   #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   /* 창 안 스크롤은 되고, 두 손가락 확대·두 번 눌러 확대는 막는다 */
   #ui { position: fixed; inset: 0; pointer-events: none; font-family: var(--body); touch-action: pan-x pan-y; }
   #ui > * { pointer-events: auto; }
   .core-check { position: absolute; left: 50%; top: calc(16px + var(--safe-top)); transform: translateX(-50%);
-    background: var(--cream); padding: 6px 14px; border-radius: 999px; font-size: 14px; box-shadow: 0 3px 0 #E2D2AE; }
+    background: rgb(26 21 25 / .5); padding: 6px 14px; border-radius: 999px; font-size: 14px; letter-spacing: .02em; text-shadow: 0 1px 2px rgb(26 21 25 / .8); }
   /* 좁은 화면: 왼쪽 위 HUD 시계와 겹치지 않게 아래로 (B-29) */
   @media (max-width: 720px) { .core-check { top: auto; bottom: calc(16px + var(--safe-bottom)); max-width: calc(100% - 32px); text-align: center; } }
 </style>

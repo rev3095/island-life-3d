@@ -8,26 +8,27 @@ import { drawSky, visibleNow, aimTarget, aimCheck, FOV, CAPTURE, SEASON_NAME, CL
 
 const STYLE_ID = 'pk-scope-style';
 const CSS = `
-.pk-scope { position: absolute; inset: 0; pointer-events: auto; background: #05070D; color: #F4EEDD; font-family: inherit; touch-action: none; user-select: none; }
+.pk-scope { position: absolute; inset: 0; pointer-events: auto; background: #05070D; color: var(--pk-ink); font-family: inherit; touch-action: none; user-select: none; }
 .pk-scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
 .pk-scope canvas:active { cursor: grabbing; }
-.pk-scope-top { position: absolute; left: 50%; top: calc(12px + var(--sat, 0px)); transform: translateX(-50%); text-align: center; pointer-events: none; text-shadow: 0 1px 3px #000; }
+.pk-scope-top { position: absolute; left: 50%; top: calc(12px + var(--sat, 0px)); transform: translateX(-50%); text-align: center; pointer-events: none; text-shadow: 0 1px 3px rgb(var(--pk-night-rgb) / .6); }
 .pk-scope-title { font-size: calc(18px * var(--pk-fs, 1)); font-weight: 700; }
 .pk-scope-hint { font-size: calc(13px * var(--pk-fs, 1)); opacity: .85; margin-top: 2px; }
 .pk-scope-side { position: absolute; right: calc(14px + var(--sar, 0px)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }
-.pk-scope-btn { min-width: 52px; min-height: 52px; border-radius: 26px; border: 2px solid #B98A4A; background: rgba(30,24,20,.82); color: #F4EEDD; font-size: 22px; font-weight: 700; cursor: pointer; }
-.pk-scope-btn:focus-visible { outline: 3px solid #FFD27A; outline-offset: 2px; }
-.pk-scope-close { position: absolute; left: 50%; bottom: calc(18px + var(--sab, 0px)); transform: translateX(-50%); padding: 10px 22px; border-radius: 22px; border: 2px solid #B98A4A; background: rgba(30,24,20,.85); color: #F4EEDD; font-size: calc(15px * var(--pk-fs, 1)); cursor: pointer; }
+.pk-scope-btn { min-width: 52px; min-height: 52px; border-radius: 14px; border: 1px solid #B98A4A; background: rgb(var(--pk-night-rgb) / .9); color: var(--pk-ink); font-size: 22px; font-weight: 700; cursor: pointer; }
+.pk-scope-btn:focus-visible { outline: 2px solid var(--pk-focus); outline-offset: 2px; }
+.pk-scope-close { position: absolute; left: 50%; bottom: calc(18px + var(--sab, 0px)); transform: translateX(-50%); padding: 10px 22px; border-radius: 14px; border: 1px solid #B98A4A; background: rgb(var(--pk-night-rgb) / .9); color: var(--pk-ink); font-size: calc(15px * var(--pk-fs, 1)); cursor: pointer; }
 .pk-scope-zoom { position: absolute; right: calc(76px + var(--sar, 0px)); top: 50%; transform: translateY(-50%); font-size: 12px; opacity: .7; pointer-events: none; }
-.pk-scope-ring { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; pointer-events: none; }
-.pk-scope-ring circle { fill: none; stroke-width: 4; }
-.pk-scope-msg { position: absolute; left: 50%; top: calc(50% + 66px); transform: translateX(-50%); font-size: calc(14px * var(--pk-fs, 1)); text-shadow: 0 1px 3px #000; pointer-events: none; white-space: nowrap; }
-.pk-scope-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100% - 32px)); padding: 16px 16px 14px; border-radius: 18px; background: #FFF8EA; color: var(--pk-ink, #4A3B32); box-shadow: 0 10px 30px rgba(0,0,0,.5); text-align: center; }
-.pk-scope-card canvas { position: static; width: 200px; height: 200px; border-radius: 14px; margin: 4px auto 8px; cursor: default; }
+.pk-scope-ring { position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(#FFD27A calc(var(--p, 0) * 1turn), rgba(255,255,255,.35) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
+.pk-scope-msg { position: absolute; left: 50%; top: calc(50% + 66px); transform: translateX(-50%); font-size: calc(14px * var(--pk-fs, 1)); text-shadow: 0 1px 3px rgb(var(--pk-night-rgb) / .6); pointer-events: none; white-space: nowrap; }
+.pk-scope-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100% - 32px)); padding: 16px 16px 14px; border-radius: 12px; background: rgb(var(--pk-cream-rgb) / .78); color: var(--pk-ink); box-shadow: 0 10px 30px rgb(var(--pk-night-rgb) / .6); text-align: center; }
+.pk-scope-card canvas { position: static; width: 200px; height: 200px; border-radius: 10px; margin: 4px auto 8px; cursor: default; }
 .pk-scope-card h3 { margin: 2px 0 2px; font-size: calc(19px * var(--pk-fs, 1)); }
 .pk-scope-card .pk-scope-season { font-size: 13px; opacity: .75; }
 .pk-scope-card p { margin: 8px 0 12px; font-size: calc(14px * var(--pk-fs, 1)); line-height: 1.5; text-align: left; }
-.pk-scope-card button { padding: 9px 26px; border-radius: 20px; border: 0; background: #7FB069; color: var(--pk-white, #fff); font-size: 15px; font-weight: 700; cursor: pointer; }
+.pk-scope-card button { padding: 9px 26px; border-radius: 12px; border: 0; background: #7FB069; color: var(--pk-ink); font-size: 15px; font-weight: 700; cursor: pointer; }
 `;
 
 const el = (tag, attrs = {}, ...kids) => {
@@ -56,17 +57,8 @@ export function openScope(ctx, { stars, where = '망원경', onClose = () => {} 
   const canvas = el('canvas', { 'aria-label': '망원경으로 본 밤하늘', role: 'img' });
   const title = el('div', { class: 'pk-scope-title' }, `🔭 ${where}`);
   const hint = el('div', { class: 'pk-scope-hint' });
-  const ringFg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  const ringBg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  for (const c of [ringBg, ringFg]) { c.setAttribute('cx', 48); c.setAttribute('cy', 48); c.setAttribute('r', 40); }
-  ringBg.setAttribute('stroke', 'rgba(255,255,255,.35)');
-  ringFg.setAttribute('stroke', '#FFD27A');
-  ringFg.setAttribute('stroke-dasharray', String(2 * Math.PI * 40));
-  ringFg.setAttribute('transform', 'rotate(-90 48 48)');
-  const ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  ring.setAttribute('class', 'pk-scope-ring');
-  ring.setAttribute('viewBox', '0 0 96 96');
-  ring.append(ringBg, ringFg);
+  // 조준 고리: CSS 원뿔 그라데이션 (--p = 0~1 찬 만큼) — SVG 를 쓰지 않는다
+  const ring = el('i', { class: 'pk-scope-ring', 'aria-hidden': 'true' });
   const msg = el('div', { class: 'pk-scope-msg', 'aria-live': 'polite' });
   const zoomTxt = el('div', { class: 'pk-scope-zoom' });
   const zIn = el('button', { type: 'button', class: 'pk-scope-btn', 'aria-label': '당겨 보기 (줌인)', 'data-scope': 'in' }, '+');
@@ -224,7 +216,7 @@ export function openScope(ctx, { stars, where = '망원경', onClose = () => {} 
     // 아직 못 찍은 별자리 쪽 화살표 (렌즈 가장자리)
     if (!cloudy) arrows(g, todo, marks);
     const p = Math.min(1, S.hold / CAPTURE.hold);
-    ringFg.setAttribute('stroke-dashoffset', String(2 * Math.PI * 40 * (1 - p)));
+    ring.style.setProperty('--p', String(Math.max(0, Math.min(1, p))));
     ring.style.opacity = tgt ? '1' : '0.45';
     zoomTxt.textContent = `×${(FOV.max / V.fov).toFixed(1)}`;
     hint.textContent = list.length

@@ -179,17 +179,17 @@ export async function sendReport(doc, { id = reportId(doc.createdAt), claude = g
 const CSS = `
 .pk-report { width: min(460px, 100%); }
 .pk-report .pk-card-body { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; }
-.pk-report .pk-seg { flex-wrap: wrap; border-radius: 22px; }
+.pk-report .pk-seg { flex-wrap: wrap; border-radius: 14px; }
 .pk-report .pk-seg-btn { flex: 1 1 auto; padding: 0 12px; }
-.pk-report-text { width: 100%; box-sizing: border-box; min-height: 96px; resize: vertical; padding: 10px 12px; border: 2px solid var(--pk-edge); border-radius: 16px; background: var(--pk-slot); font: 16px/1.5 var(--pk-body); color: var(--pk-ink); }
-.pk-report-text:focus-visible, .pk-report-copy:focus-visible { outline: 3px solid var(--pk-focus); outline-offset: 1px; }
+.pk-report-text { width: 100%; box-sizing: border-box; min-height: 96px; resize: vertical; padding: 10px 12px; border: 1px solid var(--pk-edge); border-radius: 12px; background: rgb(var(--pk-slot-rgb) / .78); font: 16px/1.5 var(--pk-body); color: var(--pk-ink); }
+.pk-report-text:focus-visible, .pk-report-copy:focus-visible { outline: 2px solid var(--pk-focus); outline-offset: 1px; }
 .pk-report-check { display: flex; gap: 8px; align-items: center; font-size: 15px; }
 .pk-report-check input { width: 22px; height: 22px; accent-color: var(--pk-accent-deep); }
 .pk-report details { font-size: 13px; }
 .pk-report summary { cursor: pointer; padding: 4px 0; }
-.pk-report-copy { width: 100%; box-sizing: border-box; min-height: 120px; max-height: 30vh; padding: 8px 10px; border: 2px dashed var(--pk-edge); border-radius: 12px; background: var(--pk-cream); font: 12px/1.45 ui-monospace, Consolas, monospace; color: var(--pk-ink); white-space: pre; }
+.pk-report-copy { width: 100%; box-sizing: border-box; min-height: 120px; max-height: 30vh; padding: 8px 10px; border: 1px dashed var(--pk-edge); border-radius: 10px; background: rgb(var(--pk-cream-rgb) / .78); font: 12px/1.45 ui-monospace, Consolas, monospace; color: var(--pk-ink); white-space: pre; }
 .pk-report-result { min-height: 1.4em; margin: 0; font-size: 15px; word-break: keep-all; }
-.pk-report-result.is-warn { color: var(--pk-warn, #B4532A); }
+.pk-report-result.is-warn { color: var(--pk-warn); }
 `;
 export function injectCss(id, css) {
   if (globalThis.document?.querySelector(`style[data-pk-${id}]`)) return;

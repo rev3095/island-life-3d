@@ -2,143 +2,107 @@
      게임 코드는 건드리지 않고 지켜보기만 한다: 모듈 파일 받기(PerformanceObserver), 에셋 받기(src/core/assets.js 의
      window 'island:load' 이벤트), 모듈 준비(window.__island.services), 끝(game:ready · 타이틀이 뜨면 title:show). -->
 <style>
-  /* 「청량한 여름 엽서」 (title-screen 2026-12-20, 타이틀과 같은 구성): 흰 여백 액자 + 항공 우편 사선 테두리.
-     앞면 창(.ld-window) = 눈부신 여름 하늘(CSS) + 뭉게구름(CSS 원 겹침) + 캔버스 하나(#ld-sea)가 그리는 코발트·청록 바다·잔물결·윤슬·모래톱·섬·꽃잎.
-     뒷면(.ld-post) = 우표·소인 · 로고 「세렌디피티」 · 배(⛵)가 뱃길을 건너 섬(🏝️)에 닿는 진행 표시 · 받는 중인 것 · 바뀌는 팁.
-     색: 새하얀 흰색 + 맑은 코발트·하늘색만 (베이지·회색 없음).
-     절대 규칙: SVG 를 쓰지 않는다 (CSS·캔버스·글자 그림만). 외부 파일·글꼴을 새로 받지 않는다 (Jua·Gowun Dodum 은 페이지가 이미 받음).
+  /* 조용한 로딩 화면 (ui-mood 2026-12): 타이틀 화면과 한 벌 — 어두운 따뜻한 바탕 + 크림빛 제목 + 얇은 진행 줄 + 팁 한 줄.
+     뒤에는 예전 엽서의 바다 캔버스(#ld-sea)·하늘·구름을 그대로 두되, 색을 빼고 어둡게 눌러 낡은 홈비디오 속 바다처럼 깐다 (.ld-window, 화면 가득).
+     우표·소인·항공 우편 테두리·배 그림은 걷었다 (요소는 스크립트가 찾으므로 남기고 숨긴다). 구성(제목 · 진행 · 받는 것 · 팁 · 시작 단추)과 스크립트는 그대로.
+     절대 규칙: SVG 를 쓰지 않는다 (CSS·캔버스·글자만). 외부 파일·글꼴을 새로 받지 않는다 (Jua·Gowun Dodum 은 페이지가 이미 받음).
      움직임: prefers-reduced-motion · 게임 「흔들림 줄이기」(저장 settings.calm → .is-calm) 면 캔버스는 한 장만 그리고 CSS 움직임도 멈춘다. */
   :root {
-    --ld-c: #0057E7;
-    --ld-deep: #003BA8;
-    --ld-sky: #35B6FF;
-    --ld-pale: #EAF6FF;
-    --ld-line: #CFE8FF;
-    --ld-ink: #003BA8;
-    --ld-warn: #D3263A;
+    --ld-ink: #F6EFDD;
+    --ld-cream: #2D252C;
+    --ld-edge: #5C5059;
+    --ld-soft: #D4C9B8;
+    --ld-night: 26 21 25;
+    --ld-accent: #F2C98A;
+    --ld-warn: #FF9E8C;
     --ld-display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     --ld-body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   }
   #loader [hidden], #sound-hint[hidden] { display: none !important; }
   #loader {
-    --ld-p: 0; --ld-pad: clamp(16px, 3vw, 34px);
+    --ld-p: 0;
     position: fixed; inset: 0; z-index: 100; overflow: hidden; box-sizing: border-box;
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: clamp(14px, 2vw, 26px);
-    padding: max(var(--ld-pad), env(safe-area-inset-top, 0px)) max(var(--ld-pad), env(safe-area-inset-right, 0px)) max(var(--ld-pad), env(safe-area-inset-bottom, 0px)) max(var(--ld-pad), env(safe-area-inset-left, 0px));
-    background: #FFFFFF; color: var(--ld-ink); font-family: var(--ld-body);
+    display: grid; align-items: center; justify-items: start;
+    padding: calc(24px + env(safe-area-inset-top, 0px)) calc(28px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(clamp(24px, 7vw, 96px) + env(safe-area-inset-left, 0px));
+    background: #221C24; color: var(--ld-ink); font-family: var(--ld-body); line-height: 1.6;
+    text-shadow: 0 1px 2px rgb(var(--ld-night) / .8);
     transition: opacity .9s ease;
   }
   #loader.is-done { opacity: 0; pointer-events: none; }
-  /* 항공 우편 테두리 */
-  #loader::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-    border: clamp(6px, .9vw, 10px) solid transparent; border-image: repeating-linear-gradient(-45deg, var(--ld-c) 0 14px, #FFFFFF 14px 22px, var(--ld-sky) 22px 36px, #FFFFFF 36px 44px) 12; }
-  /* 앞면 창: 여름 하늘 + 바다 */
-  .ld-window { position: relative; overflow: hidden; min-height: 0; border-radius: 22px;
+  /* 뒤 그림: 하늘 + 바다 캔버스 + 구름 — 색을 빼고 어둡게 */
+  .ld-window { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
     background: linear-gradient(180deg, #0A8BF0 0%, #45BFFF 38%, #BDEBFF 58%, #FFFFFF 60%);
-    box-shadow: inset 0 0 0 4px #FFFFFF, inset 0 0 0 6px var(--ld-sky); }
-  .ld-window::before { content: ""; position: absolute; right: 12%; top: 8%; width: 30vmin; height: 30vmin; border-radius: 50%; pointer-events: none; z-index: 1;
-    background: radial-gradient(circle, #FFFFFF 0%, #FFFDE8 18%, rgb(255 250 205 / .55) 34%, transparent 68%); animation: ld-sun 6s ease-in-out infinite; }
-  .ld-window::after { content: ""; position: absolute; inset: 14px; border-radius: 14px; border: 2px dashed rgb(255 255 255 / .85); pointer-events: none; z-index: 2; }
-  @keyframes ld-sun { 50% { transform: scale(1.06); opacity: .9; } }
+    filter: saturate(.28) sepia(.35) brightness(.4) contrast(.92); }
+  .ld-window::after { content: ""; position: absolute; inset: 0; z-index: 2;
+    background: linear-gradient(90deg, rgb(var(--ld-night) / .8) 0%, rgb(var(--ld-night) / .4) 42%, transparent 72%), radial-gradient(ellipse at 50% 50%, transparent 50%, rgb(var(--ld-night) / .6)); }
   #ld-sea { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-  .ld-caption { position: absolute; left: 22px; bottom: 20px; z-index: 2; margin: 0; padding: 6px 14px 7px; border-radius: 10px; background: #FFFFFF; color: var(--ld-c);
-    font: 400 15px/1.2 var(--ld-display); box-shadow: 0 4px 0 var(--ld-sky); transform: rotate(-2deg); }
-  .ld-caption::before { content: "☀ "; color: var(--ld-sky); }
-  /* 뭉게구름: 흰 원 여럿을 겹친다 */
   .ld-cloud { position: absolute; left: 100%; width: var(--w, 220px); height: calc(var(--w, 220px) * .42); pointer-events: none; animation: ld-drift var(--t, 80s) linear infinite; animation-delay: var(--d, 0s); }
-  .ld-cloud i { position: absolute; bottom: 0; border-radius: 50%; background: #FFFFFF; box-shadow: inset -6px -8px 0 rgb(180 225 255 / .6); }
+  .ld-cloud i { position: absolute; bottom: 0; border-radius: 50%; background: #FFFFFF; }
   .ld-cloud i:nth-child(1) { left: 0; width: 42%; height: 62%; }
   .ld-cloud i:nth-child(2) { left: 22%; width: 48%; height: 100%; }
   .ld-cloud i:nth-child(3) { left: 52%; width: 40%; height: 78%; }
   .ld-cloud i:nth-child(4) { left: 10%; width: 82%; height: 44%; border-radius: 999px; }
   @keyframes ld-drift { from { transform: translateX(0); } to { transform: translateX(calc(-100vw - 100% - 60px)); } }
-  /* 뒷면 */
-  .ld-post { position: relative; z-index: 1; min-height: 0; overflow: auto; display: grid; align-content: center; padding: 18px 6px 12px 18px; border-left: 2px solid var(--ld-pale); scrollbar-width: thin; }
-  .ld-stamp { position: absolute; top: 4px; right: 8px; width: 74px; height: 88px; padding: 7px; box-sizing: border-box; background: #FFFFFF; transform: rotate(4deg);
-    -webkit-mask: radial-gradient(circle 4px at 4px 4px, transparent 98%, #000) -4px -4px / 11px 11px; mask: radial-gradient(circle 4px at 4px 4px, transparent 98%, #000) -4px -4px / 11px 11px;
-    filter: drop-shadow(0 3px 0 rgb(0 87 231 / .18)); }
-  .ld-stamp i { display: block; position: relative; width: 100%; height: 100%; font-style: normal;
-    background: radial-gradient(circle at 70% 30%, #FFFFFF 0 7px, rgb(255 255 255 / .55) 8px 12px, transparent 13px), radial-gradient(ellipse 60% 20% at 35% 74%, #2BD39A 0 60%, transparent 62%),
-      linear-gradient(180deg, var(--ld-sky) 0 62%, var(--ld-c) 62% 100%); }
-  .ld-stamp b { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 400 10px/1 var(--ld-display); color: #FFFFFF; letter-spacing: .08em; }
-  .ld-mark { position: absolute; top: 26px; right: 64px; width: 82px; height: 82px; border-radius: 50%; display: grid; place-content: center; text-align: center;
-    border: 2px solid rgb(0 87 231 / .55); box-shadow: inset 0 0 0 4px #FFFFFF, inset 0 0 0 5.5px rgb(0 87 231 / .45); color: rgb(0 87 231 / .7);
-    font: 400 10px/1.25 var(--ld-display); letter-spacing: .06em; transform: rotate(-14deg); pointer-events: none; }
-  .ld-mark b { font-size: 15px; }
-  .ld-box { position: relative; display: grid; gap: 10px; justify-items: start; text-align: left; margin-top: 46px; }
-  .ld-logo-wrap { display: grid; gap: 2px; animation: ld-bob 4.6s ease-in-out infinite; }
-  .ld-to { margin: 0 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--ld-sky); }
+  .ld-caption, .ld-stamp, .ld-mark, .ld-to, .ld-en, .ld-goal, .ld-boat, .ld-ico { display: none; }
+  /* 글: 왼쪽에 조용히 */
+  .ld-post { position: relative; z-index: 1; width: min(480px, 100%); max-height: 100%; overflow: auto; scrollbar-width: thin; }
+  .ld-box { display: grid; gap: 10px; justify-items: start; text-align: left; }
+  .ld-logo-wrap { display: grid; gap: 2px; animation: ld-bob 4.8s ease-in-out infinite; }
   .ld-logo { display: block; max-width: 100%; max-height: 140px; }
-  .ld-title { margin: 0; font: 400 clamp(44px, 5.4vw, 70px)/1.02 var(--ld-display); letter-spacing: .01em; color: var(--ld-c);
-    text-shadow: 3px 3px 0 var(--ld-pale), 5px 5px 0 rgb(53 182 255 / .35); text-wrap: balance; }
-  .ld-en { margin: 6px 0 0; font: 700 13px/1 system-ui, sans-serif; letter-spacing: .5em; color: var(--ld-sky); }
-  .ld-tag { margin: 4px 0 2px; padding: 0 0 6px; font-size: 15px; line-height: 1.6; letter-spacing: -.01em; color: var(--ld-deep);
-    background: repeating-linear-gradient(90deg, var(--ld-sky) 0 6px, transparent 6px 10px) left bottom / 100% 2px no-repeat; }
-  .ld-tag::before { content: "🌺 "; }
-  /* 진행: 점선 뱃길 위를 작은 배가 건너 섬에 닿는다 (배 자리 = --ld-p) */
-  .ld-bar { position: relative; width: 100%; height: 48px; margin-top: 6px; }
-  .ld-route { position: absolute; left: 18px; right: 30px; top: 32px; height: 0; border-top: 3px dotted var(--ld-line); }
-  .ld-fill { position: absolute; left: 18px; top: 30px; height: 6px; width: calc((100% - 48px) * var(--ld-p)); border-radius: 999px;
-    background: linear-gradient(90deg, var(--ld-sky), var(--ld-c)); }
-  .ld-goal { position: absolute; right: 0; top: 6px; font-size: 30px; line-height: 1; }
-  .ld-boat { position: absolute; top: 2px; left: calc(18px + (100% - 48px) * var(--ld-p)); font-size: 32px; line-height: 1; transform: translateX(-50%);
-    animation: ld-rock 2.2s ease-in-out infinite; transform-origin: 50% 90%; }
-  @keyframes ld-rock { 0%, 100% { transform: translateX(-50%) rotate(3deg); } 50% { transform: translateX(-50%) rotate(-5deg) translateY(-2px); } }
-  .ld-step { margin: 2px 0 0; font: 400 18px/1.35 var(--ld-display); min-height: 1.35em; color: var(--ld-c); }
-  .ld-count { margin: 0; font-size: 13px; line-height: 1.5; color: #2477D6; font-variant-numeric: tabular-nums; }
-  .ld-tip { margin: 6px 0 0; min-height: 3em; max-width: 30em; padding: 10px 16px; border-radius: 14px; background: var(--ld-pale); border-left: 4px solid var(--ld-sky);
-    font-size: 14.5px; line-height: 1.6; letter-spacing: -.01em; color: var(--ld-deep); word-break: keep-all; transition: opacity .5s ease; }
+  .ld-title { margin: 0; font: 400 clamp(44px, 9vw, 88px)/1 var(--ld-display); letter-spacing: .04em; color: var(--ld-ink);
+    text-shadow: 0 4px 0 rgb(var(--ld-night) / .55), 0 0 28px rgb(255 240 200 / .4); text-wrap: balance; }
+  .ld-tag { margin: 8px 0 0 4px; font: 400 clamp(15px, 2.2vw, 19px)/1.5 var(--ld-display); letter-spacing: .12em; opacity: .92; }
+  /* 진행: 얇은 줄 하나 (찬 만큼 = --ld-p) */
+  .ld-bar { position: relative; width: min(340px, 100%); height: 13px; margin-top: 18px; }
+  .ld-route { position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: rgb(246 239 221 / .28); }
+  .ld-fill { position: absolute; left: 0; top: 5px; height: 3px; width: calc(100% * var(--ld-p)); border-radius: 999px; background: var(--ld-ink); box-shadow: 0 0 10px rgb(255 240 200 / .5); transition: width .3s ease; }
+  .ld-step { margin: 0; font: 400 17px/1.4 var(--ld-display); letter-spacing: .06em; min-height: 1.4em; }
+  .ld-count { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ld-soft); font-variant-numeric: tabular-nums; }
+  .ld-tip { margin: 8px 0 0; min-height: 3.2em; max-width: 30em; font-size: 14.5px; line-height: 1.7; color: var(--ld-soft); word-break: keep-all; transition: opacity .5s ease; }
   .ld-tip.is-fading { opacity: 0; }
-  .ld-tip b { font-family: var(--ld-display); font-weight: 400; color: var(--ld-c); margin-right: .35em; }
-  .ld-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-  .ld-btn { font: 400 17px/1 var(--ld-display); padding: 13px 24px; border: 2px solid var(--ld-c); border-radius: 14px; cursor: pointer; background: var(--ld-c); color: #FFFFFF;
-    box-shadow: 0 4px 0 var(--ld-deep); }
-  .ld-btn.is-soft { background: #FFFFFF; color: var(--ld-c); border-color: var(--ld-line); box-shadow: 0 3px 0 var(--ld-line); }
-  .ld-btn:hover { transform: translateY(-1px); }
-  .ld-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ld-deep); }
-  .ld-btn:focus-visible { outline: 3px solid var(--ld-sky); outline-offset: 3px; }
-  .ld-note { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ld-deep); }
+  .ld-tip b { font-family: var(--ld-display); font-weight: 400; letter-spacing: .06em; color: var(--ld-ink); margin-right: .5em; }
+  .ld-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .ld-btn { min-height: 48px; font: 400 18px/1 var(--ld-display); letter-spacing: .06em; padding: 12px 24px; border: 1px solid rgb(246 239 221 / .55); border-radius: 999px; cursor: pointer;
+    background: rgb(246 239 221 / .08); color: var(--ld-ink); text-shadow: inherit; transition: background .15s; touch-action: manipulation; }
+  .ld-btn.is-soft { border-color: transparent; background: none; }
+  .ld-btn:hover, .ld-btn:active { background: rgb(246 239 221 / .2); }
+  .ld-btn:focus-visible { outline: 2px solid var(--ld-accent); outline-offset: 2px; }
+  .ld-note { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ld-soft); }
   .ld-note:empty { display: none; }
   .ld-note.is-warn { color: var(--ld-warn); }
   /* 시작 단추 (타이틀을 건너뛰는 판에서만 — M7-P2 · UI-11 · D45-A): 누르는 것이 곧 첫 입력이라 소리·키보드가 바로 켜진다 */
-  .ld-start { display: grid; gap: 10px; justify-items: start; margin-top: 2px; }
+  .ld-start { display: grid; gap: 10px; justify-items: start; margin-top: 4px; }
   .ld-start .ld-actions { margin-top: 0; }
-  .ld-start .ld-btn { font-size: 18px; padding: 14px 22px; }
-  .ld-ico { margin-right: 6px; }
   .ld-spec { display: grid; gap: 6px; justify-items: start; margin: 0 0 4px; }
-  .ld-spec-label { margin: 0; font-size: 13px; color: var(--ld-deep); }
-  .ld-spec-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--ld-pale); border-radius: 12px; }
-  .ld-spec-row button { font: 400 14px/1 var(--ld-display); padding: 9px 12px; border: 0; border-radius: 9px; background: none; color: var(--ld-c); cursor: pointer; white-space: nowrap; }
-  .ld-spec-row button[aria-pressed="true"] { background: var(--ld-c); color: #FFFFFF; }
-  .ld-start .ld-tip { min-height: 0; font-size: 13px; padding: 6px 12px; }
-  #loader.is-error .ld-fill { background: var(--ld-warn); }
-  #loader.is-error .ld-boat { animation: none; }
+  .ld-spec-label { margin: 0; font-size: 13px; color: var(--ld-soft); }
+  .ld-spec-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ld-spec-row button { min-height: 40px; font: 400 14px/1 var(--ld-display); letter-spacing: .04em; padding: 9px 14px; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--ld-soft); text-shadow: inherit; cursor: pointer; white-space: nowrap; }
+  .ld-spec-row button[aria-pressed="true"] { background: rgb(246 239 221 / .18); border-color: rgb(246 239 221 / .3); color: var(--ld-ink); }
+  .ld-spec-row button:focus-visible { outline: 2px solid var(--ld-accent); outline-offset: 2px; }
+  .ld-start .ld-tip { min-height: 0; font-size: 13px; }
+  #loader.is-error .ld-fill { background: var(--ld-warn); box-shadow: none; }
   /* 위쪽 HUD(시계·도토리·섬폰 단추) 바로 아래 가운데. 아래쪽은 휴대폰 조이스틱·A/B·도구 단추 자리라 피한다 */
   #sound-hint {
     position: fixed; left: 0; right: 0; top: calc(118px + env(safe-area-inset-top, 0px)); margin: 0 auto;
-    display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; padding: 9px 16px;
-    border-radius: 999px; background: #FFFFFF; color: var(--ld-c); box-shadow: 0 3px 0 var(--ld-line);
-    font: 400 15px/1.3 var(--ld-display); pointer-events: none; transition: opacity .4s ease;
+    display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; padding: 7px 16px;
+    border-radius: 999px; background: rgb(var(--ld-night) / .45); color: var(--ld-ink); text-shadow: 0 1px 2px rgb(var(--ld-night) / .8);
+    font: 400 15px/1.3 var(--ld-display); letter-spacing: .04em; pointer-events: none; transition: opacity .4s ease;
   }
   #sound-hint.is-gone { opacity: 0; }
   @keyframes ld-bob { 50% { transform: translateY(-4px); } }
-  /* 휴대폰 세로·좁은 화면: 위는 창, 아래는 뒷면 */
-  @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-    #loader { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(30vh, 1fr) auto; gap: 12px; }
-    .ld-post { border-left: 0; border-top: 2px solid var(--ld-pale); padding: 10px 4px 4px; align-content: start; }
-    .ld-box { margin-top: 0; gap: 8px; }
-    .ld-logo-wrap { padding-right: 96px; }
-    .ld-stamp { width: 60px; height: 72px; top: 8px; right: 4px; }
-    .ld-mark { top: 28px; right: 54px; width: 64px; height: 64px; font-size: 9px; }
-    .ld-mark b { font-size: 12px; }
-    .ld-title { font-size: clamp(38px, 11vw, 56px); }
-    .ld-cloud { --w: 150px; }
+  /* 휴대폰 세로·좁은 화면: 가운데로 */
+  @media (max-width: 560px), (max-aspect-ratio: 4/5) {
+    #loader { justify-items: center; padding-left: calc(20px + env(safe-area-inset-left, 0px)); padding-right: calc(20px + env(safe-area-inset-right, 0px)); }
+    .ld-box, .ld-start, .ld-spec { justify-items: center; text-align: center; }
+    .ld-actions, .ld-spec-row { justify-content: center; }
+    .ld-tag { margin-left: 0; }
+    .ld-window::after { background: linear-gradient(0deg, rgb(var(--ld-night) / .7), rgb(var(--ld-night) / .3) 60%, rgb(var(--ld-night) / .5)); }
   }
-  @media (max-height: 520px) and (min-width: 761px) { .ld-box { margin-top: 30px; gap: 6px; } .ld-title { font-size: 40px; } .ld-tip { display: none; } }
-  #loader.is-calm *, #loader.is-calm, #loader.is-calm .ld-window::before { animation: none !important; }
+  @media (max-height: 520px) and (min-width: 561px) { .ld-box { gap: 6px; } .ld-title { font-size: 44px; } .ld-tip { display: none; } }
+  #loader.is-calm *, #loader.is-calm { animation: none !important; }
   @media (prefers-reduced-motion: reduce) {
-    #loader *, #loader, .ld-window::before { animation: none !important; }
-    #loader, #sound-hint, .ld-tip { transition: none; }
+    #loader *, #loader { animation: none !important; }
+    #loader, #sound-hint, .ld-tip, .ld-fill { transition: none; }
   }
 </style>
 <div id="loader" role="status" aria-live="polite" aria-busy="true">

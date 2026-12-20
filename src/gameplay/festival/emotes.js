@@ -5,7 +5,6 @@ import { url as assetUrl, urlNow } from '../../core/packs.js';
 
 export const EMOTES_FILE = 'assets/emotes/emotes.json';
 export const TALK_FILE = 'assets/emotes/talk.json';
-const INK = '#4A3B32';
 
 /** 부탁 분류 → 말풍선 낱말 (분류 이모티콘이 없으면 그 분류의 대표 아이템 아이콘) */
 export const CAT_TOKEN = { fish: 'fish', bug: 'bug', fruit: 'fruit', flower: 'flower', shell: 'item:shell.clam', fossil: 'item:fossil.ammonite', mat: 'item:mat.wood', seed: 'item:seed.tulip', furn: 'gift' };
@@ -26,10 +25,11 @@ export async function loadEmotes() {
  */
 export function createEmoteSet(set, rules, { imgUrl = urlNow, prefetch = p => assetUrl(p).catch(() => {}) } = {}) {
   const byKey = new Map(set.emotes.map(e => [e.key, e]));
+  // ui-mood: 이모티콘은 SVG 그림 대신 이모지 글자(emotes.json 의 glyph)로 띄운다 — 화면 필터·글꼴과 한 벌. 이름은 그대로 svg (편집기들이 부른다)
   const svg = (key, label) => {
     const e = byKey.get(key);
     if (!e) return '';
-    return `<svg viewBox="0 0 48 48" ${label ? `role="img" aria-label="${e.name}"` : 'aria-hidden="true"'} class="fe-emo"><g stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${e.svg}</g></svg>`;
+    return `<span class="fe-emo fe-glyph" ${label ? `role="img" aria-label="${e.name}"` : 'aria-hidden="true"'}>${e.glyph ?? '💬'}</span>`;
   };
   return {
     set, rules, byKey,
@@ -44,7 +44,7 @@ export function createEmoteSet(set, rules, { imgUrl = urlNow, prefetch = p => as
         const it = items?.get?.(tok.slice(5));
         if (!it) return svg('gift', label);
         const alt = label ? `alt="${it.name}"` : 'alt="" aria-hidden="true"';
-        const isPic = /\.(png|webp|jpe?g|svg)$/i.test(it.icon ?? '');
+        const isPic = /\.(png|webp|jpe?g)$/i.test(it.icon ?? '');
         const src = isPic ? imgUrl(it.icon) : null;
         if (src) return `<img class="fe-emo fe-item" src="${src}" ${alt}>`;
         if (isPic) prefetch(it.icon);

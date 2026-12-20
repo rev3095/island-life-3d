@@ -14,13 +14,13 @@ const MAX_FILE = 4 * 1024 * 1024;   // 저장 글 파일 크기 한도 (지금 �
 const CSS = `
 .pk-transfer { width: min(460px, 100%); }
 .pk-transfer .pk-card-body { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; }
-.pk-transfer-text { width: 100%; box-sizing: border-box; min-height: 120px; max-height: 32vh; resize: vertical; padding: 8px 10px; border: 2px solid var(--pk-edge); border-radius: 14px; background: var(--pk-slot); font: 12px/1.45 ui-monospace, Consolas, monospace; color: var(--pk-ink); word-break: break-all; }
-.pk-transfer-text[readonly] { border-style: dashed; background: var(--pk-cream); }
-.pk-transfer-text:focus-visible { outline: 3px solid var(--pk-focus); outline-offset: 1px; }
+.pk-transfer-text { width: 100%; box-sizing: border-box; min-height: 120px; max-height: 32vh; resize: vertical; padding: 8px 10px; border: 1px solid var(--pk-edge); border-radius: 10px; background: rgb(var(--pk-slot-rgb) / .78); font: 12px/1.45 ui-monospace, Consolas, monospace; color: var(--pk-ink); word-break: break-all; }
+.pk-transfer-text[readonly] { border-style: dashed; background: rgb(var(--pk-cream-rgb) / .78); }
+.pk-transfer-text:focus-visible { outline: 2px solid var(--pk-focus); outline-offset: 1px; }
 .pk-transfer .pk-btn-row { justify-content: flex-start; }
 .pk-transfer-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .pk-transfer-result { min-height: 1.4em; margin: 0; font-size: 15px; line-height: 1.5; word-break: keep-all; white-space: pre-line; }
-.pk-transfer-result.is-warn { color: var(--pk-warn, #B4532A); }
+.pk-transfer-result.is-warn { color: var(--pk-warn); }
 `;
 
 const p2 = n => String(n).padStart(2, '0');

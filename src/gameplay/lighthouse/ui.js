@@ -4,23 +4,23 @@
 
 const CSS = `
 .lh-box { position: absolute; right: calc(12px + var(--safe-r, 0px)); bottom: calc(196px + var(--safe-b, 0px)); z-index: 6;
-  width: min(250px, calc(100vw - 24px)); padding: 8px 10px 9px; border-radius: 14px; border: 2px solid #9CC9DD;
-  background: rgba(251, 253, 248, .95); color: #26332D; font: 13px/1.35 var(--pk-font, "Gowun Dodum", sans-serif);
-  box-shadow: 0 2px 8px rgba(0,0,0,.15); pointer-events: auto; cursor: pointer; text-align: left; }
+  width: min(250px, calc(100vw - 24px)); padding: 8px 10px 9px; border-radius: 10px; border: 1px solid #9CC9DD;
+  background: rgb(var(--pk-night-rgb) / .5); color: var(--pk-ink); font: 13px/1.35 var(--pk-font, "Gowun Dodum", sans-serif);
+  box-shadow: none; pointer-events: auto; cursor: pointer; text-align: left; }
 .lh-box[hidden] { display: none; }
-.lh-box:focus-visible { outline: 3px solid #2F86A6; outline-offset: 2px; }
+.lh-box:focus-visible { outline: 2px solid var(--pk-focus); outline-offset: 2px; }
 .lh-head { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
 .lh-head .lh-e { font-size: 18px; }
 .lh-dots { margin-left: auto; display: flex; gap: 3px; }
-.lh-dots i { width: 9px; height: 9px; border-radius: 50%; background: #D6DDD2; display: block; }
-.lh-dots i.is-done { background: #F2C14E; box-shadow: 0 0 0 1px #C9963A inset; }
-.lh-dots i.is-now { background: var(--pk-white, #fff); box-shadow: 0 0 0 2px #2F86A6 inset; }
-.lh-stage { margin: 3px 0 0; color: #3F5A66; }
+.lh-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--pk-cream-rgb) / .78); display: block; }
+.lh-dots i.is-done { background: #F2C14E; box-shadow: inset 0 0 0 1px #C9963A; }
+.lh-dots i.is-now { background: rgb(var(--pk-ink-rgb) / .2); box-shadow: inset 0 0 0 2px var(--pk-focus); }
+.lh-stage { margin: 3px 0 0; color: var(--pk-ink-soft); }
 .lh-list { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 1px; }
 .lh-list li { display: flex; gap: 6px; }
-.lh-list li .lh-n { margin-left: auto; font-variant-numeric: tabular-nums; color: #A8642E; }
-.lh-list li.is-ok { color: #3F8F5C; }
-.lh-list li.is-ok .lh-n { color: #3F8F5C; }
+.lh-list li .lh-n { margin-left: auto; font-variant-numeric: tabular-nums; color: #C8986F; }
+.lh-list li.is-ok { color: #71A97E; }
+.lh-list li.is-ok .lh-n { color: #71A97E; }
 .lh-box.is-folded .lh-list { display: none; }
 @media (max-width: 600px) and (orientation: portrait) {
   .lh-box { bottom: auto; top: calc(140px + var(--safe-t, 0px)); right: auto; left: calc(10px + var(--safe-l, 0px)); width: min(220px, calc(100vw - 20px)); font-size: 12px; }

@@ -4,12 +4,11 @@
 // 단, 섬폰 「보기 편하게」의 '이모티콘 뜻 보기'(7차 UI-10, <html class="pk-emote-words">)를 켜면 뜻 글자(.fe-word)가 보인다.
 const CSS = new URL('./festival.css', import.meta.url).href;
 const MAX = 3;
-const INK = '#4A3B32';
 /** 보내기(종이비행기) · 기다리기(모래시계) · 잘 가(열린 문 + 나가는 화살표, QA-12: 인사 탭의 손 흔들기와 헷갈리지 않게) */
-const ICON = {
-  send: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 L20 5 L15 19 L12 13z" fill="currentColor"/></svg>',
-  wait: `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/></g></svg>`,
-  bye: `<svg viewBox="0 0 48 48" aria-hidden="true" class="fe-emo"><g stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M9 42 V7 h20 v35" fill="#F3E0BC"/><path d="M9 7 l13 5 v34 l-13 -4z" fill="#C98F55"/><circle cx="18.5" cy="27" r="1.6" fill="${INK}"/><path d="M31 25 h12 M38 19 l6 6 -6 6" fill="none"/></g></svg>`,
+const ICON = {   // ui-mood: SVG 대신 글자
+  send: '<span class="fe-ico" aria-hidden="true">➤</span>',
+  wait: '<span class="fe-ico" aria-hidden="true">⏳</span>',
+  bye: '<span class="fe-emo fe-glyph" aria-hidden="true">🚪</span>',
 };
 
 export function ensureCss() {

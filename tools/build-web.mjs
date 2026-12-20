@@ -248,7 +248,7 @@ export function uiLoaderConfig() {
   }
   const theme = j('assets/ui/theme.json');
   if (theme) {
-    const LD = { ink: ['--ld-ink', '#4A3B32'], cream: ['--ld-cream', '#FFF8E6'], edge: ['--ld-edge', '#E2D2AE'] };
+    const LD = { ink: ['--ld-ink', '#F6EFDD'], cream: ['--ld-cream', '#2D252C'], edge: ['--ld-edge', '#5C5059'] };   // 기본값 = theme.json (ui-mood 팔레트)
     const vars = {};
     for (const [k, [v, def]] of Object.entries(LD)) if (theme.colors?.[k] && theme.colors[k].toUpperCase() !== def) vars[v] = theme.colors[k];
     for (const [k, v] of [['display', '--ld-display'], ['body', '--ld-body']]) {

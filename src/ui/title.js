@@ -16,34 +16,34 @@ const CSS = `
 html.pk-title-on .pk-root > :not(.pk-stack):not(.pk-toasts), html.pk-title-on #touch-controls, html.pk-title-on #sound-hint { visibility: hidden !important; }
 .pk-title { position: absolute; inset: 0; pointer-events: auto; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: start; align-items: center;
   padding: calc(24px + var(--sat, 0px)) calc(28px + var(--sar, 0px)) calc(20px + var(--sab, 0px)) calc(clamp(24px, 7vw, 96px) + var(--sal, 0px));
-  background: linear-gradient(90deg, rgb(var(--pk-ink-rgb, 74 59 50) / .42) 0%, rgb(var(--pk-ink-rgb, 74 59 50) / .18) 38%, transparent 62%),
-              linear-gradient(0deg, rgb(var(--pk-ink-rgb, 74 59 50) / .28), transparent 30%);
-  color: var(--pk-cream, #FFF8E6); animation: pk-title-in .9s ease both; }
+  background: linear-gradient(90deg, rgb(var(--pk-night-rgb, 26 21 25) / .42) 0%, rgb(var(--pk-night-rgb, 26 21 25) / .18) 38%, transparent 62%),
+              linear-gradient(0deg, rgb(var(--pk-night-rgb, 26 21 25) / .28), transparent 30%);
+  color: var(--pk-ink, #F6EFDD); animation: pk-title-in .9s ease both; }
 .pk-title-logo { align-self: end; margin: 0 0 clamp(18px, 5vh, 44px); }
 .pk-title-name { margin: 0; font: 400 clamp(44px, 9vw, 92px)/1 var(--pk-display, "Jua", sans-serif); letter-spacing: .04em;
-  text-shadow: 0 4px 0 rgb(var(--pk-ink-rgb, 74 59 50) / .55), 0 0 28px rgb(255 240 200 / .45); }
+  text-shadow: 0 4px 0 rgb(var(--pk-night-rgb, 26 21 25) / .55), 0 0 28px rgb(255 240 200 / .45); }
 .pk-title-name span { display: inline-block; animation: pk-title-float 4.8s ease-in-out infinite; }
 .pk-title-sub { margin: 10px 0 0 4px; font: 400 clamp(15px, 2.2vw, 20px) var(--pk-display, sans-serif); opacity: .92; letter-spacing: .12em; }
 .pk-title-menu { display: grid; gap: 6px; width: min(300px, 78vw); margin: 0; padding: 0; list-style: none; }
 .pk-title-btn { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 18px 8px 44px; border: 0; border-radius: 999px;
   background: transparent; color: inherit; text-align: left; cursor: pointer; font: 400 calc(22px * var(--pk-fs, 1)) var(--pk-display, sans-serif);
-  text-shadow: 0 2px 0 rgb(var(--pk-ink-rgb, 74 59 50) / .5); transition: background .15s, transform .15s, color .15s; touch-action: manipulation; }
+  text-shadow: 0 2px 0 rgb(var(--pk-night-rgb, 26 21 25) / .5); transition: background .15s, transform .15s, color .15s; touch-action: manipulation; }
 .pk-title-btn i { position: absolute; left: 16px; font-style: normal; font-size: .8em; opacity: 0; transform: translateX(-6px); transition: opacity .15s, transform .15s; }
-.pk-title-btn:focus, .pk-title-btn:hover { background: rgb(255 248 230 / .92); color: var(--pk-ink, #4A3B32); text-shadow: none; transform: translateX(6px); outline: none; }
+.pk-title-btn:focus, .pk-title-btn:hover { background: rgb(255 248 230 / .92); color: var(--pk-night, #1A1519); text-shadow: none; transform: translateX(6px); outline: none; }
 .pk-title-btn:focus i, .pk-title-btn:hover i { opacity: 1; transform: none; }
-.pk-title-btn:focus-visible { box-shadow: 0 0 0 3px var(--pk-focus, #7DB356); }
+.pk-title-btn:focus-visible { box-shadow: 0 0 0 3px var(--pk-focus, #FFD9A0); }
 .pk-title-btn:disabled { opacity: .5; cursor: default; }
-.pk-title-foot { align-self: end; display: grid; gap: 4px; max-width: min(520px, 86vw); font-size: calc(14px * var(--pk-fs, 1)); line-height: 1.5; text-shadow: 0 1px 0 rgb(var(--pk-ink-rgb, 74 59 50) / .6); }
+.pk-title-foot { align-self: end; display: grid; gap: 4px; max-width: min(520px, 86vw); font-size: calc(14px * var(--pk-fs, 1)); line-height: 1.5; text-shadow: 0 1px 0 rgb(var(--pk-night-rgb, 26 21 25) / .6); }
 .pk-title-hint { min-height: 1.5em; margin: 0; font-family: var(--pk-display, sans-serif); font-size: calc(16px * var(--pk-fs, 1)); }
 .pk-title-save { margin: 0; opacity: .9; }
 .pk-title-sound { margin: 0; opacity: .8; }
 .pk-title-sound[hidden] { display: none; }
 .pk-title-card { width: min(460px, 94vw); }
 .pk-title-card .pk-card-body { max-height: min(66vh, 560px); overflow: auto; }
-.pk-title-now { display: grid; gap: 4px; margin: 0 0 6px; padding: 12px 14px; border-radius: 16px; background: rgb(var(--pk-ring-rgb, 226 210 174) / .55); }
+.pk-title-now { display: grid; gap: 4px; margin: 0 0 6px; padding: 12px 14px; border-radius: 16px; background: rgb(var(--pk-white-rgb, 255 255 255) / .07); }
 .pk-title-now b { font: 400 calc(17px * var(--pk-fs, 1)) var(--pk-display, sans-serif); }
 .pk-title-end { position: absolute; inset: 0; pointer-events: auto; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center;
-  background: radial-gradient(ellipse at 50% 40%, rgb(42 40 74 / .78), rgb(18 18 38 / .94)); color: #FFF8E6; animation: pk-title-in 1.2s ease both; cursor: pointer; }
+  background: radial-gradient(ellipse at 50% 40%, rgb(42 40 74 / .78), rgb(18 18 38 / .94)); color: var(--pk-ink, #F6EFDD); animation: pk-title-in 1.2s ease both; cursor: pointer; }
 .pk-title-end-moon { font-size: 54px; filter: drop-shadow(0 0 18px rgb(255 236 170 / .7)); }
 .pk-title-end h2 { margin: 0; font: 400 clamp(30px, 6vw, 48px)/1.1 var(--pk-display, sans-serif); }
 .pk-title-end p { margin: 0; max-width: 30em; opacity: .9; line-height: 1.6; }
@@ -55,7 +55,7 @@ html.pk-title-on .pk-root > :not(.pk-stack):not(.pk-toasts), html.pk-title-on #t
   .pk-title-logo { align-self: center; margin-bottom: 0; }
   .pk-title-btn { justify-content: center; padding-left: 18px; }
   .pk-title-btn i { display: none; }
-  .pk-title { background: linear-gradient(0deg, rgb(var(--pk-ink-rgb, 74 59 50) / .5), rgb(var(--pk-ink-rgb, 74 59 50) / .15) 60%, rgb(var(--pk-ink-rgb, 74 59 50) / .3)); }
+  .pk-title { background: linear-gradient(0deg, rgb(var(--pk-night-rgb, 26 21 25) / .5), rgb(var(--pk-night-rgb, 26 21 25) / .15) 60%, rgb(var(--pk-night-rgb, 26 21 25) / .3)); }
 }
 @media (max-height: 480px) { .pk-title-menu { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); width: min(720px, 92vw); } }
 html.pk-calm .pk-title, html.pk-calm .pk-title-end, html.pk-calm .pk-title-name span { animation: none; }

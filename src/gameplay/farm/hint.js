@@ -18,8 +18,8 @@ export function createFarmHint(ctx, cfg, { st, now, front, nameOf, emojiOf }) {
   const el = document.createElement('div');
   el.className = 'pk-farm-hint';
   el.style.cssText = 'position:fixed;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;z-index:15;display:none;'
-    + 'padding:3px 9px;border-radius:999px;background:rgba(var(--pk-panel-rgb,255,250,240),.92);color:var(--pk-ink,#4A3B32);'
-    + 'font:600 13px/1.4 var(--pk-font,system-ui);box-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap;';
+    + 'padding:3px 9px;border-radius:999px;background:rgb(var(--pk-night-rgb, 26 21 25) / .6);color:var(--pk-ink, #F6EFDD);letter-spacing:.02em;'
+    + 'font:13px/1.4 var(--pk-body, "Gowun Dodum", system-ui);white-space:nowrap;';
   document.body.append(el);
   const v = new THREE.Vector3();
   let tick = 0, last = null;

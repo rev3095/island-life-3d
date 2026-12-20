@@ -8,7 +8,7 @@
 // - 묶음 하나를 받는 동안 받은 바이트만큼 그 안의 파일 수를 나눠 센다 → 로딩 화면 진행이 큰 묶음에서도 고르게 움직인다.
 // - 에셋 경로를 직접 fetch 하는 코드(스토리 장면 등, docs/notes/m6-p0-pack.md)를 위해 게시본에서는 window.fetch 가 묶음 안 경로를 묶음에서 대답한다.
 
-const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' };
+const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };   // ui-mood: SVG 그림은 쓰지 않는다
 /** 그림 경로면 그 MIME, 아니면 null (묶음 안에서 그림은 base64 글자, 나머지는 JSON 값) */
 export const imageType = path => IMAGE_TYPES[/\.(\w+)$/.exec(path)?.[1]?.toLowerCase()] ?? null;
 const AUDIO_TYPES = { ogg: 'audio/ogg', wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4' };
