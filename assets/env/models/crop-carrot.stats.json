@@ -1,0 +1,34 @@
+{
+  "id": "EN-15",
+  "slug": "crop-carrot",
+  "name": "당근 작물",
+  "category": "nature",
+  "kind": "farm-crop",
+  "version": "0.1",
+  "triangles": 856,
+  "parts": 3,
+  "materials": [
+    "fruit",
+    "leaf",
+    "stem"
+  ],
+  "animations": {},
+  "size": [
+    2.01,
+    0.23,
+    0.33
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 20136,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "crop-carrot_front.png",
+    "crop-carrot_hero.jpg",
+    "crop-carrot_main.png",
+    "crop-carrot_thumb.png",
+    "crop-carrot_top.png"
+  ]
+}

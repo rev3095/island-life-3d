@@ -773,6 +773,66 @@
       "status": "review"
     },
     {
+      "id": "FU-125",
+      "slug": "kitchen-stove",
+      "item": "furn.kitchen-stove",
+      "name": "조리대",
+      "place": "floor",
+      "footprint": [
+        2,
+        1
+      ],
+      "size": [
+        1.9,
+        0.81,
+        1.29
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "FU-126",
+      "slug": "veg-basket",
+      "item": "furn.veg-basket",
+      "name": "채소 바구니",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.81,
+        0.79,
+        0.65
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "FU-127",
+      "slug": "recipe-shelf",
+      "item": "furn.recipe-shelf",
+      "name": "레시피 책장",
+      "place": "floor",
+      "footprint": [
+        1,
+        1
+      ],
+      "size": [
+        0.86,
+        0.36,
+        1
+      ],
+      "variants": [],
+      "animations": [],
+      "version": "0.1",
+      "status": "review"
+    },
+    {
       "id": "FU-13",
       "slug": "wall-clock",
       "item": "furn.wall-clock",

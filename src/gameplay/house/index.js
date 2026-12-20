@@ -919,7 +919,8 @@ export default {
       const variants = Object.keys(spec?.variants ?? {});
       const opts = [];
       if (rec.item === 'furn.wardrobe' && ctx.services.outfit && ui.closet) opts.push(['dress', '갈아입기']);   // 11차 D100-A 옷장 창 UI-19
-      if (rec.item === TELESCOPE_ITEM && ctx.services.stars?.open) opts.push(['scope', '망원경 보기']);   // M17-P2: 박물관 앞 망원경과 같은 망원경 보기 UI-32
+      if (rec.item === TELESCOPE_ITEM && ctx.services.stars?.open) opts.push(['scope', '망원경 보기']);
+      if (ctx.services.farm?.kitchen?.isStove?.(rec.item)) opts.push(['cook', '요리하기']);   // M22-P3 조리대 FU-125 → 요리 창 UI-47   // M17-P2: 박물관 앞 망원경과 같은 망원경 보기 UI-32
       if (!rec.wall && info(rec.item).layer !== 'rug') opts.push(['rotate', '돌리기']);
       opts.push(['move', '옮기기']);
       if (variants.length > 1) opts.push(['color', '색 바꾸기']);
@@ -932,6 +933,7 @@ export default {
       let line = `${josa(name, '을/를')} 어떻게 할까요?`;
       if (opts[0]?.[0] === 'dress') line = '옷장이에요. 무엇을 할까요?';
       if (opts[0]?.[0] === 'scope') line = '별 망원경이에요. 창밖 밤하늘을 볼까요?';
+      if (opts[0]?.[0] === 'cook') line = '조리대예요. 요리하거나 먹을까요?';
       if (rec.holds) line = `${josa(nameOf(rec.holds), '이/가')} ${it.holds === 'fish' ? '헤엄치고' : '쉬고'} 있어요. 어떻게 할까요?`;
       else if (it?.plays === 'bgm' && S.radio) line = `라디오에서 ${RADIO[S.radio]} 곡이 나오고 있어요.`;
       H.busy = true;
@@ -940,6 +942,7 @@ export default {
       finally { H.busy = false; }
       const what = pick == null ? 'cancel' : opts[pick][0];
       if (what === 'scope') { ctx.services.stars.open({ where: '집 안 별 망원경' }); return; }
+      if (what === 'cook') { H.busy = true; try { await ctx.services.farm.kitchen.open(); } finally { H.busy = false; } return; }
       if (what === 'dress') {
         H.busy = true;
         try { await ui.closet.open(); } finally { H.busy = false; }

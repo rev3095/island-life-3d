@@ -1,0 +1,35 @@
+{
+  "id": "EN-18",
+  "slug": "crop-wheat",
+  "name": "밀 작물",
+  "category": "nature",
+  "kind": "farm-crop",
+  "version": "0.1",
+  "triangles": 1192,
+  "parts": 3,
+  "materials": [
+    "fruit",
+    "leaf",
+    "stem",
+    "straw"
+  ],
+  "animations": {},
+  "size": [
+    2.09,
+    0.39,
+    0.74
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 27552,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "crop-wheat_front.png",
+    "crop-wheat_hero.jpg",
+    "crop-wheat_main.png",
+    "crop-wheat_thumb.png",
+    "crop-wheat_top.png"
+  ]
+}

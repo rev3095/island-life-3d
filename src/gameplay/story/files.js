@@ -78,4 +78,7 @@ export const SCENE_FILES = [
   'assets/story/scenes/s79-home-grow-hint.json',   // home-housing 집 넓히기 귀띔 (trigger home-grow kind hint)
   'assets/story/scenes/s80-home-grow-built.json',   // home-housing 처음 넓힌 집 아침 (kind built)
   'assets/story/scenes/s81-home-grow-upstairs.json',   // home-housing 2층 처음 (kind upstairs, 집을 나온 뒤)
+  'assets/story/scenes/s82-farm-open.json',   // M22 텃밭과 부엌 (trigger farm kind open)
+  'assets/story/scenes/s83-first-harvest.json',   // M22 텃밭과 부엌 (trigger farm kind harvest)
+  'assets/story/scenes/s84-first-treat.json',   // M22 텃밭과 부엌 (trigger farm kind treat)
 ];

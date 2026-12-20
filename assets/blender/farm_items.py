@@ -105,9 +105,52 @@ def b_veg(M):
     raise ValueError(f'모르는 채소 모양: {shape}')
 
 
+
+def b_dish(M):
+    """M22-P2 요리 IC-CK-01–12 (D292-A): params.shape — bowl (수프·주스 그릇) · plate (접시 요리) · bake (구운 것·잼).
+    재질: plate 접시 · plateRim 테 · food 요리 · foodB 둘째 색 · garnish 얹은 것 · shine 빛. 요리마다 색 변형(variants)."""
+    m = M.part('dish')
+    shape = P.get('shape', 'plate')
+    if shape == 'bowl':
+        m.add(cylinder((0, 0, 0.0), (0, 0, 0.03), 0.07, 0.08, seg=20), 'plateRim')
+        m.add(cylinder((0, 0, 0.03), (0, 0, 0.13), 0.11, 0.17, seg=24), 'plate')
+        m.add(tube([V((math.cos(a) * 0.17, math.sin(a) * 0.17, 0.13)) for a in (TAU * i / 28 for i in range(28))], [0.012] * 28, seg=6, closed=True), 'plateRim')
+        m.add(ellipsoid((0, 0, 0.125), (0.155, 0.155, 0.02), seg=24, rings=6), 'food', outline=False)
+        for k in range(4):
+            a = TAU * k / 4 + 0.4
+            m.add(ellipsoid((math.cos(a) * 0.07, math.sin(a) * 0.07, 0.14), (0.025, 0.025, 0.012), seg=10, rings=5), 'foodB', outline=False)
+        leaf_on(m, V((0.0, 0.0, 0.14)), 0.3, 0.035)
+        m.add(ellipsoid((-0.05, -0.08, 0.14), (0.03, 0.01, 0.004), seg=8, rings=4), 'shine', outline=False)
+        return
+    # 접시 (plate · bake 공통)
+    m.add(cylinder((0, 0, 0.0), (0, 0, 0.02), 0.2, 0.24, seg=28), 'plate')
+    m.add(tube([V((math.cos(a) * 0.23, math.sin(a) * 0.23, 0.022)) for a in (TAU * i / 32 for i in range(32))], [0.01] * 32, seg=6, closed=True), 'plateRim', outline=False)
+    if shape == 'plate':
+        m.add(jitter(ellipsoid((0, 0, 0.05), (0.15, 0.13, 0.06), seg=20, rings=10), 0.008, 11), 'food')
+        for k in range(5):
+            a = TAU * k / 5
+            m.add(ellipsoid((math.cos(a) * 0.08, math.sin(a) * 0.07, 0.09), (0.03, 0.025, 0.02), seg=10, rings=5), 'foodB')
+        leaf_on(m, V((0.0, 0.0, 0.11)), 0.8, 0.04)
+        leaf_on(m, V((0.0, 0.0, 0.11)), 2.6, 0.035)
+        return
+    if shape == 'bake':
+        m.add(cylinder((0, 0, 0.02), (0, 0, 0.1), 0.15, 0.14, seg=24), 'food')
+        m.add(cylinder((0, 0, 0.1), (0, 0, 0.12), 0.14, 0.13, seg=24), 'foodB')
+        for k in range(8):   # 가장자리 주름
+            a = TAU * k / 8
+            m.add(ellipsoid((math.cos(a) * 0.135, math.sin(a) * 0.135, 0.11), (0.03, 0.03, 0.02), seg=8, rings=4), 'food', outline=False)
+        for k in range(3):
+            a = TAU * k / 3 + 0.5
+            m.add(ellipsoid((math.cos(a) * 0.05, math.sin(a) * 0.05, 0.13), (0.025, 0.025, 0.018), seg=10, rings=5), 'garnish')
+        m.add(ellipsoid((-0.06, -0.09, 0.08), (0.03, 0.008, 0.012), seg=8, rings=4), 'shine', outline=False)
+        return
+    raise ValueError(f'모르는 요리 모양: {shape}')
+
+
 def builders(g):
     """build_item.py 의 globals 를 받아 도우미를 이 모듈에 묶고, 새 빌더 표를 돌려준다."""
     globals().update({k: g[k] for k in HELPERS if k in g})
     if 'RENDER' in g:
         g['RENDER']['veg'] = (-25, 22)
-    return {'veg': b_veg}
+        g['RENDER']['dish'] = (-35, 25)
+    return {'veg': b_veg, 'dish': b_dish}

@@ -1,0 +1,57 @@
+{
+  "id": "FU-126",
+  "slug": "veg-basket",
+  "item": "furn.veg-basket",
+  "name": "채소 바구니",
+  "category": "furniture",
+  "kind": "veg-basket",
+  "version": "0.1",
+  "place": "floor",
+  "triangles": 3428,
+  "parts": 3,
+  "materials": [
+    "basket",
+    "basketDark",
+    "carrot",
+    "leaf",
+    "potato",
+    "pumpkin",
+    "tomato",
+    "wheat"
+  ],
+  "objects": [
+    "basket",
+    "pumpkin",
+    "veg"
+  ],
+  "animations": {},
+  "size": [
+    0.81,
+    0.79,
+    0.65
+  ],
+  "bounds": [
+    [
+      -0.388,
+      -0.402,
+      0.0
+    ],
+    [
+      0.423,
+      0.388,
+      0.65
+    ]
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 70072,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "veg-basket_front.png",
+    "veg-basket_main.png",
+    "veg-basket_thumb.png",
+    "veg-basket_top.png"
+  ]
+}

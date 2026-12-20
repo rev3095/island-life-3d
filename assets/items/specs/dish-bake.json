@@ -1,0 +1,118 @@
+{
+  "id": "IC-CK-02",
+  "slug": "dish-bake",
+  "name": "구운 요리",
+  "group": "dish",
+  "category": "item",
+  "kind": "dish",
+  "version": "0.1",
+  "status": "review",
+  "items": [
+    {
+      "item": "dish.carrot-cake",
+      "code": "IC-CK-02",
+      "variant": "carrot-cake"
+    },
+    {
+      "item": "dish.pumpkin-pie",
+      "code": "IC-CK-04",
+      "variant": "pumpkin-pie"
+    },
+    {
+      "item": "dish.strawberry-jam",
+      "code": "IC-CK-05",
+      "variant": "strawberry-jam"
+    },
+    {
+      "item": "dish.fresh-bread",
+      "code": "IC-CK-09",
+      "variant": "fresh-bread"
+    }
+  ],
+  "hold": false,
+  "prompt": {
+    "concept": "구운 요리 — 접시·그릇 위 요리 아이콘 (요리마다 색 변형). M22 부엌 요리 IC-CK.",
+    "keywords": [
+      "툰 접시",
+      "김 대신 색",
+      "아이콘 위주"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "18차 보드 wave18 D291-A · D292-A — M22-P2 모델, 요리 창은 M22-P3"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.004,
+    "flat": [
+      "shine"
+    ]
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.6,
+      "step": 0.01,
+      "live": false
+    },
+    "shape": {
+      "label": "모양",
+      "value": "bake",
+      "options": [
+        "bake"
+      ],
+      "live": false
+    }
+  },
+  "palette": {
+    "plate": "#FFFFFF",
+    "plateRim": "#8FB8D9",
+    "food": "#F2C48A",
+    "foodB": "#FFFDF5",
+    "garnish": "#E8435A",
+    "shine": "#FFFFFF",
+    "leaf": "#5FAE5A"
+  },
+  "paletteLabels": {
+    "plate": "접시",
+    "plateRim": "테",
+    "food": "요리",
+    "foodB": "둘째 색",
+    "garnish": "얹은 것",
+    "shine": "빛",
+    "leaf": "잎"
+  },
+  "variants": {
+    "carrot-cake": {
+      "label": "당근 케이크 (기본)",
+      "palette": {}
+    },
+    "pumpkin-pie": {
+      "label": "호박 파이",
+      "palette": {
+        "food": "#D9944A",
+        "foodB": "#F2A03D"
+      }
+    },
+    "strawberry-jam": {
+      "label": "딸기잼",
+      "palette": {
+        "food": "#E8435A",
+        "foodB": "#FFFFFF"
+      }
+    },
+    "fresh-bread": {
+      "label": "갓 구운 빵",
+      "palette": {
+        "food": "#D9A35C",
+        "foodB": "#F2CF8C"
+      }
+    }
+  }
+}

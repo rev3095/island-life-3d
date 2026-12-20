@@ -1,0 +1,40 @@
+{
+  "id": "TI-15",
+  "slug": "farm-soil",
+  "name": "텃밭 흙",
+  "category": "tile",
+  "kind": "farm-soil",
+  "version": "0.1",
+  "triangles": 2000,
+  "parts": 3,
+  "materials": [
+    "board",
+    "carrot",
+    "leaf",
+    "post",
+    "ridge",
+    "ridgeWet",
+    "shine",
+    "soil",
+    "soilWet"
+  ],
+  "animations": {},
+  "size": [
+    2.14,
+    1.4,
+    0.68
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 42752,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "farm-soil_front.png",
+    "farm-soil_hero.jpg",
+    "farm-soil_main.png",
+    "farm-soil_thumb.png",
+    "farm-soil_top.png"
+  ]
+}

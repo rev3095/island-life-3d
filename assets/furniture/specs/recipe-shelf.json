@@ -1,0 +1,84 @@
+{
+  "id": "FU-127",
+  "slug": "recipe-shelf",
+  "item": "furn.recipe-shelf",
+  "name": "레시피 책장",
+  "category": "furniture",
+  "kind": "recipe-shelf",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "낮은 두 칸 나무 책장 — 아래 칸 요리 책 여럿, 위 칸 펼친 레시피 책 받침(접시 그림)과 작은 냄비, 위에 걸린 국자 셋. 요리 열둘을 다 만들면 기념.",
+    "keywords": [
+      "두 칸 책장",
+      "펼친 레시피 책",
+      "걸린 국자"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "18차 보드 wave18 D291-A · D292-A — M22 텃밭과 부엌 (M22-P2 모델, 요리 창은 M22-P3)"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    },
+    "height": {
+      "label": "높이",
+      "value": 1,
+      "min": 0.8,
+      "max": 1.3,
+      "step": 0.01
+    }
+  },
+  "palette": {
+    "wood": "#C08A5A",
+    "woodDark": "#7A5236",
+    "woodLight": "#DDB07E",
+    "brass": "#E0B04F",
+    "bookA": "#D2553F",
+    "bookB": "#4F9BC9",
+    "bookC": "#7DB36A",
+    "bookD": "#F2C14E",
+    "paper": "#FFF8EC",
+    "cover": "#9E3B2C",
+    "plate": "#FFFFFF",
+    "carrot": "#F08A2E",
+    "pot": "#D2553F",
+    "potDark": "#9E3B2C"
+  },
+  "paletteLabels": {
+    "wood": "나무",
+    "woodDark": "짙은 나무",
+    "woodLight": "국자",
+    "brass": "걸이 막대",
+    "bookA": "책 빨강",
+    "bookB": "책 파랑",
+    "bookC": "책 초록",
+    "bookD": "책 노랑",
+    "paper": "종이",
+    "cover": "레시피 책 표지",
+    "plate": "접시 그림",
+    "carrot": "그림 당근",
+    "pot": "작은 냄비",
+    "potDark": "냄비 테"
+  },
+  "footprint": [
+    1,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}

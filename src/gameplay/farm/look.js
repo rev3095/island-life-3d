@@ -1,5 +1,6 @@
-// M22-P1 텃밭 모양 (임시 코드 모델). M22-P2 에서 Blender 모델(텃밭 흙 TI-15 · 작물 EN-14–19)이 들어오면 바꿔 끼운다.
-// 도형 여러 개를 꼭짓점 색으로 합쳐 메시 하나 + 외곽선 (gather/meshes.js 의 도구를 그대로 쓴다 — 툰·곡면 월드 재질).
+// M22 텃밭 모양. M22-P2: Blender 모델 텃밭 흙 TI-15 (farm-soil — 부품 dry · wet · sign) · 작물 EN-14–19 (crop-<작물> — 부품 stage0–2 · picked)
+// 을 읽어 부품 하나씩 복제해 쓴다 (모델 하나에 단계가 나란히 들어 있어서 위치를 0 으로 돌린다). 모델을 받기 전·못 받으면 아래 코드 모양 (P1 임시).
+// 코드 모양 = 도형 여러 개를 꼭짓점 색으로 합쳐 메시 하나 + 외곽선 (gather/meshes.js 의 도구 — 툰·곡면 월드 재질).
 import { createMeshKit } from '../gather/meshes.js';
 
 export function createFarmLook(ctx, cfg) {
@@ -52,5 +53,37 @@ export function createFarmLook(ctx, cfg) {
     part(G.sphere(0.04, 7, 5), L.carrot ?? '#F08A2E', { p: [0.08, 0.52, 0.03], sc: [1, 1, 0.4] }),
   ]));
 
-  return { soil, crop, sign };
+  // ── Blender 모델 (P2) ──
+  const parts = new Map();   // 'farm-soil/dry' → 복제 틀
+  let ready = false, loading = null;
+  async function loadOne(slug) {
+    const [gltf, spec] = await Promise.all([ctx.assets.loadModel(`assets/env/models/${slug}`), ctx.assets.loadJSON(`assets/env/specs/${slug}.json`).catch(() => null)]);
+    const { scene: obj } = ctx.assets.instantiate(gltf);
+    ctx.materials?.applyToonStyle?.(obj, { spec });
+    for (const name of ['dry', 'wet', 'sign', 'stage0', 'stage1', 'stage2', 'picked']) {
+      const o = obj.getObjectByName(name);
+      if (!o) continue;
+      o.parent?.remove(o);
+      o.position.set(0, 0, 0);
+      o.traverse(m => { if (m.isMesh) m.castShadow = name !== 'dry' && name !== 'wet'; });
+      parts.set(`${slug}/${name}`, o);
+    }
+  }
+  /** 모델 받기 (한 번) → Promise<bool> — 끝나면 onReady 를 부른다 */
+  function load(onReady) {
+    if (!ctx.assets?.loadModel || !ctx.assets?.instantiate) return Promise.resolve(false);
+    loading ??= Promise.all([`farm-soil`, ...Object.keys(cfg.crops ?? {}).map(k => `crop-${k}`)].map(s => loadOne(s).catch(e => console.warn('[farm] 모델', s, e))))
+      .then(() => { ready = parts.size > 0; return ready; });
+    return loading.then(ok => { if (ok) onReady?.(); return ok; });
+  }
+  const clone = key => { const t = parts.get(key); return t ? t.clone() : null; };
+
+  return {
+    load,
+    get ready() { return ready; },
+    soil: wet => clone(`farm-soil/${wet ? 'wet' : 'dry'}`) ?? soil(wet),
+    /** picked = 다시 열리는 작물을 딴 뒤 (열매 없는 모습) */
+    crop: (name, stage, picked = false) => (picked && stage < 2 ? clone(`crop-${name}/picked`) : null) ?? clone(`crop-${name}/stage${stage}`) ?? crop(name, stage),
+    sign: () => clone('farm-soil/sign') ?? sign(),
+  };
 }

@@ -1,0 +1,56 @@
+{
+  "id": "IC-CK-01",
+  "slug": "dish-bowl",
+  "name": "요리 그릇",
+  "group": "dish",
+  "kind": "dish",
+  "version": "0.1",
+  "items": [
+    "dish.potato-soup",
+    "dish.pumpkin-soup",
+    "dish.tomato-juice"
+  ],
+  "hold": false,
+  "triangles": 1164,
+  "parts": 1,
+  "materials": [
+    "food",
+    "foodB",
+    "leaf",
+    "plate",
+    "plateRim",
+    "shine"
+  ],
+  "objects": [
+    "dish"
+  ],
+  "size": [
+    0.364,
+    0.364,
+    0.173
+  ],
+  "bounds": [
+    [
+      -0.182,
+      -0.182,
+      0.0
+    ],
+    [
+      0.182,
+      0.182,
+      0.173
+    ]
+  ],
+  "glbBytes": 27540,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "dish-bowl_main.png",
+    "dish-bowl_potato-soup_main.png",
+    "dish-bowl_potato-soup_thumb.png",
+    "dish-bowl_pumpkin-soup_main.png",
+    "dish-bowl_pumpkin-soup_thumb.png",
+    "dish-bowl_thumb.png",
+    "dish-bowl_tomato-juice_main.png",
+    "dish-bowl_tomato-juice_thumb.png"
+  ]
+}

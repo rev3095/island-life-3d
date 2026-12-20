@@ -268,7 +268,7 @@ export function createFishing(ctx, kit, { mk, fx, results, toolbelt, act }) {
       bob.look = 0.5;
       const cands = fish.filter(g => g.state === 'swim' && sameWater(g.hab, bob.hab) && Math.hypot(g.x - bob.x, g.z - bob.z) < NOTICE);
       cands.sort((a, b) => Math.hypot(a.x - bob.x, a.z - bob.z) - Math.hypot(b.x - bob.x, b.z - bob.z));
-      if (cands[0] && Math.random() < 0.6) {
+      if (cands[0] && Math.random() < 0.6 + Math.min(0.35, Math.max(0, ctx.services.data?.luck?.get?.('bite') ?? 0))) {   // M22-P3 요리 기운 「입질 빨리」
         bob.fish = cands[0];
         bob.fish.state = 'approach';
         bob.fish.target = null;

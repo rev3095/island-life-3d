@@ -18,13 +18,15 @@ const BY_ID = new Map(RECIPES.map(r => [r.id, r]));
 export const needText = need => (need.id ? `${items.get(need.id)?.name ?? need.id} ${need.n}` : `${items.CATEGORY_NAMES[need.category]} 아무거나 ${need.n}`);
 
 /** known(id) → 열린 레시피인가 (없으면 모두 앎). 잠긴 레시피는 목록·만들기에서 빠진다 */
-export function createRecipes(inventory, { known = null } = {}) {
+export function createRecipes(inventory, { known = null, recipes = null } = {}) {
+  // M22-P3: recipes 를 주면 그 표로 (부엌 요리 레시피 — farm/kitchen.js). 모양은 RECIPES 와 같다 ({ id, result, count, needs, unlock })
+  const RECIPES_ = recipes ?? RECIPES, BY_ID_ = recipes ? new Map(recipes.map(r => [r.id, r])) : BY_ID;
   const open = r => !!r && (!r.unlock || !known || !!known(r.id));
   const have = need => (need.id ? inventory.count(need.id) : inventory.countCategory(need.category));
 
   /** 모자란 재료 목록 [{ ...need, have }] (빈 배열 = 다 있음) */
   function missing(recipeId) {
-    const r = BY_ID.get(recipeId);
+    const r = BY_ID_.get(recipeId);
     if (!open(r)) return null;
     return r.needs.map(need => ({ ...need, have: have(need) })).filter(x => x.have < x.n);
   }
@@ -33,12 +35,12 @@ export function createRecipes(inventory, { known = null } = {}) {
   function canCraft(recipeId) {
     const m = missing(recipeId);
     if (!m || m.length) return false;
-    return trial(BY_ID.get(recipeId), false);
+    return trial(BY_ID_.get(recipeId), false);
   }
 
   /** 만들기 → 성공하면 재료가 빠지고 결과물이 가방에 들어간다. 실패하면 가방은 그대로 */
   function craft(recipeId) {
-    const r = BY_ID.get(recipeId);
+    const r = BY_ID_.get(recipeId);
     if (!open(r) || missing(recipeId).length) return false;
     return trial(r, true);
   }
@@ -69,16 +71,16 @@ export function createRecipes(inventory, { known = null } = {}) {
   }
 
   return {
-    list: () => RECIPES.filter(open),
-    get: id => BY_ID.get(id) ?? null,
+    list: () => RECIPES_.filter(open),
+    get: id => BY_ID_.get(id) ?? null,
 
     /** 그날 열리는 잠긴 레시피 (M18-P2 special) → [id] */
-    lockedSpecial: (tag = null) => RECIPES.filter(r => r.special && (!tag || r.special === tag) && !open(r)).map(r => r.id),
+    lockedSpecial: (tag = null) => RECIPES_.filter(r => r.special && (!tag || r.special === tag) && !open(r)).map(r => r.id),
     /** 잠긴 레시피 중 아직 모르는 것 (여는 순서대로) — 레시피 쪽지가 여는 것만 (계절 레시피는 seasonLocked) */
-    locked: () => RECIPES.filter(r => r.unlock && !r.special && !r.season && !open(r)).map(r => r.id),
+    locked: () => RECIPES_.filter(r => r.unlock && !r.special && !r.season && !open(r)).map(r => r.id),
     /** M18-P4: 그 계절 레시피 중 아직 모르는 것 (season 을 안 주면 모든 계절) */
-    seasonLocked: season => RECIPES.filter(r => r.season && (!season || r.season === season) && !open(r)).map(r => r.id),
-    isOpen: id => open(BY_ID.get(id)),
+    seasonLocked: season => RECIPES_.filter(r => r.season && (!season || r.season === season) && !open(r)).map(r => r.id),
+    isOpen: id => open(BY_ID_.get(id)),
     missing, canCraft, craft,
   };
 }

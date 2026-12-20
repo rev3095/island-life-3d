@@ -112,7 +112,7 @@ export function grow(cfg, cells, lastDay, month) {
     const crop = cfg?.crops?.[c?.crop];
     if (!crop || c.ripe || c.wet !== lastDay) continue;
     c.g += 1;
-    if (c.g >= crop.days) { c.g = crop.days; c.ripe = true; }
+    if (c.g >= crop.days) { c.g = crop.days; c.ripe = true; delete c.picked; }
     out.push(k);
   }
   return out;
@@ -138,7 +138,7 @@ export function harvest(cfg, cells, k, rng = Math.random) {
   if (!c || !crop || !c.ripe) return null;
   const [lo, hi] = crop.yield ?? [1, 1];
   const n = lo + Math.floor(rng() * (hi - lo + 1));
-  if (crop.regrow > 0) { c.g = Math.max(0, crop.days - crop.regrow); c.ripe = false; c.wet = null; }
+  if (crop.regrow > 0) { c.g = Math.max(0, crop.days - crop.regrow); c.ripe = false; c.wet = null; c.picked = true; }
   else delete cells[k];
   return { item: crop.item, n, regrow: crop.regrow > 0, crop: c.crop };
 }
@@ -169,4 +169,12 @@ export function describe(cfg, c, dayKey) {
   if (!c || !crop) return '빈 텃밭 칸';
   if (c.ripe) return `${crop.name} 다 자랐어요!`;
   return `${crop.name} ${c.g}/${crop.days}일${c.wet === dayKey ? ' · 💧' : ' · 물이 필요해요'}`;
+}
+
+/** M22-P4 텃밭 넓히기 (순수): 다음 단계 → { level, size: [w, h], cost } | null (다 넓힘) */
+export function nextGrow(cfg, level = 0) {
+  const sizes = cfg.plot?.sizes ?? [[3, 4]], costs = cfg.plot?.growCost ?? [];
+  const n = level + 1;
+  if (n >= sizes.length) return null;
+  return { level: n, size: [...sizes[n]], cost: costs[n] ?? 0 };
 }

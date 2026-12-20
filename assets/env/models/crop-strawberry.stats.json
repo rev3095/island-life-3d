@@ -1,0 +1,36 @@
+{
+  "id": "EN-19",
+  "slug": "crop-strawberry",
+  "name": "딸기 작물",
+  "category": "nature",
+  "kind": "farm-crop",
+  "version": "0.1",
+  "triangles": 1520,
+  "parts": 4,
+  "materials": [
+    "flower",
+    "fruit",
+    "leaf",
+    "leafDark",
+    "stem"
+  ],
+  "animations": {},
+  "size": [
+    2.99,
+    0.44,
+    0.27
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "glbBytes": 35620,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "crop-strawberry_front.png",
+    "crop-strawberry_hero.jpg",
+    "crop-strawberry_main.png",
+    "crop-strawberry_thumb.png",
+    "crop-strawberry_top.png"
+  ]
+}

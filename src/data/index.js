@@ -14,7 +14,7 @@ import { createSave } from './save.js';
 import { createDay } from './day.js';
 import { createHarvest } from './harvest.js';
 import { RULES } from './tables.js';
-import { setLuck, luck } from './luck.js';
+import { setLuck, addLuck, luck } from './luck.js';
 
 // 자동 저장 간격 — assets/data/rules.json limits.autosave (data-json)
 const AS = RULES.limits?.autosave ?? {};
@@ -102,7 +102,7 @@ export function createDataService(ctx, opts = {}) {
     economy: { ...economy, rules: economyRules },
     rules: RULES,   // p41: 다른 모듈이 읽는 표 (sky 가 time — 시간 빠르기)
     /** M12 D112-A: 그날 보너스 (타로·달빛 가게). set(fn) — fn() → { 열쇠: 값 } | null, get(열쇠) → 숫자. 열쇠 표는 luck.js */
-    luck: { set: setLuck, get: luck },
+    luck: { set: setLuck, add: addLuck, get: luck },
     save,
     day,
     harvest,

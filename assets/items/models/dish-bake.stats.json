@@ -1,0 +1,59 @@
+{
+  "id": "IC-CK-02",
+  "slug": "dish-bake",
+  "name": "구운 요리",
+  "group": "dish",
+  "kind": "dish",
+  "version": "0.1",
+  "items": [
+    "dish.carrot-cake",
+    "dish.pumpkin-pie",
+    "dish.strawberry-jam",
+    "dish.fresh-bread"
+  ],
+  "hold": false,
+  "triangles": 1348,
+  "parts": 1,
+  "materials": [
+    "food",
+    "foodB",
+    "garnish",
+    "plate",
+    "plateRim",
+    "shine"
+  ],
+  "objects": [
+    "dish"
+  ],
+  "size": [
+    0.48,
+    0.48,
+    0.148
+  ],
+  "bounds": [
+    [
+      -0.24,
+      -0.24,
+      0.0
+    ],
+    [
+      0.24,
+      0.24,
+      0.148
+    ]
+  ],
+  "glbBytes": 29784,
+  "blender": "5.2.3 LTS",
+  "renders": [
+    "dish-bake_carrot-cake_main.png",
+    "dish-bake_carrot-cake_thumb.png",
+    "dish-bake_fresh-bread_main.png",
+    "dish-bake_fresh-bread_thumb.png",
+    "dish-bake_main.png",
+    "dish-bake_pumpkin-pie_main.png",
+    "dish-bake_pumpkin-pie_thumb.png",
+    "dish-bake_strawberry-jam_main.png",
+    "dish-bake_strawberry-jam_thumb.png",
+    "dish-bake_thumb.png"
+  ]
+}

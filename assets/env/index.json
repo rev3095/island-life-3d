@@ -124,6 +124,60 @@
       "status": "approved"
     },
     {
+      "id": "EN-14",
+      "slug": "crop-potato",
+      "name": "감자 작물",
+      "category": "nature",
+      "kind": "farm-crop",
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "EN-15",
+      "slug": "crop-carrot",
+      "name": "당근 작물",
+      "category": "nature",
+      "kind": "farm-crop",
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "EN-16",
+      "slug": "crop-tomato",
+      "name": "토마토 작물",
+      "category": "nature",
+      "kind": "farm-crop",
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "EN-17",
+      "slug": "crop-pumpkin",
+      "name": "호박 작물",
+      "category": "nature",
+      "kind": "farm-crop",
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "EN-18",
+      "slug": "crop-wheat",
+      "name": "밀 작물",
+      "category": "nature",
+      "kind": "farm-crop",
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "EN-19",
+      "slug": "crop-strawberry",
+      "name": "딸기 작물",
+      "category": "nature",
+      "kind": "farm-crop",
+      "version": "0.1",
+      "status": "review"
+    },
+    {
       "id": "BD-11",
       "slug": "peddler-cart",
       "name": "행상 수레",
@@ -923,6 +977,15 @@
       "kind": "built-ramp",
       "version": "0.1",
       "status": "approved"
+    },
+    {
+      "id": "TI-15",
+      "slug": "farm-soil",
+      "name": "텃밭 흙",
+      "category": "tile",
+      "kind": "farm-soil",
+      "version": "0.1",
+      "status": "review"
     }
   ]
 }

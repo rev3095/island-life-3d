@@ -1240,6 +1240,165 @@
       "status": "approved"
     },
     {
+      "id": "IC-CK-01",
+      "slug": "dish-bowl",
+      "name": "요리 그릇",
+      "group": "dish",
+      "kind": "dish",
+      "hold": false,
+      "items": [
+        {
+          "item": "dish.potato-soup",
+          "code": "IC-CK-01",
+          "variant": "potato-soup",
+          "icon": "assets/items/renders/dish-bowl_potato-soup_thumb.png"
+        },
+        {
+          "item": "dish.pumpkin-soup",
+          "code": "IC-CK-10",
+          "variant": "pumpkin-soup",
+          "icon": "assets/items/renders/dish-bowl_pumpkin-soup_thumb.png"
+        },
+        {
+          "item": "dish.tomato-juice",
+          "code": "IC-CK-11",
+          "variant": "tomato-juice",
+          "icon": "assets/items/renders/dish-bowl_tomato-juice_thumb.png"
+        }
+      ],
+      "variants": [
+        "potato-soup",
+        "pumpkin-soup",
+        "tomato-juice"
+      ],
+      "size": [
+        0.364,
+        0.364,
+        0.173
+      ],
+      "style": {
+        "outlineWidth": 0.004,
+        "flat": [
+          "shine"
+        ]
+      },
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "IC-CK-02",
+      "slug": "dish-bake",
+      "name": "구운 요리",
+      "group": "dish",
+      "kind": "dish",
+      "hold": false,
+      "items": [
+        {
+          "item": "dish.carrot-cake",
+          "code": "IC-CK-02",
+          "variant": "carrot-cake",
+          "icon": "assets/items/renders/dish-bake_carrot-cake_thumb.png"
+        },
+        {
+          "item": "dish.pumpkin-pie",
+          "code": "IC-CK-04",
+          "variant": "pumpkin-pie",
+          "icon": "assets/items/renders/dish-bake_pumpkin-pie_thumb.png"
+        },
+        {
+          "item": "dish.strawberry-jam",
+          "code": "IC-CK-05",
+          "variant": "strawberry-jam",
+          "icon": "assets/items/renders/dish-bake_strawberry-jam_thumb.png"
+        },
+        {
+          "item": "dish.fresh-bread",
+          "code": "IC-CK-09",
+          "variant": "fresh-bread",
+          "icon": "assets/items/renders/dish-bake_fresh-bread_thumb.png"
+        }
+      ],
+      "variants": [
+        "carrot-cake",
+        "pumpkin-pie",
+        "strawberry-jam",
+        "fresh-bread"
+      ],
+      "size": [
+        0.48,
+        0.48,
+        0.148
+      ],
+      "style": {
+        "outlineWidth": 0.004,
+        "flat": [
+          "shine"
+        ]
+      },
+      "version": "0.1",
+      "status": "review"
+    },
+    {
+      "id": "IC-CK-03",
+      "slug": "dish-plate",
+      "name": "요리 접시",
+      "group": "dish",
+      "kind": "dish",
+      "hold": false,
+      "items": [
+        {
+          "item": "dish.tomato-pasta",
+          "code": "IC-CK-03",
+          "variant": "tomato-pasta",
+          "icon": "assets/items/renders/dish-plate_tomato-pasta_thumb.png"
+        },
+        {
+          "item": "dish.veg-stirfry",
+          "code": "IC-CK-06",
+          "variant": "veg-stirfry",
+          "icon": "assets/items/renders/dish-plate_veg-stirfry_thumb.png"
+        },
+        {
+          "item": "dish.grilled-fish",
+          "code": "IC-CK-07",
+          "variant": "grilled-fish",
+          "icon": "assets/items/renders/dish-plate_grilled-fish_thumb.png"
+        },
+        {
+          "item": "dish.fruit-salad",
+          "code": "IC-CK-08",
+          "variant": "fruit-salad",
+          "icon": "assets/items/renders/dish-plate_fruit-salad_thumb.png"
+        },
+        {
+          "item": "dish.island-set",
+          "code": "IC-CK-12",
+          "variant": "island-set",
+          "icon": "assets/items/renders/dish-plate_island-set_thumb.png"
+        }
+      ],
+      "variants": [
+        "tomato-pasta",
+        "veg-stirfry",
+        "grilled-fish",
+        "fruit-salad",
+        "island-set"
+      ],
+      "size": [
+        0.48,
+        0.48,
+        0.173
+      ],
+      "style": {
+        "outlineWidth": 0.004,
+        "flat": [
+          "shine"
+        ]
+      },
+      "version": "0.1",
+      "status": "review"
+    },
+    {
       "id": "IC-EV-01",
       "slug": "event-petal",
       "name": "벚꽃잎",

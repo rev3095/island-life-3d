@@ -1,0 +1,167 @@
+{
+  "id": "s83-first-harvest",
+  "version": 1,
+  "status": "review",
+  "chapter": "텃밭과 부엌",
+  "title": "첫 수확",
+  "summary": "처음 채소를 거둔 날, 주인공이 채소를 높이 들어 올리고 모찌가 달려와 박수를 친다. 조리대를 보내 주겠다고 귀띔한다 (M22 텃밭 · 부엌으로 이어짐).",
+  "trigger": {
+    "on": "farm",
+    "kind": "harvest"
+  },
+  "place": "playerHouse",
+  "once": true,
+  "pick": "A",
+  "takes": [
+    {
+      "key": "A",
+      "title": "들어 올리기",
+      "recommended": true,
+      "desc": "거둔 채소를 머리 위로 들고 기뻐하면 모찌가 달려와 조리대 이야기를 한다.",
+      "shots": [
+        {
+          "id": "c1",
+          "note": "텃밭에서 채소를 머리 위로",
+          "dur": 3,
+          "cam": {
+            "size": "full",
+            "target": "player",
+            "angle": 10,
+            "move": "push"
+          },
+          "transition": "fade",
+          "music": "auto",
+          "actors": [
+            {
+              "who": "player",
+              "at": [
+                0,
+                1.0
+              ],
+              "do": "happy",
+              "face": 90,
+              "emote": "🥕",
+              "text": ""
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "note": "모찌가 달려와 박수",
+          "dur": 3,
+          "cam": {
+            "size": "group",
+            "target": "player",
+            "angle": 15,
+            "move": "static"
+          },
+          "actors": [
+            {
+              "who": "mochi",
+              "at": [
+                2.6,
+                0.6
+              ],
+              "to": [
+                1.2,
+                1.0
+              ],
+              "do": "walk",
+              "face": -90,
+              "emote": "👏",
+              "text": ""
+            },
+            {
+              "who": "player",
+              "face": 90,
+              "emote": "😆",
+              "text": ""
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "note": "요리해 볼까요 — 조리대 그림 말풍선",
+          "dur": 3,
+          "cam": {
+            "size": "group",
+            "target": "mochi",
+            "angle": 0,
+            "move": "static"
+          },
+          "caption": "조리대를 보내 줄게요",
+          "wait": true,
+          "actors": [
+            {
+              "who": "mochi",
+              "do": "happy",
+              "face": -90,
+              "emote": "🍳",
+              "text": ""
+            },
+            {
+              "who": "player",
+              "face": 90,
+              "emote": "✨",
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "B",
+      "title": "조용히 맛보기",
+      "desc": "거둔 채소를 살짝 맛보고 미소 짓는다 (모찌 없이).",
+      "shots": [
+        {
+          "id": "c1",
+          "note": "채소를 들여다본다",
+          "dur": 3,
+          "cam": {
+            "size": "full",
+            "target": "player",
+            "angle": 0,
+            "move": "push"
+          },
+          "transition": "fade",
+          "music": "auto",
+          "actors": [
+            {
+              "who": "player",
+              "at": [
+                0,
+                1.0
+              ],
+              "face": 90,
+              "emote": "🥕",
+              "text": ""
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "note": "한입 — 반짝",
+          "dur": 3,
+          "cam": {
+            "size": "full",
+            "target": "player",
+            "angle": 0,
+            "move": "static"
+          },
+          "caption": "내가 키운 채소",
+          "wait": true,
+          "actors": [
+            {
+              "who": "player",
+              "do": "happy",
+              "face": 90,
+              "emote": "😋",
+              "text": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -45,8 +45,8 @@ export function dirOfFacing(facing) {
 }
 
 /**
- * 놓을 수 있나 → { ok, why } (why: 'outside' 'ground' 'level' 'taken' 'door' 'player' 'limit').
- * env = { inside(tx,tz), tileAt(tx,tz), levelAt(tx,tz), flagsAt(tx,tz), on(tx,tz) → [{ layer }], reserved(tx,tz), playerAt(tx,tz), count, limit }
+ * 놓을 수 있나 → { ok, why } (why: 'outside' 'ground' 'level' 'taken' 'door' 'farm' 'player' 'limit').
+ * env = { inside(tx,tz), tileAt(tx,tz), levelAt(tx,tz), flagsAt(tx,tz), on(tx,tz) → [{ layer }], reserved(tx,tz), farm(tx,tz), playerAt(tx,tz), count, limit }
  * layer = 'ground'(길) | 'top'(울타리·가구)
  */
 export function canPlace(tiles, layer, env) {
@@ -57,6 +57,7 @@ export function canPlace(tiles, layer, env) {
     if (!GROUND_OK.has(env.tileAt(tx, tz)) || env.flagsAt(tx, tz)) return { ok: false, why: 'ground' };
     if (env.levelAt(tx, tz) !== lv) return { ok: false, why: 'level' };
     if (env.reserved?.(tx, tz)) return { ok: false, why: 'door' };
+    if (env.farm?.(tx, tz)) return { ok: false, why: 'farm' };   // M22-P4 텃밭 터 (넓히면 쓸 칸까지)
     const here = env.on(tx, tz);
     // 길: 칸이 비어 있어야 (나무·바위·건물·다른 길 아래엔 안 깔림). 위 층: 길(바닥 층) 하나만 있어도 된다
     if (layer === 'ground' ? here.length > 0 : here.some(o => o.layer !== 'ground')) return { ok: false, why: 'taken' };
@@ -67,7 +68,7 @@ export function canPlace(tiles, layer, env) {
 
 export const WHY_TEXT = {
   outside: '섬 밖이에요', ground: '여기엔 놓을 수 없어요 (풀밭·모래·흙길에만)', level: '높이가 다른 칸에 걸쳐요',
-  taken: '이미 무언가 있어요', door: '문 앞은 비워 둬요', player: '서 있는 칸이에요', limit: '섬에 더 놓을 수 없어요',
+  taken: '이미 무언가 있어요', door: '문 앞은 비워 둬요', farm: '텃밭 터예요', player: '서 있는 칸이에요', limit: '섬에 더 놓을 수 없어요',
 };
 
 // ---------- 10차 D96-A 칸 누르기 · D95-A 옮기기 ----------

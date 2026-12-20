@@ -80,6 +80,8 @@ function createArchive(ctx) {
     ev.on('sfx', ({ name } = {}) => { if (name === 'fossil') note('fossil'); });
     ev.on('museum:changed', ({ id } = {}) => { if (id) note('donate', id); });
     ev.on('house:craft', ({ result, id } = {}) => note('craft', result ?? id));
+    ev.on('farm:harvest', ({ item, n } = {}) => note('harvest', item ?? null, Math.max(1, n ?? 1)));   // M22 텃밭
+    ev.on('farm:cook', ({ id } = {}) => note('cook', id ?? null));                                    // M22-P3 부엌
     ev.on('gather:planted', ({ item } = {}) => note('plant', item ?? null));
     ev.on('house:place', ({ item } = {}) => note('house', typeof item === 'string' ? item : item?.id ?? null));
     ev.on('decor:place', () => note('decor'));

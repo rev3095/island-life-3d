@@ -1,0 +1,99 @@
+{
+  "id": "FU-125",
+  "slug": "kitchen-stove",
+  "item": "furn.kitchen-stove",
+  "name": "조리대",
+  "category": "furniture",
+  "kind": "kitchen-stove",
+  "version": "0.1",
+  "status": "review",
+  "prompt": {
+    "concept": "나무 조리대 (2×1): 타일 윗판에 화구 둘 — 김 나는 냄비와 달걀 프라이팬, 오른쪽 도마 위 칼·썬 당근, 뒤 작은 양념 선반. Space → 요리 창.",
+    "keywords": [
+      "화구 둘",
+      "냄비 · 프라이팬",
+      "도마",
+      "양념 병"
+    ],
+    "references": [],
+    "avoid": [
+      "글자",
+      "기존 게임과 똑같은 디자인"
+    ],
+    "notes": "18차 보드 wave18 D291-A · D292-A — M22 텃밭과 부엌 (M22-P2 모델, 요리 창은 M22-P3)"
+  },
+  "style": {
+    "shading": "toon",
+    "outline": true,
+    "outlineWidth": 0.01
+  },
+  "params": {
+    "scale": {
+      "label": "전체 크기",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.4,
+      "step": 0.01,
+      "live": true
+    },
+    "height": {
+      "label": "높이",
+      "value": 1,
+      "min": 0.8,
+      "max": 1.3,
+      "step": 0.01
+    }
+  },
+  "palette": {
+    "wood": "#C08A5A",
+    "woodLight": "#DDB07E",
+    "woodDark": "#7A5236",
+    "top": "#F2EBDD",
+    "brass": "#E0B04F",
+    "iron": "#55585E",
+    "ironDark": "#33363B",
+    "glow": "#FF8A3D",
+    "pot": "#D2553F",
+    "potDark": "#9E3B2C",
+    "soup": "#F2C14E",
+    "steam": "#FFFFFF",
+    "egg": "#FFFDF5",
+    "yolk": "#FFC23D",
+    "board": "#E3C08F",
+    "blade": "#D8DDE2",
+    "carrot": "#F08A2E",
+    "leaf": "#5FAE5A",
+    "jarA": "#9ED9C8",
+    "jarB": "#F7B2B7",
+    "jarC": "#FFE08A"
+  },
+  "paletteLabels": {
+    "wood": "나무",
+    "woodLight": "밝은 나무",
+    "woodDark": "짙은 나무",
+    "top": "윗판 타일",
+    "brass": "손잡이",
+    "iron": "화구·팬",
+    "ironDark": "화구 살",
+    "glow": "불빛",
+    "pot": "냄비",
+    "potDark": "냄비 테",
+    "soup": "수프",
+    "steam": "김",
+    "egg": "달걀 흰자",
+    "yolk": "노른자",
+    "board": "도마",
+    "blade": "칼날",
+    "carrot": "당근",
+    "leaf": "잎",
+    "jarA": "병 하나",
+    "jarB": "병 둘",
+    "jarC": "병 셋"
+  },
+  "footprint": [
+    2,
+    1
+  ],
+  "place": "floor",
+  "animations": []
+}

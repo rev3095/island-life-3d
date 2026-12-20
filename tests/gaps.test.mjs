@@ -57,7 +57,7 @@ test('D183 일지 조건 needs: 스쿠버 키트·새총이 없으면 sea1·ball
   const cfg = json('assets/journal/journal.json');
   assert.equal(cfg.tasks.find(t => t.id === 'sea1').needs, 'tool.scuba-kit');
   assert.equal(cfg.tasks.find(t => t.id === 'balloon').needs, 'tool.sling');
-  for (const t of cfg.tasks) for (const id of [t.needs ?? []].flat()) assert.ok(items.has(id), `${t.id}: needs ${id}`);
+  for (const t of cfg.tasks) for (const id of [t.needs ?? []].flat()) assert.ok(items.has(id) || ['farm:open', 'farm:stove'].includes(id), `${t.id}: needs ${id}`);   // M22-P4: farm:open · farm:stove 는 아이템이 아닌 조건 (journal/index.js has)
   const none = () => false, all = () => true;
   let sawSea = false;
   for (let d = 1; d <= 60; d++) {

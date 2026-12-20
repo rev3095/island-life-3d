@@ -42,7 +42,9 @@ function createRating(ctx, cfg) {
     const town = S().town;
     const art = (S().house?.furniture ?? []).filter(r => String(r?.item).startsWith('art.')).length;   // M17-P2 D184-A 집에 놓은 미술품 (진품·가품)
     const room = Math.round((S().house?.housing?.bestScore?.() ?? 0) / 3);   // home-housing 「이 방 점수」
-    return R.countIsland(objs, { room, home: S().house?.grow?.stage ?? 0, residents: town?.residents?.()?.length ?? town?.villagers?.length ?? 0, art });
+    const cells = Object.values(S().farm?.cells?.() ?? {});
+    const farm = cells.length + cells.filter(c => c.ripe).length;   // M22 텃밭: 심은 칸 + 다 자란 칸
+    return R.countIsland(objs, { room, farm, home: S().house?.grow?.stage ?? 0, residents: town?.residents?.()?.length ?? town?.villagers?.length ?? 0, art });
   }
   const evaluate = () => R.rate(counts(), cfg);
 

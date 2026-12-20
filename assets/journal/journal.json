@@ -21,7 +21,10 @@
     { "id": "weed", "on": "weed", "need": 5, "pts": 15, "icon": "🌿", "label": "잡초 5개 뽑기" },
     { "id": "balloon", "on": "balloon", "need": 1, "pts": 25, "icon": "🎈", "label": "선물 풍선 하나 맞히기", "needs": "tool.sling" },
     { "id": "bottle", "on": "bottle", "need": 1, "pts": 20, "icon": "🍾", "label": "바닷가 유리병 열기" },
-    { "id": "sea1", "on": "sea", "need": 1, "pts": 30, "icon": "🤿", "label": "바다 생물 잡기", "needs": "tool.scuba-kit" }
+    { "id": "sea1", "on": "sea", "need": 1, "pts": 30, "icon": "🤿", "label": "바다 생물 잡기", "needs": "tool.scuba-kit" },
+    { "id": "farmwater", "on": "farmwater", "need": 3, "pts": 20, "icon": "🪣", "label": "텃밭 3칸에 물 주기", "needs": "farm:open" },
+    { "id": "harvest1", "on": "harvest", "need": 1, "pts": 25, "icon": "🥕", "label": "텃밭 채소 거두기", "needs": "farm:open" },
+    { "id": "cook1", "on": "cook", "need": 1, "pts": 30, "icon": "🍳", "label": "조리대에서 요리 하나", "needs": "farm:stove" }
   ],
   "goals": [
     { "id": "angler", "on": "fish", "steps": [10, 50, 200], "pts": [100, 300, 800], "icon": "🎣", "label": "낚시 솜씨" },
@@ -34,6 +37,8 @@
     { "id": "wisher", "on": "wish", "steps": [1, 10, 40], "pts": [100, 300, 800], "icon": "🌠", "label": "별똥별 소원" },
     { "id": "sharpshot", "on": "balloon", "steps": [5, 30, 100], "pts": [100, 300, 800], "icon": "🎈", "label": "풍선 명사수" },
     { "id": "contester", "on": "contest", "steps": [1, 5, 15], "pts": [150, 400, 1000], "icon": "🏆", "label": "대회 나가기" },
+    { "id": "farmer", "on": "harvest", "steps": [10, 50, 200], "pts": [100, 300, 800], "icon": "🥕", "label": "텃밭 농부" },
+    { "id": "cook", "on": "cook", "steps": [3, 12, 40], "pts": [100, 300, 800], "icon": "🍳", "label": "섬 요리사" },
     { "id": "peacemaker", "on": "makeup", "steps": [1, 3, 6], "pts": [150, 400, 1000], "icon": "🤝", "label": "짝 화해시키기" },
     { "id": "lighthouse", "on": "lighthouse", "steps": [1, 3, 5], "pts": [200, 500, 1200], "icon": "🗼", "label": "등대 다시 켜기" },
     { "id": "offshore", "on": "offshore", "steps": [1, 10, 30], "pts": [150, 400, 1000], "icon": "🚤", "label": "먼바다 물고기" },

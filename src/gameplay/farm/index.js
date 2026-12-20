@@ -1,5 +1,5 @@
 // M22 텃밭과 부엌 — P1 텃밭 틀 (18차 검수 보드 wave18 https://claude.ai/artifact/VhKyuPdJMRVawTLMCjv8pa, 반영 v1 D288–D295 모두 A).
-// 노트 docs/notes/m22-p1-farm.md · 설정 assets/farm/farm.json · 규칙(순수) rules.js · 임시 코드 모양 look.js.
+// 노트 docs/notes/m22-p1-farm.md · m22-p2-models.md · 설정 assets/farm/farm.json · 규칙(순수) rules.js · 모양 look.js (Blender 모델, 받기 전엔 코드 모양).
 //
 // 첫날 안내를 마친 다음 날(opensAfterDay)부터 내 집 문 가까이에 텃밭 터(가장 큰 4×6 이 들어가는 자리, 지금은 3×4 칸)가 생긴다.
 // 처음 열린 날 모찌가 씨감자 한 봉지를 놓고 간다(starter). 씨앗은 도토리상점 주문 창 「제철 채소 씨앗」(economy.shopStock crops).
@@ -8,9 +8,13 @@
 // 새 날(time:newday): 어제 물 준 칸만 하루 자람 (rules.grow). 비 오는 동안은 심은 칸이 저절로 젖는다.
 // 상태 ctx.state.farm (주인 gameplay/farm — rules.ensure 모양). 텃밭 칸은 world 물체가 아니라 이 모듈의 메시 (저장은 state.farm 만).
 // 이벤트 (보냄): farm:open { first } · farm:plant { crop, tx, tz } · farm:water { n } · farm:harvest { crop, item, n, first } · farm:grow { n }
-// 서비스 ctx.services.farm = { config, open(), plot(), isPlot(tx, tz), cells(), describe(tx, tz), cropsInSeason(), debug }
+// 서비스 ctx.services.farm = { config, open(), plot(), isPlot(tx, tz), cells(), describe(tx, tz), cropsInSeason(), kitchen, debug }
+// P3 부엌 kitchen.js — 이벤트 farm:cook · farm:eat · farm:treat · farm:reward
+// P4 farm:story { kind: open|harvest|treat } (장면 s82–s84) · farm:grow-plot { level, size } (팻말 앞 Space 59 텃밭 넓히기)
 import * as R from './rules.js';
 import { createFarmLook } from './look.js';
+import { createKitchen } from './kitchen.js';
+import { createFarmHint } from './hint.js';
 
 export const CONFIG_FILE = 'assets/farm/farm.json';
 
@@ -64,6 +68,7 @@ export function createFarm(ctx, cfg) {
   root.name = 'farm';
   ctx.scene.add(root);
   let drawn = '';
+  let wantModels = false;   // 텃밭이 처음 보일 때 Blender 모델을 받는다 (daily 묶음 — 처음엔 안 받음)
   function draw(force = false) {
     const f = st(), I = home(), n = now();
     const show = !!f.plot && !!I && !!n && isOpen(n);
@@ -72,6 +77,7 @@ export function createFarm(ctx, cfg) {
     drawn = sig;
     root.clear();
     if (!show) return;
+    if (!wantModels) { wantModels = true; look.load(() => draw(true)); }
     for (const c of R.openCells(cfg, f.plot, f.level)) {
       const p = I.toWorld(c.tx, c.tz), y = I.heightAt(p.x, p.z);
       const cell = f.cells[c.key];
@@ -79,13 +85,13 @@ export function createFarm(ctx, cfg) {
       s.position.set(p.x, y, p.z);
       root.add(s);
       if (cell) {
-        const m = look.crop(cell.crop, R.stageOf(cfg, cell));
-        m.position.set(p.x, y + 0.04, p.z);
+        const m = look.crop(cell.crop, R.stageOf(cfg, cell), !!cell.picked);
+        m.position.set(p.x, y + (look.ready ? 0.07 : 0.04), p.z);
         m.rotation.y = ((c.dx * 7 + c.dz * 13) % 6) * 0.5;
         root.add(m);
       }
     }
-    // 팻말: 텃밭 터 왼쪽 위 모서리 바깥
+    // 팻말: 텃밭 터 왼쪽 위 모서리 바깥 (UI-46 텃밭 안내 칸은 farm/hint.js — P4)
     const sp = I.toWorld(f.plot.tx, f.plot.tz);
     const sign = look.sign();
     sign.position.set(sp.x - 0.7, I.heightAt(sp.x - 0.7, sp.z - 0.7), sp.z - 0.7);
@@ -103,6 +109,7 @@ export function createFarm(ctx, cfg) {
       f.opened = n.dayKey;
       emit('farm:open', { first: true });
       giveStarter();
+      emit('farm:story', { kind: 'open' });   // 장면 s82
     }
     if (f.day !== n.dayKey) {
       const grown = R.grow(cfg, f.cells, f.day, n.month);
@@ -205,16 +212,48 @@ export function createFarm(ctx, cfg) {
     sfx('pickup');
     toast(`${nameOf(r.item)} ${got}개를 거뒀어요!${r.regrow ? ' 이틀 뒤 또 열려요' : ''}`, emojiOf(r.item));
     emit('farm:harvest', { crop: r.crop, item: r.item, n: got, first });
+    if (first) emit('farm:story', { kind: 'harvest' });   // 장면 s83
     draw();
   }
 
+  // ── 텃밭 넓히기 (P4, 팻말 앞 Space — plot.growCost 도토리, 밤톨이 일꾼을 보내 준다) ──
+  function signInFront() {
+    const f = st(), pl = S().player, n = now();
+    if (!f.plot || !pl || !n || away() || !isOpen(n)) return null;
+    const t = pl.tileInFront?.();
+    return t && t.tx === f.plot.tx - 1 && t.tz === f.plot.tz - 1 ? t : null;
+  }
+  async function askGrow() {
+    const f = st(), next = R.nextGrow(cfg, f.level ?? 0), ui = S().ui, wallet = S().data?.wallet;
+    const [w, h] = R.sizeAt(cfg, f.level, f.plot);
+    if (!next) { toast(`텃밭이 가장 넓어요 (${w}×${h}칸)`, '🥕'); return; }
+    if (!ui?.dialog?.open) return;
+    const pick = await ui.dialog.open({ speaker: '텃밭 팻말', color: '#8A6A3F', lines: [`지금 텃밭 ${w}×${h}칸 — 🌰 ${next.cost.toLocaleString()} 이면 밤톨이 일꾼을 보내 ${next.size[0]}×${next.size[1]}칸으로 넓혀 줘요.`], choices: ['넓힐게요', '다음에요'] });
+    if (pick !== 0) return;
+    if (!wallet?.spend?.(next.cost)) { toast('도토리가 모자라요', '🌰'); return; }
+    f.level = next.level;
+    sfx('dig', { volume: 0.7 });
+    toast(`텃밭이 ${next.size[0]}×${next.size[1]}칸으로 넓어졌어요!`, '🥕');
+    emit('farm:grow-plot', { level: next.level, size: next.size });
+    draw(true);
+  }
+
+  // ── 부엌 (P3, kitchen.js) ──
+  const kitchen = createKitchen(ctx, cfg, { st, now, toast, emit, nameOf, emojiOf });
+
   function register(gp) {
     gp.add({ name: 'farm-plot', intent: 'action', priority: 58, label: t => label(t), test: () => front(), run: t => act(t) });
+    kitchen.register(gp);
+    gp.add({ name: 'farm-sign', intent: 'action', priority: 59, label: () => '텃밭 넓히기', test: () => signInFront(), run: () => askGrow() });
   }
+
+  // UI-46 텃밭 칸 안내 (P4, hint.js) — DOM 이 없으면(node 테스트) 건너뜀
+  const hint = typeof document !== 'undefined' ? createFarmHint(ctx, cfg, { st, now, front, nameOf, emojiOf }) : null;
 
   // 비 오는 동안: 심은 칸이 저절로 젖는다
   let tick = 0;
   function update(dt) {
+    hint?.update(dt);
     if ((tick += dt) < 2) return;
     tick = 0;
     const n = now(), f = st();
@@ -234,7 +273,9 @@ export function createFarm(ctx, cfg) {
       cells: () => JSON.parse(JSON.stringify(st().cells)),
       describe: (tx, tz) => { const f = st(), k = R.cellAt(cfg, f.plot, f.level, tx, tz); return k ? R.describe(cfg, f.cells[k], now()?.dayKey) : null; },
       cropsInSeason: () => { const n = now(); return n ? R.cropsInSeason(cfg, n.month) : []; },
-      debug: { sync, draw: () => draw(true) },
+      /** 부엌 (P3): open() 조리대 창 · isStove(아이템 id) — house 가구 메뉴가 묻는다 · buff() 지금 기운 · known() 열린 레시피 */
+      kitchen: { open: () => kitchen.open(), isStove: id => kitchen.isStove(id), buff: () => kitchen.buff(), known: () => kitchen.known() },
+      debug: { sync, draw: () => draw(true), kitchen },
     },
   };
 }
@@ -251,6 +292,8 @@ export default {
     if (gp) F.register(gp);
     // 도토리상점 주문 창: 텃밭이 열린 뒤 낮 매장에 제철 채소 씨앗 (행상 전용 딸기 모종은 빼고 — D294-A)
     ctx.services.data?.economy?.addStock?.((dayKey, phase) => (phase === 'day' && F.service.open() ? F.service.cropsInSeason().map(k => cfg.crops[k]).filter(c => !c.peddler).map(c => c.seed) : []));
+    // P3: 조리대를 한 번 받은 뒤엔 낮 매장에서도 산다 (하나 더 놓고 싶을 때)
+    ctx.services.data?.economy?.addStock?.((dayKey, phase) => (phase === 'day' && ctx.state.farm?.gave?.stove ? [cfg.kitchen?.stove ?? 'furn.kitchen-stove'] : []));
   },
   update(dt) { F?.update(dt); },
 };
