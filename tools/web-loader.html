@@ -1,18 +1,24 @@
 <!-- 웹 빌드 로딩 화면 — tools/build-web.mjs 가 게시 페이지의 main.js 앞에 넣는다 (로컬 index.html 에는 없다).
      게임 코드는 건드리지 않고 지켜보기만 한다: 모듈 파일 받기(PerformanceObserver), 에셋 받기(src/core/assets.js 의
-     window 'island:load' 이벤트), 모듈 준비(window.__island.services), 끝(game:ready). -->
+     window 'island:load' 이벤트), 모듈 준비(window.__island.services), 끝(game:ready · 타이틀이 뜨면 title:show). -->
 <style>
-  /* Layout: 하늘색 막 가운데에 작은 섬 그림 → 게임 이름 → 도토리가 굴러가는 진행 막대 → 단계·파일 수 → 저장 안내.
-     다 받으면 시작 단추 둘(소리 켜고 / 소리 없이, UI-11)과 iPhone 무음 안내 → 누르면 막이 걷힌다. 그래도 소리가 잠겨 있으면 안내 한 줄.
-     title-screen: 타이틀 화면이 뜨는 판(title:show)은 시작 단추 없이 막만 걷는다 — 타이틀이 시작·불러오기·설정·종료를 맡는다 */
+  /* Layout (title-screen 2026-12-20 다시 그림): 파스텔 하늘 그라데이션 + 천천히 흐르는 구름 → 가운데 손글씨풍 로고 「세렌디피티」·Serendipity·한 줄 문구
+     → 아래쪽 물결치는 바다 위를 작은 배가 건너가는 진행 표시(배 자리 = 진행) + 받는 중인 것 한 줄 + 바뀌는 섬 생활 팁.
+     타이틀이 뜨면(title:show) 막이 부드럽게 걷히고 같은 하늘색·로고 자리에서 타이틀(src/ui/title.js)이 이어진다.
+     그림은 모두 CSS·인라인 SVG (외부 파일·글꼴을 새로 받지 않는다 — Jua·Gowun Dodum 은 페이지가 이미 받는다).
+     움직임: prefers-reduced-motion · 게임 「흔들림 줄이기」(저장 settings.calm, 아래 스크립트가 .is-calm) 면 구름·물결·배 흔들림을 멈춘다. */
   :root {
-    --ld-sky: #BFE6F7;
-    --ld-sky-low: #EAF7FC;
+    --ld-sky-top: #A8DCF4;
+    --ld-sky-mid: #CBEBF7;
+    --ld-sky-low: #FCE9D9;
+    --ld-sea: #7CC7DF;
+    --ld-sea-deep: #5AB0CE;
+    --ld-sand: #F6E1AE;
+    --ld-leaf: #8CC56A;
     --ld-cream: #FFF8E6;
     --ld-edge: #E2D2AE;
     --ld-ink: #4A3B32;
-    --ld-muted: #76675B;
-    --ld-leaf: #7DB356;
+    --ld-muted: #6E6156;
     --ld-warn: #B4532A;
     --ld-display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     --ld-body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -20,42 +26,73 @@
   #loader [hidden], #sound-hint[hidden] { display: none !important; }
   #loader {
     --ld-p: 0;
-    position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; box-sizing: border-box;
+    position: fixed; inset: 0; z-index: 100; overflow: hidden; box-sizing: border-box; display: grid; place-items: center;
     padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
-    background: linear-gradient(var(--ld-sky), var(--ld-sky-low)); color: var(--ld-ink); font-family: var(--ld-body);
-    transition: opacity .45s ease;
+    background: linear-gradient(180deg, var(--ld-sky-top) 0%, var(--ld-sky-mid) 46%, var(--ld-sky-low) 78%, #FFF3E2 100%);
+    color: var(--ld-ink); font-family: var(--ld-body);
+    transition: opacity .8s ease;
   }
   #loader.is-done { opacity: 0; pointer-events: none; }
-  .ld-box { width: min(340px, 100%); display: grid; gap: 12px; justify-items: center; text-align: center; }
-  .ld-island { width: 176px; max-width: 60%; height: auto; animation: ld-bob 3.4s ease-in-out infinite; }
+  /* 해 빛무리 */
+  #loader::before { content: ""; position: absolute; left: 50%; top: 18%; width: 46vmin; height: 46vmin; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 249 225 / .95) 0%, rgb(255 240 200 / .5) 35%, transparent 70%); pointer-events: none; }
+  /* 구름: 뭉게구름 셋이 다른 빠르기로 오른쪽 → 왼쪽 */
+  .ld-clouds { position: absolute; inset: 0 0 auto; height: 60%; pointer-events: none; }
+  .ld-cloud { position: absolute; left: 100%; width: var(--w, 180px); height: auto; opacity: .92; animation: ld-drift var(--t, 70s) linear infinite; animation-delay: var(--d, 0s); }
+  .ld-cloud path { fill: #FFFFFF; }
+  @keyframes ld-drift { from { transform: translateX(0); } to { transform: translateX(calc(-100vw - 100% - 40px)); } }
+  /* 바다·섬 */
+  .ld-sea { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; min-height: 150px; pointer-events: none; }
+  .ld-sea svg { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; }
+  .ld-wave-a { animation: ld-wave 14s linear infinite; }
+  .ld-wave-b { animation: ld-wave 9s linear infinite reverse; opacity: .85; }
+  @keyframes ld-wave { to { transform: translateX(-50%); } }
+  .ld-isle { position: absolute; right: 9%; bottom: calc(30% - 22px); width: clamp(120px, 20vw, 220px); height: auto; pointer-events: none; }
+  .ld-isle-far { right: auto; left: 7%; width: clamp(70px, 11vw, 130px); bottom: calc(30% - 10px); opacity: .55; }
+  /* 가운데 */
+  .ld-box { position: relative; z-index: 1; width: min(420px, 100%); display: grid; gap: 10px; justify-items: center; text-align: center; margin-bottom: 14vh; }
+  .ld-logo-wrap { display: grid; justify-items: center; gap: 2px; animation: ld-bob 5s ease-in-out infinite; }
   .ld-logo { display: block; max-width: 100%; max-height: 140px; margin: 0 auto; }
-  .ld-title { margin: 4px 0 6px; font: 400 34px/1.1 var(--ld-display); letter-spacing: .02em; text-wrap: balance; }
-  .ld-bar { position: relative; width: 100%; height: 16px; border-radius: 999px; background: var(--ld-cream); box-shadow: inset 0 0 0 2px var(--ld-edge), 0 3px 0 var(--ld-edge); }
-  /* 막대는 옮겨 가는 효과 없이 바로 그린다: 섬을 만드는 동안 화면이 띄엄띄엄 그려져서 효과를 넣으면 늦게 따라온다 */
-  .ld-fill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) * var(--ld-p)); border-radius: 999px; background: var(--ld-leaf); }
-  .ld-acorn { position: absolute; top: 50%; left: calc(4px + (100% - 8px) * var(--ld-p)); width: 24px; height: 24px; transform: translate(-50%, -58%) rotate(calc(var(--ld-p) * 720deg)); }
-  .ld-step { margin: 6px 0 0; font: 400 18px/1.35 var(--ld-display); min-height: 1.35em; }
-  .ld-count { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ld-muted); font-variant-numeric: tabular-nums; }
+  .ld-title { margin: 0; font: 400 clamp(46px, 11vw, 78px)/1 var(--ld-display); letter-spacing: .03em; color: var(--ld-cream);
+    -webkit-text-stroke: 1.5px #6B8FA8; paint-order: stroke fill;
+    text-shadow: 0 4px 0 #7DA7C2, 0 7px 0 rgb(74 59 50 / .18), 0 0 26px rgb(255 255 255 / .55); text-wrap: balance; }
+  .ld-en { margin: 2px 0 0; font: 400 clamp(14px, 3.2vw, 18px)/1 var(--ld-display); letter-spacing: .42em; color: #5E87A2; text-indent: .42em; }
+  .ld-tag { margin: 6px 0 4px; font-size: clamp(14px, 3.4vw, 16px); color: var(--ld-muted); letter-spacing: .08em; }
+  .ld-tag::before, .ld-tag::after { content: "✦"; margin: 0 .6em; font-size: .7em; color: #E9B44C; vertical-align: .15em; }
+  /* 진행: 점선 뱃길 위를 작은 배가 건너간다 (배 자리 = --ld-p). 끝에는 작은 섬 깃발 */
+  .ld-bar { position: relative; width: 100%; height: 46px; margin-top: 6px; }
+  .ld-route { position: absolute; left: 14px; right: 22px; top: 32px; height: 0; border-top: 3px dashed rgb(255 255 255 / .9); border-radius: 2px; }
+  .ld-fill { position: absolute; left: 14px; top: 31px; height: 5px; width: calc((100% - 36px) * var(--ld-p)); border-radius: 999px; background: linear-gradient(90deg, #FFF8E6, #FFE9A8); box-shadow: 0 0 8px rgb(255 240 190 / .9); }
+  .ld-goal { position: absolute; right: 0; top: 8px; width: 34px; height: 34px; }
+  .ld-boat { position: absolute; top: 0; left: calc(14px + (100% - 36px) * var(--ld-p)); width: 40px; height: 40px; transform: translateX(-50%); }
+  .ld-boat svg { width: 100%; height: 100%; animation: ld-rock 2.4s ease-in-out infinite; transform-origin: 50% 85%; }
+  @keyframes ld-rock { 50% { transform: rotate(-6deg) translateY(-2px); } }
+  .ld-step { margin: 4px 0 0; font: 400 18px/1.35 var(--ld-display); min-height: 1.35em; color: var(--ld-ink); }
+  .ld-count { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ld-muted); font-variant-numeric: tabular-nums; }
+  .ld-tip { margin: 6px 0 0; min-height: 3em; max-width: 30em; padding: 8px 16px; border-radius: 18px; background: rgb(255 248 230 / .72); box-shadow: 0 2px 0 rgb(226 210 174 / .8);
+    font-size: 14px; line-height: 1.5; color: var(--ld-ink); text-wrap: balance; word-break: keep-all; transition: opacity .5s ease; }
+  .ld-tip.is-fading { opacity: 0; }
+  .ld-tip b { font-family: var(--ld-display); font-weight: 400; color: #5E8E3E; margin-right: .3em; }
   .ld-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; }
-  .ld-btn { font: 400 17px/1 var(--ld-display); padding: 12px 22px; border: 0; border-radius: 999px; cursor: pointer; background: var(--ld-ink); color: var(--ld-cream); box-shadow: 0 3px 0 #2E2420; }
-  .ld-btn.is-soft { background: var(--ld-cream); color: var(--ld-ink); box-shadow: 0 3px 0 var(--ld-edge); }
-  .ld-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2E2420; }
+  .ld-btn { font: 400 17px/1 var(--ld-display); padding: 12px 24px; border: 0; border-radius: 999px; cursor: pointer; background: var(--ld-cream); color: var(--ld-ink); box-shadow: 0 4px 0 var(--ld-edge), 0 6px 14px rgb(74 59 50 / .12); }
+  .ld-btn.is-soft { background: rgb(255 248 230 / .6); }
+  .ld-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ld-edge); }
   .ld-btn:focus-visible { outline: 3px solid var(--ld-leaf); outline-offset: 3px; }
-  .ld-note { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--ld-muted); }
+  .ld-note { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ld-muted); }
   .ld-note.is-warn { color: var(--ld-warn); }
-  /* 시작 단추 (M7-P2 · UI-11 · D45-A): 누르는 것이 곧 첫 입력이라 소리·키보드가 바로 켜진다 */
+  /* 시작 단추 (타이틀을 건너뛰는 판에서만 — M7-P2 · UI-11 · D45-A): 누르는 것이 곧 첫 입력이라 소리·키보드가 바로 켜진다 */
   .ld-start { display: grid; gap: 10px; justify-items: center; margin-top: 2px; }
   .ld-start .ld-actions { margin-top: 0; }
-  .ld-start .ld-btn { font-size: 18px; padding: 14px 22px; }
+  .ld-start .ld-btn { font-size: 18px; padding: 14px 24px; }
   .ld-start .ld-btn svg { width: 20px; height: 20px; margin: -4px 6px -4px 0; vertical-align: middle; }
   .ld-spec { display: grid; gap: 6px; justify-items: center; margin: 0 0 4px; }
   .ld-spec-label { margin: 0; font-size: 13px; color: var(--ld-muted); }
-  .ld-spec-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; background: rgba(226, 210, 174, .55); border-radius: 999px; }
+  .ld-spec-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; background: rgb(255 248 230 / .55); border-radius: 999px; }
   .ld-spec-row button { font: 400 14px/1 var(--ld-display); padding: 9px 12px; border: 0; border-radius: 999px; background: none; color: var(--ld-ink); cursor: pointer; white-space: nowrap; }
   .ld-spec-row button[aria-pressed="true"] { background: var(--ld-cream); box-shadow: 0 2px 0 var(--ld-edge); }
-  .ld-tip { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ld-muted); text-wrap: balance; word-break: keep-all; }
+  .ld-start .ld-tip { min-height: 0; background: none; box-shadow: none; font-size: 13px; color: var(--ld-muted); padding: 0; }
   #loader.is-error .ld-fill { background: var(--ld-warn); }
-  #loader.is-error .ld-island { animation: none; }
+  #loader.is-error .ld-boat svg { animation: none; }
   /* 위쪽 HUD(시계·도토리·섬폰 단추) 바로 아래 가운데. 아래쪽은 휴대폰 조이스틱·A/B·도구 단추 자리라 피한다 */
   #sound-hint {
     position: fixed; left: 0; right: 0; top: calc(118px + env(safe-area-inset-top, 0px)); margin: 0 auto;
@@ -66,37 +103,60 @@
   #sound-hint svg { flex: none; width: 20px; height: 20px; }
   #sound-hint.is-gone { opacity: 0; }
   @keyframes ld-bob { 50% { transform: translateY(-6px); } }
+  /* 휴대폰 세로: 섬을 작게, 가운데를 조금 위로, 먼 섬은 감춤 */
+  @media (max-width: 560px) {
+    .ld-box { margin-bottom: 18vh; }
+    .ld-isle { right: 4%; width: 110px; }
+    .ld-isle-far { display: none; }
+    .ld-cloud { --w: 120px; }
+  }
+  @media (max-height: 480px) { .ld-box { margin-bottom: 4vh; gap: 6px; } .ld-tip { display: none; } .ld-sea { height: 22%; min-height: 90px; } }
+  #loader.is-calm *, #loader.is-calm { animation: none !important; }
   @media (prefers-reduced-motion: reduce) {
-    .ld-island { animation: none; }
-    #loader, #sound-hint { transition: none; }
+    #loader *, #loader { animation: none !important; }
+    #loader, #sound-hint, .ld-tip { transition: none; }
   }
 </style>
 <div id="loader" role="status" aria-live="polite" aria-busy="true">
+  <div class="ld-clouds" aria-hidden="true">
+    <svg class="ld-cloud" style="--w:200px;--t:80s;--d:-20s;top:9%" viewBox="0 0 200 70"><path d="M20 58 Q4 58 6 44 Q8 32 24 34 Q26 14 50 16 Q62 0 86 8 Q104 -2 120 14 Q144 8 150 30 Q174 26 180 44 Q194 58 172 60 Z"/></svg>
+    <svg class="ld-cloud" style="--w:130px;--t:64s;--d:-48s;top:24%" viewBox="0 0 200 70"><path d="M24 58 Q6 56 12 42 Q18 30 34 34 Q40 14 66 18 Q82 4 104 16 Q126 10 134 30 Q160 28 166 46 Q172 60 150 60 Z"/></svg>
+    <svg class="ld-cloud" style="--w:160px;--t:96s;--d:-70s;top:4%;opacity:.75" viewBox="0 0 200 70"><path d="M20 58 Q4 58 6 44 Q8 32 24 34 Q26 14 50 16 Q62 0 86 8 Q104 -2 120 14 Q144 8 150 30 Q174 26 180 44 Q194 58 172 60 Z"/></svg>
+  </div>
+  <svg class="ld-isle ld-isle-far" viewBox="0 0 160 60" aria-hidden="true">
+    <path d="M6 56 Q40 28 80 26 Q120 28 154 56 Z" fill="#9FC9A0"/><circle cx="62" cy="24" r="10" fill="#8EBE8F"/><circle cx="76" cy="20" r="12" fill="#8EBE8F"/>
+  </svg>
+  <svg class="ld-isle" viewBox="0 0 220 110" aria-hidden="true">
+    <path d="M4 104 Q40 70 110 66 Q180 70 216 104 Z" fill="var(--ld-sand)"/>
+    <path d="M26 96 Q56 56 110 54 Q166 56 194 96 Q110 104 26 96 Z" fill="#9CCB62"/>
+    <rect x="60" y="30" width="7" height="30" rx="3" fill="#8A5A3C"/>
+    <circle cx="64" cy="26" r="17" fill="#6FAE4A"/><circle cx="52" cy="34" r="10" fill="#7DBB55"/><circle cx="76" cy="34" r="10" fill="#7DBB55"/>
+    <circle cx="58" cy="22" r="3" fill="#F28C7A"/>
+    <rect x="118" y="44" width="34" height="22" rx="4" fill="#FFF8E6"/><path d="M112 47 L135 27 L158 47 Z" fill="#E7896B"/>
+    <rect x="130" y="52" width="10" height="14" rx="3" fill="#8A5A3C"/><circle cx="148" cy="52" r="3" fill="#FFE29A"/>
+  </svg>
+  <div class="ld-sea" aria-hidden="true">
+    <svg class="ld-wave-b" viewBox="0 0 1600 200" preserveAspectRatio="none"><path d="M0 40 Q100 14 200 40 T400 40 T600 40 T800 40 T1000 40 T1200 40 T1400 40 T1600 40 V200 H0 Z" fill="var(--ld-sea)" opacity=".7"/></svg>
+    <svg class="ld-wave-a" viewBox="0 0 1600 200" preserveAspectRatio="none"><path d="M0 64 Q100 40 200 64 T400 64 T600 64 T800 64 T1000 64 T1200 64 T1400 64 T1600 64 V200 H0 Z" fill="var(--ld-sea-deep)"/><path d="M40 92 Q70 84 100 92 M440 104 Q470 96 500 104 M840 92 Q870 84 900 92 M1240 104 Q1270 96 1300 104" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none" opacity=".6"/></svg>
+  </div>
   <div class="ld-box">
-    <svg class="ld-island" viewBox="0 0 176 104" aria-hidden="true">
-      <ellipse cx="88" cy="88" rx="84" ry="13" fill="#9AD6EC"/>
-      <path d="M14 86 Q30 60 88 58 Q146 60 162 86 Q88 98 14 86Z" fill="#F3DFA8"/>
-      <path d="M30 76 Q44 52 88 51 Q132 52 146 76 Q88 86 30 76Z" fill="#9CCB62"/>
-      <path d="M40 92 Q50 89 60 92 M112 93 Q122 90 132 93" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".8"/>
-      <rect x="55" y="34" width="7" height="24" rx="3" fill="#8A5A3C"/>
-      <circle cx="58" cy="28" r="17" fill="#6FAE4A"/>
-      <circle cx="47" cy="35" r="10" fill="#7DBB55"/>
-      <circle cx="51" cy="24" r="3" fill="#E8554D"/>
-      <rect x="96" y="44" width="28" height="18" rx="3" fill="#FFF8E6"/>
-      <path d="M91 47 L110 30 L129 47Z" fill="#E07A5F"/>
-      <rect x="106" y="51" width="8" height="11" rx="2" fill="#8A5A3C"/>
-    </svg>
-    <h1 class="ld-title" data-s="loader.title">세렌디피티</h1>
+    <div class="ld-logo-wrap">
+      <h1 class="ld-title" data-s="loader.title">세렌디피티</h1>
+      <p class="ld-en" aria-hidden="true">SERENDIPITY</p>
+    </div>
+    <p class="ld-tag" data-s="loader.tagline">우연히 닿은 섬에서</p>
     <div class="ld-bar" role="progressbar" aria-label="불러오기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="ld-route"></span>
       <span class="ld-fill"></span>
-      <svg class="ld-acorn" viewBox="0 0 24 24" aria-hidden="true">
-        <ellipse cx="12" cy="14.5" rx="6.5" ry="7.5" fill="#C98A4B"/>
-        <path d="M4.5 11 Q12 2.5 19.5 11 Q12 13.5 4.5 11Z" fill="#7A5234"/>
-        <rect x="11" y="2.5" width="2" height="4" rx="1" fill="#7A5234"/>
-      </svg>
+      <svg class="ld-goal" viewBox="0 0 34 34" aria-hidden="true"><ellipse cx="17" cy="29" rx="15" ry="4" fill="var(--ld-sand)"/><rect x="15" y="6" width="2.4" height="23" rx="1" fill="#8A5A3C"/><path d="M17.4 6 L30 10.5 L17.4 15 Z" fill="#F28C7A"/></svg>
+      <span class="ld-boat"><svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M19 6 L19 26 L8 26 Z" fill="#FFF8E6"/><path d="M21 9 L21 26 L31 26 Z" fill="#FFE29A"/><rect x="19" y="5" width="2" height="22" fill="#8A5A3C"/>
+        <path d="M4 27 H36 Q33 35 26 35 H14 Q7 35 4 27 Z" fill="#E7896B"/><path d="M8 31 H32" stroke="#FFF8E6" stroke-width="1.6" stroke-linecap="round"/>
+      </svg></span>
     </div>
     <p class="ld-step" id="ld-step" data-s="loader.step.files">게임 파일을 받는 중…</p>
     <p class="ld-count" id="ld-count">&nbsp;</p>
+    <p class="ld-tip" id="ld-tips" aria-live="off"></p>
     <div class="ld-start" id="ld-start" hidden>
       <div class="ld-spec">
         <p class="ld-spec-label" id="ld-spec-label" data-s="loader.spec">그래픽 사양 · 끊기면 낮춰 주세요</p>
@@ -136,6 +196,29 @@
     h1.replaceChildren(img);
   }
   const box = $('loader'), bar = box.querySelector('.ld-bar'), stepEl = $('ld-step'), countEl = $('ld-count');
+  // 게임 「흔들림 줄이기」를 켠 저장이면 처음부터 움직임을 멈춘다 (저장 글에서 settings.calm 만 엿본다)
+  try { if (/"calm":true/.test(localStorage.getItem('island-life-save-v1') || '')) box.classList.add('is-calm'); } catch { /* 막힌 저장소 */ }
+  // 받는 동안 바뀌는 섬 생활 팁 (문구 키 loader.tips — 없으면 아래 기본)
+  const TIPS = Array.isArray(UI.tips) && UI.tips.length ? UI.tips : [
+    '나무를 흔들면 가끔 과일이 아니라 다른 것이 떨어져요.',
+    '주민에게 날마다 말을 걸면 조금씩 마음을 열어요.',
+    '물고기 그림자가 크면 큰 물고기예요. 찌가 쑥 잠기면 그때!',
+    '도토리상점은 밤에도 열어요. 밤에만 파는 것도 있어요.',
+    '처음 잡은 생물은 박물관에 기증하면 도감이 채워져요.',
+    '섬폰 ⚙️ 설정에서 시간 빠르기를 바꿀 수 있어요.',
+    '비 오는 날엔 주민들이 집에 있어요. 문을 두드려 보세요.',
+    '맑은 밤하늘엔 가끔 별똥별이 지나가요. 올려다보며 소원을!',
+    'PC에 저장해 두면 사이트 데이터를 지워도 섬이 남아요.',
+  ];
+  const tipsEl = $('ld-tips');
+  let tipAt = Math.floor(Math.random() * TIPS.length);
+  const showTip = () => { tipsEl.replaceChildren(Object.assign(document.createElement('b'), { textContent: '섬 생활 팁' }), TIPS[tipAt % TIPS.length]); tipAt++; };
+  showTip();
+  const tipTimer = setInterval(() => {
+    if (!box.isConnected) return clearInterval(tipTimer);
+    tipsEl.classList.add('is-fading');
+    setTimeout(() => { showTip(); tipsEl.classList.remove('is-fading'); }, 500);
+  }, 4200);
   const actions = $('ld-actions'), retry = $('ld-retry'), skip = $('ld-skip'), note = $('ld-note'), hint = $('sound-hint');
   const startBox = $('ld-start'), soundBtn = $('ld-sound'), muteBtn = $('ld-mute');
   const js = new Set();
@@ -314,6 +397,7 @@
     if (window.__island?.demo) { choice = 'sound'; lift(); return; }
     // 타이틀 화면: 막만 걷는다 (사양·소리는 타이틀의 설정·첫 누름이 맡는다)
     if (titled) { choice = 'mute'; lift(); return; }
+    tipsEl.hidden = true;
     startBox.hidden = false;
     drawSpec();
     soundBtn.focus({ preventScroll: true });

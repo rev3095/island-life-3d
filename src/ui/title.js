@@ -14,26 +14,28 @@ import * as R from './title-rules.js';
 
 const CSS = `
 html.pk-title-on .pk-root > :not(.pk-stack):not(.pk-toasts), html.pk-title-on #touch-controls, html.pk-title-on #sound-hint { visibility: hidden !important; }
-.pk-title { position: absolute; inset: 0; pointer-events: auto; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: start; align-items: center;
-  padding: calc(24px + var(--sat, 0px)) calc(28px + var(--sar, 0px)) calc(20px + var(--sab, 0px)) calc(clamp(24px, 7vw, 96px) + var(--sal, 0px));
-  background: linear-gradient(90deg, rgb(var(--pk-ink-rgb, 74 59 50) / .42) 0%, rgb(var(--pk-ink-rgb, 74 59 50) / .18) 38%, transparent 62%),
-              linear-gradient(0deg, rgb(var(--pk-ink-rgb, 74 59 50) / .28), transparent 30%);
-  color: var(--pk-cream, #FFF8E6); animation: pk-title-in .9s ease both; }
-.pk-title-logo { align-self: end; margin: 0 0 clamp(18px, 5vh, 44px); }
-.pk-title-name { margin: 0; font: 400 clamp(44px, 9vw, 92px)/1 var(--pk-display, "Jua", sans-serif); letter-spacing: .04em;
-  text-shadow: 0 4px 0 rgb(var(--pk-ink-rgb, 74 59 50) / .55), 0 0 28px rgb(255 240 200 / .45); }
-.pk-title-name span { display: inline-block; animation: pk-title-float 4.8s ease-in-out infinite; }
-.pk-title-sub { margin: 10px 0 0 4px; font: 400 clamp(15px, 2.2vw, 20px) var(--pk-display, sans-serif); opacity: .92; letter-spacing: .12em; }
-.pk-title-menu { display: grid; gap: 6px; width: min(300px, 78vw); margin: 0; padding: 0; list-style: none; }
-.pk-title-btn { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 18px 8px 44px; border: 0; border-radius: 999px;
-  background: transparent; color: inherit; text-align: left; cursor: pointer; font: 400 calc(22px * var(--pk-fs, 1)) var(--pk-display, sans-serif);
-  text-shadow: 0 2px 0 rgb(var(--pk-ink-rgb, 74 59 50) / .5); transition: background .15s, transform .15s, color .15s; touch-action: manipulation; }
-.pk-title-btn i { position: absolute; left: 16px; font-style: normal; font-size: .8em; opacity: 0; transform: translateX(-6px); transition: opacity .15s, transform .15s; }
-.pk-title-btn:focus, .pk-title-btn:hover { background: rgb(255 248 230 / .92); color: var(--pk-ink, #4A3B32); text-shadow: none; transform: translateX(6px); outline: none; }
+.pk-title { position: absolute; inset: 0; pointer-events: auto; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; align-items: center; text-align: center;
+  padding: calc(24px + var(--sat, 0px)) calc(24px + var(--sar, 0px)) calc(20px + var(--sab, 0px)) calc(24px + var(--sal, 0px));
+  /* 로딩 화면(tools/web-loader.html)과 같은 파스텔 하늘을 위아래에 얇게 — 가운데로 섬이 보인다 */
+  background: linear-gradient(180deg, rgb(168 220 244 / .72) 0%, rgb(203 235 247 / .25) 34%, transparent 52%, transparent 70%, rgb(252 233 217 / .45) 100%);
+  color: var(--pk-ink, #4A3B32); animation: pk-title-in .9s ease both; }
+.pk-title-logo { align-self: end; margin: 0 0 clamp(16px, 4vh, 36px); animation: pk-title-float 5s ease-in-out infinite; }
+.pk-title-name { margin: 0; font: 400 clamp(48px, 11vw, 96px)/1 var(--pk-display, "Jua", sans-serif); letter-spacing: .03em; color: #FFF8E6;
+  -webkit-text-stroke: 1.5px #6B8FA8; paint-order: stroke fill; text-shadow: 0 4px 0 #7DA7C2, 0 7px 0 rgb(74 59 50 / .18), 0 0 26px rgb(255 255 255 / .55); }
+.pk-title-en { margin: 4px 0 0; font: 400 clamp(14px, 2.6vw, 19px)/1 var(--pk-display, sans-serif); letter-spacing: .42em; text-indent: .42em; color: #5E87A2; text-shadow: 0 1px 0 rgb(255 255 255 / .7); }
+.pk-title-sub { margin: 10px 0 0; font-size: clamp(14px, 2.2vw, 17px); color: #5D5148; letter-spacing: .08em; text-shadow: 0 1px 0 rgb(255 255 255 / .8); }
+.pk-title-sub::before, .pk-title-sub::after { content: "✦"; margin: 0 .6em; font-size: .7em; color: #E9B44C; vertical-align: .15em; }
+.pk-title-menu { display: grid; gap: 10px; width: min(280px, 80vw); margin: 0; padding: 0; list-style: none; }
+.pk-title-btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; padding: 8px 22px; border: 0; border-radius: 999px;
+  background: rgb(255 248 230 / .9); color: var(--pk-ink, #4A3B32); cursor: pointer; font: 400 calc(21px * var(--pk-fs, 1)) var(--pk-display, sans-serif);
+  box-shadow: 0 4px 0 #E2D2AE, 0 8px 18px rgb(74 59 50 / .14); transition: background .15s, transform .15s, box-shadow .15s; touch-action: manipulation; }
+.pk-title-btn i { position: absolute; left: 20px; font-style: normal; font-size: .8em; color: #E9B44C; opacity: 0; transform: translateX(-6px); transition: opacity .15s, transform .15s; }
+.pk-title-btn:focus, .pk-title-btn:hover { background: #FFFFFF; transform: translateY(-2px) scale(1.03); outline: none; box-shadow: 0 6px 0 #9CCB62, 0 10px 22px rgb(74 59 50 / .18); }
 .pk-title-btn:focus i, .pk-title-btn:hover i { opacity: 1; transform: none; }
-.pk-title-btn:focus-visible { box-shadow: 0 0 0 3px var(--pk-focus, #7DB356); }
+.pk-title-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #E2D2AE; }
+.pk-title-btn:focus-visible { box-shadow: 0 6px 0 #9CCB62, 0 0 0 3px var(--pk-focus, #7DB356); }
 .pk-title-btn:disabled { opacity: .5; cursor: default; }
-.pk-title-foot { align-self: end; display: grid; gap: 4px; max-width: min(520px, 86vw); font-size: calc(14px * var(--pk-fs, 1)); line-height: 1.5; text-shadow: 0 1px 0 rgb(var(--pk-ink-rgb, 74 59 50) / .6); }
+.pk-title-foot { align-self: end; display: grid; gap: 4px; max-width: min(520px, 86vw); padding: 8px 16px; border-radius: 18px; background: rgb(255 248 230 / .7); font-size: calc(14px * var(--pk-fs, 1)); line-height: 1.5; color: #5D5148; }
 .pk-title-hint { min-height: 1.5em; margin: 0; font-family: var(--pk-display, sans-serif); font-size: calc(16px * var(--pk-fs, 1)); }
 .pk-title-save { margin: 0; opacity: .9; }
 .pk-title-sound { margin: 0; opacity: .8; }
@@ -50,16 +52,10 @@ html.pk-title-on .pk-root > :not(.pk-stack):not(.pk-toasts), html.pk-title-on #t
 .pk-title-end .pk-btn { margin-top: 10px; }
 @keyframes pk-title-in { from { opacity: 0; } }
 @keyframes pk-title-float { 50% { transform: translateY(-5px); } }
-@media (max-width: 560px), (max-height: 480px) {
-  .pk-title { justify-items: center; text-align: center; padding-left: calc(20px + var(--sal, 0px)); grid-template-rows: auto 1fr auto; }
-  .pk-title-logo { align-self: center; margin-bottom: 0; }
-  .pk-title-btn { justify-content: center; padding-left: 18px; }
-  .pk-title-btn i { display: none; }
-  .pk-title { background: linear-gradient(0deg, rgb(var(--pk-ink-rgb, 74 59 50) / .5), rgb(var(--pk-ink-rgb, 74 59 50) / .15) 60%, rgb(var(--pk-ink-rgb, 74 59 50) / .3)); }
-}
+@media (max-width: 560px) { .pk-title-btn i { display: none; } .pk-title-menu { width: min(260px, 84vw); gap: 8px; } }
 @media (max-height: 480px) { .pk-title-menu { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); width: min(720px, 92vw); } }
-html.pk-calm .pk-title, html.pk-calm .pk-title-end, html.pk-calm .pk-title-name span { animation: none; }
-@media (prefers-reduced-motion: reduce) { .pk-title, .pk-title-end, .pk-title-name span { animation: none; } }
+html.pk-calm .pk-title, html.pk-calm .pk-title-end, html.pk-calm .pk-title-logo { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pk-title, .pk-title-end, .pk-title-logo { animation: none; } .pk-title-btn { transition: none; } }
 `;
 
 function injectCss() {
@@ -152,7 +148,8 @@ export function createTitle(ctx) {
   const s0 = summary();
   const root = h('div', { class: 'pk-title', role: 'dialog', 'aria-modal': 'true', 'aria-label': R.GAME_TITLE },
     h('header', { class: 'pk-title-logo' },
-      h('h1', { class: 'pk-title-name' }, h('span', null, R.GAME_TITLE)),
+      h('h1', { class: 'pk-title-name' }, R.GAME_TITLE),
+      h('p', { class: 'pk-title-en', 'aria-hidden': 'true' }, R.GAME_TITLE_EN),
       h('p', { class: 'pk-title-sub' }, R.GAME_SUBTITLE)),
     menu,
     h('footer', { class: 'pk-title-foot' }, hint,
