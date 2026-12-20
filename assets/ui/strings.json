@@ -1,6 +1,6 @@
 {
   "//": "화면 문구 (ui-parts) — 키 → 글. 코드는 t(키, 기본 글) 로 찾고, 여기 없으면 기본 글 = 지금 모습. {이름} 은 채울 자리. 묶음(groups)은 편집기 탭. 새 키는 node tools/apply-ui.mjs --scan 이 코드에서 모아 더한다 (이미 있는 글은 안 바꿈). 범위: HUD · 섬폰 · 시작 화면 (단계적으로 늘림)",
-  "version": 5,
+  "version": 7,
   "groups": {
     "hud": {
       "name": "HUD",
@@ -43,7 +43,7 @@
         "loader.step.finish": "마무리하는 중",
         "loader.step.ready": "섬에 도착했어요!",
         "loader.tipSilent": "iPhone 은 무음 모드(옆 스위치·제어 센터)를 켜 두면 소리가 나지 않아요.",
-        "loader.title": "포근섬 이야기"
+        "loader.title": "세렌디피티"
       }
     },
     "phone": {
@@ -170,7 +170,10 @@
         "phone.share.turnedOff": "내 섬 보여 주기를 껐어요",
         "phone.share.unavailable": "이 창에서는 섬을 보여 줄 수 없어요.",
         "phone.share.wait": "섬 저장소를 찾는 중이에요…",
-        "phone.app.archive": "지난 날들"
+        "phone.app.archive": "지난 날들",
+        "phone.set.head.title": "타이틀",
+        "phone.set.toTitle": "🏠 타이틀로",
+        "phone.set.toTitle.note": "저장하고 타이틀 화면으로 돌아가요. 새 게임·불러오기·종료도 거기서 할 수 있어요."
       }
     },
     "bag": {

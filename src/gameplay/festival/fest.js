@@ -300,7 +300,7 @@ export function createFestival(ctx, emo, cfg) {
     hud.draw();
     if (shot && S().ui?.confirm) {
       const save = await S().ui.confirm({ title: '단체 사진', text: '찍은 사진을 그림 파일로 저장할까요?\n(사진 액자는 가방에 넣었어요)', icon: '📸', buttons: [{ label: '저장하기', value: true, primary: true }, { label: '괜찮아요', value: false }] });
-      if (save) download(shot, `포근섬-축제-${key}.png`);
+      if (save) download(shot, `세렌디피티-축제-${key}.png`);
     }
     ending_ = false;
     if (festivalOn) { festivalOn = false; music(false); }

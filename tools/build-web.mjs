@@ -604,7 +604,7 @@ export function makeSrcPacks(modules, errors = []) {
         const alias = t.externals.map((spec, k) => `const $isl_x${k} = $isl_e${ext.indexOf(spec)};`).join(' ');
         return `// ── ${t.f.path}\n$isl_def(${JSON.stringify(t.f.path)}, ${JSON.stringify(t.deps)}, ${t.async ? 'async ' : ''}function ($isl_exp, $isl_req, $isl_dyn, $isl_meta) {${alias}\n${t.body}\n});`;
       }).join('\n');
-      const text = `// 포근섬 이야기 모듈 묶음 ${name} — node tools/build-web.mjs 가 src/ 모듈로 만든 것 (직접 고치지 말 것)\n${head}const $isl_def = globalThis.__islandSrc.def;\n${defs}\n`;
+      const text = `// 세렌디피티 모듈 묶음 ${name} — node tools/build-web.mjs 가 src/ 모듈로 만든 것 (직접 고치지 말 것)\n${head}const $isl_def = globalThis.__islandSrc.def;\n${defs}\n`;
       out.push({
         name, group: g, path: `packs/${name}.js`, ids: part.map(t => t.f.path), files: part.map(t => t.f), text,
         bytes: Buffer.byteLength(text), hash: createHash('sha256').update(text).digest('hex').slice(0, 12),
@@ -748,7 +748,7 @@ function readModules() {
 function buildPage({ html, srcPacks, external, modules, manifest }) {
   const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
   const body = html.match(/<body>([\s\S]*?)<\/body>/)?.[1] ?? '';
-  const title = head.match(/<title>[\s\S]*?<\/title>/)?.[0] ?? '<title>포근섬 이야기</title>';
+  const title = head.match(/<title>[\s\S]*?<\/title>/)?.[0] ?? '<title>세렌디피티</title>';
   // 뼈대가 charset 을 넣는다. viewport 는 index.html 의 것을 그대로 둔다 (X1 이 정한 값, viewport-fit=cover)
   const viewport = head.match(/<meta name="viewport"[^>]*>/)?.[0] ?? '';
   const rest = head.replace(title, '').replace(viewport, '').replace(/<meta charset[^>]*>\s*/i, '').trim();
@@ -781,7 +781,7 @@ function buildPage({ html, srcPacks, external, modules, manifest }) {
   return [
     title,
     viewport,
-    `<!-- 포근섬 이야기 웹 빌드 ${config.build} · node tools/build-web.mjs 가 index.html 로 만든 페이지 (직접 고치지 말 것) -->`,
+    `<!-- 세렌디피티 웹 빌드 ${config.build} · node tools/build-web.mjs 가 index.html 로 만든 페이지 (직접 고치지 말 것) -->`,
     rest,
     preload,
     bodyOut,
@@ -843,7 +843,7 @@ function report(plan, outDir, live) {
   const lpad = (s, n) => ' '.repeat(Math.max(0, n - String(s).length)) + s;
   const line = '-'.repeat(56);
   const assets = plan.files.filter(f => f.path.startsWith('assets/') && plan.packs.some(p => p.files.includes(f)));
-  console.log(`\n포근섬 이야기 웹 빌드 — 게시 파일 ${plan.publish.length + 1}개 (페이지 포함), 총 ${fmt(plan.totalBytes)}`);
+  console.log(`\n세렌디피티 웹 빌드 — 게시 파일 ${plan.publish.length + 1}개 (페이지 포함), 총 ${fmt(plan.totalBytes)}`);
   console.log(line);
   for (const [g, { count, bytes }] of Object.entries(summarize(plan.publish))) console.log(`${pad(g, 22)}${lpad(count, 6)}개${lpad(fmt(bytes), 13)}`);
   console.log(`${pad('페이지 index.html', 22)}${lpad(1, 6)}개${lpad(fmt(Buffer.byteLength(plan.page)), 13)}`);

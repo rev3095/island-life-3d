@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "title": "포근섬 이야기 — 처음부터 엔딩까지",
+  "title": "세렌디피티 — 처음부터 엔딩까지",
   "timeline": [
     {"scene":"s01-arrival"},
     {"fixed":"naming","title":"이름·섬 이름 정하기","owner":"intro","note":"지금 있는 창 (src/gameplay/intro/naming.js) — s01 도착 장면이 끝난 뒤 (B-04)"},

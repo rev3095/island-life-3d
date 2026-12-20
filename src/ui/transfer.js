@@ -121,7 +121,7 @@ export function createTransfer(ctx) {
       const f = fileInput.files?.[0];
       fileInput.value = '';
       if (!f) return;
-      if (f.size > MAX_FILE) { say(t('transfer.s18', '파일이 너무 커요. 포근섬 저장 글 파일이 맞는지 확인해 주세요.'), true); return; }
+      if (f.size > MAX_FILE) { say(t('transfer.s18', '파일이 너무 커요. 세렌디피티 저장 글 파일이 맞는지 확인해 주세요.'), true); return; }
       try { inBox.value = await f.text(); } catch { say(t('transfer.s19', '파일을 읽지 못했어요.'), true); return; }
       say(`${f.name} 을 읽었어요. 「검사하고 불러오기」를 눌러 주세요.`);
       loadBtn.focus();

@@ -3,7 +3,8 @@
      window 'island:load' 이벤트), 모듈 준비(window.__island.services), 끝(game:ready). -->
 <style>
   /* Layout: 하늘색 막 가운데에 작은 섬 그림 → 게임 이름 → 도토리가 굴러가는 진행 막대 → 단계·파일 수 → 저장 안내.
-     다 받으면 시작 단추 둘(소리 켜고 / 소리 없이, UI-11)과 iPhone 무음 안내 → 누르면 막이 걷힌다. 그래도 소리가 잠겨 있으면 안내 한 줄 */
+     다 받으면 시작 단추 둘(소리 켜고 / 소리 없이, UI-11)과 iPhone 무음 안내 → 누르면 막이 걷힌다. 그래도 소리가 잠겨 있으면 안내 한 줄.
+     title-screen: 타이틀 화면이 뜨는 판(title:show)은 시작 단추 없이 막만 걷는다 — 타이틀이 시작·불러오기·설정·종료를 맡는다 */
   :root {
     --ld-sky: #BFE6F7;
     --ld-sky-low: #EAF7FC;
@@ -85,7 +86,7 @@
       <path d="M91 47 L110 30 L129 47Z" fill="#E07A5F"/>
       <rect x="106" y="51" width="8" height="11" rx="2" fill="#8A5A3C"/>
     </svg>
-    <h1 class="ld-title" data-s="loader.title">포근섬 이야기</h1>
+    <h1 class="ld-title" data-s="loader.title">세렌디피티</h1>
     <div class="ld-bar" role="progressbar" aria-label="불러오기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <span class="ld-fill"></span>
       <svg class="ld-acorn" viewBox="0 0 24 24" aria-hidden="true">
@@ -165,7 +166,12 @@
 
   // main.js 가 window.__island = ctx 를 넣는 순간 game:ready 를 듣는다 (놓치지 않게)
   let ctxRef;
-  const hook = ctx => ctx?.events?.on?.('game:ready', p => finish(p?.modules ?? []));
+  // title-screen: 타이틀 화면이 뜨면(title:show) 게임 준비가 끝난 것 — 시작 단추 대신 타이틀이 첫 누름(소리 켜기)을 받는다
+  let titled = false;
+  const hook = ctx => {
+    ctx?.events?.on?.('title:show', p => { titled = true; finish(p?.modules ?? []); });
+    return ctx?.events?.on?.('game:ready', p => finish(p?.modules ?? []));
+  };
   try {
     Object.defineProperty(window, '__island', {
       configurable: true, enumerable: true,
@@ -306,6 +312,8 @@
     actions.hidden = true;
     // 데모 모드(?demo · #demo, src/core/demo.js): 시작 단추 없이 바로 섬으로 (소리는 화면을 처음 누를 때 켜진다)
     if (window.__island?.demo) { choice = 'sound'; lift(); return; }
+    // 타이틀 화면: 막만 걷는다 (사양·소리는 타이틀의 설정·첫 누름이 맡는다)
+    if (titled) { choice = 'mute'; lift(); return; }
     startBox.hidden = false;
     drawSpec();
     soundBtn.focus({ preventScroll: true });

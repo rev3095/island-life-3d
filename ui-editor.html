@@ -1,4 +1,4 @@
-<title>포근섬 UI 편집기</title>
+<title>세렌디피티 UI 편집기</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -140,7 +140,7 @@ textarea { width: 100%; min-height: 80px; padding: 8px; border: 2px solid var(--
 </style>
 
 <header class="top">
-  <h1>UI 편집기</h1><span class="tag">포근섬 이야기</span>
+  <h1>UI 편집기</h1><span class="tag">세렌디피티</span>
   <span class="status" id="store">저장소에 연결하는 중…</span>
   <span class="grow"></span>
   <span class="status">반영 <b id="appliedV">v0</b> · <span id="saveState">불러오는 중</span></span>
@@ -315,7 +315,7 @@ function applyThemeVars() {
 function hudImg(slot, emoji) { const s = imageSrc(slot); return s ? h('img', { class: 'hud-img', src: s, alt: '' }) : emoji; }
 function mockOf(el) {
   switch (el) {
-    case 'logo': { const s = imageSrc('logo'); return s ? h('div', { class: 'm-logo' }, h('img', { src: s, alt: t('loader.title', '포근섬 이야기') })) : h('div', { class: 'm-logo empty' }, '로고 자리', h('br'), h('small', { text: '그림이 없으면 게임엔 안 보여요' })); }
+    case 'logo': { const s = imageSrc('logo'); return s ? h('div', { class: 'm-logo' }, h('img', { src: s, alt: t('loader.title', '세렌디피티') })) : h('div', { class: 'm-logo empty' }, '로고 자리', h('br'), h('small', { text: '그림이 없으면 게임엔 안 보여요' })); }
     case 'clock': return h('div', { class: 'bub m-clock' }, h('span', { class: 'm-dial' }), h('b', { text: '오전 7:00' }), h('span', { text: '3월 2일 (월) ☀️' }));
     case 'acorns': return h('div', { class: 'bub m-acorns' }, hudImg('icon.acorn', '🌰'), '1,230');
     case 'menu': return h('div', { class: 'm-menu', title: t('hud.menu', '메뉴') }, [['icon.bag', '🎒', 'I', t('hud.bag', '가방')], ['icon.phone', '📱', 'P', t('hud.phone', '섬폰')], ['icon.map', '🗺️', 'M', t('hud.map', '지도')]].map(([s, e, k, name]) => h('span', { title: name }, hudImg(s, e), h('kbd', { text: k }))));

@@ -156,7 +156,7 @@ export function exportSave(state, { now = Date.now(), savedAt = null, build = nu
   const who = [info.island, info.player].filter(Boolean).join(' · ') || '이름 없는 섬';
   const d = new Date(now), p2 = n => String(n).padStart(2, '0');
   const when = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-  const lines = [`# 포근섬 이야기 저장 — ${who} — ${when}`,`${TRANSFER_TAG} ${SAVE_VERSION} ${checksum(json)}`];
+  const lines = [`# 세렌디피티 저장 — ${who} — ${when}`,`${TRANSFER_TAG} ${SAVE_VERSION} ${checksum(json)}`];
   for (let i = 0; i < b64.length; i += B64_LINE) lines.push(b64.slice(i, i + B64_LINE));
   return lines.join('\n');
 }
@@ -174,14 +174,14 @@ function looksLikeState(st) {
  */
 export function parseSave(text) {
   if (typeof text !== 'string' || !text.trim()) return fail('붙여 넣은 글이 없어요.');
-  if (text.length > 8 * 1024 * 1024) return fail('너무 커서 포근섬 저장이 아닌 것 같아요.');
+  if (text.length > 8 * 1024 * 1024) return fail('너무 커서 세렌디피티 저장이 아닌 것 같아요.');
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
   let json, raw;
   if (lines[0]?.startsWith('{')) {
     json = lines.join('');                       // 저장 JSON 그대로 (localStorage 값을 복사해 온 것)
   } else {
     const head = lines[0]?.split(/\s+/) ?? [];
-    if (head[0] !== TRANSFER_TAG) return fail('포근섬 저장 글이 아니에요. 「글 복사」로 받은 글을 통째로 붙여 넣어 주세요.');
+    if (head[0] !== TRANSFER_TAG) return fail('세렌디피티 저장 글이 아니에요. 「글 복사」로 받은 글을 통째로 붙여 넣어 주세요.');
     const v = Number(head[1]);
     if (!Number.isInteger(v) || v < 0) return fail('저장 글 첫 줄이 망가졌어요.');
     if (v > SAVE_VERSION) return fail('더 새 버전 게임에서 만든 저장이에요. 게임을 새로 고친 뒤 다시 해 주세요.');
@@ -194,7 +194,7 @@ export function parseSave(text) {
   let data;
   try { data = migrate(raw); } catch (e) { return fail(`이 게임이 읽을 수 없는 저장이에요 (${e.message}).`); }
   if (!data) return fail('더 새 버전 게임에서 만든 저장이에요. 게임을 새로 고친 뒤 다시 해 주세요.');
-  if (!looksLikeState(data.state)) return fail('포근섬 저장 모양이 아니에요 (플레이어·섬·가방 칸이 없어요).');
+  if (!looksLikeState(data.state)) return fail('세렌디피티 저장 모양이 아니에요 (플레이어·섬·가방 칸이 없어요).');
   const state = normalize(data.state);
   const savedAt = Number.isFinite(data.savedAt) ? data.savedAt : null;
   const exportedAt = Number.isFinite(raw.exportedAt) ? raw.exportedAt : null;

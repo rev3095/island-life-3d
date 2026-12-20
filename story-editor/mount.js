@@ -9,7 +9,7 @@ const html = await fetch('story-editor.html').then(r => r.text());
 const doc = new DOMParser().parseFromString(html, 'text/html');
 
 for (const n of document.head.querySelectorAll('style, link[rel="stylesheet"], link[rel="preconnect"]')) n.remove();
-document.title = doc.title || '포근섬 스토리 편집기';
+document.title = doc.title || '세렌디피티 스토리 편집기';
 for (const n of doc.head.querySelectorAll('style, link')) document.head.append(document.importNode(n, true));
 
 const scripts = [...doc.body.querySelectorAll('script')];

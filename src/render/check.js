@@ -135,7 +135,7 @@ function deviceInfo(ctx) {
   };
 }
 
-/** 웹 빌드 번호: build-web.mjs 가 페이지에 남기는 주석 「포근섬 이야기 웹 빌드 <번호> · …」 */
+/** 웹 빌드 번호: build-web.mjs 가 페이지에 남기는 주석 「세렌디피티 웹 빌드 <번호> · …」 */
 function buildStamp() {
   try {
     const w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_COMMENT);

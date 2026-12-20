@@ -17,7 +17,7 @@ export function clipJSON(v, max = 24000) {
 /** 프롬프트 글: 편집기 이름 · 경로 규칙(guide) · 지금 값(context) · 부탁 */
 export function buildPrompt({ editor, guide, context, request }) {
   return [
-    `너는 웹 게임 「포근섬 이야기」의 ${editor} 값을 고치는 도우미야. 사용자의 부탁대로 값을 바꾸고, **JSON 하나만** 답해 (설명 글·코드 울타리 없이).`,
+    `너는 웹 게임 「세렌디피티」의 ${editor} 값을 고치는 도우미야. 사용자의 부탁대로 값을 바꾸고, **JSON 하나만** 답해 (설명 글·코드 울타리 없이).`,
     '',
     '## 답 모양',
     REPLY_SHAPE,

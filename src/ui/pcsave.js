@@ -136,7 +136,7 @@ export function pcSaveRows(ctx, { toast = () => {} } = {}) {
     const f = fileInput.files?.[0];
     fileInput.value = '';
     if (!f) return;
-    if (f.size > MAX_FILE) { say('파일이 너무 커요. 포근섬 저장 파일이 맞는지 확인해 주세요.'); return; }
+    if (f.size > MAX_FILE) { say('파일이 너무 커요. 세렌디피티 저장 파일이 맞는지 확인해 주세요.'); return; }
     let text;
     try { text = await f.text(); } catch { say('파일을 읽지 못했어요.'); return; }
     await loadText(text, f.name);

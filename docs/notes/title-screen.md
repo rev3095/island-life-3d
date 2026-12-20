@@ -1,0 +1,59 @@
+# title-screen — 게임 이름 「세렌디피티」 · 타이틀 화면 (2026-12-20)
+
+사용자 요청: "포근섬이야기에서 세렌디피티로 게임 이름 변경하고 일반 게임들처럼 타이틀 화면 (시작, 불러오기, 설정, 종료) 띄워주고 게임 진행하도록 해줘" — 공모전 컨셉 「우연한 만남 · 세렌디피티」.
+브랜치 `title-screen` (worktree `../island-worktrees/title-screen`). 확인 안 함: 브라우저·자동 플레이·스크린샷 (규칙대로 단위 테스트만).
+
+## 1. 게임 이름
+
+- 게임 **제목**만 바꿨다. 게임 속 섬 이름·주민 대사의 「포근섬」(세계 안 지명, `intro/rules.js DEFAULT_NAMES.island` 등)은 그대로.
+- 바꾼 곳: `index.html` `<title>`·홈 화면 이름·캔버스 이름표 · 로딩 화면 `tools/web-loader.html` · 문구 `assets/ui/strings.json loader.title` (v7, 새 키 3개 `phone.set.toTitle*`) · 로고 그림 설명 `assets/ui/images.json` · HUD 로고 기본 글 `ui/hud.js` · 저장 글 머리 줄 `# 세렌디피티 저장 — …` · 저장 오류 글 · PC 저장 파일 `app: '세렌디피티'`, 이름 `세렌디피티-저장-N일차.json` · 축제 사진 `세렌디피티-축제-….png` · 문제 알리기 복사 글 `[세렌디피티 문제 알리기]` · 웹 빌드 주석·콘솔 · 편집기 홈·요소·소리·스토리·스타일·UI·지도 편집기 제목/머리글 · 편집기 홈 게임 카드 이름 · AI 프롬프트(편집기 키트·스토리 연출) · `assets/story/index.json` 제목 · 데모 제목 · README·CLAUDE.md 첫 줄.
+- **바꾸지 않은 것**: 저장 키 `island-life-save-v1`(·`-preview`), 저장 글 표지 `TRANSFER_TAG`, 파일 종류 `pogeun-save-file`, db 경로, `pk-` CSS 이름. 예전 저장이 그대로 이어지고, 예전 이름 파일(`포근섬-저장-…json`, `app: '포근섬 이야기'`)도 불러오기가 된다 — 불러오기는 파일 이름·app 을 보지 않는다 (`tests/title.test.mjs`).
+- 친구 섬 구경·방명록·섬 사진에는 게임 이름이 찍히지 않아 바꿀 것이 없었다.
+- 빌드 번호를 읽는 `render/check.js buildStamp` 는 「웹 빌드 <번호>」만 보므로 주석 이름이 바뀌어도 된다.
+
+## 2. 타이틀 화면
+
+### 흐름
+```
+열기 → (게시본: 로딩 막 — title:show 를 들으면 시작 단추 없이 걷힘)
+     → 모듈 init 끝 → 렌더 루프 시작 → 타이틀 (뒤: 광장 둘레를 도는 카메라)
+        ├ 이어하기   (이름 정한 저장이 있을 때만, 맨 위) → title:start {how:'continue'} → game:ready → 지금처럼
+        ├ 새 게임    저장 없음 → 바로 game:ready (intro 도착·이름 정하기)
+        │            저장 있음 → 확인 창 → 지금 저장을 `<키>-before-new` 사본 → save.reset() + save() → 다시 열기(타이틀 한 번 건너뜀) → 이름 정하기
+        ├ 불러오기   지금 저장 요약(섬·이름·일차·도토리·마지막 플레이) + 「이 섬으로 이어하기」 + PC 저장 파일 줄(pcsave.js) + 저장 코드(transfer.js)
+        │            → 불러오면 그 창이 다시 연다 (save:imported 를 듣고 타이틀 한 번 건너뜀 → 바로 그 섬)
+        ├ 설정       소리 셋 · 글자 크기 · 화면 모습 · 그래픽 사양 · 시간 빠르기 · 외곽선 · 흔들림 줄이기 · 모양으로도 보기 — ui.setSetting (섬폰과 같은 칸), 닫을 때 저장
+        └ 종료       저장 → 「오늘도 고마워요」 끝 화면 (탭은 스크립트로 못 닫음) → 누르기·Enter·Esc → 타이틀로
+게임 중: 섬폰 ⚙️ 설정 · 💾 저장 화면 맨 아래 「🏠 타이틀로」 → 확인 → 저장 → 다시 열기 (타이틀이 뜬다)
+```
+
+### 파일
+- `src/ui/title-rules.js` (순수): `GAME_TITLE` · `skipReason(loc, {webdriver, once, tlPreview})` · `hasProgress(state)` · `titleMenu({hasSave, canSave})` · `moveIndex` · `lastPlayed` · `saveSummary` · `summaryLine` · `orbitAt`. 테스트 `tests/title.test.mjs`.
+- `src/ui/title.js` (화면): `createTitle(ctx) → { done: Promise<'continue'|'new'>, camera(dt), hasSave }` · `toTitle(ctx)` · `markSkipOnce()`. 창은 `ctx.services.ui.panel` (창 쌓기) 위라 위아래·Enter·Esc·Tab·휴대폰 A/B·포커스·게임 입력 막기를 그대로 쓴다. 마우스를 올리면 그 단추로 포커스(게임 메뉴처럼), 위아래는 끝에서 반대쪽으로 돈다. 타이틀 동안 `html.pk-title-on` 이 HUD·조이스틱·소리 안내를 숨긴다.
+- `src/main.js`: 모듈 init → 렌더 루프 → (건너뛰지 않으면) `createTitle` → `title:show {modules, hasSave}` → 고를 때까지 기다림 → `title:start {how}` → **`game:ready`**. 타이틀 동안 루프는 `TITLE_MODULES` (data·sky·world·audio·ui) 만 update 하고 카메라는 `ctx.title.camera(dt)`. player·gameplay 는 game:ready 뒤부터 — intro·이야기·주민이 타이틀 뒤에서 먼저 움직이지 않는다. 타이틀이 실패하면 콘솔 오류 후 예전처럼 바로 시작.
+- 타이틀 동안 시계: 빠르기 ×12 등이면 `time.setPaused(true)` (실제와 같게는 늘 실제 시계), 실내 저장이면 하늘을 잠깐 밖으로 (`setIndoor(false)` → 시작할 때 되돌림).
+- 소리: 브라우저 자동 재생 제한 — audio 가 첫 pointerdown·keydown 에 깨우고, 타이틀 단추도 `audio.unlock()` 을 부른다. 켜질 때까지 타이틀 밑에 「클릭하거나 키를 누르면…」 한 줄.
+- `tools/web-loader.html`: `title:show` 도 준비 끝으로 듣고, 그 판은 시작 단추(소리 켜고/없이·사양) 없이 막만 걷는다 — 사양은 타이틀 설정이 맡는다. 데모는 예전처럼 바로.
+- `src/ui/phone.js`: 설정·저장 화면 끝 「🏠 타이틀로」 (`titleRows`, 문구 키 `phone.set.head.title`·`phone.set.toTitle`·`phone.set.toTitle.note`).
+
+### 건너뛰기 (`skipReason`)
+`?notitle`/`#notitle` · `?demo`/`#demo` · `?story=`/`#story`(`#story-…`) · `?tl=`·`?storyline=`·sessionStorage `island-tl-preview`(편집기 「게임에서 보기」) · `?check`/`#check` · `?date=`/`#date=` · **`navigator.webdriver`** (머리 없는 Chrome — playtest·check-*·perf-bench 모두) · 새 게임/불러오기 뒤 다시 연 그 한 번 (sessionStorage `island:skip-title`). 자동 플레이 판 `tests/playthrough/index.html` 은 게임 주소에 `notitle` 도 붙인다.
+- 머리 있는 실행(`--headed`)의 점검 도구는 webdriver 가 거짓일 수 있다 — 막히면 주소에 `notitle` 을 붙인다 (check-events 는 늘 `?date=` 라 괜찮다).
+
+## 정한 것 (묻지 않고 추천안)
+- 단추 배치는 일반 게임식 「이어하기 / 새 게임 / 불러오기 / 설정 / 종료」, 저장이 없으면 이어하기를 뺀다. 「저장 있음」 = 이름을 정한 저장 (이름 정하기 전에 닫은 저장은 새 게임과 같게 그대로 이어 감).
+- 새 게임·불러오기는 페이지를 다시 연다 — 섬·주민·집이 저장 시드로 만들어지므로 그 자리에서 바꾸면 어긋난다 (불러오기 창들이 이미 그렇게 한다).
+- 「타이틀로」도 저장 후 다시 열기 (모듈 상태를 되돌리는 길이 없어서).
+- 부제 「우연히 만난 섬에서」, 끝 화면 「오늘도 고마워요 · 또 우연히 만나요 — 세렌디피티」.
+- 로고는 글자 로고 (Jua). UI 편집기 로고 그림 칸은 로딩 화면·HUD 에만 걸린다 — 타이틀 로고 그림 칸은 다음 일.
+
+## 남은 일
+- 타이틀 로고 그림(공모전용) — `assets/ui/images.json` 에 `title.logo` 칸을 더해 타이틀이 쓰게.
+- 타이틀 전용 배경음 (지금은 그 시각 선곡 그대로).
+- 확인 안 함: 실제 브라우저에서 타이틀 → 이어하기/새 게임/불러오기/종료, 휴대폰 세로·가로 배치, 게시본 로딩 막 → 타이틀 넘어가기.
+
+## 문서 세션이 반영할 문장
+- CLAUDE.md 「게임 런타임」: "`main.js` 는 모듈 init 뒤 렌더 루프를 돌리고, 건너뛰지 않으면 **타이틀 화면**(`src/ui/title.js`, 규칙 `title-rules.js`)을 띄워 시작을 고를 때까지 `game:ready` 를 미룬다 (`title:show`·`title:start`). 타이틀 동안은 data·sky·world·audio·ui 만 update. 건너뛰기: `?notitle` · `?demo` · `?story=`/`#story` · `?tl=` · `?check` · `?date=` · `navigator.webdriver` · 새 게임/불러오기 뒤 한 번. 노트 `docs/notes/title-screen.md`."
+- CLAUDE.md 「웹 배포」: 게임 아티팩트 제목은 「세렌디피티」 (다시 게시할 때 `artifact_title: "세렌디피티"`, 바꾸기 전 마지막 게시는 「포근섬 이야기」).
+- CONTRACTS 이벤트 표: `title:show {modules, hasSave}` · `title:start {how: 'continue'|'new'}` · `title:quit {saved}` — `game:ready` 는 타이틀이 닫힌 뒤에 온다 (타이틀을 건너뛰면 예전과 같다). 모듈은 init 과 game:ready 사이에 update 가 불릴 수 있다 (TITLE_MODULES 만).
+- 편집기 홈 `status/game`·카드 이름은 다음 게시 때 「세렌디피티」로.

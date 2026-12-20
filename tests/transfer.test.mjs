@@ -24,7 +24,7 @@ const sample = () => {
 test('저장 글 모양: 설명 줄 · 머리 줄 · base64 줄 (76자)', () => {
   const text = exportSave(sample(), { now: Date.UTC(2026, 9, 31, 3, 4), savedAt: 5, build: 'abc 2026-10-31' });
   const lines = text.split('\n');
-  assert.match(lines[0], /^# 포근섬 이야기 저장 — 포근섬 · 하늘 — 2026-10-31 \d\d:04$/);
+  assert.match(lines[0], /^# 세렌디피티 저장 — 포근섬 · 하늘 — 2026-10-31 \d\d:04$/);
   const [tag, v, sum] = lines[1].split(' ');
   assert.equal(tag, TRANSFER_TAG);
   assert.equal(Number(v), SAVE_VERSION);
