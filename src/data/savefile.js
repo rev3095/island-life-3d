@@ -11,7 +11,7 @@ export const FILE_FORMAT = 1;
 export function makeSaveFile(state, { now = Date.now(), savedAt = null, build = null, day = null } = {}) {
   const info = saveInfo(state);
   return JSON.stringify({
-    kind: FILE_KIND, format: FILE_FORMAT, app: '포근섬 이야기',
+    kind: FILE_KIND, format: FILE_FORMAT, app: '세렌디피티',
     v: SAVE_VERSION, savedAt, exportedAt: now, build,
     day: Number.isFinite(day) ? day : null,
     island: info.island, player: info.player,
@@ -19,11 +19,11 @@ export function makeSaveFile(state, { now = Date.now(), savedAt = null, build = 
   });
 }
 
-/** 파일 이름: 포근섬-저장-3일차.json (일차를 모르면 날짜) */
+/** 파일 이름: 세렌디피티-저장-3일차.json (일차를 모르면 날짜). 예전 이름 포근섬-저장-….json 도 불러오기는 이름을 보지 않아 그대로 된다 */
 export function saveFileName({ day = null, now = Date.now() } = {}) {
-  if (Number.isFinite(day) && day > 0) return `포근섬-저장-${day}일차.json`;
+  if (Number.isFinite(day) && day > 0) return `세렌디피티-저장-${day}일차.json`;
   const d = new Date(now), p2 = n => String(n).padStart(2, '0');
-  return `포근섬-저장-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.json`;
+  return `세렌디피티-저장-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.json`;
 }
 
 /**

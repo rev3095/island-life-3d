@@ -1,4 +1,4 @@
-// 포근섬 이야기 — 게임 시작점.
+// 세렌디피티 — 게임 시작점.
 // 렌더러·장면·카메라·기본 조명과 공용 도구(ctx)를 만들고, 각 개발 트랙의 모듈을 순서대로 불러온다.
 // 아직 없는 모듈은 건너뛰므로 어느 브랜치에서든 index.html 이 열린다. 모듈 계약은 docs/CONTRACTS.md.
 import * as THREE from 'three';
@@ -13,8 +13,19 @@ import { QUALITY, deviceQuality, urlQuality, ratioFor, createFrameGate, savedSpe
 import { previewOf } from './core/preview.js';
 import { isDemo } from './core/demo.js';   // 데모 모드 ?demo (저장 없이·튜토리얼 끝·낮 고정)
 import { installErrors } from './core/errors.js';   // M7-P4: 오류 모으기 (문제 알리기 창이 담는다)
+import { skipReason } from './ui/title-rules.js';   // title-screen: 타이틀 화면을 건너뛸까 (개발·편집기 링크·봇)
 
 const errors = installErrors();
+
+// 타이틀 동안 돌리는 모듈 (섬 풍경·하늘·소리·창). player·gameplay 는 시작을 고른 뒤부터 (game:ready 와 함께)
+const TITLE_MODULES = new Set(['data', 'sky', 'world', 'audio', 'ui']);
+/** 다시 열 때 한 번 건너뛰기 표시 (ui/title.js markSkipOnce) — 읽고 지운다 */
+function takeSkipOnce() {
+  try { const v = sessionStorage.getItem('island:skip-title'); if (v) sessionStorage.removeItem('island:skip-title'); return !!v; } catch { return false; }
+}
+function tlPreviewWaiting() {
+  try { return !!sessionStorage.getItem('island-tl-preview'); } catch { return false; }
+}
 
 // 불러오는 순서 = 초기화 순서. 앞 모듈이 ctx.services 에 올린 것을 뒤 모듈이 쓸 수 있다.
 const MODULES = [
@@ -76,6 +87,9 @@ async function boot() {
     quality,                            // 'high' | 'mid' | 'low' | 'min' (render 가 바꾼다)
     demo,                               // 데모 모드 (core/demo.js): data 가 메모리 저장소·튜토리얼 끝 상태로, sky 가 낮 고정
     preview: previewOf(location),       // 8차 D85-A 날짜 흉내 #date=YYYY-MM-DD → { date, saveKey } | null (core/preview.js)
+    // title-screen: 타이틀을 건너뛴 까닭 (null 이면 타이틀을 띄운다) — ?story= · #check · #date= · ?demo · ?notitle · 봇(navigator.webdriver) · 다시 열기 한 번
+    titleSkip: skipReason(location, { webdriver: !!navigator.webdriver, once: takeSkipOnce(), tlPreview: tlPreviewWaiting() }),
+    title: null,                        // 타이틀이 떠 있는 동안 { camera(dt) } (ui/title.js)
   };
   window.__island = ctx;                // 개발용: 콘솔에서 상태 확인
 
@@ -98,8 +112,6 @@ async function boot() {
     catch (e) { console.error(`[boot] ${name} 초기화 실패`, e); }
   }
   if (!ctx.services.world) await coreCheck(ctx);
-  events.emit('game:ready', { modules: loaded.map(([n]) => n) });
-  setTimeout(() => assets.prefetchPacks?.({ seasons: [...(ctx.services.events?.soon?.() ?? []), ...(ctx.services.data?.items?.seaPacksFor?.(ctx.services.time?.now?.()?.month) ?? [])] }), 3000);   // 게시본: 나머지 묶음을 쉬엄쉬엄 미리 받기 (계절 행사 묶음은 그 행사 무렵만, M18-P1 계절 바다 생물 묶음은 이 달·다음 달 것만)
 
   const resize = () => {
     const w = innerWidth, h = innerHeight;
@@ -111,10 +123,14 @@ async function boot() {
   resize();
 
   const clock = new THREE.Clock();
-  /** 한 프레임: 모듈 update → 해·곡면 중심 맞추기 → 그리기. 개발용으로 ctx.step(dt) 로도 부를 수 있다 (창이 숨겨져 rAF 가 멈출 때) */
+  /** 한 프레임: 모듈 update → 해·곡면 중심 맞추기 → 그리기. 개발용으로 ctx.step(dt) 로도 부를 수 있다 (창이 숨겨져 rAF 가 멈출 때)
+   *  타이틀 동안은 섬 풍경 모듈만 돌리고 카메라는 타이틀이 섬 둘레를 천천히 돌린다 (ui/title.js) */
   const step = dt => {
-    ctx.input.update();
+    const title = ctx.title;
+    if (title) title.camera(dt);
+    else ctx.input.update();
     for (const [name, mod] of loaded) {
+      if (title && !TITLE_MODULES.has(name)) continue;
       try { mod.update?.(dt, ctx); } catch (e) { console.error(`[loop] ${name}`, e); }
     }
     materials.curve.uCurveOrigin.value.copy(ctx.focus);
@@ -129,6 +145,23 @@ async function boot() {
     const dt = gate(clock.getDelta(), QUALITY[ctx.quality]?.fps);
     if (dt !== null) step(dt);
   });
+
+  // 타이틀 화면 (title-screen): 시작(이어하기·새 게임)을 고를 때까지 game:ready 를 미룬다 → intro·이야기·주민이 그 뒤에 움직인다.
+  // 게시본 로딩 화면(tools/web-loader.html)은 title:show 를 듣고 걷힌다. 타이틀이 실패하면 예전처럼 바로 시작
+  const modules = loaded.map(([n]) => n);
+  if (!ctx.titleSkip && ctx.services.world && ctx.services.ui?.panel) {
+    try {
+      const { createTitle } = await import('./ui/title.js');
+      const title = createTitle(ctx);
+      ctx.title = title;
+      events.emit('title:show', { modules, hasSave: title.hasSave });
+      const how = await title.done;
+      events.emit('title:start', { how });
+    } catch (e) { console.error('[boot] 타이틀 화면 실패 — 바로 시작', e); }
+    ctx.title = null;
+  }
+  events.emit('game:ready', { modules });
+  setTimeout(() => assets.prefetchPacks?.({ seasons: [...(ctx.services.events?.soon?.() ?? []), ...(ctx.services.data?.items?.seaPacksFor?.(ctx.services.time?.now?.()?.month) ?? [])] }), 3000);   // 게시본: 나머지 묶음을 쉬엄쉬엄 미리 받기 (계절 행사 묶음은 그 행사 무렵만, M18-P1 계절 바다 생물 묶음은 이 달·다음 달 것만)
 }
 
 /** world 모듈이 없을 때: 공용 도구(모델 불러오기·툰 재질·곡면 월드)가 제대로 도는지 보여주는 확인 장면 */

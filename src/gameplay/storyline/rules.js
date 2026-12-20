@@ -360,7 +360,7 @@ export function mockDraft(prompt, { cast = [], at = 10 } = {}) {
 
 /** Claude(sample)에 보낼 프롬프트 */
 export function draftPrompt(prompt, { cast = [], places = {}, items = [], scenes = [] } = {}) {
-  return `너는 3D 섬 생활 게임 「포근섬 이야기」의 연출가야. 아래 요청을 게임 씬 하나로 만들어 JSON 하나만 답해 (설명·코드 울타리 없이).
+  return `너는 3D 섬 생활 게임 「세렌디피티」의 연출가야. 아래 요청을 게임 씬 하나로 만들어 JSON 하나만 답해 (설명·코드 울타리 없이).
 
 요청: ${prompt}
 

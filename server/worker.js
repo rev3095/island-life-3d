@@ -1,4 +1,4 @@
-// 포근섬 이야기 웹사이트 + 저장 서버 (Cloudflare Workers + D1).
+// 세렌디피티 웹사이트 + 저장 서버 (Cloudflare Workers + D1).
 // - 정적 파일(dist/site)은 Workers 정적 자산이 내주고, /api/* 만 이 Worker 가 받는다 (wrangler.jsonc run_worker_first).
 // - 누구인지 = 브라우저 쿠키 island_uid (처음 오면 새로 만들어 심는다, HttpOnly). 로그인 없음.
 //   게임은 GET api/ping 의 uid 를 쓴 사람 id 로 쓴다 (src/gameplay/visit/store.js devStore).

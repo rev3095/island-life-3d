@@ -307,6 +307,7 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting, 
       h('h3', { class: 'pk-set-head' }, t('phone.set.head.talk', '대화')), toggle('textLines', t('phone.set.textLines', '주민 글 대사 보기'), false),   // 5차 Z5: 끄면 이모티콘으로만 (검수 보드 z5 D14-A)
       ...visitRows(),
       ...pcSaveRows(ctx, { toast }),   // day-archive 「PC에 저장 / 파일에서 불러오기」
+      ...titleRows(),                  // title-screen 「🏠 타이틀로」
     ].filter(Boolean));
   }
 
@@ -460,7 +461,18 @@ export function createPhone(ctx, panels, { openBag, openMap, toast, setSetting, 
     view.append(h('div', { class: 'pk-save' }, h('div', { class: 'pk-save-icon', 'aria-hidden': 'true' }, '💾'),
       h('p', null, t('phone.save.ask', '지금까지의 섬 생활을 저장할까요?')), go, result,
       h('p', { class: 'pk-muted pk-small' }, canSave ? t('phone.save.where', '진행은 이 기기의 이 브라우저에만 저장돼요.') : t('phone.save.cant', '이 창에서는 저장할 수 없어요. 닫으면 처음부터 다시 시작해요.'))),
-      ...pcSaveRows(ctx, { toast }));   // day-archive: 저장 화면에도 PC 저장 줄
+      ...pcSaveRows(ctx, { toast }),   // day-archive: 저장 화면에도 PC 저장 줄
+      ...titleRows());
+  }
+
+  /** title-screen: 「🏠 타이틀로」 — 저장하고 타이틀 화면으로 (ui/title.js toTitle: 묻고 → 저장 → 다시 열기) */
+  function titleRows() {
+    const go = button(t('phone.set.toTitle', '🏠 타이틀로'), { onclick: () => {
+      import('./title.js').then(m => m.toTitle(ctx)).catch(e => { console.error('[ui] 타이틀로', e); toast('타이틀로 가지 못했어요', '⚠️'); });
+    } });
+    return [h('h3', { class: 'pk-set-head' }, t('phone.set.head.title', '타이틀')),
+      h('p', { class: 'pk-muted pk-small' }, t('phone.set.toTitle.note', '저장하고 타이틀 화면으로 돌아가요. 새 게임·불러오기·종료도 거기서 할 수 있어요.')),
+      h('div', { class: 'pk-set-row pk-set-action' }, go)];
   }
 
   return { open };

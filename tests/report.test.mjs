@@ -155,7 +155,7 @@ test('reportId: 저장소 경로 글자만, 시각 순', () => {
 
 test('reportText: 붙여 넣을 글에 무엇·글·판·자리·오류', () => {
   const t = reportText(buildReport(fakeGame(), { kind: 'error', text: '멈췄어요' }, { now: 0, env }), 'r1');
-  assert.match(t, /^\[포근섬 문제 알리기\] r1/);
+  assert.match(t, /^\[세렌디피티 문제 알리기\] r1/);
   assert.match(t, /무엇: 오류·멈춤/);
   assert.match(t, /글: 멈췄어요/);
   assert.match(t, /자리: 섬 \(12\.3, -3\.2\)/);

@@ -108,8 +108,8 @@ test('PC 저장 알림: 기록 시작부터 every 일, 하루 한 번, 끄면 �
 });
 
 test('PC 저장 파일: 이름 · 왕복 (parseSave) · 형식 버전 · 비교 경고', () => {
-  assert.equal(saveFileName({ day: 3 }), '포근섬-저장-3일차.json');
-  assert.match(saveFileName({ now: new Date(2026, 11, 17).getTime() }), /^포근섬-저장-20261217\.json$/);
+  assert.equal(saveFileName({ day: 3 }), '세렌디피티-저장-3일차.json');
+  assert.match(saveFileName({ now: new Date(2026, 11, 17).getTime() }), /^세렌디피티-저장-20261217\.json$/);
   const st = createState();
   st.player.name = '나'; st.island.name = '포근섬'; st.wallet.acorns = 777;
   R.note(st, '2026-12-01', 'fish', 'fish.crucian');

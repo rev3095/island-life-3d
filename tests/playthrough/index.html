@@ -48,6 +48,7 @@ const log = t => { host.log.push(t); logEl.textContent += `${t}\n`; logEl.scroll
 if (q.get('keep') !== '1') { try { localStorage.removeItem(SAVE_KEY); } catch { /* 저장소 막힘 */ } }
 // ?debug 는 넣지 않는다 (하늘 조절 판·fps 줄이 화면을 가린다). 봇은 시계를 time 서비스로 당긴다. &debug=1 로 켜기
 const gameParams = new URLSearchParams(q.get('debug') === '1' ? { debug: '' } : {});
+gameParams.set('notitle', '');   // title-screen: 타이틀 화면 건너뛰기 (머리 없는 Chrome 은 navigator.webdriver 로도 건너뛴다)
 if (q.get('touch')) gameParams.set('touch', q.get('touch'));
 if (q.get('quality')) gameParams.set('quality', q.get('quality'));
 // 날짜 흉내 (게임 ?date=, 저장 칸은 미리 보기 쪽) — 어떤 날짜에서 실패한 실행을 같은 날씨·요일로 다시 돌릴 때 (--date=2026-11-10)

@@ -23,7 +23,7 @@ export function createHud(ctx, { parts, openBag, openPhone, openMap, openTools, 
   // 로고 (ui-parts): 그림을 올렸을 때만 (지금은 없음 = 지금 모습). 자리는 layout logo
   const logoSrc = img('logo');
   const logo = logoSrc && parts?.layout?.defaults?.logo && h('div', { class: 'pk-logo', 'data-ui': 'logo' }, iconEl(logoSrc, 'pk-logo-img'));
-  if (logo) logo.firstChild.alt = t('loader.title', '포근섬 이야기');
+  if (logo) logo.firstChild.alt = t('loader.title', '세렌디피티');
 
   // 도구 단추: 누르면 도구 고르기 고리 (없으면 다음 도구 — 키보드 E 와 같다)
   const toolRing = h('span', { class: 'pk-tool-ring' });

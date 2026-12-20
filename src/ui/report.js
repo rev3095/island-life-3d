@@ -125,7 +125,7 @@ const KIND_NAME = Object.fromEntries(REPORT_KINDS);
 const localTime = ms => { const d = new Date(ms); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; };
 /** 채팅·메시지에 붙여 넣을 글 (저장소에 못 보낼 때) */
 export function reportText(doc, id) {
-  const lines = [`[포근섬 문제 알리기] ${id ?? ''}`.trim(), `무엇: ${KIND_NAME[doc.kind] ?? doc.kind}`, `글: ${doc.text || '(없음)'}`,
+  const lines = [`[세렌디피티 문제 알리기] ${id ?? ''}`.trim(), `무엇: ${KIND_NAME[doc.kind] ?? doc.kind}`, `글: ${doc.text || '(없음)'}`,
     `판: ${doc.game.build} · 저장 v${doc.game.saveVersion} · ${localTime(doc.createdAt)}`];
   if (doc.place) lines.push(`자리: ${doc.place.indoor ? t('report.s01', '집 안') : t('report.s02', '섬')} (${doc.place.x}, ${doc.place.z}) · ${doc.place.time ?? ''} · ${doc.place.weather ?? ''}${doc.place.story ? ` · 장면 ${doc.place.story}` : ''}`);
   if (doc.device) lines.push(`기기: ${doc.device.view ? `${doc.device.view.w}×${doc.device.view.h}@${doc.device.view.dpr}` : ''} ${doc.device.touch ? t('report.s03', '터치') : ''} · ${doc.device.quality ?? ''} · ${doc.device.gpu ?? ''}`, `브라우저: ${doc.device.ua}`);
