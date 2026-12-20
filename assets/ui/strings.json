@@ -1,6 +1,6 @@
 {
   "//": "화면 문구 (ui-parts) — 키 → 글. 코드는 t(키, 기본 글) 로 찾고, 여기 없으면 기본 글 = 지금 모습. {이름} 은 채울 자리. 묶음(groups)은 편집기 탭. 새 키는 node tools/apply-ui.mjs --scan 이 코드에서 모아 더한다 (이미 있는 글은 안 바꿈). 범위: HUD · 섬폰 · 시작 화면 (단계적으로 늘림)",
-  "version": 7,
+  "version": 8,
   "groups": {
     "hud": {
       "name": "HUD",
@@ -43,7 +43,8 @@
         "loader.step.finish": "마무리하는 중",
         "loader.step.ready": "섬에 도착했어요!",
         "loader.tipSilent": "iPhone 은 무음 모드(옆 스위치·제어 센터)를 켜 두면 소리가 나지 않아요.",
-        "loader.title": "세렌디피티"
+        "loader.title": "세렌디피티",
+        "loader.tagline": "우연히 닿은 여름 섬에서"
       }
     },
     "phone": {
@@ -450,7 +451,7 @@
         "transfer.s15": "저장 글에는 섬 진행만 들어 있어요. 글 일부가 빠지면 불러올 수 없으니 처음부터 끝까지 통째로 옮겨 주세요.",
         "transfer.s16": "저장 글 붙여 넣기",
         "transfer.s17": "POGEUN-SAVE 로 시작하는 저장 글을 여기에 붙여 넣으세요.",
-        "transfer.s18": "파일이 너무 커요. 포근섬 저장 글 파일이 맞는지 확인해 주세요.",
+        "transfer.s18": "파일이 너무 커요. 세렌디피티 저장 글 파일이 맞는지 확인해 주세요.",
         "transfer.s19": "파일을 읽지 못했어요.",
         "transfer.s20": "파일 고르기",
         "transfer.s21": "검사하고 불러오기",

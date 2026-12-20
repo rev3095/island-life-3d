@@ -1,13 +1,13 @@
 # title-screen — 게임 이름 「세렌디피티」 · 타이틀 화면 (2026-12-20)
 
-사용자 요청: "포근섬이야기에서 세렌디피티로 게임 이름 변경하고 일반 게임들처럼 타이틀 화면 (시작, 불러오기, 설정, 종료) 띄워주고 게임 진행하도록 해줘" — 공모전 컨셉 「우연한 만남 · 세렌디피티」.
+사용자 요청: 게임 이름을 「세렌디피티」로 하고, 일반 게임처럼 타이틀 화면(시작·불러오기·설정·종료)을 띄운 뒤 게임을 진행. 공모전 컨셉 「우연한 만남 · 세렌디피티」.
 브랜치 `title-screen` (worktree `../island-worktrees/title-screen`). 확인 안 함: 브라우저·자동 플레이·스크린샷 (규칙대로 단위 테스트만).
 
 ## 1. 게임 이름
 
-- 게임 **제목**만 바꿨다. 게임 속 섬 이름·주민 대사의 「포근섬」(세계 안 지명, `intro/rules.js DEFAULT_NAMES.island` 등)은 그대로.
+- **절대 규칙 (2026-12-20 사용자)**: 게임 이름·섬 지명 모두 「세렌디피티」 — 예전 이름은 로딩 화면부터 대사·편집기·검수 보드·문서·테스트까지 어디에도 쓰지 않는다 (`tests/title.test.mjs` 가 모든 글 파일을 훑는다). 섬 지명은 「세렌디피티 섬」 (기본 섬 이름 `DEFAULT_NAMES.island`, 이름 정하기 첫 칸·주사위 추천 「세렌디피티」).
 - 바꾼 곳: `index.html` `<title>`·홈 화면 이름·캔버스 이름표 · 로딩 화면 `tools/web-loader.html` · 문구 `assets/ui/strings.json loader.title` (v7, 새 키 3개 `phone.set.toTitle*`) · 로고 그림 설명 `assets/ui/images.json` · HUD 로고 기본 글 `ui/hud.js` · 저장 글 머리 줄 `# 세렌디피티 저장 — …` · 저장 오류 글 · PC 저장 파일 `app: '세렌디피티'`, 이름 `세렌디피티-저장-N일차.json` · 축제 사진 `세렌디피티-축제-….png` · 문제 알리기 복사 글 `[세렌디피티 문제 알리기]` · 웹 빌드 주석·콘솔 · 편집기 홈·요소·소리·스토리·스타일·UI·지도 편집기 제목/머리글 · 편집기 홈 게임 카드 이름 · AI 프롬프트(편집기 키트·스토리 연출) · `assets/story/index.json` 제목 · 데모 제목 · README·CLAUDE.md 첫 줄.
-- **바꾸지 않은 것**: 저장 키 `island-life-save-v1`(·`-preview`), 저장 글 표지 `TRANSFER_TAG`, 파일 종류 `pogeun-save-file`, db 경로, `pk-` CSS 이름. 예전 저장이 그대로 이어지고, 예전 이름 파일(`포근섬-저장-…json`, `app: '포근섬 이야기'`)도 불러오기가 된다 — 불러오기는 파일 이름·app 을 보지 않는다 (`tests/title.test.mjs`).
+- **바꾸지 않은 것**: 저장 키 `island-life-save-v1`(·`-preview`), 저장 글 표지 `TRANSFER_TAG`, 파일 종류 `pogeun-save-file`, db 경로, `pk-` CSS 이름. 예전 저장이 그대로 이어지고, 예전 파일도 불러오기가 된다 — 불러오기는 파일 이름·app 을 보지 않는다 (`tests/title.test.mjs`).
 - 친구 섬 구경·방명록·섬 사진에는 게임 이름이 찍히지 않아 바꿀 것이 없었다.
 - 빌드 번호를 읽는 `render/check.js buildStamp` 는 「웹 빌드 <번호>」만 보므로 주석 이름이 바뀌어도 된다.
 
@@ -44,7 +44,7 @@
 - 단추 배치는 일반 게임식 「이어하기 / 새 게임 / 불러오기 / 설정 / 종료」, 저장이 없으면 이어하기를 뺀다. 「저장 있음」 = 이름을 정한 저장 (이름 정하기 전에 닫은 저장은 새 게임과 같게 그대로 이어 감).
 - 새 게임·불러오기는 페이지를 다시 연다 — 섬·주민·집이 저장 시드로 만들어지므로 그 자리에서 바꾸면 어긋난다 (불러오기 창들이 이미 그렇게 한다).
 - 「타이틀로」도 저장 후 다시 열기 (모듈 상태를 되돌리는 길이 없어서).
-- 부제 「우연히 만난 섬에서」, 끝 화면 「오늘도 고마워요 · 또 우연히 만나요 — 세렌디피티」.
+- 부제 「우연히 닿은 섬에서」 · 영문 SERENDIPITY, 끝 화면 「오늘도 고마워요 · 또 우연히 만나요 — 세렌디피티」.
 - 로고는 글자 로고 (Jua). UI 편집기 로고 그림 칸은 로딩 화면·HUD 에만 걸린다 — 타이틀 로고 그림 칸은 다음 일.
 
 ## 남은 일
@@ -54,6 +54,23 @@
 
 ## 문서 세션이 반영할 문장
 - CLAUDE.md 「게임 런타임」: "`main.js` 는 모듈 init 뒤 렌더 루프를 돌리고, 건너뛰지 않으면 **타이틀 화면**(`src/ui/title.js`, 규칙 `title-rules.js`)을 띄워 시작을 고를 때까지 `game:ready` 를 미룬다 (`title:show`·`title:start`). 타이틀 동안은 data·sky·world·audio·ui 만 update. 건너뛰기: `?notitle` · `?demo` · `?story=`/`#story` · `?tl=` · `?check` · `?date=` · `navigator.webdriver` · 새 게임/불러오기 뒤 한 번. 노트 `docs/notes/title-screen.md`."
-- CLAUDE.md 「웹 배포」: 게임 아티팩트 제목은 「세렌디피티」 (다시 게시할 때 `artifact_title: "세렌디피티"`, 바꾸기 전 마지막 게시는 「포근섬 이야기」).
+- CLAUDE.md 「웹 배포」: 게임 아티팩트 제목은 「세렌디피티」 (다시 게시할 때 `artifact_title: "세렌디피티"`).
 - CONTRACTS 이벤트 표: `title:show {modules, hasSave}` · `title:start {how: 'continue'|'new'}` · `title:quit {saved}` — `game:ready` 는 타이틀이 닫힌 뒤에 온다 (타이틀을 건너뛰면 예전과 같다). 모듈은 init 과 game:ready 사이에 update 가 불릴 수 있다 (TITLE_MODULES 만).
 - 편집기 홈 `status/game`·카드 이름은 다음 게시 때 「세렌디피티」로.
+
+## 3. 로딩 화면 · 타이틀 디자인 「청량한 바다, 여름 휴가」 (2026-12-20)
+- **절대 규칙 (사용자, 2026-12-20): SVG 그림을 쓰지 않는다** — `<svg>`·`.svg`·`data:image/svg+xml`·CSS 안 SVG 배경 금지. CSS·캔버스/WebGL·게임 3D 장면·래스터 그림만. (ComfyUI 는 이번에 꺼져 있어 캔버스·CSS 로 만듦)
+- `tools/web-loader.html`: 눈부신 여름 하늘(CSS 그라데이션) + 해 빛무리 + 흰 원을 겹친 CSS 뭉게구름 셋 + 캔버스 `#ld-sea` 하나가 그리는 코발트→청록→에메랄드 바다 · 수평선 빛 · 먼 섬 · 해에서 내려오는 윤슬 띠 · 잔물결 · 모래톱과 물거품 · 바람에 흩날리는 히비스커스·플루메리아 꽃잎 26장 (30장/초, 막이 걷히면 멈춤).
+- 로고: 흰 글자 + 코발트 테두리·그림자 「세렌디피티」, `SERENDIPITY`, 문구 「🌺 우연히 닿은 여름 섬에서 🌼」 (`loader.tagline`). 진행: 점선 뱃길을 ⛵ 가 건너 🏝️ 에 닿는다 (글자 그림, `--ld-p`). 섬 생활 팁 9개가 4.2초마다 바뀐다.
+- 타이틀(`src/ui/title.js`): 뒤는 진짜 3D 섬·바다 + 여름 하늘/바다 색 띠 + 꽃잎 캔버스(`petalCanvas`), 같은 로고, 크림색 알약 단추 → 고르면 산호색. 부제 「우연히 닿은 여름 섬에서」 · 영문 SERENDIPITY.
+- 움직임: `prefers-reduced-motion` 또는 저장의 「흔들림 줄이기」(settings.calm)면 로딩 캔버스는 한 장만, 꽃잎·구름·물결·배 흔들림·로고 둥실을 멈춘다. 휴대폰 세로는 가운데를 위로·구름 작게, 낮은 가로는 팁을 숨긴다.
+- 걷어 낸 SVG: 로딩 화면(구름·섬·바다·배·깃발·소리 아이콘 → CSS·캔버스·글자 그림). 타이틀·편집기 홈(`editors.html`)엔 SVG 없음.
+- 다른 화면에 남은 SVG (목록만, 이번에 안 건드림): `concept/*-board.html` 19개 · `docs/report/index.html` · `sound-editor.html` · `story-editor.html`·`story-editor/timeline.js` · `ui-editor.html` · `elem-editor/room-tab.js` · 게임 `src/ui/dom.js` · `src/core/packs.js` · `src/render/check.js` · `src/gameplay/festival/{emotes,icons,talkui}.js` · `src/gameplay/night/ui.js` · `src/gameplay/stars/view.js` · `dev-server.mjs`.
+- 문서 세션이 CLAUDE.md 절대 규칙 자리에 넣을 한 줄: "**절대 규칙 — SVG 금지 (사용자, 2026-12-20)**: 새 화면에 `<svg>`·`.svg`·`data:image/svg+xml`·CSS 안 SVG 배경을 쓰지 않는다. CSS·캔버스/WebGL·게임 3D 장면·래스터 그림(`tools/imagegen/` ComfyUI)만 쓴다."
+
+## db 에 다시 써야 할 문서 (조정 세션)
+저장소 파일에서는 예전 이름을 모두 지웠지만, 예전에 써 넣은 편집기 홈 db 문서에는 남아 있을 수 있다 → 다시 만들어 쓰기:
+- `archive/<n차 id>` · 보관함 차례 — `node tools/hub-archive.mjs` (보드 제목이 바뀜)
+- `catalog/<분류>` · `meta/catalog` — `node tools/hub-catalog.mjs --boards …`
+- `status/game` — `node tools/hub-game.mjs` (게임 카드 이름)
+- `status/<편집기 id>` 의 요약 글 · 각 보드·편집기 `applied/*`·`history/*` 의 `summary` (지난 기록이라 그대로 두어도 화면 제목엔 안 나옴 — 홈 보관함에 보이는 것만 다시 쓰면 된다)

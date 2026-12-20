@@ -1,4 +1,4 @@
-// 포근섬 가져오기 공용 도우미 — 웹 저장소(island-life-3d) 폴더 기억 · JSON 읽기 · 바뀐 파일만 복사.
+// 세렌디피티 가져오기 공용 도우미 — 웹 저장소(island-life-3d) 폴더 기억 · JSON 읽기 · 바뀐 파일만 복사.
 // 저장소 폴더는 UI 가져오기(PogeunUiImporter)와 같은 EditorPrefs 키를 써서 한 번만 고른다.
 // 필요: com.unity.nuget.newtonsoft-json. 아직 Unity 프로젝트가 없어 컴파일 확인은 하지 않았다 (2026-12-10).
 #if UNITY_EDITOR

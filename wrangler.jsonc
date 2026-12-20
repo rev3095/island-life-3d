@@ -1,4 +1,4 @@
-// 포근섬 이야기 웹사이트 (Cloudflare Workers): 정적 파일 = dist/site (node tools/build-web.mjs → node tools/build-site.mjs),
+// 세렌디피티 웹사이트 (Cloudflare Workers): 정적 파일 = dist/site (node tools/build-web.mjs → node tools/build-site.mjs),
 // /api/* = server/worker.js (D1 저장소 island-life, 표 server/schema.sql).
 {
   "name": "island-life-3d",

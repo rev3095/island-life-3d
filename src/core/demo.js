@@ -26,7 +26,7 @@ export function memoryStorage() {
 }
 
 /** 새 상태를 「튜토리얼을 막 마친 첫날」로 */
-export function applyDemoState(state, { now = Date.now(), name = '하늘', island = '포근' } = {}) {
+export function applyDemoState(state, { now = Date.now(), name = '하늘', island = '세렌디피티' } = {}) {
   const day = dayKeyOf(now);
   state.player ??= {};
   state.island ??= {};

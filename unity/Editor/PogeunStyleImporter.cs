@@ -16,7 +16,7 @@ namespace Pogeun.EditorTools
     {
         const string OutDir = PogeunRepo.OutRoot + "/Style";
 
-        [MenuItem("포근섬/하나씩/④ 스타일 프리셋 (셰이더 값)")]
+        [MenuItem("세렌디피티/하나씩/④ 스타일 프리셋 (셰이더 값)")]
         public static void ImportMenu()
         {
             var repo = PogeunRepo.Root();

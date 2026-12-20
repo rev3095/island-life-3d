@@ -177,7 +177,7 @@ https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv · 파일 `editors.html` (저�
    - 보드: `boards/<id>` 와 `applied/<id>` 의 `picks`·`notes` 비교, `status == 'requested'`. `applied/<id>` 의 data 는 7번 목록 만들기의 `--boards` 파일로도 쓴다.
    - 새 편집기: 그 트랙 노트(`docs/notes/<트랙>.md`)가 정한 곳 — 정하지 않았으면 아래 공용 모양(`applied/<id>` + `requests` `status:'new'`).
    - **홈 전체 관리**: `manage` 의 `new` 문서마다 `kind` · 줄(`items` 의 `group`·`id`) · `note`. 채팅에 붙여 온 "전체 요청 확인 — 다시 열기 …" 글도 같은 것으로 본다.
-   - **게임**: 게임 저장소 `reports` (`query where status == 'new'`) 와 `checks` 전부 (위 「게임 저장소」). 채팅에 붙여 온 "[포근섬 문제 알리기] r…" 글도 `reports` 한 줄로 본다.
+   - **게임**: 게임 저장소 `reports` (`query where status == 'new'`) 와 `checks` 전부 (위 「게임 저장소」). 채팅에 붙여 온 "[세렌디피티 문제 알리기] r…" 글도 `reports` 한 줄로 본다.
 3. **먼저 보여 주기**: 편집기마다 새 것 수와 짧은 목록, 홈에서 남긴 요청(다시 열기·고쳐 주세요·확정 몇 개, 어느 편집기)을 표로 보여 준다. 아무것도 없으면 `status/*`·`meta/check` 의 `checkedAt`·`at` 만 고치고 7번 목록만 다시 만든 뒤 끝.
 4. **처리 순서**: 검수 보드(결정이 다른 일의 방향을 바꾼다) → 홈 「다시 열기」·「확정」 (status·marks 만 바꾸는 가벼운 일) → 게임 문제 (D47-A: 막힘·저장·오류는 고쳐 `'done'`, 보기·밸런스·불편은 7차 보드 QA 칸 `'board'` — 위 「게임 저장소」) → 리소스 → 스토리 → 요소 → 소리 · 스타일 → UI (스타일 다음 — 같은 화면 색을 만지면 UI 가 마지막에 덮는다) (각 편집기 요청과 홈 「고쳐 주세요」를 같이). 각각 **그 편집기의 기존 흐름** 그대로 (CLAUDE.md 「편집기와 "요청 확인" 흐름」, 이 문서 「"검수 보드 반영"」·「전체 관리」, `docs/notes/p36-res-editor.md` · `p36-story-editor.md` · `p36-elem-editor.md` 와 곡·스타일 노트). 처리를 시작한 `manage` 문서는 `status: 'working'`. 트랙 하나만큼 큰 일(새 편집기·새 리소스 묶음, 보드 결정 변경)은 세션·브랜치로 나눠 제안하고, 나머지를 먼저 끝낸다. 되돌리기는 무엇을 되돌리는지 먼저 보여 준다. **확정이든 다시 열기든 편집기·요소·기록은 지우지 않는다.**
 5. **테스트**: `node --test tests/` 한 번 (편집기마다 따로 돌리지 않아도 된다 — 마지막에 한 번은 꼭).

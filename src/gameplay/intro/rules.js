@@ -6,7 +6,7 @@ export const NAME_MAX = 8;          // 플레이어 이름 글자 수
 export const ISLAND_MAX = 6;        // 섬 이름 글자 수 ('섬' 앞까지)
 export const ISLAND_SUFFIX = '섬';
 /** 이름을 아직 안 정했을 때 대사에 쓰는 값 */
-export const DEFAULT_NAMES = { player: '친구', island: '포근섬' };
+export const DEFAULT_NAMES = { player: '친구', island: '세렌디피티 섬' };
 /** 다 마치면 밤톨이 주는 선물: 가구 하나 + 도토리 */
 export const REWARD = { item: 'furn.radio', acorns: 1000 };
 /** 목록 밑·카드에 보일 선물 글 (M20-S1: 다 하면 무엇을 받는지 처음부터 보이게) */
@@ -110,7 +110,7 @@ export function checkIslandName(raw) {
 /** 주사위 추천 이름 (모두 새로 지은 우리말) */
 export const SUGGEST = {
   player: ['하늘', '보라', '다온', '이랑', '온유', '새봄', '도담', '나래', '가람', '라온', '미르', '윤슬', '해솔', '아라', '봄이', '단비'],
-  island: ['포근', '몽글', '반짝', '소복', '달빛', '바람', '햇살', '구름', '노을', '도란', '꿈결', '별빛', '초록', '보들'],
+  island: ['세렌디피티', '몽글', '반짝', '소복', '달빛', '바람', '햇살', '구름', '노을', '도란', '꿈결', '별빛', '초록', '보들'],
 };
 export function suggest(kind, r = Math.random, not = '') {
   const list = (SUGGEST[kind] ?? []).filter(n => n !== not);

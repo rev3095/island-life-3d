@@ -1,4 +1,4 @@
-<title>포근섬 6차 검수 보드</title>
+<title>세렌디피티 6차 검수 보드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -180,7 +180,7 @@ td.st { font-size: 16px; text-align: center; }
 <div class="wrap">
   <header class="top">
     <p class="id">ISLAND-LIFE-3D · 6차 · 검수 보드 v0.6 · 2026-10-29</p>
-    <h1>포근섬 6차 검수 보드</h1>
+    <h1>세렌디피티 6차 검수 보드</h1>
     <p class="lede">목표는 <b>M6 편집기 완성</b>이에요. 모델·스토리·연출뿐 아니라 아이템, 벽지·방 배치, 주민 성격과 대화, 소리, 섬 지도, 게임 숫자까지 모두 편집기에서 고르고 고치고 적용할 수 있게 해요. 아래 「지금 편집할 수 있는 것」에서 빈칸을 확인하고, 결정 D26–D35 와 새 편집기 ET-01–11 을 골라 주세요. 고른 내용은 바로 저장되고, 채팅에 <b>"검수 보드 반영"</b>이라고 하면 진행해요.</p>
     <div class="status" id="pills"></div>
     <div id="boardPanel" class="out board" aria-live="polite"></div>
@@ -398,7 +398,7 @@ $('pills').innerHTML = ['<span class="pill wait">검수 대기</span>', '결정 
 const notes = [...document.querySelectorAll('.note')];
 window.BOARD = { id: 'wave6', decisions: DECISIONS };   // 선택·의견 저장·반영 비교·되돌리기는 board-kit.js
 $('build').addEventListener('click', () => {
-  const lines = ['[포근섬 6차 검수 보드 v0.6 의견]', '', '■ 결정'];
+  const lines = ['[세렌디피티 6차 검수 보드 v0.6 의견]', '', '■ 결정'];
   for (const d of DECISIONS) {
     const r = document.querySelector(`input[name="${d.id}"]:checked`);
     const opt = d.opts.find(o => o[0] === r?.value);

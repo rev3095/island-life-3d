@@ -1,4 +1,4 @@
-<title>포근섬 14차 검수 보드</title>
+<title>세렌디피티 14차 검수 보드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -137,7 +137,7 @@ details summary { cursor: pointer; font-size: 14px; }
 <div class="wrap">
   <header class="top">
     <p class="id">ISLAND-LIFE-3D · 14차 · 검수 보드 v1 · 2026-11-12 · main 63d8bac · 게임 v40</p>
-    <h1>포근섬 14차 검수 보드</h1>
+    <h1>세렌디피티 14차 검수 보드</h1>
     <p class="lede">13차에서 정한 M13 「매일 할 거리」와 이어서 만든 <b>M14 집 증축 · M15 주민과 더 가깝게 · M16 잠수·미술품·별자리·박물관 관 · 실내 전부 직접 입장</b>이 게임 v40 에 모두 들어갔어요. 이 보드는 <b>트랙이 보드 없이 정한 것(D150–D179)을 확정</b>하고, 트랙이 남긴 <b>빈칸 여섯</b>과 <b>다음 마일스톤 M17 의 방향</b>을 정해요. 검수를 기다리는 리소스 116개도 묶음별로 모았어요. 고른 내용은 바로 저장되고, 채팅에 <b>"검수 보드 반영"</b>이라고 하면 진행해요.</p>
     <p class="links"><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ">게임 링크 (v40)</a><a href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv">편집기 홈 (보관함)</a><a href="https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV">리소스 편집기</a><a href="https://claude.ai/artifact/Lo1QpQ9svMsenNYUGUM72B">13차 보드</a><a href="https://claude.ai/artifact/1bVjhLYMBJ8wySqR894WXW">개발 보고서</a></p>
     <div class="status" id="pills"></div>
@@ -408,7 +408,7 @@ $('pills').innerHTML = ['<span class="pill wait">사용자 선택 대기</span>'
 const notes = [...document.querySelectorAll('.note')];
 window.BOARD = { id: 'wave14', decisions: DECISIONS };   // 선택·의견 저장·반영 비교·되돌리기는 board-kit.js
 $('build').addEventListener('click', () => {
-  const lines = ['[포근섬 14차 검수 보드 v1 의견]', '', '■ 결정'];
+  const lines = ['[세렌디피티 14차 검수 보드 v1 의견]', '', '■ 결정'];
   for (const d of DECISIONS) {
     const r = document.querySelector(`input[name="${d.id}"]:checked`);
     const opt = d.opts.find(o => o[0] === r?.value);

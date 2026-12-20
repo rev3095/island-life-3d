@@ -1,4 +1,4 @@
-<title>포근섬 셰이더 검수 보드</title>
+<title>세렌디피티 셰이더 검수 보드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,7 +105,7 @@ details summary { cursor: pointer; font-size: 14px; }
 <div class="wrap">
   <header class="top">
     <p class="id">ISLAND-LIFE-3D · 셰이더 · 검수 보드 v0.1 · 2026-11-11 · P48 (게임 v35 기준)</p>
-    <h1>포근섬 셰이더 검수 보드</h1>
+    <h1>세렌디피티 셰이더 검수 보드</h1>
     <p class="lede">모델은 그대로 두고 <b>그리는 방식(셰이더)</b>만 더할 후보를 모았어요. 앞 넷(D130–D133)은 <b>실제로 만들어 본 시제품</b>이라 그림이 진짜 게임 화면이고 비용도 이 컴퓨터(Intel UHD 내장 그래픽)에서 잰 값이에요. 나머지는 만들기 전 계획이라 그림 없이 설명과 어림 비용만 있어요. 결정마다 <b>세기</b>와 <b>켤 사양</b>을 고르고, 다 고르면 채팅에 <b>"검수 보드 반영"</b>.</p>
     <p class="links"><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ">게임 링크</a><a href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv">편집기 홈</a><a href="https://claude.ai/artifact/EWuGKbMpo9uTjLEUzhT2Pd">스타일 편집기</a></p>
     <div class="status" id="pills"></div>
@@ -339,7 +339,7 @@ $('pills').innerHTML = ['<span class="pill wait">사용자 선택 대기</span>'
 const notes = [...document.querySelectorAll('.note')];
 window.BOARD = { id: 'shader', decisions: ALL };   // 선택·의견 저장·반영 비교·되돌리기는 board-kit.js
 $('build').addEventListener('click', () => {
-  const lines = ['[포근섬 셰이더 검수 보드 v0.1 의견]', '', '■ 결정'];
+  const lines = ['[세렌디피티 셰이더 검수 보드 v0.1 의견]', '', '■ 결정'];
   for (const d of DECISIONS) {
     const r = document.querySelector(`input[name="${d.id}"]:checked`);
     const s = document.querySelector(`input[name="${d.id}-spec"]:checked`);

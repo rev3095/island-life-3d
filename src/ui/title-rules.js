@@ -4,9 +4,10 @@
 // - 단추 목록: 저장이 있으면 이어하기 · 새 게임 · 불러오기 · 설정 · 종료, 없으면 새 게임 · 불러오기 · 설정 · 종료
 // - 저장 요약: 일차 · 섬 이름 · 내 이름 · 도토리 · 마지막 플레이
 
-/** 게임 이름 (2026-12-20 「포근섬 이야기」 → 「세렌디피티」. 게임 속 섬 이름 「포근섬」은 그대로) */
+/** 게임 이름 · 섬 지명은 「세렌디피티 섬」 */
 export const GAME_TITLE = '세렌디피티';
-export const GAME_SUBTITLE = '우연히 만난 섬에서';
+export const GAME_TITLE_EN = 'SERENDIPITY';
+export const GAME_SUBTITLE = '우연히 닿은 여름 섬에서';
 
 /** 다시 열 때 타이틀을 한 번 건너뛰는 표시 (sessionStorage 키) */
 export const SKIP_ONCE_KEY = 'island:skip-title';
@@ -82,7 +83,7 @@ export function saveSummary(state, { savedAt = null, now = Date.now() } = {}) {
   };
 }
 
-/** 저장 요약 한 줄 (불러오기 창 · 새 게임 확인 창): 「3일차 · 포근섬 · 하늘 · 🌰 1,200 · 오늘 14:05」 */
+/** 저장 요약 한 줄 (불러오기 창 · 새 게임 확인 창): 「3일차 · 세렌디피티 섬 · 하늘 · 🌰 1,200 · 오늘 14:05」 */
 export function summaryLine(s) {
   if (!s) return '';
   return [s.day ? `${s.day}일차` : '', s.island, s.player, `🌰 ${Number(s.acorns ?? 0).toLocaleString('ko-KR')}`, s.last].filter(Boolean).join(' · ');

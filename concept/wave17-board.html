@@ -1,4 +1,4 @@
-<title>포근섬 17차 검수 보드</title>
+<title>세렌디피티 17차 검수 보드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -137,7 +137,7 @@ details summary { cursor: pointer; font-size: 14px; }
 <div class="wrap">
   <header class="top">
     <p class="id">ISLAND-LIFE-3D · 17차 · 검수 보드 v1 · 2026-11-18 · main 1285f5f · 게임 v48</p>
-    <h1>포근섬 17차 검수 보드</h1>
+    <h1>세렌디피티 17차 검수 보드</h1>
     <p class="lede">M19 「섬 이야기 2부」와 M20 「출시 품질 마무리」가 끝났어요. 서쪽 등대·동쪽 어선까지 들어간 게임 v48 이 공개 링크로 올라가 있어요. 이 보드는 <b>다음 마일스톤 M21 의 방향</b>을 정해요. 추천은 두 번 미뤄 둔 <b>「친구 섬 구경」</b>이에요 — 내 섬을 보여 주고, 다른 사람 섬에 배로 놀러 가서 편지·선물·방명록을 남겨요. 결정 D280–D287 을 골라 주시고 카드에 의견을 적어 주세요. 고른 내용은 바로 저장되고, 채팅에 <b>"검수 보드 반영"</b>이라고 하면 진행해요.</p>
     <p class="links"><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ">게임 링크 (v48)</a><a href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv">편집기 홈 (보관함)</a><a href="https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV">리소스 편집기 (검수 16)</a><a href="https://claude.ai/artifact/7vq1nQedDmmGB45RJGxTNU">16차 보드</a></p>
     <div class="status" id="pills"></div>
@@ -408,7 +408,7 @@ $('pills').innerHTML = ['<span class="pill wait">사용자 선택 대기</span>'
 const notes = [...document.querySelectorAll('.note')];
 window.BOARD = { id: 'wave17', decisions: DECISIONS };   // 선택·의견 저장·반영 비교·되돌리기는 board-kit.js
 $('build').addEventListener('click', () => {
-  const lines = ['[포근섬 17차 검수 보드 v1 의견]', '', '■ 결정'];
+  const lines = ['[세렌디피티 17차 검수 보드 v1 의견]', '', '■ 결정'];
   for (const d of DECISIONS) {
     const r = document.querySelector(`input[name="${d.id}"]:checked`);
     const opt = d.opts.find(o => o[0] === r?.value);

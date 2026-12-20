@@ -393,7 +393,7 @@ export function createTimeline(ctx) {
       ${st.choice && steps[i]?.kind === 'choice' ? `<div class="opts">${(st.choice.options ?? []).map(o => `<span>${esc(o.label)}</span>`).join('')}</div>` : ''}
       ${st.say ? `<div class="box" style="--nm:${S.colors[st.say.who] ?? '#C98F52'}"><span class="nm">${esc(st.say.name || S.names[st.say.who] || st.say.who)}</span>${esc(fillPreview(st.say.text))}</div>` : st.cap ? `<div class="cap">${esc(fillPreview(st.cap))}</div>` : ''}`;
   }
-  const fillPreview = t => String(t ?? '').replace(/\{player(?::[^}]*)?\}/g, '여름').replace(/\{island(?::[^}]*)?\}/g, '포근섬');
+  const fillPreview = t => String(t ?? '').replace(/\{player(?::[^}]*)?\}/g, '여름').replace(/\{island(?::[^}]*)?\}/g, '세렌디피티 섬');
 
   // ---------- 오른쪽 칸: 미리 보기 + 프롬프트 ----------
   function sidePanel(host, scene, { onApply, at = 10 }) {

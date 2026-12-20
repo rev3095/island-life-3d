@@ -8,7 +8,7 @@ import { fakeStorage, brokenStorage } from './helpers.mjs';
 const sample = () => {
   const s = createState();
   s.player.name = '하늘';
-  s.island.name = '포근섬';
+  s.island.name = '세렌디피티 섬';
   s.wallet.acorns = 4321;
   s.inventory[0] = { id: 'fruit.apple', count: 7 };
   s.inventory[2] = { id: 'tool.rod', count: 1, uses: 9 };
@@ -24,7 +24,7 @@ const sample = () => {
 test('저장 글 모양: 설명 줄 · 머리 줄 · base64 줄 (76자)', () => {
   const text = exportSave(sample(), { now: Date.UTC(2026, 9, 31, 3, 4), savedAt: 5, build: 'abc 2026-10-31' });
   const lines = text.split('\n');
-  assert.match(lines[0], /^# 세렌디피티 저장 — 포근섬 · 하늘 — 2026-10-31 \d\d:04$/);
+  assert.match(lines[0], /^# 세렌디피티 저장 — 세렌디피티 섬 · 하늘 — 2026-10-31 \d\d:04$/);
   const [tag, v, sum] = lines[1].split(' ');
   assert.equal(tag, TRANSFER_TAG);
   assert.equal(Number(v), SAVE_VERSION);
@@ -45,7 +45,7 @@ test('내보내기 → 검사 왕복: 상태·요약·빌드가 그대로', () =
   assert.deepEqual(r.data.state.villagers, src.villagers);
   assert.deepEqual(r.data.state.mail, src.mail);
   assert.equal(r.data.state.player.name, '하늘');
-  assert.deepEqual(r.info, { player: '하늘', island: '포근섬', acorns: 4321, items: 2, museum: 1, createdAt: src.createdAt, savedAt: 900, exportedAt: 1000 });
+  assert.deepEqual(r.info, { player: '하늘', island: '세렌디피티 섬', acorns: 4321, items: 2, museum: 1, createdAt: src.createdAt, savedAt: 900, exportedAt: 1000 });
 });
 
 test('붙여 넣을 때 생기는 것들은 견딘다: 앞뒤 빈칸·CRLF·줄 들여쓰기·BOM·설명 줄 없음', () => {

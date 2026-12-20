@@ -1,4 +1,4 @@
-<title>포근섬 밤·새벽 보드</title>
+<title>세렌디피티 밤·새벽 보드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -149,7 +149,7 @@ details summary { cursor: pointer; font-size: 14px; }
 <div class="wrap">
   <header class="top">
     <p class="id">ISLAND-LIFE-3D · 밤·새벽 · 검수 보드 v0.2 · 2026-11-10 · 반영 v1 (D106–D114 모두 A) · 브랜치 p34-night</p>
-    <h1>포근섬 밤·새벽 검수 보드</h1>
+    <h1>세렌디피티 밤·새벽 검수 보드</h1>
     <p class="lede">섬의 <b>밤과 새벽</b>에 할 것을 더해요 — <b>야시장</b>, <b>밤에 깨어 있는 주민</b>, <b>밤에만 들어갈 수 있는 특별한 상점</b>, <b>밤에만 문을 여는 야행성 주민의 집</b>, 그리고 <b>새벽에만 나타나는 마술 상점(타로 카드)</b>. 모델을 만들기 전에 언제 · 어디서 · 무엇을 할지 정해 주세요. 결정 D106–D114 를 골라 주시고 카드에 의견을 적어 주세요. 고른 내용은 바로 저장되고, 채팅에 <b>"검수 보드 반영"</b>이라고 하면 고른 대로 만들어요.</p>
     <p class="links"><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ">게임 링크 (v26)</a><a href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv">편집기 홈</a><a href="https://claude.ai/artifact/SKNtCRjBfZEJ1iES9hcWKY">11차 보드 (옷, 선택 대기)</a><a href="https://claude.ai/artifact/FTCqiHtFPcACcQEULNbUX2">캐릭터 편집기</a></p>
     <div class="status" id="pills"></div>
@@ -439,7 +439,7 @@ $('pills').innerHTML = ['<span class="pill ok">반영 v1 — 모두 A · 만든 
 const notes = [...document.querySelectorAll('.note')];
 window.BOARD = { id: 'night', decisions: DECISIONS };   // 선택·의견 저장·반영 비교·되돌리기는 board-kit.js
 $('build').addEventListener('click', () => {
-  const lines = ['[포근섬 밤·새벽 검수 보드 v0.2 의견]', '', '■ 결정'];
+  const lines = ['[세렌디피티 밤·새벽 검수 보드 v0.2 의견]', '', '■ 결정'];
   for (const d of DECISIONS) {
     const r = document.querySelector(`input[name="${d.id}"]:checked`);
     const opt = d.opts.find(o => o[0] === r?.value);

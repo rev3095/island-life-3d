@@ -1,4 +1,4 @@
-<title>포근섬 새 주민 검수 보드</title>
+<title>세렌디피티 새 주민 검수 보드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,7 +119,7 @@ details summary { cursor: pointer; font-size: 14px; }
 <div class="wrap">
   <header class="top">
     <p class="id">ISLAND-LIFE-3D · M19-P1 · 새 주민 검수 보드 v1 · 2026-11-14 · 16차 D204-A</p>
-    <h1>포근섬 새 주민 검수 보드</h1>
+    <h1>세렌디피티 새 주민 검수 보드</h1>
     <p class="lede">16차 보드에서 <b>D204-A 「이사 올 주민 둘」</b>을 골라 주셨어요. 섬은 지금 주민 10명, 최대 12명이라 집터 둘이 비어 있어요. 새 주민 <b>CH-18 · CH-19</b> 를 지금 주민·가게 주인과 종족·성격·말끝·좋아하는 것이 겹치지 않게 <b>후보 셋씩</b> 그렸어요. 하나씩 골라 주시면 그때 모델·대사를 만들어요 — <b>고르기 전에는 모델을 만들지 않아요.</b></p>
     <p class="links"><a href="https://claude.ai/artifact/7vq1nQedDmmGB45RJGxTNU">16차 검수 보드</a><a href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv">편집기 홈 (보관함)</a><a href="https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV">리소스 편집기</a><a href="https://claude.ai/artifact/NrmMmozFXQCdiw1oQMxCyF">스토리 편집기 (주민 탭)</a><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ">게임 링크</a></p>
     <div class="status" id="pills"></div>
@@ -403,7 +403,7 @@ $('pills').innerHTML = ['<span class="pill wait">사용자 선택 대기</span>'
 const notes = [...document.querySelectorAll('.note')];
 window.BOARD = { id: 'newfolk', decisions: DECISIONS };   // 선택·의견 저장·반영 비교·되돌리기는 board-kit.js
 $('build').addEventListener('click', () => {
-  const lines = ['[포근섬 새 주민 검수 보드 v1 의견]', '', '■ 결정'];
+  const lines = ['[세렌디피티 새 주민 검수 보드 v1 의견]', '', '■ 결정'];
   for (const d of DECISIONS) {
     const r = document.querySelector(`input[name="${d.id}"]:checked`);
     const opt = d.opts.find(o => o[0] === r?.value);

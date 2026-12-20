@@ -403,7 +403,7 @@ stats() → { ms, passes }
   | 칸 | 주인 | 내용 |
   |---|---|---|
   | `player.name` | intro | 플레이어 이름. player 모듈은 읽기만 |
-  | `island.name` | intro | 섬 이름 '…섬' (없으면 대사엔 '포근섬') |
+  | `island.name` | intro | 섬 이름 '…섬' (없으면 대사엔 '세렌디피티 섬') |
   | `flags.firstday` | intro | `{ v, done: { 단계id: dayKey\|true }, finished: dayKey\|'legacy'\|null, rewarded, hidden, legacy, collapsed, skip?, skipped? }` — 단계 7개 `intro tool gather catch sell donate home` (`intro/rules.js` `STEPS`) |
 - **서비스** `ctx.services.intro = { holding (이름을 정하기 전 — town 이 밤톨 첫 안내를 미룬다), naming, names() → {player, island}, fill(text), current() → 단계id | 'reward' | null, rewardPending(), reward: {item, acorns}, claimReward(), doorSell(), skip(), tips(), tip(id, slug), guide(), progress(), rename() → Promise<bool> }`. `claimReward` 는 town keepers 가 밤톨 선물을 준 뒤 부른다. `rename` = 섬폰 설정 「이름 다시 정하기」 (그만두면 false, 아무것도 안 바뀜). 개발용 `complete(id)`·`reset()`.
 - **이벤트**

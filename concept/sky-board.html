@@ -1,4 +1,4 @@
-<title>포근섬 하늘 검수 보드</title>
+<title>세렌디피티 하늘 검수 보드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -150,7 +150,7 @@ details summary { cursor: pointer; font-size: 14px; }
 <div class="wrap">
   <header class="top">
     <p class="id">ISLAND-LIFE-3D · 하늘 · 검수 보드 v0.1 · 2026-11-04 · 게임 v16</p>
-    <h1>포근섬 하늘 검수 보드</h1>
+    <h1>세렌디피티 하늘 검수 보드</h1>
     <p class="lede">게임 v16 에 새 <b>하늘 셰이더</b>(그라데이션 · 해 빛무리와 노을빛 · 빛살 · 툰 구름층 · 은하수)를 넣었어요. 아래 그림은 모두 <b>진짜 게임 화면</b>이에요 (선착장에서 하늘 쪽으로 카메라를 들어 찍음). 결정마다 마음에 드는 하늘을 고르고, 고칠 점은 의견 칸에 적어 주세요. 다 고르면 채팅에 <b>"검수 보드 반영"</b>.</p>
     <p class="links"><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ">게임 링크 (v16)</a><a href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv">편집기 홈</a><a href="https://claude.ai/artifact/EWuGKbMpo9uTjLEUzhT2Pd">스타일 편집기</a></p>
     <div class="status" id="pills"></div>
@@ -287,7 +287,7 @@ $('pills').innerHTML = ['<span class="pill wait">사용자 선택 대기 · 추�
 const notes = [...document.querySelectorAll('.note')];
 window.BOARD = { id: 'sky', decisions: DECISIONS };   // 선택·의견 저장·반영 비교·되돌리기는 board-kit.js
 $('build').addEventListener('click', () => {
-  const lines = ['[포근섬 하늘 검수 보드 v0.1 의견]', '', '■ 결정'];
+  const lines = ['[세렌디피티 하늘 검수 보드 v0.1 의견]', '', '■ 결정'];
   for (const d of DECISIONS) {
     const r = document.querySelector(`input[name="${d.id}"]:checked`);
     const opt = d.opts.find(o => o[0] === r?.value);

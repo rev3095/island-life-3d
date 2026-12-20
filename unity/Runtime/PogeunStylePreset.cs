@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Pogeun.Render
 {
-    [CreateAssetMenu(menuName = "포근섬/스타일 프리셋", fileName = "StylePreset")]
+    [CreateAssetMenu(menuName = "세렌디피티/스타일 프리셋", fileName = "StylePreset")]
     public class PogeunStylePreset : ScriptableObject
     {
         [Serializable]

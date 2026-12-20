@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Pogeun.Audio
 {
-    [CreateAssetMenu(menuName = "포근섬/소리 묶음", fileName = "SoundBank")]
+    [CreateAssetMenu(menuName = "세렌디피티/소리 묶음", fileName = "SoundBank")]
     public class PogeunSoundBank : ScriptableObject
     {
         [Serializable]

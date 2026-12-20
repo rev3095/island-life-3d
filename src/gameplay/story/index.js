@@ -186,7 +186,7 @@ export default {
       emit('story:start', { id, take: take.key });
       const fill = text => {
         let s = R.fillTokens(text, vars);
-        s = svc().intro?.fill ? svc().intro.fill(s) : s.replace(/\{player(?::[^}]*)?\}/g, '친구').replace(/\{island(?::[^}]*)?\}/g, '포근섬');
+        s = svc().intro?.fill ? svc().intro.fill(s) : s.replace(/\{player(?::[^}]*)?\}/g, '친구').replace(/\{island(?::[^}]*)?\}/g, '세렌디피티 섬');
         return R.fillTokens(s, PREVIEW_VARS);
       };
       await Promise.all([...cast].map(actorOf));

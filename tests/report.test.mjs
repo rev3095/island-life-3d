@@ -95,7 +95,7 @@ test('classifyConsole: [boot] 만 모듈 실패', () => {
 const fakeGame = () => {
   const state = createState();
   state.player.name = '하늘';
-  state.island.name = '포근섬';
+  state.island.name = '세렌디피티 섬';
   state.wallet.acorns = 300;
   state.flags.firstday = { v: 1, done: { named: '2026-10-31', tool: true, sell: false }, finished: null };
   const errors = createErrorLog();

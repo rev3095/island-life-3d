@@ -16,9 +16,9 @@ test('조사: 이름 받침(한글·숫자·영어)에 맞춘다', () => {
   assert.equal(R.josa('다온', '은'), '다온은');
   assert.equal(R.josa('보라', '아'), '보라야');
   assert.equal(R.josa('보라', '이에요'), '보라예요');
-  assert.equal(R.josa('포근섬', '에'), '포근섬에');
-  assert.equal(R.josa('포근섬', '은'), '포근섬은');
-  assert.equal(R.josa('포근섬', '으로'), '포근섬으로');
+  assert.equal(R.josa('세렌디피티 섬', '에'), '세렌디피티 섬에');
+  assert.equal(R.josa('세렌디피티 섬', '은'), '세렌디피티 섬은');
+  assert.equal(R.josa('세렌디피티 섬', '으로'), '세렌디피티 섬으로');
   assert.equal(R.josa('바다마을', '으로'), '바다마을로');   // ㄹ 받침은 '로'
   assert.equal(R.josa('라디오', '이랑'), '라디오랑');
   assert.equal(R.josa('하늘3', '이'), '하늘3이');           // 삼
@@ -54,8 +54,8 @@ test('플레이어 이름: 빈칸 정리·글자 수·쓸 수 있는 글자', ()
 });
 
 test('섬 이름: 끝의 섬은 하나만, 글자 수는 섬 앞까지', () => {
-  assert.deepEqual(R.checkIslandName('포근'), { ok: true, base: '포근', value: '포근섬', error: null });
-  assert.equal(R.checkIslandName('포근섬').value, '포근섬');
+  assert.deepEqual(R.checkIslandName('몽글'), { ok: true, base: '몽글', value: '몽글섬', error: null });
+  assert.equal(R.checkIslandName('몽글섬').value, '몽글섬');
   assert.equal(R.checkIslandName(' 달빛 섬 ').value, '달빛섬');
   assert.equal(R.checkIslandName('섬').value, '섬섬');                  // '섬' 하나만 적으면 그대로 이름
   assert.equal(R.checkIslandName('무지개구름').ok, true);
@@ -70,7 +70,7 @@ test('추천 이름: 목록 안에서, 지금 이름은 피한다', () => {
   const r = () => [0, 0.99][i++ % 2];
   const a = R.suggest('player', r), b = R.suggest('player', r);
   assert.ok(R.SUGGEST.player.includes(a) && R.SUGGEST.player.includes(b));
-  for (let k = 0; k < 20; k++) assert.notEqual(R.suggest('island', Math.random, '포근'), '포근');
+  for (let k = 0; k < 20; k++) assert.notEqual(R.suggest('island', Math.random, '몽글'), '몽글');
   for (const n of [...R.SUGGEST.player]) assert.ok(R.checkPlayerName(n).ok, n);
   for (const n of [...R.SUGGEST.island]) assert.ok(R.checkIslandName(n).ok, n);
 });
@@ -152,7 +152,7 @@ test('밤톨 대사: 이름 자리·첫날 묶음이 있고, 채우면 자리 �
   for (const k of ['hello', 'keys', 'touch', 'after', 'list', 'bye']) assert.ok(BAMTOL.intro[k]?.length, k);
   for (const k of ['sell', 'visit', 'done', 'after', 'full', 'again']) assert.ok(BAMTOL.firstday[k]?.length, k);
   assert.ok(BAMTOL.intro.hello.some(l => l.includes('{player}')) && BAMTOL.intro.hello.some(l => l.includes('{island}')));
-  assert.ok(!all.includes('포근섬'), '섬 이름은 {island} 자리로');
+  assert.ok(!all.includes('세렌디피티 섬'), '섬 이름은 {island} 자리로');
   const vars = { ...names, item: '라디오', furn: '소파' };
   for (const l of [...Object.values(BAMTOL.intro).flat(), ...Object.values(BAMTOL.firstday).flat(), ...BAMTOL.letters.welcome.flat()]) {
     const out = R.fillNames(fill(l, vars), names);

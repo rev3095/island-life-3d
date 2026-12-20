@@ -35,7 +35,7 @@ namespace Pogeun.EditorTools
         /// <summary>items.json 의 아이템 배열 이름 (나머지 칸은 stack · seasons · times 같은 공용 표 — Items 표의 raw 대신 Rules 처럼 통째로 보려면 ItemsRaw)</summary>
         static readonly string[] ItemArrays = { "fish", "bugs", "fossils", "fruits", "shells", "flowers", "mats", "tools", "furniture", "seeds", "art", "sea", "offshore" };
 
-        [MenuItem("포근섬/하나씩/④ 데이터 표 (JSON → ScriptableObject)")]
+        [MenuItem("세렌디피티/하나씩/④ 데이터 표 (JSON → ScriptableObject)")]
         public static void ImportMenu()
         {
             var repo = PogeunRepo.Root();

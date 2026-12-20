@@ -31,7 +31,7 @@ test('섬 코드 · 섬 사진 · 오늘의 섬', () => {
   assert.equal(R.normalizeCode('ABC10O'), null);
 
   const state = {
-    island: { name: '포근섬', seed: 7, added: [{ id: 'fence' }], built: [], removed: [] },
+    island: { name: '세렌디피티 섬', seed: 7, added: [{ id: 'fence' }], built: [], removed: [] },
     player: { name: '나', outfit: { hat: 'straw-hat' } },
     house: { grow: { stage: 2 } }, inventory: [{ id: 'apple' }], wallet: { acorns: 999 },
     villagers: { coco: { friendship: 50, outfit: 'x' } },
@@ -52,7 +52,7 @@ test('섬 코드 · 섬 사진 · 오늘의 섬', () => {
 
 test('M21-P4 방명록·편지·선물 저장 규칙: 남의 글 덮어쓰기 · 남의 섬 숨기기 거절', () => {
   const note = (id, kind = 'stamp', extra = {}) => ({ id, to: 'ABC234', kind, line: kind === 'stamp' ? 'flower' : 'hello', day: '2026-11-18', at: 1, ...extra });
-  const mine = R.addNote(null, { uid: 'me', from: { name: '나', island: '포근섬' }, note: note('n1') });
+  const mine = R.addNote(null, { uid: 'me', from: { name: '나', island: '세렌디피티 섬' }, note: note('n1') });
   // 내 칸(visits/me)에 내 글 = 됨
   assert.equal(R.canWriteVisit({ docId: 'me', uid: 'me', next: mine }).ok, true);
   assert.equal(R.visitPath('me'), 'visits/me');

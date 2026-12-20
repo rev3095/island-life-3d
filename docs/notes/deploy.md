@@ -79,7 +79,7 @@ node --test tests/build-web.test.mjs
 
 ## 페이지
 
-- 아티팩트가 `<!doctype html>…<head>…</head><body>` 뼈대를 씌우므로 `<html>`·`<head>`·`<body>`·doctype 없이 쓴다. 맨 앞에 `<title>포근섬 이야기</title>` (아티팩트 이름), 그다음 `index.html` 의 viewport meta(`viewport-fit=cover`, X1 이 정한 값), 나머지 `<head>` 내용(글꼴·`<style>`·importmap) 그대로, 그다음 modulepreload, 본문.
+- 아티팩트가 `<!doctype html>…<head>…</head><body>` 뼈대를 씌우므로 `<html>`·`<head>`·`<body>`·doctype 없이 쓴다. 맨 앞에 `<title>세렌디피티</title>` (아티팩트 이름), 그다음 `index.html` 의 viewport meta(`viewport-fit=cover`, X1 이 정한 값), 나머지 `<head>` 내용(글꼴·`<style>`·importmap) 그대로, 그다음 modulepreload, 본문.
   - `index.html` `<head>` 를 X1 이 바꾸면 다음 빌드에 그대로 따라온다 (charset·title·viewport 만 따로 다룸).
 - **modulepreload**: main.js 는 모듈을 하나씩 `await import` 하므로 받기가 줄줄이 늘어진다. 닿는 js 105 개와 three 12 개를 미리 알려 한꺼번에 받게 했다 (importmap 뒤에 있어야 한다 — 앞에 있으면 Chrome 이 importmap 을 무시).
 - 모듈·fetch 는 상대 경로 그대로 (`src/main.js`, `assets/…`). 게시 경로 = 저장소 경로라 페이지 옆에 같은 모양으로 놓인다. `/` 로 시작하는 경로는 코드에 없다 (확인함). 에셋 경로는 `packs.js` 가 페이지 기준 상대 경로로 바꿔 묶음 목록에서 찾는다.
@@ -160,7 +160,7 @@ node --test tests/build-web.test.mjs
    - `files`: `dist/web/files.json` 내용 그대로 (묶음이 여럿이면 `dist/web/files-1.json`). 모양 `{ "src/main.js": "src/main.js", … }` — 값은 작업 폴더 기준 원본 경로.
    - `icon`: `game`
    - `description`: `브라우저에서 바로 하는 3D 섬 생활 게임 — 채집, 주민, 가게, 집 꾸미기`
-   - 제목은 페이지의 `<title>포근섬 이야기</title>` 이 된다.
+   - 제목은 페이지의 `<title>세렌디피티</title>` 이 된다.
 4. 묶음이 더 있으면 **같은 대화에서 같은 `file_path`** 로 다시 publish 하며 `files` 에 `files-2.json`, `files-3.json` … 내용. 고친 버전에 파일이 더해지고 앞 묶음 파일은 남는다 (빠진 파일은 지워지지 않음). 마지막 묶음 전에는 링크가 덜 된 상태다.
 5. 게시 뒤: Artifact `open` 으로 열어 로딩 화면 → 섬, 한 번 클릭 → 소리·키보드. 휴대폰 앱에서도 한 번.
 6. **다시 게시** (고친 뒤): 다른 대화에서는 `url` 로 먼저 `read` → 같은 `url` 로 publish (같은 링크 = 플레이어 저장이 남는다). `build.json` 의 `build` 해시를 devlog 에 적어 두면 다음엔 `git diff --name-only <해시> HEAD` ∩ `files.json` 만 올려도 된다 (나머지는 남는다). 없어진 파일은 `files` 에 `"경로": null`.

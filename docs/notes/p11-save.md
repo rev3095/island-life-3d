@@ -21,7 +21,7 @@ M7-P4 저장 옮기기 (UI-09, D43-A) · 문제 알리기 (UI-08, D46-A) — 브
 ## 저장 글 모양 (내보내기)
 
 ```
-# 포근섬 이야기 저장 — 포근섬 · 하늘 — 2026-10-31 12:24      ← 사람이 읽는 줄 ('#' 줄은 불러올 때 무시)
+# 세렌디피티 저장 — 세렌디피티 섬 · 하늘 — 2026-10-31 12:24      ← 사람이 읽는 줄 ('#' 줄은 불러올 때 무시)
 POGEUN-SAVE 1 2a2c89ea                                     ← 머리 줄: 표시 · 저장 버전(SAVE_VERSION) · 확인 값(FNV-1a 32비트, 16진 8자리)
 eyJ2IjoxLCJzYXZlZEF0IjoxNzkzNDE3MDc5NjUyLCJleHBvcnRlZEF0Ijox…   ← base64(UTF-8 JSON), 76자씩
 …
@@ -45,7 +45,7 @@ eyJ2IjoxLCJzYXZlZEF0IjoxNzkzNDE3MDc5NjUyLCJleHBvcnRlZEF0Ijox…   ← base64(UTF
 - 「글 복사」는 `navigator.clipboard.writeText`. 막힌 창이면 글 상자를 골라 두고 "길게 눌러(Ctrl+A, Ctrl+C) 복사"를 알려 준다.
 - 「파일로 받기」는 **아티팩트에서 `downloads` 능력이 있을 때만** 보인다 (`claude.use('downloads')` → `save({ filename: 'pogeun-save-<섬>-<시각>.txt', data })`, 보는 사람에게 확인 창이 뜬다). 로컬(아티팩트 밖)은 `<a download>`. 없으면 단추를 숨긴다.
 - 「파일 고르기」는 `<input type=file accept=".txt,.json,text/plain,application/json">` (4 MB 까지) → 글 칸에 넣고 「검사하고 불러오기」.
-- 확인 창 (`ui.confirm`): 「포근섬 · 하늘」 · 도토리 · 가방 칸 · 기증 수 · 저장한 때 → 「바꾸고 다시 열기」/「그만두기」.
+- 확인 창 (`ui.confirm`): 「세렌디피티 섬 · 하늘」 · 도토리 · 가방 칸 · 기증 수 · 저장한 때 → 「바꾸고 다시 열기」/「그만두기」.
 
 ## 오류 모으기 (`ctx.errors`, `src/core/errors.js`)
 - main.js 가 모듈을 불러오기 **전에** `installErrors()` → `ctx.errors`. 한 번만 걸린다 (다시 부르면 같은 기록장). 다른 모듈도 `ctx.errors.add(kind, value, { message, source, stack })` 로 직접 남길 수 있다.
@@ -112,7 +112,7 @@ eyJ2IjoxLCJzYXZlZEF0IjoxNzkzNDE3MDc5NjUyLCJleHBvcnRlZEF0Ijox…   ← base64(UTF
 ## 확인
 - `node --test tests/` 287 통과 (새 26).
 - dev-server 4243 `/index.html` (미리보기 창이 숨겨져 rAF 대신 `ctx.step` 으로 돌림):
-  - 이름 정하기(하늘·포근섬) → 사과 5·붕어 1·도토리 +777·플래그 → 「저장 옮기기」 글 복사 → 글 3462자 → 저장 지우고 새 게임(도토리 500, 이름 없음) → 「불러오기」에 잘못된 글 → "확인 값이 달라요 … 지금 저장은 그대로예요" → 진짜 글 → 확인 창 「포근섬 · 하늘 · 도토리 1,277 · 가방 4칸」 → 다시 열림 → **`ctx.state` 가 내보내기 때와 칸마다 같음 (차이 0)**, 사본 `-before-import` 있음, 이름 정하기 건너뜀.
+  - 이름 정하기(하늘·세렌디피티 섬) → 사과 5·붕어 1·도토리 +777·플래그 → 「저장 옮기기」 글 복사 → 글 3462자 → 저장 지우고 새 게임(도토리 500, 이름 없음) → 「불러오기」에 잘못된 글 → "확인 값이 달라요 … 지금 저장은 그대로예요" → 진짜 글 → 확인 창 「세렌디피티 섬 · 하늘 · 도토리 1,277 · 가방 4칸」 → 다시 열림 → **`ctx.state` 가 내보내기 때와 칸마다 같음 (차이 0)**, 사본 `-before-import` 있음, 이름 정하기 건너뜀.
   - 일부러 낸 오류 3개 (setTimeout throw · Promise.reject · 없는 그림) → 문제 알리기 창이 「오류·멈춤」을 미리 고르고 "최근 오류 3개" → 글 칸에서 방향키·Enter 가 글 편집으로 → 보내기 → `assets/review/game-reports.json` 에 위 모양 문서 (1.3 KB).
   - 새로 연 페이지에서 `ctx.errors` 0개 (= console.error 0), 두 창 열고 닫기 정상. 휴대폰 폭 375 에서 두 창 가로 넘침 없음.
   - 웹 빌드 `node tools/build-web.mjs` → `/artifact/`: 새 모듈 3개가 들어가고 `ui.transfer`·`ui.report` 있음, 오류 0, 같은 저장 이어짐.

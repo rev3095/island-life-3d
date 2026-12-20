@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Pogeun.Data
 {
-    [CreateAssetMenu(menuName = "포근섬/아이템 표", fileName = "Items")]
+    [CreateAssetMenu(menuName = "세렌디피티/아이템 표", fileName = "Items")]
     public class PogeunItemTable : ScriptableObject
     {
         [Serializable]

@@ -18,7 +18,7 @@ Unity 프로젝트에 넣는 법: 저장소 `unity/` 폴더를 Unity 프로젝�
 
 | 파일 | 하는 일 |
 |---|---|
-| `unity/Editor/PogeunImportAll.cs` | 메뉴 **「포근섬 › 모두 가져오기」** — 아래 ①–④ 를 차례로, 단계 하나가 실패해도 나머지는 하고 끝에 단계별 결과 한 줄씩. 「포근섬 › 하나씩 › …」 로 따로, 「저장소 폴더 다시 고르기」 |
+| `unity/Editor/PogeunImportAll.cs` | 메뉴 **「세렌디피티 › 모두 가져오기」** — 아래 ①–④ 를 차례로, 단계 하나가 실패해도 나머지는 하고 끝에 단계별 결과 한 줄씩. 「세렌디피티 › 하나씩 › …」 로 따로, 「저장소 폴더 다시 고르기」 |
 | `unity/Editor/PogeunRepo.cs` | 저장소 폴더 기억(EditorPrefs `Pogeun.UiRepoPath` — UI 가져오기와 같은 키라 한 번만 고름) · JSON 읽기 · 바뀐 파일만 복사(크기·시각) · 폴더·ScriptableObject 만들기(있으면 그대로 써서 GUID·참조 유지) |
 | `unity/Editor/PogeunModelImporter.cs` | **① 모델**: 캐릭터·배경·가구·붙박이·아이템·옷 `.glb` → `Assets/Pogeun/Models/<분류>/` (glTFast 가 가져옴) → 재질 이름마다 툰 재질 `Materials/<분류>/<slug>/<이름>.mat` (색 = 스펙 palette, 없으면 .glb 색) → 재질을 바꿔 끼운 프리팹 `Prefabs/<분류>/<slug>.prefab` |
 | `unity/Editor/PogeunUiImporter.cs` | **② UI** (ui-parts 5단계에서 이미 있던 것, 그대로 부름) |
@@ -60,7 +60,7 @@ Unity 프로젝트에 넣는 법: 저장소 `unity/` 폴더를 Unity 프로젝�
 
 - CLAUDE.md 「스타일과 "스타일 반영" 흐름」 끝에: "Unity 이름 대응표 = `docs/SHADERS.md` 「Unity 값 이름 표」 · 사본 `assets/style/unity-map.json` (새 값을 PARAMS 에 더하면 `tests/unity-map.test.mjs` 가 두 곳에 한 줄 더하라고 알린다)."
 - CLAUDE.md 「렌더링 규칙」의 재질 이름 줄 끝에: "이름 → 효과 목록은 `assets/style/unity-map.json materialNames` 에도 있다 (`STYLE_NAMES` 를 고치면 같이 — 테스트가 본다)."
-- CLAUDE.md 「UI 부품」 절의 Unity 한 줄(ui-parts 5단계)을 넓혀: "Unity 가져오기 = 메뉴 「포근섬 › 모두 가져오기」 (`unity/Editor/PogeunImportAll.cs` — 모델 툰 재질 프리팹 · UI · 구운 소리 SoundBank · JSON 표·스타일 ScriptableObject, `unity/Runtime/` 형). 자세히 `docs/notes/unity-import.md`."
-- `docs/notes/p49-unity-study.md` 「4. 사용자가 할 것」 끝에: "5. 저장소 `unity/` 를 프로젝트 `Assets/Pogeun/Scripts/` 로 복사 → 메뉴 포근섬 › 모두 가져오기 (`docs/notes/unity-import.md`)."
+- CLAUDE.md 「UI 부품」 절의 Unity 한 줄(ui-parts 5단계)을 넓혀: "Unity 가져오기 = 메뉴 「세렌디피티 › 모두 가져오기」 (`unity/Editor/PogeunImportAll.cs` — 모델 툰 재질 프리팹 · UI · 구운 소리 SoundBank · JSON 표·스타일 ScriptableObject, `unity/Runtime/` 형). 자세히 `docs/notes/unity-import.md`."
+- `docs/notes/p49-unity-study.md` 「4. 사용자가 할 것」 끝에: "5. 저장소 `unity/` 를 프로젝트 `Assets/Pogeun/Scripts/` 로 복사 → 메뉴 세렌디피티 › 모두 가져오기 (`docs/notes/unity-import.md`)."
 - `docs/PLAN.md` 65 줄 상태: "⑤ ⑦ 11-… unity-import (셰이더 값 이름 표 · Unity 가져오기 묶음, C# 컴파일 확인 안 함)".
-- UI 메뉴 이름이 둘로 갈린다 (`Pogeun/UI 가져오기` 예전 · `포근섬/하나씩/② UI` 새). 예전 메뉴는 그대로 두었다 — 다음에 PogeunUiImporter 를 고칠 일이 있으면 `포근섬/` 아래로 옮겨 하나로.
+- UI 메뉴 이름이 둘로 갈린다 (`Pogeun/UI 가져오기` 예전 · `세렌디피티/하나씩/② UI` 새). 예전 메뉴는 그대로 두었다 — 다음에 PogeunUiImporter 를 고칠 일이 있으면 `세렌디피티/` 아래로 옮겨 하나로.
