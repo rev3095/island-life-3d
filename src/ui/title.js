@@ -16,26 +16,30 @@ const CSS = `
 html.pk-title-on .pk-root > :not(.pk-stack):not(.pk-toasts), html.pk-title-on #touch-controls, html.pk-title-on #sound-hint { visibility: hidden !important; }
 .pk-title { position: absolute; inset: 0; pointer-events: auto; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; align-items: center; text-align: center;
   padding: calc(24px + var(--sat, 0px)) calc(24px + var(--sar, 0px)) calc(20px + var(--sab, 0px)) calc(24px + var(--sal, 0px));
-  /* 로딩 화면(tools/web-loader.html)과 같은 파스텔 하늘을 위아래에 얇게 — 가운데로 섬이 보인다 */
-  background: linear-gradient(180deg, rgb(168 220 244 / .72) 0%, rgb(203 235 247 / .25) 34%, transparent 52%, transparent 70%, rgb(252 233 217 / .45) 100%);
+  /* 「청량한 바다, 여름 휴가」 — 로딩 화면(tools/web-loader.html)과 같은 여름 하늘·바다 색 띠를 위아래에 얇게, 가운데로 진짜 3D 섬이 보인다 */
+  background: linear-gradient(180deg, rgb(30 155 224 / .55) 0%, rgb(108 203 242 / .18) 30%, transparent 50%, transparent 68%, rgb(26 166 201 / .35) 100%);
   color: var(--pk-ink, #4A3B32); animation: pk-title-in .9s ease both; }
 .pk-title-logo { align-self: end; margin: 0 0 clamp(16px, 4vh, 36px); animation: pk-title-float 5s ease-in-out infinite; }
-.pk-title-name { margin: 0; font: 400 clamp(48px, 11vw, 96px)/1 var(--pk-display, "Jua", sans-serif); letter-spacing: .03em; color: #FFF8E6;
-  -webkit-text-stroke: 1.5px #6B8FA8; paint-order: stroke fill; text-shadow: 0 4px 0 #7DA7C2, 0 7px 0 rgb(74 59 50 / .18), 0 0 26px rgb(255 255 255 / .55); }
-.pk-title-en { margin: 4px 0 0; font: 400 clamp(14px, 2.6vw, 19px)/1 var(--pk-display, sans-serif); letter-spacing: .42em; text-indent: .42em; color: #5E87A2; text-shadow: 0 1px 0 rgb(255 255 255 / .7); }
-.pk-title-sub { margin: 10px 0 0; font-size: clamp(14px, 2.2vw, 17px); color: #5D5148; letter-spacing: .08em; text-shadow: 0 1px 0 rgb(255 255 255 / .8); }
-.pk-title-sub::before, .pk-title-sub::after { content: "✦"; margin: 0 .6em; font-size: .7em; color: #E9B44C; vertical-align: .15em; }
+.pk-title-name { margin: 0; font: 400 clamp(50px, 12vw, 100px)/1 var(--pk-display, "Jua", sans-serif); letter-spacing: .03em; color: #FFFFFF;
+  -webkit-text-stroke: 2px #0E6FB8; paint-order: stroke fill; text-shadow: 0 5px 0 #0B5C9C, 0 9px 0 rgb(8 50 90 / .25), 0 0 34px rgb(255 255 255 / .75); }
+.pk-title-en { margin: 4px 0 0; font: 400 clamp(14px, 2.6vw, 19px)/1 var(--pk-display, sans-serif); letter-spacing: .42em; text-indent: .42em; color: #FFFFFF; text-shadow: 0 2px 0 #0E6FB8; }
+.pk-title-sub { display: inline-block; margin: 12px 0 0; padding: 4px 14px; border-radius: 999px; background: rgb(255 255 255 / .6); font-size: clamp(14px, 2.2vw, 17px); color: #183B5A; letter-spacing: .06em; }
+.pk-title-sub::before { content: "🌺"; margin-right: .5em; }
+.pk-title-sub::after { content: "🌼"; margin-left: .5em; }
+.pk-title-petals { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pk-title > :not(.pk-title-petals) { position: relative; }
 .pk-title-menu { display: grid; gap: 10px; width: min(280px, 80vw); margin: 0; padding: 0; list-style: none; }
 .pk-title-btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; padding: 8px 22px; border: 0; border-radius: 999px;
-  background: rgb(255 248 230 / .9); color: var(--pk-ink, #4A3B32); cursor: pointer; font: 400 calc(21px * var(--pk-fs, 1)) var(--pk-display, sans-serif);
-  box-shadow: 0 4px 0 #E2D2AE, 0 8px 18px rgb(74 59 50 / .14); transition: background .15s, transform .15s, box-shadow .15s; touch-action: manipulation; }
-.pk-title-btn i { position: absolute; left: 20px; font-style: normal; font-size: .8em; color: #E9B44C; opacity: 0; transform: translateX(-6px); transition: opacity .15s, transform .15s; }
-.pk-title-btn:focus, .pk-title-btn:hover { background: #FFFFFF; transform: translateY(-2px) scale(1.03); outline: none; box-shadow: 0 6px 0 #9CCB62, 0 10px 22px rgb(74 59 50 / .18); }
+  background: rgb(255 251 239 / .92); color: #183B5A; cursor: pointer; font: 400 calc(21px * var(--pk-fs, 1)) var(--pk-display, sans-serif);
+  box-shadow: 0 4px 0 #9BD3E6, 0 8px 18px rgb(8 50 90 / .18); transition: background .15s, transform .15s, box-shadow .15s; touch-action: manipulation; }
+.pk-title-btn i { position: absolute; left: 20px; font-style: normal; font-size: .8em; color: #FF7A6B; opacity: 0; transform: translateX(-6px); transition: opacity .15s, transform .15s; }
+.pk-title-btn:focus, .pk-title-btn:hover { background: #FF7A6B; color: #FFFFFF; transform: translateY(-2px) scale(1.03); outline: none; box-shadow: 0 6px 0 #D85445, 0 10px 22px rgb(8 50 90 / .22); }
+.pk-title-btn:focus i, .pk-title-btn:hover i { color: #FFF0A8; }
 .pk-title-btn:focus i, .pk-title-btn:hover i { opacity: 1; transform: none; }
-.pk-title-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #E2D2AE; }
-.pk-title-btn:focus-visible { box-shadow: 0 6px 0 #9CCB62, 0 0 0 3px var(--pk-focus, #7DB356); }
+.pk-title-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #D85445; }
+.pk-title-btn:focus-visible { box-shadow: 0 6px 0 #D85445, 0 0 0 3px #FFFFFF; }
 .pk-title-btn:disabled { opacity: .5; cursor: default; }
-.pk-title-foot { align-self: end; display: grid; gap: 4px; max-width: min(520px, 86vw); padding: 8px 16px; border-radius: 18px; background: rgb(255 248 230 / .7); font-size: calc(14px * var(--pk-fs, 1)); line-height: 1.5; color: #5D5148; }
+.pk-title-foot { align-self: end; display: grid; gap: 4px; max-width: min(520px, 86vw); padding: 8px 16px; border-radius: 18px; background: rgb(255 251 239 / .85); font-size: calc(14px * var(--pk-fs, 1)); line-height: 1.6; letter-spacing: -.01em; color: #183B5A; }
 .pk-title-hint { min-height: 1.5em; margin: 0; font-family: var(--pk-display, sans-serif); font-size: calc(16px * var(--pk-fs, 1)); }
 .pk-title-save { margin: 0; opacity: .9; }
 .pk-title-sound { margin: 0; opacity: .8; }
@@ -69,6 +73,43 @@ export function markSkipOnce() {
 }
 
 const reload = () => { try { location.reload(); } catch { /* 막힘 */ } };
+
+/** 바람에 흩날리는 여름 꽃잎 (히비스커스·플루메리아) — 캔버스 하나 (절대 규칙: SVG 없음). 창이 닫히면 멈춘다. 움직임 줄이기면 그리지 않는다 */
+function petalCanvas(host, calm) {
+  const cv = h('canvas', { class: 'pk-title-petals', 'aria-hidden': 'true' });
+  const g = cv.getContext('2d');
+  if (!g || matchMedia('(prefers-reduced-motion: reduce)').matches) return cv;
+  const R = (a, b) => a + Math.random() * (b - a);
+  const COLORS = [['#FF6F7D', '#FFB3BA'], ['#FFFFFF', '#FFE58A'], ['#FF8FB1', '#FFD1DC'], ['#FFF6D8', '#FFC94D']];
+  const petals = Array.from({ length: 22 }, () => ({ x: R(0, 1), y: R(0, 1), s: R(7, 14), r: R(0, 6.3), vr: R(-1.2, 1.2), vx: R(0.025, 0.07), vy: R(0.02, 0.045), k: Math.floor(R(0, 4)), ph: R(0, 6.3) }));
+  let last = 0, t = 0;
+  const frame = now => {
+    if (!host.isConnected) return;
+    requestAnimationFrame(frame);
+    if (now - last < 33) return;
+    const dt = Math.min(0.1, (now - last) / 1000 || 0.033); last = now;
+    const W = host.clientWidth, H = host.clientHeight;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    g.clearRect(0, 0, W, H);
+    if (calm()) return;
+    t += dt;
+    for (const p of petals) {
+      p.x += p.vx * dt * (1 + Math.sin(t + p.ph) * 0.5); p.y += p.vy * dt + Math.sin(t * 1.3 + p.ph) * 0.0006; p.r += p.vr * dt;
+      if (p.x > 1.05 || p.y > 1.05) { p.x = R(-0.15, 0.6); p.y = R(-0.15, 0.05); }
+      const [c1, c2] = COLORS[p.k];
+      g.save(); g.translate(p.x * W, p.y * H); g.rotate(p.r); g.globalAlpha = 0.92;
+      for (let i = 0; i < 5; i++) {
+        g.rotate(Math.PI * 2 / 5);
+        const gr = g.createLinearGradient(0, 0, 0, -p.s); gr.addColorStop(0, c2); gr.addColorStop(1, c1);
+        g.fillStyle = gr; g.beginPath(); g.ellipse(0, -p.s * 0.55, p.s * 0.32, p.s * 0.55, 0, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = '#FFD24A'; g.beginPath(); g.arc(0, 0, p.s * 0.18, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+  };
+  requestAnimationFrame(frame);
+  return cv;
+}
 
 /** 게임 중 「타이틀로」: 묻고 → 저장하고 → 다시 열기 (타이틀이 뜬다). 섬폰 설정·저장 화면이 부른다 */
 export async function toTitle(ctx) {
@@ -156,6 +197,7 @@ export function createTitle(ctx) {
       hasSave && h('p', { class: 'pk-title-save' }, `마지막 저장 · ${R.summaryLine(s0)}`),
       !canSave && h('p', { class: 'pk-title-save' }, '이 창에서는 저장할 수 없어요. 닫으면 처음부터 다시 시작해요.'),
       soundNote));
+  root.prepend(petalCanvas(root, () => !!S().ui?.access?.calm));
   // 소리가 켜지면 안내를 지운다 (audio 가 첫 누름에 깨운다 — 브라우저 자동 재생 제한)
   const watch = setInterval(() => {
     if (!root.isConnected) return clearInterval(watch);

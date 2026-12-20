@@ -57,3 +57,20 @@
 - CLAUDE.md 「웹 배포」: 게임 아티팩트 제목은 「세렌디피티」 (다시 게시할 때 `artifact_title: "세렌디피티"`).
 - CONTRACTS 이벤트 표: `title:show {modules, hasSave}` · `title:start {how: 'continue'|'new'}` · `title:quit {saved}` — `game:ready` 는 타이틀이 닫힌 뒤에 온다 (타이틀을 건너뛰면 예전과 같다). 모듈은 init 과 game:ready 사이에 update 가 불릴 수 있다 (TITLE_MODULES 만).
 - 편집기 홈 `status/game`·카드 이름은 다음 게시 때 「세렌디피티」로.
+
+## 3. 로딩 화면 · 타이틀 디자인 「청량한 바다, 여름 휴가」 (2026-12-20)
+- **절대 규칙 (사용자, 2026-12-20): SVG 그림을 쓰지 않는다** — `<svg>`·`.svg`·`data:image/svg+xml`·CSS 안 SVG 배경 금지. CSS·캔버스/WebGL·게임 3D 장면·래스터 그림만. (ComfyUI 는 이번에 꺼져 있어 캔버스·CSS 로 만듦)
+- `tools/web-loader.html`: 눈부신 여름 하늘(CSS 그라데이션) + 해 빛무리 + 흰 원을 겹친 CSS 뭉게구름 셋 + 캔버스 `#ld-sea` 하나가 그리는 코발트→청록→에메랄드 바다 · 수평선 빛 · 먼 섬 · 해에서 내려오는 윤슬 띠 · 잔물결 · 모래톱과 물거품 · 바람에 흩날리는 히비스커스·플루메리아 꽃잎 26장 (30장/초, 막이 걷히면 멈춤).
+- 로고: 흰 글자 + 코발트 테두리·그림자 「세렌디피티」, `SERENDIPITY`, 문구 「🌺 우연히 닿은 여름 섬에서 🌼」 (`loader.tagline`). 진행: 점선 뱃길을 ⛵ 가 건너 🏝️ 에 닿는다 (글자 그림, `--ld-p`). 섬 생활 팁 9개가 4.2초마다 바뀐다.
+- 타이틀(`src/ui/title.js`): 뒤는 진짜 3D 섬·바다 + 여름 하늘/바다 색 띠 + 꽃잎 캔버스(`petalCanvas`), 같은 로고, 크림색 알약 단추 → 고르면 산호색. 부제 「우연히 닿은 여름 섬에서」 · 영문 SERENDIPITY.
+- 움직임: `prefers-reduced-motion` 또는 저장의 「흔들림 줄이기」(settings.calm)면 로딩 캔버스는 한 장만, 꽃잎·구름·물결·배 흔들림·로고 둥실을 멈춘다. 휴대폰 세로는 가운데를 위로·구름 작게, 낮은 가로는 팁을 숨긴다.
+- 걷어 낸 SVG: 로딩 화면(구름·섬·바다·배·깃발·소리 아이콘 → CSS·캔버스·글자 그림). 타이틀·편집기 홈(`editors.html`)엔 SVG 없음.
+- 다른 화면에 남은 SVG (목록만, 이번에 안 건드림): `concept/*-board.html` 19개 · `docs/report/index.html` · `sound-editor.html` · `story-editor.html`·`story-editor/timeline.js` · `ui-editor.html` · `elem-editor/room-tab.js` · 게임 `src/ui/dom.js` · `src/core/packs.js` · `src/render/check.js` · `src/gameplay/festival/{emotes,icons,talkui}.js` · `src/gameplay/night/ui.js` · `src/gameplay/stars/view.js` · `dev-server.mjs`.
+- 문서 세션이 CLAUDE.md 절대 규칙 자리에 넣을 한 줄: "**절대 규칙 — SVG 금지 (사용자, 2026-12-20)**: 새 화면에 `<svg>`·`.svg`·`data:image/svg+xml`·CSS 안 SVG 배경을 쓰지 않는다. CSS·캔버스/WebGL·게임 3D 장면·래스터 그림(`tools/imagegen/` ComfyUI)만 쓴다."
+
+## db 에 다시 써야 할 문서 (조정 세션)
+저장소 파일에서는 예전 이름을 모두 지웠지만, 예전에 써 넣은 편집기 홈 db 문서에는 남아 있을 수 있다 → 다시 만들어 쓰기:
+- `archive/<n차 id>` · 보관함 차례 — `node tools/hub-archive.mjs` (보드 제목이 바뀜)
+- `catalog/<분류>` · `meta/catalog` — `node tools/hub-catalog.mjs --boards …`
+- `status/game` — `node tools/hub-game.mjs` (게임 카드 이름)
+- `status/<편집기 id>` 의 요약 글 · 각 보드·편집기 `applied/*`·`history/*` 의 `summary` (지난 기록이라 그대로 두어도 화면 제목엔 안 나옴 — 홈 보관함에 보이는 것만 다시 쓰면 된다)
