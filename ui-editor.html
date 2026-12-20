@@ -9,16 +9,16 @@
    PICTURE: 왼쪽(휴대폰은 위) 화면 흉내 — 하늘·풀밭 위 HUD, 앵커 9칸 격자, 고른 부품 테두리.
    COLOUR and TYPE: 게임 테마 색(--pk-*)과 Jua·Gowun Dodum, 편집기 판은 종이색, 강조는 살구.
    LAYOUT: 위 띠(상태·요청) → 무대 | 조절판(배치·색·그림·문구·요청 탭). 900px 아래는 위아래로. */
-:root {
+/* garden 테마 색 (편집기 공통) — 흰 입력 칸이 많고 게임 화면 흉내가 밝아서 판은 밝은 아이보리, 머리글만 남보라 (읽기 쉬움 우선).
+   무대 안 게임 화면 흉내의 --pk-* 색은 게임 테마라 그대로 */
+:root, :root:not([data-theme=light]), :root[data-theme=dark] {
   color-scheme: light;
-  --ink: #4A3B32; --soft: #7A6656; --paper: #F7EFDC; --cream: #FFF8E6; --edge: #E2D2AE; --ring: #E4D5B5;
-  --accent: #F2B36B; --deep: #C9772E; --focus: #E0663A; --ok: #4FA463; --bad: #B5523B; --bg: #EADFC6;
+  --ink: #2c2c56; --soft: #4f5078; --paper: #f3ecd4; --cream: #f8f3e2; --edge: #c9c0a0; --ring: #d9d0b0;
+  --accent: #a8b9dc; --deep: #525888; --focus: #b04a5a; --ok: #4f6b3c; --bad: #a04444; --bg: #ded6bc;
   --display: "Jua", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-  --body: "Gowun Dodum", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --body: "Pretendard", "Gowun Dodum", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
 }
-:root[data-theme=dark] { --bg: #2B231E; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --bg: #2B231E; } }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); overflow-x: clip; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -137,6 +137,21 @@ textarea { width: 100%; min-height: 80px; padding: 8px; border: 2px solid var(--
 .toast.on { opacity: 1; }
 .err { margin: 14px; padding: 12px 16px; border-radius: 14px; background: #FBE2C4; }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+/* garden 테마 (편집기 공통) — 머리글·글꼴·단추 모양만 */
+body { line-height: 1.6; letter-spacing: -0.01em; background: radial-gradient(120% 60% at 50% -10%, rgb(168 185 220 / .4), transparent 60%), var(--bg); }
+.top { border-bottom: 3px solid #2c2c56; color: #ede4c5;
+  background: radial-gradient(circle at 70% 30%, rgb(207 119 119 / .4) 0 4px, transparent 5px), radial-gradient(circle at 76% 62%, rgb(174 231 243 / .32) 0 3px, transparent 4px),
+    radial-gradient(circle at 64% 70%, rgb(249 246 179 / .4) 0 2.5px, transparent 3.5px), radial-gradient(60% 140% at 100% 0%, rgb(124 151 102 / .3), transparent 60%),
+    linear-gradient(135deg, #525888, #3f3f74 55%, #4d4d8a); }
+.top h1 { color: #ede4c5; }
+.top .status { color: #dfe7fb; }
+.top .status b { color: #f9f6b3; }
+.top .tag { color: #1f1f45; }
+.btn { border-radius: 10px; background: transparent; box-shadow: inset 0 0 0 1px #8f9cc9; color: #3f3f74; }
+.btn:active:not(:disabled) { box-shadow: inset 0 0 0 1px #8f9cc9; }
+.btn.primary { background: #a8b9dc; box-shadow: 0 3px 0 #525888; color: #1f1f45; }
+.top .btn:not(.primary) { color: #dfe7fb; }
+:focus-visible { outline: 3px solid #f9f6b3; outline-offset: 2px; box-shadow: 0 0 0 5px #3f3f74; }
 </style>
 
 <header class="top">
@@ -208,7 +223,9 @@ function artifactStore(db, assets, user) {
     watchCol: (col, cb) => db.collection(col).onSnapshot(q => cb(q.docs.map(d => ({ _id: d.id, ...d.data() }))), () => {}),
     set: (path, data) => db.doc(path).set(data),
     upload: async file => { const r = await assets.upload(file); return { asset: r.id, url: r.url }; },
-    who: async () => (await user?.id?.().catch(() => null)) ?? null,
+    // 플랫폼 함수가 Promise 가 아닌 값을 주거나 던져도 멈추지 않게 (주인이 아닌 사람이 열어도)
+    who: async () => { try { return (await user?.id?.()) ?? null; } catch { return null; } },
+    canWrite: async () => { try { return (await user?.can?.('data.write')) !== false; } catch { return true; } },
   };
 }
 function localStore() {
@@ -495,10 +512,10 @@ function paneTheme() {
 function paneImages() {
   return [
     h('h2', { text: '그림' }),
-    h('p', { class: 'note', text: '로고·단추 그림을 올리면 그 자리의 이모지·글자 대신 그림이 들어가요. 비워 두면 지금 모습 그대로예요. PNG·SVG·WebP, 권장 크기는 칸마다 적혀 있어요.' }),
+    h('p', { class: 'note', text: '로고·단추 그림을 올리면 그 자리의 이모지·글자 대신 그림이 들어가요. 비워 두면 지금 모습 그대로예요. PNG·WebP·JPG, 권장 크기는 칸마다 적혀 있어요.' }),
     ...Object.entries(files.images.slots).map(([slot, s]) => {
       const src = imageSrc(slot), isCh = slot in draft.images;
-      const inp = h('input', { type: 'file', accept: 'image/png,image/svg+xml,image/webp,image/jpeg', hidden: true, on: { change: e => upload(slot, e.target.files[0]) } });
+      const inp = h('input', { type: 'file', accept: 'image/png,image/webp,image/jpeg', hidden: true, on: { change: e => upload(slot, e.target.files[0]) } });
       return h('div', { class: `slot${isCh ? ' changed' : ''}` },
         h('div', { class: 'pv' }, src ? h('img', { src, alt: '' }) : (s.emoji ?? '—')),
         h('div', null, h('b', { text: s.name }), h('p', { text: `${s.where ?? ''} · 권장 ${s.size?.join('×') ?? '-'}px${s.slice ? ` · 가장자리 ${s.slice}px 늘이지 않음` : ''}` }),
@@ -512,6 +529,7 @@ function paneImages() {
 async function upload(slot, file) {
   if (!file) return;
   if (file.size > 2 * 1024 * 1024) return toast('2MB 아래 그림으로 올려 주세요');
+  if (readOnly) return toast(RO_MSG);
   try {
     if (store.upload) { const r = await store.upload(file); draft.images[slot] = { name: file.name, type: file.type, ...r }; }
     else {
@@ -519,7 +537,10 @@ async function upload(slot, file) {
       draft.images[slot] = { name: file.name, type: file.type, dataUrl };
     }
     toast('그림을 올렸어요'); changed();
-  } catch (e) { toast(`올리지 못했어요: ${e.message ?? e}`); }
+  } catch (e) {
+    if (!['too_large', 'unsupported_type', 'rate_limited', 'quota_or_state'].includes(e?.code)) markReadOnly();
+    toast(`올리지 못했어요: ${e?.code ?? e?.message ?? e}`);
+  }
 }
 
 function paneStrings() {
@@ -564,6 +585,14 @@ function paneRequest() {
 
 /* ---------- 저장 ---------- */
 let store = null, saveT = null, lastSaved = '';
+// 주인이 아닌 사람이 열면 쓰기가 거절된다: 처음 실패하면 안내 한 줄을 한 번 보이고, 그 뒤 저장은 조용히 건너뜀 (보기 전용)
+const RO_MSG = '보기 전용이에요 — 고친 것은 저장되지 않아요';
+let readOnly = false;
+function markReadOnly() {
+  if (readOnly) return;
+  readOnly = true; clearTimeout(saveT); saveT = null;
+  $('store').textContent = RO_MSG; $('saveState').textContent = '보기 전용';
+}
 function changed(redrawPanel = true) {
   if (status === 'requested') status = 'editing';
   render(); if (redrawPanel) renderPanel();
@@ -571,20 +600,28 @@ function changed(redrawPanel = true) {
 }
 function save() {
   if (!store) { $('saveState').textContent = '저장소 없음 (보기만)'; return; }
+  if (readOnly) return;
   clearTimeout(saveT);
   $('saveState').textContent = '저장 대기…';
-  saveT = setTimeout(async () => {
-    const body = JSON.stringify({ draft, note, status });
-    if (body === lastSaved) { $('saveState').textContent = '저장됨'; return; }
-    try {
-      await store.set('drafts/ui', { board: 'ui', draft: clone(draft), note, status, changed: changedList(), updatedAt: new Date().toISOString(), by: await store.who() });
-      lastSaved = body; $('saveState').textContent = '저장됨';
-    } catch (e) { $('saveState').textContent = `저장 실패: ${e.message ?? e}`; }
-  }, 700);
+  saveT = setTimeout(flush, 700);
+}
+/** 지금 바로 저장 — 저장됐으면 true */
+async function flush() {
+  saveT = null;
+  if (!store || readOnly) return false;
+  const body = JSON.stringify({ draft, note, status });
+  if (body === lastSaved) { $('saveState').textContent = '저장됨'; return true; }
+  try {
+    await store.set('drafts/ui', { board: 'ui', draft: clone(draft), note, status, changed: changedList(), updatedAt: new Date().toISOString(), by: await store.who() });
+    lastSaved = body; $('saveState').textContent = '저장됨';
+    return true;
+  } catch (e) { console.warn('[ui-editor] 저장 실패', e); markReadOnly(); return false; }
 }
 async function ask() {
-  status = 'requested'; save(); renderPanel();
-  toast('요청을 남겼어요 — 채팅에 "UI 반영" 이라고 써 주세요');
+  status = 'requested'; clearTimeout(saveT); renderPanel();
+  // 저장이 끝난 뒤에만 「남겼어요」 — 보기 전용이면 채팅으로 안내
+  if (await flush()) toast('요청을 남겼어요 — 채팅에 "UI 반영" 이라고 써 주세요');
+  else { status = 'editing'; renderPanel(); toast(`${RO_MSG} — 바꾼 것을 채팅으로 알려 주세요`); }
 }
 $('askBtn').addEventListener('click', () => { tab = 'request'; window.history.replaceState?.(null, '', '#request'); renderPanel(); });
 $('gridChk').addEventListener('change', () => { remember(); render(); });
@@ -595,6 +632,7 @@ render(); renderPanel();
 store = await connectStore();
 $('store').textContent = store ? store.label : '저장소가 없어요 — 바꿔 볼 수는 있지만 저장되지 않아요';
 if (store) {
+  store.canWrite?.().then(ok => { if (!ok) markReadOnly(); });
   store.watchDoc('drafts/ui', d => {
     if (!d || JSON.stringify({ draft: d.draft, note: d.note, status: d.status }) === lastSaved) { $('saveState').textContent = d ? '저장됨' : '초안 없음'; return; }
     if (saveT) return;   // 고치는 중이면 내 것을 먼저

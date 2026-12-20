@@ -50,103 +50,146 @@
 })();
 </script>
 <style>
-/* Layout: 검수 보드와 같은 섬 안내 책자 — 맨 위 "전체 요청 확인" 띠 → 바로 가기 링크(스크립트 없이도) → 전체 관리 표(모든 리소스·골라서 요청) → 편집기 · 검수 보드 · 게임 카드 → 반영 순서와 명령 표 */
+/* Layout (2026-12-20 전면 개정): 「몽환적인 꽃 정원」 — 남보라 새벽 하늘 아래 아이보리 글씨 (Midnight Therapy 팔레트).
+   맨 위 한 줄 소개 + 큰 「게임 하기」 → 「전체 요청 확인」 띠 → 핵심 편집기 카드(늘 펼침) → 바로 가기(분류별 토글, 접어도 이름·개수)
+   → 검수 보드 보관함(토글 하나, 차수 순서, 기본 접힘) → 전체 관리 표 → 편집기 자세히·반영 순서(토글).
+   글자: 본문 16px · 행간 1.65 · 자간 -0.01em · 제목 3단계 · 줄 길이 70ch 안 · AA 대비 · 초점 표시. 장식은 CSS 만 (절대 규칙: SVG 없음). */
 :root {
-  --bg: #EDF3EA;        /* 풀잎이 비치는 종이 */
-  --panel: #FBFDF8;
-  --ink: #26332D;
-  --muted: #5F7268;
-  --line: #D3DDD0;
-  --leaf: #3F8F5C;      /* 강조: 잎 (확정) */
-  --sea: #2F86A6;       /* 보조: 바다 (요청 남김) */
-  --acorn: #A8642E;     /* ID 라벨 · 검수 대기 */
-  --chip: #E3EEDD;
-  --sel: #DCEBDD;       /* 고른 줄 */
+  --key1: #525888; --key2: #3f3f74; --key2b: #5d6499; --key2c: #4d4d8a;
+  --ivory: #ede4c5; --accent: #a8b9dc; --eye: #f9f6b3;
+  --leaf1: #7c9766; --leaf2: #b4beac; --rose: #cf7777; --rose-pale: #d49797; --horn: #aee7f3;
+  --bg: #2c2c56;
+  --panel: #383869;     /* 카드 바탕 */
+  --panel-hi: #43437b;
+  --ink: #f4eedb;       /* 본문 (바탕 대비 11:1 안팎) */
+  --muted: #cfcde0;     /* 보조 글 (바탕 대비 7:1 안팎) */
+  --line: #5d6499;
+  --leaf: #c6dcae;      /* 강조: 잎 (링크 · 확정 · 주 단추 바탕) */
+  --sea: #aee7f3;       /* 보조: 물빛 (요청 남김) */
+  --acorn: #f2c0c0;     /* ID 라벨 · 검수 대기 (장미빛) */
+  --chip: #4d4d8a;
+  --sel: #55558f;       /* 고른 줄 */
+  --btn: #a8b9dc; --btn-ink: #1f1f45;
   --display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --body: "Pretendard", "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #18211D; --panel: #212C27; --ink: #E6EEE8; --muted: #9DB2A6;
-    --line: #34443D; --leaf: #7DCB95; --sea: #6EC2E0; --acorn: #E2A26A; --chip: #2C3B34; --sel: #2B4136;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #18211D; --panel: #212C27; --ink: #E6EEE8; --muted: #9DB2A6;
-  --line: #34443D; --leaf: #7DCB95; --sea: #6EC2E0; --acorn: #E2A26A; --chip: #2C3B34; --sel: #2B4136;
   color-scheme: dark;
 }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.65; }
+html { background: var(--bg); }
+body { margin: 0; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.65; letter-spacing: -.01em;
+  background: radial-gradient(120% 55% at 50% -12%, rgb(249 246 179 / .17), transparent 62%), radial-gradient(60% 40% at 100% 20%, rgb(207 119 119 / .10), transparent 70%),
+    linear-gradient(180deg, #3f3f74 0%, #2f2f5c 40%, #28284d 100%) fixed; }
 [hidden] { display: none !important; }
-.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 80px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; line-height: 1.25; }
-h1 { font-size: clamp(32px, 6vw, 52px); color: var(--leaf); }
-h2 { font-size: 27px; }
-h3 { font-size: 19px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 80px;
+  padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; line-height: 1.25; letter-spacing: 0; }
+h1 { font-size: clamp(32px, 5.4vw, 46px); color: var(--ivory); }
+h2 { font-size: 26px; color: var(--ivory); }
+h3 { font-size: 19px; color: var(--ivory); }
 p { margin: 0; }
-code { font-family: var(--mono); font-size: 13px; }
+a { color: var(--leaf); text-underline-offset: 3px; }
+code { font-family: var(--mono); font-size: 13px; color: var(--horn); }
 .id { font-family: var(--mono); font-size: 12px; color: var(--acorn); letter-spacing: .04em; }
 .muted { color: var(--muted); }
-.small { font-size: 13px; }
+.small { font-size: 14px; }
 .tag { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--chip); white-space: nowrap; }
 
 /* 무엇이 안 됐는지 */
-.boot-err { border: 2px solid var(--acorn); background: var(--panel); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; margin-bottom: 18px; }
+.boot-err { border: 2px solid var(--rose); background: var(--panel); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; margin-bottom: 18px; }
 .boot-err ul { margin: 0; padding-left: 18px; font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
 .boot-err .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-header.top { display: grid; gap: 14px; padding-bottom: 22px; border-bottom: 2px dashed var(--line); }
-.lede { max-width: 70ch; font-size: 16px; }
+/* 머리: 꽃 정원 (CSS 꽃점·잎) */
+header.top { position: relative; display: grid; gap: 16px; padding: 30px clamp(18px, 4vw, 40px) 28px; border-radius: 24px; overflow: hidden;
+  background: radial-gradient(circle at 8% 22%, rgb(212 151 151 / .55) 0 5px, transparent 6px), radial-gradient(circle at 12% 30%, rgb(249 246 179 / .7) 0 3px, transparent 4px),
+    radial-gradient(circle at 92% 18%, rgb(174 231 243 / .55) 0 6px, transparent 7px), radial-gradient(circle at 88% 26%, rgb(212 151 151 / .5) 0 4px, transparent 5px),
+    radial-gradient(circle at 95% 70%, rgb(180 190 172 / .45) 0 5px, transparent 6px), radial-gradient(ellipse 40% 60% at 100% 100%, rgb(124 151 102 / .35), transparent 70%),
+    radial-gradient(ellipse 30% 50% at 0% 100%, rgb(124 151 102 / .3), transparent 70%), linear-gradient(160deg, #525888 0%, #3f3f74 60%, #4d4d8a 100%);
+  box-shadow: inset 0 0 0 1px rgb(237 228 197 / .18), 0 18px 40px rgb(16 16 40 / .35); }
+header.top > * { position: relative; }
+.hello { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
+.hello .txt { display: grid; gap: 6px; max-width: 60ch; }
+.lede { font-size: 17px; color: var(--ivory); }
+a.play { display: inline-flex; align-items: center; gap: 10px; padding: 16px 30px; border-radius: 18px; text-decoration: none; white-space: nowrap;
+  background: var(--eye); color: #26264d; font: 400 22px/1 var(--display); box-shadow: 0 5px 0 #c9c46f, 0 14px 30px rgb(249 246 179 / .22); transition: transform .12s, box-shadow .12s; }
+a.play:hover { transform: translateY(-2px); }
+a.play:active { transform: translateY(3px); box-shadow: 0 2px 0 #c9c46f; }
+a.play .s { font: 500 13px/1.3 var(--body); color: #3f3f74; display: block; }
 
 /* 전체 요청 확인 띠 */
-.check { display: grid; gap: 10px; background: var(--panel); border: 1px solid var(--leaf); border-radius: 14px; padding: 16px; }
+.check { display: grid; gap: 8px; background: rgb(31 31 69 / .45); border: 1px solid rgb(237 228 197 / .25); border-radius: 16px; padding: 14px 16px; }
 .check .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.say { font-family: var(--display); font-size: 22px; color: var(--leaf); }
+.say { font-family: var(--display); font-size: 21px; color: var(--eye); }
 .sum { font-variant-numeric: tabular-nums; }
 .sum a { color: var(--leaf); }
 
-/* 바로 가기 (스크립트 없이도 보이는 링크) */
-.quick { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; font-size: 14px; padding-top: 14px; }
-.quick b { font-family: var(--display); font-weight: 400; color: var(--muted); font-size: 15px; }
-.quick a { color: var(--leaf); white-space: nowrap; }
-
-nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
-  display: flex; gap: 6px; overflow-x: auto; padding-block: 10px; margin-top: 10px; border-bottom: 1px solid var(--line); }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: rgb(44 44 86 / .94); backdrop-filter: blur(6px);
+  display: flex; gap: 4px; overflow-x: auto; padding-block: 10px; margin-top: 14px; border-bottom: 1px solid var(--line); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-nav.toc a { white-space: nowrap; text-decoration: none; color: var(--ink); font-size: 14px; padding: 4px 10px; border-radius: 8px; }
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--ink); font-size: 15px; padding: 6px 12px; border-radius: 10px; }
 nav.toc a:hover, nav.toc a:focus-visible { background: var(--chip); outline: none; }
 
-section { padding-top: 40px; display: grid; gap: 16px; scroll-margin-top: 56px; min-width: 0; }
-.sec-head { display: grid; gap: 4px; max-width: 72ch; }
+section { padding-top: 40px; display: grid; gap: 16px; scroll-margin-top: 64px; min-width: 0; }
+.sec-head { display: grid; gap: 6px; max-width: 70ch; }
 .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+
+/* 핵심 편집기 */
+.core { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); margin: 0; padding: 0; list-style: none; }
+.core-card { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; padding: 18px 18px 16px; border-radius: 18px; background: var(--panel);
+  border: 1px solid rgb(237 228 197 / .14); box-shadow: 0 10px 24px rgb(16 16 40 / .25); overflow: hidden; scroll-margin-top: 70px; }
+.core-card::before { content: ""; position: absolute; right: -18px; top: -18px; width: 70px; height: 70px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--c, #d49797) 0 22%, transparent 23%), radial-gradient(circle at 50% 18%, rgb(237 228 197 / .25) 0 18%, transparent 19%),
+    radial-gradient(circle at 18% 60%, rgb(237 228 197 / .2) 0 18%, transparent 19%), radial-gradient(circle at 82% 60%, rgb(237 228 197 / .2) 0 18%, transparent 19%); opacity: .8; }
+.core-card .ttl { display: flex; align-items: center; gap: 10px; }
+.core-card .ico { font-size: 24px; line-height: 1; }
+.core-card .desc { color: var(--muted); font-size: 15px; }
+.core-card .st { min-height: 26px; }
+.core-card .act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.core-card.game { background: linear-gradient(160deg, #4d4d8a, #3f3f74); border-color: rgb(249 246 179 / .35); }
+
+/* 바로 가기 · 보관함: 분류별 토글 (접어도 이름·개수가 보인다) */
+.quick { display: grid; gap: 10px; }
+.qgrp { background: var(--panel); border: 1px solid rgb(237 228 197 / .14); border-radius: 16px; }
+.qgrp > summary { display: flex; align-items: center; gap: 10px; padding: 14px 18px; cursor: pointer; list-style: none; font: 400 18px/1.3 var(--display); color: var(--ivory); border-radius: 16px; }
+.qgrp > summary::-webkit-details-marker { display: none; }
+.qgrp > summary::before { content: "▸"; color: var(--acorn); transition: transform .15s; }
+.qgrp[open] > summary::before { transform: rotate(90deg); }
+.qgrp > summary .n { margin-left: auto; font: 500 13px/1 var(--body); padding: 4px 10px; border-radius: 999px; background: var(--chip); color: var(--ink); font-variant-numeric: tabular-nums; }
+.qgrp > summary .why { font: 400 14px/1.4 var(--body); color: var(--muted); }
+.qgrp > summary:focus-visible { outline: 3px solid var(--eye); outline-offset: 2px; }
+.qgrp .links { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 16px; margin: 0; list-style: none; }
+.qgrp .links a { display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 13px; border-radius: 10px; background: var(--chip); color: var(--ink); text-decoration: none; font-size: 15px; }
+.qgrp .links a:hover { background: var(--key2b); }
+.qgrp .links a .cha { font-family: var(--display); color: var(--acorn); }
+.qgrp .note { padding: 0 18px 14px; font-size: 14px; color: var(--muted); }
+.qgrp.archive-grp { background: linear-gradient(180deg, var(--panel), #33335f); }
+.qgrp .inner { display: grid; gap: 16px; padding: 0 18px 18px; }
 
 /* 전체 관리 */
 .mg-sum { display: flex; flex-wrap: wrap; gap: 6px; }
-.mg-sum button { background: var(--panel); color: var(--ink); border-color: var(--line); font-size: 13px; padding: 4px 11px; border-radius: 999px; font-variant-numeric: tabular-nums; }
-.mg-sum button[aria-pressed="true"] { background: var(--leaf); color: var(--panel); border-color: var(--leaf); }
+.mg-sum button { background: var(--panel); color: var(--ink); border-color: var(--line); font-size: 14px; padding: 5px 12px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.mg-sum button[aria-pressed="true"] { background: var(--leaf); color: var(--btn-ink); border-color: var(--leaf); }
 .mg-sum button .n { color: var(--muted); }
 .mg-sum button[aria-pressed="true"] .n { color: inherit; opacity: .85; }
 .mg-sum button .r { color: var(--acorn); }
 .mg-sum button[aria-pressed="true"] .r { color: inherit; }
 .mg-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.seg button { border: 0; border-radius: 0; background: var(--panel); color: var(--ink); font-size: 13px; padding: 5px 11px; }
+.seg button { border: 0; border-radius: 0; background: var(--panel); color: var(--ink); font-size: 14px; padding: 6px 12px; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed="true"] { background: var(--chip); color: var(--leaf); font-weight: 700; }
-input[type="search"], textarea { font: inherit; font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; min-width: 0; }
+input[type="search"], textarea { font: inherit; font-size: 15px; color: var(--ink); background: #2a2a52; border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; min-width: 0; }
+input::placeholder, textarea::placeholder { color: #a9a8c4; }
 input[type="search"] { flex: 1 1 200px; max-width: 320px; }
 textarea { width: 100%; box-sizing: border-box; resize: vertical; }
-input:focus-visible, textarea:focus-visible { outline: 2px solid var(--sea); outline-offset: 1px; }
+input:focus-visible, textarea:focus-visible { outline: 3px solid var(--eye); outline-offset: 1px; }
 .mg-tbl { max-height: min(62vh, 720px); overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .mg-tbl table { min-width: 640px; }
 .mg-tbl .nm { min-width: 200px; }
-.mg-tbl thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); box-shadow: 0 1px 0 var(--line); }
-.mg-tbl td, .mg-tbl th { padding: 6px 10px; }
+.mg-tbl thead th { position: sticky; top: 0; z-index: 1; background: var(--panel-hi); box-shadow: 0 1px 0 var(--line); }
+.mg-tbl td, .mg-tbl th { padding: 7px 10px; }
 .mg-tbl td:first-child, .mg-tbl th:first-child { width: 28px; padding-right: 0; }
-.mg-tbl tr.grp th { position: static; background: var(--chip); color: var(--ink); font-family: var(--display); font-size: 15px; box-shadow: none; }
+.mg-tbl tr.grp th { position: static; background: var(--chip); color: var(--ivory); font-family: var(--display); font-size: 15px; box-shadow: none; }
 .mg-tbl tr.sel td { background: var(--sel); }
 .mg-tbl .nm b { font-weight: 400; }
 .mg-tbl .nm .sub { display: block; font-size: 12px; color: var(--muted); }
@@ -155,63 +198,72 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--sea); out
 .mg-tbl input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--leaf); margin: 0; vertical-align: middle; }
 .st { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .pill.approved { color: var(--leaf); }
-.pill.review { background: var(--acorn); color: var(--panel); }
+.pill.review { background: var(--acorn); color: #3a2030; }
 .pill.new { background: transparent; border: 1px dashed var(--sea); color: var(--sea); }
-.pill.pend { background: var(--sea); color: var(--panel); }
+.pill.pend { background: var(--sea); color: #1d2a44; }
 .empty { padding: 18px 14px; color: var(--muted); font-size: 14px; }
 .actbar { display: grid; gap: 8px; background: var(--panel); border: 1px solid var(--leaf); border-radius: 14px; padding: 12px 14px; }
 .actbar .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.actbar label { font-size: 13px; color: var(--muted); }
+.actbar label { font-size: 14px; color: var(--muted); }
 .reqs { display: grid; gap: 8px; }
-.req { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; font-size: 14px; min-width: 0; }
+.req { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; font-size: 15px; min-width: 0; }
 .req .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .req .what { overflow-wrap: anywhere; }
-.req.done { opacity: .8; }
-.req .reply { border-left: 3px solid var(--leaf); padding-left: 8px; font-size: 13px; }
+.req.done { opacity: .85; }
+.req .reply { border-left: 3px solid var(--leaf); padding-left: 8px; font-size: 14px; }
 
-/* 편집기 카드 */
+/* 편집기 카드 (자세히) */
 .ed { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; scroll-margin-top: 64px; }
 .ed.soon { background: transparent; border-style: dashed; }
 .ed .head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ed .head .pill { margin-left: auto; }
-.facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 13px; margin: 0; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; margin: 0; }
 .facts dt { color: var(--muted); white-space: nowrap; }
 .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.pill { font-size: 13px; padding: 2px 11px; border-radius: 999px; background: var(--chip); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.pill.open { background: var(--acorn); color: var(--panel); }
-.pill.req { background: var(--sea); color: var(--panel); }
+.pill { font-size: 13px; padding: 3px 11px; border-radius: 999px; background: var(--chip); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pill.open { background: var(--rose-pale); color: #2e1a26; }
+.pill.req { background: var(--sea); color: #1d2a44; }
 .pill.ok { color: var(--leaf); }
 .pill.quiet { color: var(--muted); }
-.todo { margin: 0; padding-left: 18px; font-size: 13px; }
-.later { font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+.todo { margin: 0; padding-left: 18px; font-size: 14px; }
+.later { font-size: 14px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
 .foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .foot .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-.hist { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13px; }
-details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.hist { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
+details summary { cursor: pointer; font-size: 14px; color: var(--muted); }
 
 /* 단추·링크 */
-button, a.btn { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--leaf); background: var(--leaf); color: var(--panel); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
-button.ghost, a.btn.ghost { background: transparent; color: var(--leaf); }
-button.tiny { font-size: 12px; padding: 2px 9px; border-radius: 8px; }
-button:disabled { opacity: .45; cursor: default; }
+button, a.btn { font: inherit; font-size: 15px; padding: 7px 15px; border-radius: 10px; border: 1px solid var(--btn); background: var(--btn); color: var(--btn-ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+button:hover, a.btn:hover { filter: brightness(1.06); }
+button.ghost, a.btn.ghost { background: transparent; color: #dfe7fb; border-color: #8f9cc9; }
+button.tiny { font-size: 13px; padding: 3px 10px; border-radius: 8px; }
+button:disabled { opacity: .5; cursor: default; }
 a.btn.off { background: transparent; color: var(--muted); border-color: var(--line); border-style: dashed; cursor: default; }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
-#copyMsg { font-size: 13px; color: var(--leaf); min-height: 1.2em; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--eye); outline-offset: 2px; }
+#copyMsg { font-size: 14px; color: var(--leaf); min-height: 1.2em; }
 
 /* 반영 순서 · 명령 표 */
 .flow { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); counter-reset: step; }
-.flow li { counter-increment: step; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; font-size: 14px; }
+.flow li { counter-increment: step; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; font-size: 15px; }
 .flow li::before { content: counter(step); font-family: var(--display); font-size: 20px; color: var(--acorn); line-height: 1; }
 .tblwrap { overflow-x: auto; }
 table.tbl { border-collapse: collapse; width: 100%; font-size: 14px; }
-.tbl th, .tbl td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th, .tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tbl th { font-weight: 400; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .tbl td:first-child { white-space: nowrap; }
 .archive { font-size: 14px; }
 .archive a { color: var(--leaf); }
+.fold { background: var(--panel); border: 1px solid rgb(237 228 197 / .14); border-radius: 16px; padding: 0; }
+.fold > summary { padding: 14px 18px; font: 400 18px/1.3 var(--display); color: var(--ivory); list-style: none; display: flex; gap: 10px; align-items: center; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: "▸"; color: var(--acorn); transition: transform .15s; }
+.fold[open] > summary::before { transform: rotate(90deg); }
+.fold > summary .why { font: 400 14px/1.4 var(--body); color: var(--muted); }
+.fold > summary:focus-visible { outline: 3px solid var(--eye); outline-offset: 2px; }
+.fold > .inner { display: grid; gap: 16px; padding: 0 18px 18px; }
 
 /* 검수 보드 보관함 (n차 순서) */
-.ar-tbl { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.ar-tbl { border: 1px solid var(--line); border-radius: 12px; background: #33335f; }
 .ar-tbl table { min-width: 820px; }
 .ar-tbl td { font-size: 13px; }
 .ar-tbl .cha { font-family: var(--display); font-size: 17px; color: var(--acorn); white-space: nowrap; }
@@ -226,7 +278,16 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 14px; }
 .ar-tbl tr.cha-start td { border-top: 2px solid var(--line); }
 .ar-tbl details { margin-top: 4px; }
 .ar-tbl .src { font-size: 11px; padding: 0 7px; }
-@media (prefers-reduced-motion: no-preference) { .ed { transition: border-color .15s; } .ed:target { border-color: var(--leaf); } }
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  header.top { padding: 22px 16px; border-radius: 18px; }
+  .hello { flex-direction: column; align-items: stretch; }
+  a.play { justify-content: center; }
+  .core { grid-template-columns: 1fr; }
+  .qgrp > summary .why, .fold > summary .why { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { .ed { transition: border-color .15s; } .ed:target, .core-card:target { border-color: var(--eye); } }
+@media (prefers-reduced-motion: reduce) { a.play, .qgrp > summary::before, .fold > summary::before { transition: none; } }
 </style>
 
 <div class="wrap">
@@ -237,60 +298,162 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 14px; }
   </div>
 
   <header class="top">
-    <p class="id">ISLAND-LIFE-3D · ET-01 편집기 홈 · 전체 관리</p>
-    <h1>세렌디피티 편집기 홈</h1>
-    <p class="lede">리소스·스토리·요소·소리·스타일 편집기와 검수 보드, 게임 링크를 여기서 모두 열어요. 「전체 관리」 표에서 모든 리소스를 보고, 확정한 것도 언제든 골라 다시 열거나 고쳐 달라고 남길 수 있어요. 채팅에 명령을 보내면 Claude 가 게임에 반영하고 이 홈을 고쳐요.</p>
+    <p class="id">ISLAND-LIFE-3D · ET-01 편집기 홈</p>
+    <div class="hello">
+      <div class="txt">
+        <h1>세렌디피티 편집기 홈</h1>
+        <p class="lede">게임과 편집기·검수 보드를 한곳에서 열고, 고친 것을 채팅 한 줄로 게임에 넣어요.</p>
+      </div>
+      <a class="play" href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ" target="_blank" rel="noopener"><span aria-hidden="true">▶</span><span>게임 하기<span class="s">새 탭에서 열려요</span></span></a>
+    </div>
     <div class="check" aria-live="polite">
       <div class="row"><span class="small muted">모든 편집기와 이 홈의 요청을 한 번에</span><span class="say">"전체 요청 확인"</span><button type="button" data-copy="전체 요청 확인">복사</button><span id="copyMsg" role="status"></span></div>
       <p class="sum" id="sumLine">현황을 불러오는 중…</p>
       <p class="small muted" id="checkLine"></p>
       <p class="small" id="whoLine">채팅에 보내면 Claude 가 편집기마다 쓰던 명령 순서대로 처리하고 이 홈 숫자를 고쳐요. 홈이 Claude 를 직접 부르지는 못해요.</p>
     </div>
-    <!-- 바로 가기: 스크립트가 돌지 않아도 열리는 링크 (tests/hub.test.mjs 가 아래 editors-list 와 같은지 본다) -->
-    <nav class="quick" aria-label="바로 가기">
-      <b>바로 가기</b>
-      <a href="https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV" target="_blank" rel="noopener">리소스 ↗</a>
-      <a href="https://claude.ai/artifact/NrmMmozFXQCdiw1oQMxCyF" target="_blank" rel="noopener">스토리 ↗</a>
-      <a href="https://claude.ai/artifact/MDYGS6UsDmmBJXTu9c8qY2" target="_blank" rel="noopener">곡·효과음 ↗</a>
-      <a href="https://claude.ai/artifact/DcidJEY1VRNNJdCxwge3Sj" target="_blank" rel="noopener">요소 ↗</a>
-      <a href="https://claude.ai/artifact/RYd99RBUsbUN8M3vNhwSST" target="_blank" rel="noopener">지난 섬 지도 ↗</a>
-      <a href="https://claude.ai/artifact/EWuGKbMpo9uTjLEUzhT2Pd" target="_blank" rel="noopener">스타일 ↗</a>
-      <a href="https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC" target="_blank" rel="noopener">UI ↗</a>
-      <a href="https://claude.ai/artifact/PLWgpRtW8quwEBFBVJiyWU" target="_blank" rel="noopener">밤·새벽 보드 ↗</a>
-      <a href="https://claude.ai/artifact/Nf9TMCFMXbHRCP8Y3xiUvx" target="_blank" rel="noopener">투어 보드 ↗</a>
-      <a href="https://claude.ai/artifact/6ijKYZnTxNerwg3jwTa6Vp" target="_blank" rel="noopener">셰이더 보드 ↗</a>
-      <a href="https://claude.ai/artifact/Lo1QpQ9svMsenNYUGUM72B" target="_blank" rel="noopener">13차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/6bEcyFkU9dW3thR3BwRNYb" target="_blank" rel="noopener">14차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/3hoiPoHF3nZJS2fDj5nSVc" target="_blank" rel="noopener">15차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/7vq1nQedDmmGB45RJGxTNU" target="_blank" rel="noopener">16차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/ELNHkTZpbyjHvzqLy2jY65" target="_blank" rel="noopener">새 주민 보드 ↗</a>
-      <a href="https://claude.ai/artifact/VhKyuPdJMRVawTLMCjv8pa" target="_blank" rel="noopener">18차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/YSDCYaTUxgzq3CYZnWMLvq" target="_blank" rel="noopener">17차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/SKNtCRjBfZEJ1iES9hcWKY" target="_blank" rel="noopener">11차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/AZHj6d7gTqXyjXhZcCkW1H" target="_blank" rel="noopener">10차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/LqYJsMK1gF7FaP5ZBvFnfc" target="_blank" rel="noopener">9차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/THtUdkR9e9G9qaf6FDLM5T" target="_blank" rel="noopener">8차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/UtvXfFPhvgvYREhHoaAyGE" target="_blank" rel="noopener">하늘 보드 ↗</a>
-      <a href="https://claude.ai/artifact/8w5fbrjNthoTgkCMqHURDh" target="_blank" rel="noopener">실내 보드 ↗</a>
-      <a href="https://claude.ai/artifact/HuSkBdHEr2VrWxts9YtStV" target="_blank" rel="noopener">7차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/Lz3rV3HxTzQVV4RJt1DYvU" target="_blank" rel="noopener">6차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/Cqjh9RiTwUn1CcPhCNtoWS" target="_blank" rel="noopener">Z5 축제 보드 ↗</a>
-      <a href="https://claude.ai/artifact/QmguFLRgBq2FUa3RnD8RbT" target="_blank" rel="noopener">5차 보드 ↗</a>
-      <a href="https://claude.ai/artifact/6Z5WJmpKasDRyVANYbwauM" target="_blank" rel="noopener">컨셉 보드 ↗</a>
-      <a href="https://claude.ai/artifact/FTCqiHtFPcACcQEULNbUX2" target="_blank" rel="noopener">예전 캐릭터 편집기 ↗</a>
-      <a href="https://claude.ai/artifact/LuEvzroBSW2RFhVWvm6tkh" target="_blank" rel="noopener">예전 배경 편집기 ↗</a>
-      <a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ" target="_blank" rel="noopener">게임 ↗</a>
-      <a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ#check" target="_blank" rel="noopener">기기 점검 ↗</a>
-      <a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ#date=2027-04-02" target="_blank" rel="noopener">🌸 꽃놀이 미리 해 보기 ↗</a>
-      <a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ#date=2027-08-03" target="_blank" rel="noopener">🎆 불꽃놀이 ↗</a>
-      <a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ#date=2027-10-16" target="_blank" rel="noopener">🍂 수확 잔치 ↗</a>
-      <a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ#date=2027-12-21" target="_blank" rel="noopener">⛄ 눈사람 날 ↗</a>
-    </nav>
   </header>
 
   <nav class="toc" aria-label="목차">
-    <a href="#manage">전체 관리</a><a href="#editors">편집기</a><a href="#boards">검수 보드</a><a href="#archive-boards">보드 보관함</a><a href="#play">게임</a><a href="#how">반영 순서 · 명령</a>
+    <a href="#core">핵심 편집기</a><a href="#shortcuts">바로 가기</a><a href="#archive-boards">보드 보관함</a><a href="#manage">전체 관리</a><a href="#editors">자세히</a><a href="#how">반영 순서 · 명령</a>
   </nav>
+
+  <section id="core">
+    <div class="sec-head"><h2>핵심 편집기</h2>
+      <p class="muted">자주 여는 곳이에요. 상태는 Claude 가 마지막으로 확인한 때 기준이고, 그 뒤에 남긴 요청은 다음 확인 때 잡혀요.</p></div>
+    <ul class="core">
+      <li class="core-card game" id="core-game" style="--c:#f9f6b3">
+        <div class="ttl"><span class="ico" aria-hidden="true">🎮</span><h3>게임 「세렌디피티」</h3></div>
+        <span class="st" data-status="game"><span class="pill quiet">현황을 불러오는 중</span></span>
+        <p class="desc">편집기에서 반영한 것이 모두 들어가는 게임이에요. 휴대폰에서도 열리고, 섬폰 「문제 알리기」 글이 여기로 모여요.</p>
+        <div class="act"><a class="btn" href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ" target="_blank" rel="noopener">게임 열기 ↗</a><a class="btn ghost" href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ#check" target="_blank" rel="noopener">기기 점검 ↗</a></div>
+      </li>
+      <li class="core-card" id="core-story" style="--c:#d49797">
+        <div class="ttl"><span class="ico" aria-hidden="true">📖</span><h3>스토리 편집기</h3></div>
+        <span class="st" data-status="story"><span class="pill quiet">현황을 불러오는 중</span></span>
+        <p class="desc">장면·타임라인·프롤로그·주민 대사·편지·그 밖의 글. 게임 링크 끝 <code>#story</code> 에서 열면 주인 계정 게임에 바로 들어가요.</p>
+        <div class="act"><a class="btn" href="https://claude.ai/artifact/NrmMmozFXQCdiw1oQMxCyF" target="_blank" rel="noopener">열기 ↗</a><button type="button" class="ghost tiny" data-copy="스토리 반영" title="채팅 명령 복사">"스토리 반영" 복사</button></div>
+      </li>
+      <li class="core-card" id="core-res" style="--c:#aee7f3">
+        <div class="ttl"><span class="ico" aria-hidden="true">🧸</span><h3>리소스 편집기</h3></div>
+        <span class="st" data-status="res"><span class="pill quiet">현황을 불러오는 중</span></span>
+        <p class="desc">캐릭터·배경·가구·아이템·무늬·옷 — 모델과 그림 리소스 전부를 보고 고쳐요.</p>
+        <div class="act"><a class="btn" href="https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV" target="_blank" rel="noopener">열기 ↗</a><button type="button" class="ghost tiny" data-copy="리소스 요청 확인" title="채팅 명령 복사">"리소스 요청 확인" 복사</button></div>
+      </li>
+      <li class="core-card" id="core-elem" style="--c:#b4beac">
+        <div class="ttl"><span class="ico" aria-hidden="true">🌿</span><h3>요소 편집기</h3></div>
+        <span class="st" data-status="elem"><span class="pill quiet">현황을 불러오는 중</span></span>
+        <p class="desc">상점 진열·값·확률·행사·섬 지도 자리·방 가구 배치 같은 숫자와 배치.</p>
+        <div class="act"><a class="btn" href="https://claude.ai/artifact/DcidJEY1VRNNJdCxwge3Sj" target="_blank" rel="noopener">열기 ↗</a><button type="button" class="ghost tiny" data-copy="요소 반영" title="채팅 명령 복사">"요소 반영" 복사</button></div>
+      </li>
+      <li class="core-card" id="core-ui" style="--c:#a8b9dc">
+        <div class="ttl"><span class="ico" aria-hidden="true">🪟</span><h3>UI 편집기</h3></div>
+        <span class="st" data-status="ui"><span class="pill quiet">현황을 불러오는 중</span></span>
+        <p class="desc">HUD 부품 배치·로고·단추 그림·색·글꼴·화면 문구.</p>
+        <div class="act"><a class="btn" href="https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC" target="_blank" rel="noopener">열기 ↗</a><button type="button" class="ghost tiny" data-copy="UI 반영" title="채팅 명령 복사">"UI 반영" 복사</button></div>
+      </li>
+      <li class="core-card" id="core-style" style="--c:#cf7777">
+        <div class="ttl"><span class="ico" aria-hidden="true">🎨</span><h3>스타일 편집기</h3></div>
+        <span class="st" data-status="style"><span class="pill quiet">현황을 불러오는 중</span></span>
+        <p class="desc">셰이더 명암·그늘·외곽선·화면 효과를 슬라이더로.</p>
+        <div class="act"><a class="btn" href="https://claude.ai/artifact/EWuGKbMpo9uTjLEUzhT2Pd" target="_blank" rel="noopener">열기 ↗</a><button type="button" class="ghost tiny" data-copy="스타일 반영" title="채팅 명령 복사">"스타일 반영" 복사</button></div>
+      </li>
+      <li class="core-card" id="core-sound" style="--c:#7c9766">
+        <div class="ttl"><span class="ico" aria-hidden="true">🎵</span><h3>곡 편집기</h3></div>
+        <span class="st" data-status="sound"><span class="pill quiet">현황을 불러오는 중</span></span>
+        <p class="desc">곡·선곡 표·효과음·목소리를 고치고 바로 들어 봐요.</p>
+        <div class="act"><a class="btn" href="https://claude.ai/artifact/MDYGS6UsDmmBJXTu9c8qY2" target="_blank" rel="noopener">열기 ↗</a><button type="button" class="ghost tiny" data-copy="소리 반영" title="채팅 명령 복사">"소리 반영" 복사</button></div>
+      </li>
+    </ul>
+  </section>
+
+  <section id="shortcuts">
+    <div class="sec-head"><h2>바로 가기</h2>
+      <p class="muted">분류를 눌러 펼쳐요. 스크립트가 돌지 않는 창에서도 링크는 열려요.</p></div>
+    <!-- 바로 가기: 스크립트가 돌지 않아도 열리는 링크 (tests/hub.test.mjs 가 아래 editors-list 와 같은지 본다) -->
+    <nav class="quick" aria-label="바로 가기">
+    <details class="qgrp">
+      <summary><span>🛠 만들기</span><span class="why">모델·그림, 숫자와 배치, 화면 부품</span><span class="n">3</span></summary>
+      <ul class="links">
+        <li><a href="https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV" target="_blank" rel="noopener">리소스 편집기 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/DcidJEY1VRNNJdCxwge3Sj" target="_blank" rel="noopener">요소 편집기 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/S2yVp9qEBuUuiZDJG7ikcC" target="_blank" rel="noopener">UI 편집기 ↗</a></li>
+      </ul>
+    </details>
+    <details class="qgrp">
+      <summary><span>📖 이야기</span><span class="why">장면·대사·편지·글</span><span class="n">1</span></summary>
+      <ul class="links">
+        <li><a href="https://claude.ai/artifact/NrmMmozFXQCdiw1oQMxCyF" target="_blank" rel="noopener">스토리 편집기 ↗</a></li>
+      </ul>
+      <p class="note">게임 안 스토리 편집기는 게임 링크 끝에 <code>#story</code> (타임라인은 <code>#story-timeline</code>) 를 붙여 열어요.</p>
+    </details>
+    <details class="qgrp">
+      <summary><span>🎨 그림과 소리</span><span class="why">셰이더 모습, 곡·효과음</span><span class="n">2</span></summary>
+      <ul class="links">
+        <li><a href="https://claude.ai/artifact/EWuGKbMpo9uTjLEUzhT2Pd" target="_blank" rel="noopener">스타일 편집기 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/MDYGS6UsDmmBJXTu9c8qY2" target="_blank" rel="noopener">곡 편집기 · 효과음 표 ↗</a></li>
+      </ul>
+    </details>
+    <details class="qgrp">
+      <summary><span>🔎 점검과 기록</span><span class="why">게임 · 기기 점검 · 행사 미리 해 보기</span><span class="n">6</span></summary>
+      <ul class="links">
+        <li><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ" target="_blank" rel="noopener">게임 「세렌디피티」 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ#check" target="_blank" rel="noopener">기기 점검 (30초) ↗</a></li>
+        <li><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ#date=2027-04-02" target="_blank" rel="noopener">🌸 꽃놀이 미리 해 보기 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ#date=2027-08-03" target="_blank" rel="noopener">🎆 불꽃놀이 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ#date=2027-10-16" target="_blank" rel="noopener">🍂 수확 잔치 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ#date=2027-12-21" target="_blank" rel="noopener">⛄ 눈사람 날 ↗</a></li>
+      </ul>
+    </details>
+    <details class="qgrp">
+      <summary><span>🗂 예전 편집기</span><span class="why">지우지 않고 남겨 둔 곳</span><span class="n">3</span></summary>
+      <ul class="links">
+        <li><a href="https://claude.ai/artifact/FTCqiHtFPcACcQEULNbUX2" target="_blank" rel="noopener">캐릭터 편집기 (예전) ↗</a></li>
+        <li><a href="https://claude.ai/artifact/LuEvzroBSW2RFhVWvm6tkh" target="_blank" rel="noopener">배경 편집기 (예전) ↗</a></li>
+        <li><a href="https://claude.ai/artifact/RYd99RBUsbUN8M3vNhwSST" target="_blank" rel="noopener">섬 지도 편집기 (예전) ↗</a></li>
+      </ul>
+    </details>
+    <details class="qgrp archive-grp" id="archive-boards">
+      <summary><span>📚 검수 보드 보관함</span><span class="why">1차부터 차수 순서</span><span class="n">21</span></summary>
+      <ul class="links">
+        <li><a href="https://claude.ai/artifact/6Z5WJmpKasDRyVANYbwauM" target="_blank" rel="noopener"><span class="cha">1차</span> 컨셉 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/QmguFLRgBq2FUa3RnD8RbT" target="_blank" rel="noopener"><span class="cha">5차</span> 5차 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/Cqjh9RiTwUn1CcPhCNtoWS" target="_blank" rel="noopener"><span class="cha">5차</span> Z5 축제 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/Lz3rV3HxTzQVV4RJt1DYvU" target="_blank" rel="noopener"><span class="cha">6차</span> 6차 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/HuSkBdHEr2VrWxts9YtStV" target="_blank" rel="noopener"><span class="cha">7차</span> 7차 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/UtvXfFPhvgvYREhHoaAyGE" target="_blank" rel="noopener"><span class="cha">7차</span> 하늘 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/8w5fbrjNthoTgkCMqHURDh" target="_blank" rel="noopener"><span class="cha">7차</span> 실내 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/THtUdkR9e9G9qaf6FDLM5T" target="_blank" rel="noopener"><span class="cha">8차</span> 8차 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/LqYJsMK1gF7FaP5ZBvFnfc" target="_blank" rel="noopener"><span class="cha">9차</span> 9차 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/AZHj6d7gTqXyjXhZcCkW1H" target="_blank" rel="noopener"><span class="cha">10차</span> 10차 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/SKNtCRjBfZEJ1iES9hcWKY" target="_blank" rel="noopener"><span class="cha">11차</span> 11차 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/PLWgpRtW8quwEBFBVJiyWU" target="_blank" rel="noopener"><span class="cha">12차</span> 밤·새벽 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/Nf9TMCFMXbHRCP8Y3xiUvx" target="_blank" rel="noopener"><span class="cha">12차</span> 무인도 투어 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/6ijKYZnTxNerwg3jwTa6Vp" target="_blank" rel="noopener"><span class="cha">12차</span> 셰이더 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/Lo1QpQ9svMsenNYUGUM72B" target="_blank" rel="noopener"><span class="cha">13차</span> 13차 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/6bEcyFkU9dW3thR3BwRNYb" target="_blank" rel="noopener"><span class="cha">14차</span> 14차 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/3hoiPoHF3nZJS2fDj5nSVc" target="_blank" rel="noopener"><span class="cha">15차</span> 15차 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/7vq1nQedDmmGB45RJGxTNU" target="_blank" rel="noopener"><span class="cha">16차</span> 16차 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/ELNHkTZpbyjHvzqLy2jY65" target="_blank" rel="noopener"><span class="cha">16차</span> 새 주민 컨셉 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/YSDCYaTUxgzq3CYZnWMLvq" target="_blank" rel="noopener"><span class="cha">17차</span> 17차 검수 보드 ↗</a></li>
+        <li><a href="https://claude.ai/artifact/VhKyuPdJMRVawTLMCjv8pa" target="_blank" rel="noopener"><span class="cha">18차</span> 18차 검수 보드 ↗</a></li>
+      </ul>
+      <div class="inner">
+        <p class="small muted">지금까지의 검수 보드를 만든 차례(결정 번호 순서)대로 n차로 모았어요. 마일스톤을 정한 보드는 「n차」, 그 사이에 따로 연 주제 보드는 바로 앞 차수에 붙여 「n차 · 주제」예요. 반영 기록은 보드마다의 저장소(<code>applied</code>·<code>history</code>)를 Claude 가 이 홈 저장소 <code>archive</code> 에 옮겨 적은 것이고, 보드에서 언제든 다시 고를 수 있어요 (지우지 않고 앞으로만 쌓아요). 고른 내용은 보드에 바로 저장되고, "검수 보드 반영"으로 게임에 들어가요.</p>
+        <p class="small muted" id="arInfo">보관함을 그리는 중…</p>
+        <div class="tblwrap ar-tbl">
+          <table class="tbl" id="arTable">
+            <thead><tr><th>차수</th><th>보드</th><th>만든 날</th><th>결정</th><th>반영</th><th>고른 것</th><th>반영 요약</th><th>반영 커밋</th></tr></thead>
+            <tbody><tr><td colspan="8" class="empty">보관함을 그리는 중이에요. 보드 링크는 바로 위에 있어요.</td></tr></tbody>
+          </table>
+        </div>
+        <h3>보드마다 처리할 것 · 반영 기록</h3>
+        <div class="cards" data-group="board"></div>
+        <p class="archive muted" id="archive"></p>
+      </div>
+    </details>
+    </nav>
+  </section>
 
   <section id="manage">
     <div class="sec-head"><p class="id">MANAGE · 모든 리소스</p><h2>전체 관리</h2>
@@ -325,58 +488,42 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 14px; }
   </section>
 
   <section id="editors">
-    <div class="sec-head"><p class="id">EDITORS</p><h2>편집기</h2>
-      <p class="muted">요소마다 골라 색·모양·연출을 고치고 요청을 남겨요. 숫자는 Claude 가 마지막으로 확인한 때 기준이에요. 그 뒤에 남긴 요청은 다음 확인 때 잡혀요.</p></div>
-    <div class="cards" data-group="editor"><p class="small muted">카드를 그리는 중… 바로 가기 링크는 위에 있어요.</p></div>
-  </section>
-
-  <section id="boards">
-    <div class="sec-head"><p class="id">BOARDS</p><h2>검수 보드</h2>
-      <p class="muted">새 리소스나 큰 결정은 보드에서 골라요. 고른 내용은 보드에 바로 저장되고, "검수 보드 반영"으로 게임에 들어가요. 반영한 결정도 보드에서 언제든 다시 고를 수 있어요.</p></div>
-    <div class="cards" data-group="board"></div>
-    <p class="archive muted" id="archive"></p>
-  </section>
-
-  <section id="archive-boards">
-    <div class="sec-head"><p class="id">ARCHIVE · n차 검수 보드</p><h2>검수 보드 보관함</h2>
-      <p class="muted">지금까지의 검수 보드를 만든 차례(결정 번호 순서)대로 n차로 모았어요. 마일스톤을 정한 보드는 「n차」, 그 사이에 따로 연 주제 보드는 바로 앞 차수에 붙여 「n차 · 주제」예요. 반영 기록은 보드마다의 저장소(<code>applied</code>·<code>history</code>)를 Claude 가 이 홈 저장소 <code>archive</code> 에 옮겨 적은 것이고, 보드 링크에서 언제든 다시 고를 수 있어요 (지우지 않고 앞으로만 쌓아요).</p></div>
-    <p class="small muted" id="arInfo">보관함을 그리는 중…</p>
-    <div class="tblwrap ar-tbl">
-      <table class="tbl" id="arTable">
-        <thead><tr><th>차수</th><th>보드</th><th>만든 날</th><th>결정</th><th>반영</th><th>고른 것</th><th>반영 요약</th><th>반영 커밋</th></tr></thead>
-        <tbody><tr><td colspan="8" class="empty">보관함을 그리는 중이에요. 보드 링크는 위 바로 가기에 있어요.</td></tr></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="play">
-    <div class="sec-head"><p class="id">GAME</p><h2>게임</h2>
-      <p class="muted">반영이 끝날 때마다 바뀐 파일만 같은 링크에 다시 올려요 (D35-A). 게임 안 섬폰 「📮 문제 알리기」와 기기 점검(링크 끝 <code>#check</code>) 결과는 게임 저장소에 쌓이고, "전체 요청 확인" 때 Claude 가 읽어 여기에 옮겨 적어요 (D46-A · D47-A: 막힘·저장·오류는 바로 고치고, 밸런스·불편·보기는 7차 보드 QA 칸으로).</p></div>
-    <div class="cards" data-group="game"></div>
+    <details class="fold">
+      <summary><span>편집기·게임 자세히</span><span class="why">고치는 것 · 채팅 명령 · 마지막 반영 · 문제 알리기 · 기기 점검</span></summary>
+      <div class="inner">
+        <p class="small muted">숫자는 Claude 가 마지막으로 확인한 때 기준이에요. 게임 안 섬폰 「📮 문제 알리기」와 기기 점검(링크 끝 <code>#check</code>) 결과는 게임 저장소에 쌓이고, "전체 요청 확인" 때 Claude 가 읽어 여기에 옮겨 적어요 (막힘·저장·오류는 바로 고치고, 밸런스·불편·보기는 7차 보드 QA 칸으로).</p>
+        <div class="cards" data-group="editor"><p class="small muted">카드를 그리는 중… 바로 가기 링크는 위에 있어요.</p></div>
+        <div class="cards" data-group="game"></div>
+      </div>
+    </details>
   </section>
 
   <section id="how">
-    <div class="sec-head"><p class="id">ET-11 · 반영 기록 공용</p><h2>반영 순서와 명령</h2>
-      <p class="muted">모든 편집기와 보드가 같은 순서로 움직이고, 같은 모양의 반영 기록(버전 · 요약 · 되돌리기)을 남겨요. 기록은 지우지 않고 앞으로만 쌓아서, 어느 편집기든 "v2 로 되돌리기"가 같게 동작해요.</p></div>
-    <ol class="flow">
-      <li><b>고르기 · 요청</b><span class="small muted">편집기나 보드에서 고르고 고치거나, 이 홈 「전체 관리」에서 여러 개를 골라 다시 열기 · 고쳐 주세요 · 확정을 남겨요. 바로 저장돼요.</span></li>
-      <li><b>채팅 명령</b><span class="small muted">"전체 요청 확인" 하나, 또는 편집기마다의 명령을 보내요.</span></li>
-      <li><b>반영</b><span class="small muted">Claude 가 스펙·데이터를 고쳐 다시 만들고 테스트해요.</span></li>
-      <li><b>다시 게시</b><span class="small muted">편집기와 게임 링크에 바뀐 파일만 올려요.</span></li>
-      <li><b>기록</b><span class="small muted">반영 기록에 새 버전을 남기고, 요청에 답을 달고, 이 홈 목록과 숫자를 고쳐요.</span></li>
-    </ol>
-    <div class="tblwrap"><table class="tbl" id="cmdTable"><thead><tr><th>채팅 명령</th><th>무엇을</th><th>어디</th></tr></thead><tbody>
-      <tr><td><code>"전체 요청 확인"</code></td><td>모든 편집기·보드의 새 요청과 바뀐 선택, 게임의 문제 알리기·기기 점검, 이 홈 「전체 관리」에서 남긴 요청을 모아 아래 명령 순서대로 한 번에 처리</td><td class="small">이 홈</td></tr>
-      <tr><td><code>"리소스 요청 확인"</code></td><td>리소스 편집기의 요청(스펙 고치기 · 로컬 생성 시험 · 만든 파일 교체 · 새 리소스 · 되돌리기 · 확정/다시 열기)을 처리 — 예전 "요청 확인"·"배경 요청 확인" 의 모델 요청을 합친 것</td><td class="small">리소스 편집기</td></tr>
-      <tr><td><code>"요청 확인"</code> (예전)</td><td>예전 캐릭터 편집기에 남은 요청 처리 — 새 요청은 "리소스 요청 확인"(모델)·"스토리 반영"(성격·대화)으로</td><td class="small">예전 캐릭터 편집기</td></tr>
-      <tr><td><code>"배경 요청 확인"</code> (예전)</td><td>예전 배경 편집기에 남은 요청 처리 — 새 요청은 "리소스 요청 확인"(모델·무늬)·"요소 반영"(방 배치)으로</td><td class="small">예전 배경 편집기</td></tr>
-      <tr><td><code>"스토리 반영"</code></td><td>고친 장면·순서, 주민 성격·대사·생일, 편지, 밤·행사·투어의 글과 의견을 파일에 넣기, 되돌리기 (예전 "시나리오 반영"·성격·대화 요청을 합친 것)</td><td class="small">스토리 편집기</td></tr>
-      <tr><td><code>"검수 보드 반영"</code></td><td>바뀐 결정·의견을 계획과 게임에 넣기, 되돌리기</td><td class="small">검수 보드</td></tr>
-      <tr><td><code>"&lt;이름&gt; 확정"</code> · <code>"&lt;이름&gt; 다시 열기"</code></td><td>그 리소스를 확정(approved)으로, 또는 검수 대기(review)로 — 지우지 않고 언제든 오갈 수 있어요</td><td class="small">이 홈 · 각 편집기</td></tr>
-      <tr><td><code>"소리 반영"</code></td><td>고친 곡·선곡 표·효과음·목소리를 소리 데이터에 넣기, 되돌리기</td><td class="small">곡 편집기</td></tr>
-      <tr><td><code>"요소 반영"</code></td><td>고친 상점·아이템 값·확률·레시피·행사·밤·투어·이사 값, 섬 지도 자리, 방·가게 가구 배치를 게임 파일에 넣기 (테스트에 걸리면 반영 안 함, 지도는 하던 저장과 어긋날 수 있음). 예전 "지도 반영"·"숫자 반영"도 이 명령으로</td><td class="small">요소 편집기</td></tr>
-      <tr><td><code>"스타일 반영"</code></td><td>고친 셰이더 값을 프리셋에 넣기, 되돌리기</td><td class="small">스타일 편집기</td></tr>
-    </tbody></table></div>
+    <details class="fold">
+      <summary><span>반영 순서와 채팅 명령</span><span class="why">편집기마다의 명령 표</span></summary>
+      <div class="inner">
+        <p class="small muted">모든 편집기와 보드가 같은 순서로 움직이고, 같은 모양의 반영 기록(버전 · 요약 · 되돌리기)을 남겨요. 기록은 지우지 않고 앞으로만 쌓아서, 어느 편집기든 "v2 로 되돌리기"가 같게 동작해요.</p>
+        <ol class="flow">
+          <li><b>고르기 · 요청</b><span class="small muted">편집기나 보드에서 고르고 고치거나, 이 홈 「전체 관리」에서 여러 개를 골라 다시 열기 · 고쳐 주세요 · 확정을 남겨요. 바로 저장돼요.</span></li>
+          <li><b>채팅 명령</b><span class="small muted">"전체 요청 확인" 하나, 또는 편집기마다의 명령을 보내요.</span></li>
+          <li><b>반영</b><span class="small muted">Claude 가 스펙·데이터를 고쳐 다시 만들고 테스트해요.</span></li>
+          <li><b>다시 게시</b><span class="small muted">편집기와 게임 링크에 바뀐 파일만 올려요.</span></li>
+          <li><b>기록</b><span class="small muted">반영 기록에 새 버전을 남기고, 요청에 답을 달고, 이 홈 목록과 숫자를 고쳐요.</span></li>
+        </ol>
+        <div class="tblwrap"><table class="tbl" id="cmdTable"><thead><tr><th>채팅 명령</th><th>무엇을</th><th>어디</th></tr></thead><tbody>
+          <tr><td><code>"전체 요청 확인"</code></td><td>모든 편집기·보드의 새 요청과 바뀐 선택, 게임의 문제 알리기·기기 점검, 이 홈 「전체 관리」에서 남긴 요청을 모아 아래 명령 순서대로 한 번에 처리</td><td class="small">이 홈</td></tr>
+          <tr><td><code>"리소스 요청 확인"</code></td><td>리소스 편집기의 요청(스펙 고치기 · 로컬 생성 시험 · 만든 파일 교체 · 새 리소스 · 되돌리기 · 확정/다시 열기)을 처리 — 예전 "요청 확인"·"배경 요청 확인" 의 모델 요청을 합친 것</td><td class="small">리소스 편집기</td></tr>
+          <tr><td><code>"요청 확인"</code> (예전)</td><td>예전 캐릭터 편집기에 남은 요청 처리 — 새 요청은 "리소스 요청 확인"(모델)·"스토리 반영"(성격·대화)으로</td><td class="small">예전 캐릭터 편집기</td></tr>
+          <tr><td><code>"배경 요청 확인"</code> (예전)</td><td>예전 배경 편집기에 남은 요청 처리 — 새 요청은 "리소스 요청 확인"(모델·무늬)·"요소 반영"(방 배치)으로</td><td class="small">예전 배경 편집기</td></tr>
+          <tr><td><code>"스토리 반영"</code></td><td>고친 장면·순서, 주민 성격·대사·생일, 편지, 밤·행사·투어의 글과 의견을 파일에 넣기, 되돌리기 (예전 "시나리오 반영"·성격·대화 요청을 합친 것)</td><td class="small">스토리 편집기</td></tr>
+          <tr><td><code>"검수 보드 반영"</code></td><td>바뀐 결정·의견을 계획과 게임에 넣기, 되돌리기</td><td class="small">검수 보드</td></tr>
+          <tr><td><code>"&lt;이름&gt; 확정"</code> · <code>"&lt;이름&gt; 다시 열기"</code></td><td>그 리소스를 확정(approved)으로, 또는 검수 대기(review)로 — 지우지 않고 언제든 오갈 수 있어요</td><td class="small">이 홈 · 각 편집기</td></tr>
+          <tr><td><code>"소리 반영"</code></td><td>고친 곡·선곡 표·효과음·목소리를 소리 데이터에 넣기, 되돌리기</td><td class="small">곡 편집기</td></tr>
+          <tr><td><code>"요소 반영"</code></td><td>고친 상점·아이템 값·확률·레시피·행사·밤·투어·이사 값, 섬 지도 자리, 방·가게 가구 배치를 게임 파일에 넣기 (테스트에 걸리면 반영 안 함, 지도는 하던 저장과 어긋날 수 있음). 예전 "지도 반영"·"숫자 반영"도 이 명령으로</td><td class="small">요소 편집기</td></tr>
+          <tr><td><code>"스타일 반영"</code></td><td>고친 셰이더 값을 프리셋에 넣기, 되돌리기</td><td class="small">스타일 편집기</td></tr>
+        </tbody></table></div>
+      </div>
+    </details>
   </section>
 </div>
 <noscript><p class="wrap">이 창에서는 스크립트가 꺼져 있어서 현황과 전체 관리 표를 못 보여 줘요. 위 바로 가기 링크는 열려요.</p></noscript>
@@ -817,6 +964,11 @@ function renderCards() {
     const items = LIST.filter(e => e.group === g || (g === 'editor' && e.group === 'soon'));
     box.innerHTML = items.length ? items.map(e => safe(`카드 ${e.id}`, () => card(e)) ?? '').join('') : '<p class="small muted">없음</p>';
   }
+  // 핵심 편집기 카드의 상태 칸 (같은 pill 계산)
+  for (const el of document.querySelectorAll('[data-status]')) {
+    const e = LIST.find(x => x.id === el.dataset.status);
+    if (e) el.innerHTML = safe(`상태 ${e.id}`, () => pill(e, status[e.id])) || '<span class="pill ok">새 것 없음</span>';
+  }
   $('archive').innerHTML = LIST.filter(e => e.group === 'archive').map(e => `${/-board\.html$/.test(e.file) ? '지난 보드' : '지난 편집기'}: <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.name)} ↗</a> · ${esc(e.edits)}`).join('<br>');
 }
 
@@ -837,7 +989,7 @@ function renderTop() {
   const where = live.filter(e => num(status[e.id]?.open) || status[e.id]?.requested);
   const mine = pendingReqs().length;
   const parts = [];
-  if (open || where.length) parts.push(`편집기·보드·게임 <b>${open}개</b> · ${where.map(e => `<a href="#${esc(e.id)}">${esc(e.name)}</a>`).join(' · ')}`);
+  if (open || where.length) parts.push(`편집기·보드·게임 <b>${open}개</b> · ${where.map(e => `<a href="#${document.getElementById(`core-${e.id}`) ? 'core-' : ''}${esc(e.id)}">${esc(e.name)}</a>`).join(' · ')}`);
   if (mine) parts.push(`<a href="#reqList">이 홈에서 남긴 요청 <b>${mine}개</b></a>`);
   $('sumLine').innerHTML = parts.length ? `처리할 것 — ${parts.join(' · ')}` : '처리할 것 없음 — 마지막 확인 때 모든 편집기가 반영돼 있었어요.';
   const ch = meta.check, cat = meta.catalog;
@@ -1122,7 +1274,16 @@ async function connect() {
 }
 
 render();
-if (/^#[\w.~-]+$/.test(location.hash)) safe('주소 끝 #', () => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+// 주소 끝 #… 이 접힌 토글 안이면 펼치고 그리로 (검수 보드 카드·보관함·자세히 카드)
+function goHash() {
+  if (!/^#[\w.~-]+$/.test(location.hash)) return;
+  const el = document.getElementById(location.hash.slice(1));
+  if (!el) return;
+  for (let d = el; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+  el.scrollIntoView();
+}
+safe('주소 끝 #', goHash);
+addEventListener('hashchange', () => safe('주소 끝 #', goHash));
 connect().catch(e => { store = 'none'; storeWhy = e?.message ?? '연결 실패'; fail('홈 저장소 연결', e); render(); });
 window.hubReady = true;
 window.__hub = { get rows() { return ROWS; }, get store() { return store; }, picked };   // 개발 확인용

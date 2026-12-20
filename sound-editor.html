@@ -5,32 +5,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Layout: 오르골 작업대 — 맨 위 반영 상태, 탭 넷(곡 · 언제 틀까 · 효과음 · 목소리). 곡 탭은 왼쪽 곡 목록 + 오른쪽 악보 띠·악보 글·파트·채널, 아래에 늘 붙어 있는 듣기 막대 */
-:root {
-  --bg: #EDF0EA;          /* 오선지 종이 */
-  --panel: #FFFFFF;
-  --ink: #2C3833;         /* 짙은 잎 먹색 */
-  --muted: #64716B;
-  --line: #D2DAD3;
-  --accent: #2E7D6C;      /* 오선 청록 */
-  --accent-ink: #FFFFFF;
-  --reed: #C98E1E;        /* 갈대 노랑 — 지금 소리 나는 곳 */
-  --chip: #E1E8E2;
-  --warn: #B4532A;
-  --note: #6B5BA8;
-  --roll: #F6F8F4;
+/* garden 테마 색 (편집기 공통, 남보라 밤 정원) */
+:root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
+  --bg: #2c2c56; --panel: #3a3a70; --ink: #ede4c5; --muted: #c0c1bb; --line: #5d6499;
+  --accent: #a8b9dc; --accent-ink: #1f1f45; --reed: #f2cf7e; --chip: #45457e; --warn: #e79a9a; --note: #c9b4f0; --roll: #34346a;
+  color-scheme: dark;
   --display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --body: "Pretendard", "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #121715; --panel: #1A211E; --ink: #E3EBE6; --muted: #9CABA4; --line: #2F3A35; --accent: #5FC0AA; --accent-ink: #0E1F1A;
-    --reed: #E8B64E; --chip: #25302B; --warn: #EE8A62; --note: #A99BE6; --roll: #151B18; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #121715; --panel: #1A211E; --ink: #E3EBE6; --muted: #9CABA4; --line: #2F3A35; --accent: #5FC0AA; --accent-ink: #0E1F1A;
-  --reed: #E8B64E; --chip: #25302B; --warn: #EE8A62; --note: #A99BE6; --roll: #151B18; color-scheme: dark;
 }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; }
 [hidden] { display: none !important; }
@@ -141,6 +123,19 @@ table.t td.num { font-variant-numeric: tabular-nums; white-space: nowrap; font-f
 .transport .btn { background: transparent; color: var(--bg); border-color: var(--bg); }
 .transport .btn.primary { background: var(--reed); color: #1F1604; border-color: var(--reed); }
 
+/* garden 테마 (편집기 공통) — 머리글·글꼴·단추 모양만 */
+body { background: radial-gradient(120% 60% at 50% -10%, rgb(249 246 179 / .16), transparent 60%), linear-gradient(180deg, #3f3f74, #2c2c56) fixed; line-height: 1.62; letter-spacing: -0.01em; }
+.wrap > header { position: relative; padding: 18px 20px; border-radius: 18px; border: 1px solid #5d6499; overflow: hidden;
+  background: radial-gradient(circle at 92% 18%, rgb(207 119 119 / .35) 0 5px, transparent 6px), radial-gradient(circle at 86% 30%, rgb(174 231 243 / .3) 0 3px, transparent 4px),
+    radial-gradient(circle at 96% 40%, rgb(249 246 179 / .35) 0 3px, transparent 4px), radial-gradient(90% 120% at 100% 0%, rgb(124 151 102 / .28), transparent 60%),
+    linear-gradient(135deg, #525888, #3f3f74 55%, #4d4d8a); }
+.wrap > header h1 { color: #ede4c5; text-shadow: 0 2px 10px rgb(31 31 69 / .5); }
+.btn { border-radius: 10px; border-color: #8f9cc9; background: transparent; color: #dfe7fb; }
+.btn.primary { background: #a8b9dc; border-color: #a8b9dc; color: #1f1f45; }
+.tab[aria-selected="true"] { background: #a8b9dc; color: #1f1f45; border-color: #a8b9dc; }
+.transport { background: #1f1f45; color: #ede4c5; border-top: 1px solid #5d6499; }
+.transport .btn { color: #dfe7fb; border-color: #8f9cc9; }
+:focus-visible { outline: 3px solid #f9f6b3; outline-offset: 2px; }
 @media (max-width: 860px) {
   .songs { grid-template-columns: 1fr; }
   .slist { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
@@ -292,8 +287,9 @@ function artifactStore(db, user) {
     watchDoc: (path, cb) => db.doc(path).onSnapshot(s => cb(s.exists ? s.data() : null), () => {}),
     watchCol: (col, cb) => db.collection(col).onSnapshot(qs => cb(qs.docs.map(d => ({ _id: d.id, ...d.data() }))), () => {}),
     set: (path, data) => db.doc(path).set(data),
-    who: async () => (await user?.id?.().catch(() => null)) ?? null,
-    canWrite: async () => (await user?.can?.('data.write').catch(() => null)) !== false,
+    // 플랫폼 함수가 Promise 가 아닌 값을 주거나 던져도 멈추지 않게 (주인이 아닌 사람이 열어도)
+    who: async () => { try { return (await user?.id?.()) ?? null; } catch { return null; } },
+    canWrite: async () => { try { return (await user?.can?.('data.write')) !== false; } catch { return true; } },
   };
 }
 function localStore() {
@@ -319,7 +315,7 @@ function localStore() {
 }
 async function connectStore() {
   if (window.claude?.use) {
-    const [db, user] = await Promise.all(['db', 'user'].map(n => window.claude.use(n).catch(() => null)));
+    const [db, user] = await Promise.all(['db', 'user'].map(n => Promise.resolve().then(() => window.claude.use(n)).catch(() => null)));
     if (db) return artifactStore(db, user);
   }
   try { if ((await fetch('api/ping')).ok) return localStore(); } catch {}
@@ -335,7 +331,8 @@ function saveSoon(path, make) {
     if (!store) { saveMsg = '이 화면에서는 저장소를 쓸 수 없어요. 고친 내용은 창을 닫으면 사라져요.'; renderStatus(); return; }
     if (!writable) { saveMsg = '보기 권한이라 저장되지 않아요. 미리 듣기는 그대로 돼요.'; renderStatus(); return; }
     try { await store.set(path, { ...make(), sid: SID, updatedAt: Date.now(), updatedBy: me }); saveMsg = `저장됨 · ${when(Date.now())}`; }
-    catch (e) { saveMsg = `저장하지 못했어요 (${e?.code ?? e?.message ?? '오류'}). 잠시 뒤 다시 고쳐 보세요.`; }
+    // 처음 실패하면 보기 전용으로 — 주인이 아닌 사람은 쓰기가 거절된다. 그 뒤 저장은 조용히 건너뜀 (새로고침하면 다시 시도)
+    catch (e) { writable = false; saveMsg = '보기 전용이에요 — 고친 것은 저장되지 않아요 (미리 듣기는 돼요)'; console.warn('[sound] 저장 실패', e); }
     renderStatus();
   }, 700));
   saveMsg = '저장하는 중…';
@@ -414,9 +411,10 @@ function renderStatus() {
 $('status').addEventListener('click', async e => {
   const rb = e.target.closest('[data-rollback]');
   if (e.target.id === 'markRequest' || rb) {
+    if (!store || !writable) { saveMsg = '보기 전용이에요 — 고친 것은 저장되지 않아요 (미리 듣기는 돼요)'; renderStatus(); return; }
     const body = { status: 'requested', at: Date.now(), by: me, changed: changes(), ...(rb ? { rollback: Number(rb.dataset.rollback) } : {}) };
     try { await store.set('requests/sound', body); request = body; saveMsg = '반영 요청을 표시했어요'; }
-    catch (err) { saveMsg = `요청을 저장하지 못했어요 (${err?.code ?? err?.message ?? '오류'})`; }
+    catch (err) { writable = false; saveMsg = `요청을 저장하지 못했어요 — 보기 전용이에요 (${err?.code ?? err?.message ?? '오류'})`; }
     renderStatus();
   }
 });

@@ -12,20 +12,14 @@
 /* 리소스 편집기 (p36): 게임에 들어가는 모델·그림 리소스 전부 — 캐릭터 · 배경 · 가구(붙박이 포함) · 아이템 · 벽지/바닥 무늬 · 옷(11차, 주인공이 입은 모습).
    위: 영역·주제·상태 거르기 + 요소 격자. 아래: 고른 요소 한 화면 — 왼쪽 3D·렌더·버전 비교, 오른쪽 상태 · 바꾸는 방법(스펙 값 / 로컬 생성 / 만든 파일 교체) · 레퍼런스 · 교체 약속 검사 · 요청.
    요청은 저장소 res-requests 에 남고, 채팅 "리소스 요청 확인" 으로 Claude 가 처리한다 (docs/notes/p36-res-editor.md). */
+/* garden 테마 색 (편집기 공통, 남보라 밤 정원) — 3D 미리보기 하늘색(--sky-*)만 예전 그대로 */
 :root {
-  --bg: #EEF2EA; --panel: #FFFFFF; --ink: #3B2F28; --muted: #6D6259; --line: #D9E0D4;
-  --accent: #4F8A3C; --accent-ink: #FFFFFF; --chip: #E3EBDD; --live: #3E8A55; --warn: #B4532A; --wait: #C9701F;
-  --sky-top: #BFE6F7; --sky-bot: #EEF8FC;
+  --bg: #2c2c56; --panel: #3a3a70; --ink: #ede4c5; --muted: #c0c1bb; --line: #5d6499;
+  --accent: #a8b9dc; --accent-ink: #1f1f45; --chip: #45457e; --live: #a9cc8e; --warn: #e79a9a; --wait: #f2cf7e;
+  --sky-top: #BFE6F7; --sky-bot: #EEF8FC; color-scheme: dark;
   --display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --body: "Pretendard", "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #161B17; --panel: #1F261F; --ink: #EEE6DC; --muted: #A99F95; --line: #323B32;
-    --accent: #8CCB6E; --accent-ink: #14200F; --chip: #29312A; --live: #7CCB93; --warn: #F08A60; --wait: #F0A55A;
-    --sky-top: #5E88A8; --sky-bot: #A9C9DA; color-scheme: dark;
-  }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6; }
@@ -168,6 +162,21 @@ details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 ol.flow { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13.5px; }
 .zoom { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: grid; place-items: center; z-index: 10; padding: 16px; }
 .zoom img { max-width: 100%; max-height: 100%; border-radius: 12px; background: var(--panel); }
+/* garden 테마 (편집기 공통) — 머리글·글꼴·단추 모양만 */
+body { background: radial-gradient(120% 60% at 50% -10%, rgb(249 246 179 / .16), transparent 60%), linear-gradient(180deg, #3f3f74, #2c2c56) fixed; line-height: 1.62; letter-spacing: -0.01em; }
+header { position: relative; padding: 18px 20px; border-radius: 18px; border: 1px solid #5d6499; overflow: hidden;
+  background: radial-gradient(circle at 92% 18%, rgb(207 119 119 / .35) 0 5px, transparent 6px), radial-gradient(circle at 86% 30%, rgb(174 231 243 / .3) 0 3px, transparent 4px),
+    radial-gradient(circle at 96% 40%, rgb(249 246 179 / .35) 0 3px, transparent 4px), radial-gradient(90% 120% at 100% 0%, rgb(124 151 102 / .28), transparent 60%),
+    linear-gradient(135deg, #525888, #3f3f74 55%, #4d4d8a); }
+header h1 { color: #ede4c5; text-shadow: 0 2px 10px rgb(31 31 69 / .5); }
+header .id { color: #f9f6b3; }
+button, .btn { border-radius: 10px; }
+.btn, .tabs button, .chips button { border-color: #8f9cc9; background: transparent; color: #dfe7fb; }
+.btn.primary, .tabs button[aria-pressed="true"], .chips button[aria-pressed="true"] { background: #a8b9dc; color: #1f1f45; border-color: #a8b9dc; }
+.btn.link { color: var(--muted); }
+.tabs button, .chips button { border-radius: 999px; }
+:focus-visible { outline: 3px solid #f9f6b3; outline-offset: 2px; }
+.viewer .tag { color: #1f1f45; }
 </style>
 </head>
 <body>
@@ -733,17 +742,33 @@ $('candBack').addEventListener('click', () => { clearCandidate(); if (row && row
 function clearCandidate() { cand = null; $('candTag').hidden = true; $('candBack').hidden = true; $('glbName').textContent = '고른 파일 없음'; }
 
 /* ---------- 저장소: 웹 링크(아티팩트 db·assets) 또는 로컬 dev-server ---------- */
+// 주인이 아닌 사람이 열면 쓰기가 거절된다: 처음 실패하면 안내 한 줄을 한 번 보이고, 그 뒤 쓰기는 바로 건너뜀 (보기 전용)
+const RO_MSG = '보기 전용이에요 — 고친 것은 저장되지 않아요. 요청은 "글로 보기 · 복사" 로 채팅에 붙여 주세요.';
+const NOT_RO = ['too_large', 'unsupported_type', 'rate_limited', 'quota_or_state', 'quota_exceeded'];   // 권한과 상관없는 실패
+let readOnly = false;
+function markReadOnly() {
+  if (readOnly) return;
+  readOnly = true;
+  $('storeState').textContent = RO_MSG;
+  $('dropHint').textContent = '이 화면에서는 파일을 올릴 수 없어요. 그림은 채팅에 직접 첨부해 주세요.';
+}
+const guardWrite = fn => async (...a) => {
+  if (readOnly) throw Object.assign(new Error('read_only'), { code: 'read_only' });
+  try { return await fn(...a); }
+  catch (e) { if (!NOT_RO.includes(e?.code)) markReadOnly(); throw e; }
+};
 function artifactStore(db, assets, user) {
   return {
     label: '이 페이지의 저장소(웹)에 저장돼요', canUpload: !!assets,
+    canWrite: async () => { try { return (await user?.can?.('data.write')) !== false; } catch { return true; } },
     watch(col, cb) { return db.collection(col).onSnapshot(s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => cb(null, e)); },
     watchDoc: (path, cb) => db.doc(path).onSnapshot(s => cb(s.exists ? s.data() : null), () => {}),
     watchHistory: cb => db.collection('history').where('board', '==', 'res').onSnapshot(qs => cb(qs.docs.map(d => d.data())), () => {}),
-    add: (col, data) => db.collection(col).add(data).then(ref => ref.id),
-    update: (col, id, data) => db.doc(`${col}/${id}`).update(data),
-    upload: async (blob, type) => { const r = await assets.upload(blob, { type }); return { id: r.id, url: r.url }; },
+    add: guardWrite(async (col, data) => (await db.collection(col).add(data)).id),
+    update: guardWrite((col, id, data) => db.doc(`${col}/${id}`).update(data)),
+    upload: guardWrite(async (blob, type) => { const r = await assets.upload(blob, { type }); return { id: r.id, url: r.url }; }),
     url: id => '/_blob/' + id,
-    who: async () => (await user?.id?.()) ?? null,
+    who: async () => { try { return (await user?.id?.()) ?? null; } catch { return null; } },
   };
 }
 function localStore() {
@@ -789,13 +814,14 @@ connectStore().then(s => {
     return;
   }
   $('storeState').textContent = s.label;
+  s.canWrite?.().then(ok => { if (!ok) markReadOnly(); });
   if (s.canUpload) { $('drop').setAttribute('aria-disabled', 'false'); $('pickFile').disabled = false; }
   else $('dropHint').textContent = '파일은 이 페이지를 편집할 수 있는 사람만 올릴 수 있어요.';
   s.watch(COL.refs, rows => { if (rows) { allRefs = rows; renderRefs(); } });
   s.watch(COL.requests, rows => { if (rows) { allReqs = rows; renderRequests(); renderGrid(); renderLog(); } });
   s.watchDoc('applied/res', d => { applied = d; renderLog(); });
   s.watchHistory(rows => { records = (rows ?? []).sort((a, b) => b.version - a.version); renderLog(); });
-});
+}).catch(e => { console.warn('[res] 저장소 연결', e); $('storeState').textContent = '저장소를 읽지 못했어요. "글로 보기 · 복사" 로 채팅에 붙여 주세요.'; });
 
 /* ---------- 반영 기록 (applied/res · history/res-v<n>) ---------- */
 function renderLog() {
@@ -853,7 +879,7 @@ async function extractFrames(src, n = 6) {
   for (let i = 0; i < n; i++) { const t = v.duration * (i + 0.5) / n; await seek(v, t); g.drawImage(v, 0, 0, W, H); out.push({ t, blob: await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86)) }); }
   return out;
 }
-const UPLOAD_ERR = { too_large: '20MB보다 커서 올릴 수 없어요.', unsupported_type: '지원하지 않는 형식이에요.', quota_or_state: '저장 공간이 가득 찼어요.', rate_limited: '잠시 후 다시 올려 주세요.', not_granted: '이 화면에서는 올릴 권한이 없어요.' };
+const UPLOAD_ERR = { read_only: '보기 전용이라 올릴 수 없어요.', too_large: '20MB보다 커서 올릴 수 없어요.', unsupported_type: '지원하지 않는 형식이에요.', quota_or_state: '저장 공간이 가득 찼어요.', rate_limited: '잠시 후 다시 올려 주세요.', not_granted: '이 화면에서는 올릴 권한이 없어요.' };
 async function addFiles(files) {
   if (!store?.canUpload || !key) return;
   const target = key, meta = { area: row?.area ?? areaNow(), cat: row?.cat ?? newCat, gen: method === 'local' ? draft.local.gen : null };
