@@ -1,6 +1,6 @@
 {
   "//": "화면 문구 (ui-parts) — 키 → 글. 코드는 t(키, 기본 글) 로 찾고, 여기 없으면 기본 글 = 지금 모습. {이름} 은 채울 자리. 묶음(groups)은 편집기 탭. 새 키는 node tools/apply-ui.mjs --scan 이 코드에서 모아 더한다 (이미 있는 글은 안 바꿈). 범위: HUD · 섬폰 · 시작 화면 (단계적으로 늘림)",
-  "version": 9,
+  "version": 10,
   "groups": {
     "hud": {
       "name": "HUD",
@@ -175,7 +175,8 @@
         "phone.set.head.title": "타이틀",
         "phone.set.toTitle": "🏠 타이틀로",
         "phone.set.toTitle.note": "저장하고 타이틀 화면으로 돌아가요. 새 게임·불러오기·종료도 거기서 할 수 있어요.",
-        "phone.set.retro": "레트로 필터"
+        "phone.set.retro": "비디오테이프 필터",
+        "phone.set.retroAmount": "필터 강도"
       }
     },
     "bag": {

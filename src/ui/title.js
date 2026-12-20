@@ -245,10 +245,10 @@ export function createTitle(ctx) {
     const set = ctx.state.settings ?? (ctx.state.settings = {});
     const setSetting = (k, v) => ui.setSetting(k, v);
     const shell = panelShell({ cls: 'pk-title-card', title: '⚙ 설정', onClose: () => sp.close(null), onOutside: () => sp.close(null) });
-    const slider = (key, label) => {
+    const slider = (key, label, fallback = 0) => {
       const id = `pk-tset-${key}`;
-      const out = h('output', { for: id, class: 'pk-range-val' }, `${Math.round((set[key] ?? 0) * 100)}%`);
-      const input = h('input', { type: 'range', id, min: '0', max: '100', step: '5', value: String(Math.round((set[key] ?? 0) * 100)), class: 'pk-range' });
+      const out = h('output', { for: id, class: 'pk-range-val' }, `${Math.round((set[key] ?? fallback) * 100)}%`);
+      const input = h('input', { type: 'range', id, min: '0', max: '100', step: '5', value: String(Math.round((set[key] ?? fallback) * 100)), class: 'pk-range' });
       input.addEventListener('input', () => { out.textContent = `${input.value}%`; setSetting(key, Number(input.value) / 100); });
       return h('div', { class: 'pk-set-row' }, h('label', { for: id }, label), input, out);
     };
@@ -282,7 +282,8 @@ export function createTitle(ctx) {
       time?.speeds && seg('시간 빠르기', time.speeds().map(x => [x.key, x.mult > 1 ? `${x.name} ×${x.mult}` : x.name]), () => time.speed ?? 'real', k => time.setSpeed?.(k)),
       h('h3', { class: 'pk-set-head' }, '보기'),
       toggle('outline', '외곽선', () => set.outline !== false),
-      toggle('retro', '레트로 필터', () => set.retro !== false),
+      toggle('retro', '비디오테이프 필터', () => set.retro !== false),
+      slider('retroAmount', '필터 강도', 0.6),
       toggle('calm', '흔들림 줄이기', () => !!acc().calm),
       toggle('shapes', '모양으로도 보기', () => !!acc().shapes),
       h('p', { class: 'pk-muted pk-small' }, '게임 안에서는 섬폰 ⚙️ 설정 · 보기 편하게에서 같은 값을 바꿀 수 있어요.'),
