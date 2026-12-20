@@ -57,6 +57,9 @@ window.ApplyLog = (function () {
 
   let db = null, current = null, applied = null, history = [], status = 'editing';
   let saveTimer = null, lastSaved = '', saveMsg = '저장소에 연결하는 중…', note = '';
+  // 주인이 아닌 사람이 열면 쓰기가 거절된다: 처음 실패하면 안내 한 줄, 그 뒤 저장은 이 브라우저에만 (보기 전용)
+  const RO_MSG = '보기 전용이에요 — 고친 것은 저장되지 않아요 (이 브라우저에만 남겨 뒀어요).';
+  let readOnly = false;
 
   /* ---------- 화면 ↔ 선택 ---------- */
   function readDom() {
@@ -97,11 +100,13 @@ window.ApplyLog = (function () {
     const s = readDom();
     if (sig(s) === lastSaved) return;
     if (!current) { localSave(s); lastSaved = sig(s); saveMsg = '이 창에서는 보드 저장소를 쓸 수 없어서 이 브라우저에만 남겨 뒀어요.'; render(); return; }
+    if (readOnly) { localSave(s); lastSaved = sig(s); render(); return; }   // 보기 전용: 저장소 쓰기는 조용히 건너뜀
     try {
       await current.set({ board: B.id, picks: s.picks, notes: s.notes, status, updatedAt: Date.now(), updatedBy: 'page' });
       lastSaved = sig(s); saveMsg = '저장됨 — 어느 기기에서 열어도 같은 선택이 보여요.';
     } catch (e) {
-      localSave(s); saveMsg = `저장하지 못했어요 (${e?.code ?? '오류'}). 이 브라우저에만 남겨 뒀어요. 잠시 뒤 다시 바꿔 보세요.`;
+      console.warn('[board] 저장 실패', e);
+      readOnly = true; localSave(s); lastSaved = sig(s); saveMsg = RO_MSG; note = '';
     }
     render();
   }
@@ -117,7 +122,7 @@ window.ApplyLog = (function () {
       ? (ch.length ? `<p>반영 뒤 바뀐 것 <b>${ch.length}개</b>: ${ch.map(id => `<span class="tag changedTag">${esc(id)}</span>`).join(' ')}</p>`
                    : '<p class="muted small">반영한 뒤로 바뀐 선택·의견이 없어요.</p>')
       : '';
-    const req = status === 'requested'
+    const req = status === 'requested' && !readOnly
       ? '<p class="small"><b>반영 요청을 표시했어요.</b> 채팅에 <b>"검수 보드 반영"</b>이라고 보내 주세요 (보드가 Claude 를 직접 부르지는 못해요).</p>'
       : '';
     const hist = listHtml(history, { action: h =>
@@ -132,7 +137,7 @@ window.ApplyLog = (function () {
       const h = history.find(x => String(x.version) === rb.dataset.rollback);
       if (!h) return;
       writeDom(h); status = 'requested';
-      note = `v${h.version} 선택으로 되돌렸어요. 채팅에 "검수 보드 반영"이라고 보내면 게임에도 되돌려요.`;
+      note = readOnly ? '' : `v${h.version} 선택으로 되돌렸어요. 채팅에 "검수 보드 반영"이라고 보내면 게임에도 되돌려요.`;
       markChanged(); await save(); return;
     }
     if (e.target.id === 'markRequest') { status = 'requested'; note = ''; await save(); }
@@ -156,7 +161,8 @@ window.ApplyLog = (function () {
   const local = readLocal();
   if (local) { writeDom(local); markChanged(); }
   (async () => {
-    db = await window.claude?.use?.('db').catch(() => null) ?? null;
+    // 플랫폼 함수가 Promise 가 아닌 값을 주거나 던져도 멈추지 않게
+    db = (await Promise.resolve().then(() => window.claude?.use?.('db')).catch(() => null)) ?? null;
     if (!db) { saveMsg = '이 창에서는 보드 저장소를 쓸 수 없어요. 선택은 이 브라우저에만 남아요.'; render(); return; }
     current = db.doc(`boards/${B.id}`);
     try {
@@ -180,7 +186,7 @@ window.ApplyLog = (function () {
       onApplied: d => { applied = d; markChanged(); render(); },
       onHistory: rows => { history = rows; render(); },
     });
-  })();
+  })().catch(e => { console.warn('[board] 저장소 연결', e); saveMsg = '저장소를 읽지 못했어요. 선택은 이 브라우저에만 남아요.'; render(); });
 
   window.boardKit = { changed, saveNow: save, applied: () => applied };
 })();

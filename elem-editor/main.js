@@ -69,8 +69,9 @@ function artifactStore(db, user) {
     getDoc: path => db.doc(path).get().then(s => (s.exists ? s.data() : null)).catch(() => null),
     watchHistory: cb => db.collection('history').onSnapshot(qs => cb(qs.docs.map(d => d.data()).filter(h => BOARDS.includes(h.board))), () => {}),   // 기록은 몇 개뿐이라 다 받아 거른다
     set: (path, data) => db.doc(path).set(data),
-    who: async () => (await user?.id?.().catch(() => null)) ?? null,
-    canWrite: async () => (await user?.can?.('data.write').catch(() => null)) !== false,
+    // 플랫폼 함수가 Promise 가 아닌 값을 주거나 던져도 멈추지 않게 (주인이 아닌 사람이 열어도)
+    who: async () => { try { return (await user?.id?.()) ?? null; } catch { return null; } },
+    canWrite: async () => { try { return (await user?.can?.('data.write')) !== false; } catch { return true; } },
   };
 }
 function localStore() {
@@ -95,7 +96,7 @@ function localStore() {
 }
 async function connectStore() {
   if (window.claude?.use) {
-    const [db, user] = await Promise.all(['db', 'user'].map(n => window.claude.use(n).catch(() => null)));
+    const [db, user] = await Promise.all(['db', 'user'].map(n => Promise.resolve().then(() => window.claude.use(n)).catch(() => null)));
     if (db) return artifactStore(db, user);
   }
   try { if ((await fetch('api/ping')).ok) return localStore(); } catch {}
@@ -119,7 +120,8 @@ async function saveNow() {
   if (!store) { saveMsg = '이 화면에서는 저장소를 쓸 수 없어요. 고친 칸은 창을 닫으면 사라져요.'; renderStatus(); return; }
   if (!writable) { saveMsg = '이 링크에서는 볼 수만 있어요. 고쳐 볼 수는 있지만 저장되지 않아요.'; renderStatus(); return; }
   try { await store.set('drafts/elem', { ...body, updatedAt: Date.now(), updatedBy: me }); lastSaved = sig; saveMsg = `저장됨 · ${when(Date.now())}`; }
-  catch (e) { saveMsg = `저장하지 못했어요 (${e?.code ?? '오류'}). 잠시 뒤 다시 고쳐 보세요.`; if (e?.code === 'invalid_argument') writable = false; }
+  // 처음 실패하면 보기 전용으로 — 주인이 아닌 사람은 쓰기가 거절된다. 그 뒤 저장은 조용히 건너뜀 (새로고침하면 다시 시도)
+  catch (e) { writable = false; saveMsg = `보기 전용이에요 — 고친 것은 저장되지 않아요 (${e?.code ?? '저장 거절'})`; console.warn('[elem] 저장 실패', e); }
   renderStatus();
 }
 

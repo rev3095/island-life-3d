@@ -549,17 +549,33 @@ editor.addEventListener('change', e => { if (e.target.tagName === 'SELECT') e.ta
 $('resetDraft').addEventListener('click', () => { draft = slug === NEW ? blankNew() : pick(spec); save(); fillForm(); recolor(); $('outWrap').hidden = true; });
 
 /* ---------- 저장소: 웹 링크(아티팩트 db·assets) 또는 로컬 dev-server ---------- */
+// 주인이 아닌 사람이 열면 쓰기가 거절된다: 처음 실패하면 안내 한 줄을 한 번 보이고, 그 뒤 쓰기는 바로 건너뜀 (보기 전용)
+const RO_MSG = '보기 전용이에요 — 고친 것은 저장되지 않아요. 요청은 "글로 복사하기" 로 채팅에 붙여 주세요.';
+const NOT_RO = ['too_large', 'unsupported_type', 'rate_limited', 'quota_or_state', 'quota_exceeded'];   // 권한과 상관없는 실패
+let readOnly = false;
+function markReadOnly() {
+  if (readOnly) return;
+  readOnly = true;
+  $('storeState').textContent = RO_MSG; $('talkStore').textContent = RO_MSG;
+  $('dropHint').textContent = '이 화면에서는 파일을 올릴 수 없어요. 그림은 채팅에 직접 첨부해 주세요.';
+}
+const guardWrite = fn => async (...a) => {
+  if (readOnly) throw Object.assign(new Error('read_only'), { code: 'read_only' });
+  try { return await fn(...a); }
+  catch (e) { if (!NOT_RO.includes(e?.code)) markReadOnly(); throw e; }
+};
 function artifactStore(db, assets, user) {
   return {
     label: '이 페이지의 저장소(웹)에 저장돼요', canUpload: !!assets,
+    canWrite: async () => { try { return (await user?.can?.('data.write')) !== false; } catch { return true; } },
     watch(col, cb) { return db.collection(col).onSnapshot(s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => cb(null, e)); },
-    add: (col, data) => db.collection(col).add(data).then(ref => ref.id),
-    update: (col, id, data) => db.doc(`${col}/${id}`).update(data),
-    upload: async (blob, type) => { const r = await assets.upload(blob, { type }); return { id: r.id, url: r.url }; },
+    add: guardWrite(async (col, data) => (await db.collection(col).add(data)).id),
+    update: guardWrite((col, id, data) => db.doc(`${col}/${id}`).update(data)),
+    upload: guardWrite(async (blob, type) => { const r = await assets.upload(blob, { type }); return { id: r.id, url: r.url }; }),
     watchDoc: (path, cb) => db.doc(path).onSnapshot(d => cb(d.exists ? d.data() : null), () => {}),
     watchCol: (col, cb) => db.collection(col).onSnapshot(qs => cb(qs.docs.map(d => d.data())), () => {}),
     url: id => '/_blob/' + id,
-    who: async () => (await user?.id?.()) ?? null,
+    who: async () => { try { return (await user?.id?.()) ?? null; } catch { return null; } },
   };
 }
 function localStore() {
@@ -588,7 +604,7 @@ function localStore() {
 }
 async function connectStore() {
   if (window.claude?.use) {
-    const [db, assets, user] = await Promise.all(['db', 'assets', 'user'].map(n => window.claude.use(n).catch(() => null)));
+    const [db, assets, user] = await Promise.all(['db', 'assets', 'user'].map(n => Promise.resolve().then(() => window.claude.use(n)).catch(() => null)));
     if (db) return artifactStore(db, assets, user);
   }
   try { if ((await fetch('api/ping')).ok) return localStore(); } catch {}
@@ -608,6 +624,7 @@ connectStore().then(s => {
   }
   $('storeState').textContent = s.label;
   $('talkStore').textContent = s.label;
+  s.canWrite?.().then(ok => { if (!ok) markReadOnly(); });
   if (tdraft) refreshMeta();
   s.watchDoc('applied/character', d => { applied = d; renderLog(); });
   s.watchCol('history', rows => { records = (rows ?? []).filter(r => r.board === 'character').sort((a, b) => b.version - a.version); renderLog(); });
@@ -615,7 +632,7 @@ connectStore().then(s => {
   else $('dropHint').textContent = '파일은 이 페이지를 편집할 수 있는 사람만 올릴 수 있어요.';
   s.watch('refs', rows => { if (rows) { allRefs = rows; renderRefs(); } });
   s.watch('requests', rows => { if (rows) { allReqs = rows; renderRequests(); renderPickerBadges(); renderLog(); } });
-});
+}).catch(e => { console.warn('[editor] 저장소 연결', e); $('storeState').textContent = '저장소를 읽지 못했어요. "글로 복사하기"로 채팅에 붙여 주세요.'; });
 const refRows = () => allRefs.filter(r => r.slug === slug);
 function renderPickerBadges() {
   const open = new Set(allReqs.filter(r => r.status !== 'done').map(r => r.slug));
@@ -701,7 +718,7 @@ async function extractFrames(src, n = 6) {
   return out;
 }
 
-const UPLOAD_ERR = { too_large: '20MB보다 커서 올릴 수 없어요.', unsupported_type: '지원하지 않는 형식이에요.', quota_or_state: '저장 공간이 가득 찼어요.', rate_limited: '잠시 후 다시 올려 주세요.', not_granted: '이 화면에서는 올릴 권한이 없어요.' };
+const UPLOAD_ERR = { read_only: '보기 전용이라 올릴 수 없어요.', too_large: '20MB보다 커서 올릴 수 없어요.', unsupported_type: '지원하지 않는 형식이에요.', quota_or_state: '저장 공간이 가득 찼어요.', rate_limited: '잠시 후 다시 올려 주세요.', not_granted: '이 화면에서는 올릴 권한이 없어요.' };
 async function addFiles(files) {
   if (!store?.canUpload || !slug) return;
   const target = slug;

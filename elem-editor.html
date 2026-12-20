@@ -5,34 +5,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Layout: 상점 장부 — 맨 위 반영 상태와 찾기, 묶음 탭(상점 … 방 배치) + 그 묶음의 표 탭, 고르면 장부처럼 줄·칸 표(또는 섬 지도·방 그림), 아래에 바뀐 칸·확인 */
-:root {
-  --bg: #F2EFE8;         /* 장부 종이 */
-  --panel: #FFFFFF;
-  --ink: #36302A;
-  --muted: #6B645A;
-  --line: #DCD5C8;
-  --row: #F8F5EF;        /* 줄무늬 */
-  --accent: #C9701F;     /* 도토리 */
-  --accent-ink: #FFFFFF;
-  --chip: #E7E1D5;
-  --changed: #FCE7C8;    /* 바뀐 칸 */
-  --ok: #3E8A55;
-  --warn: #B4532A;
-  --warn-bg: #FBEBDD;
+/* garden 테마 색 (편집기 공통, 남보라 밤 정원) — 섬 지도·방 그림 칸의 색은 그림 자체라 그대로 */
+:root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
+  --bg: #2c2c56; --panel: #3a3a70; --ink: #ede4c5; --muted: #c0c1bb; --line: #5d6499; --row: #34346a;
+  --accent: #a8b9dc; --accent-ink: #1f1f45; --chip: #45457e; --changed: #6a5a3a; --ok: #a9cc8e; --warn: #e79a9a; --warn-bg: #553a52;
+  color-scheme: dark;
   --display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --body: "Pretendard", "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
   --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #161411; --panel: #201D19; --ink: #EDE7DE; --muted: #A79F94; --line: #3A352D; --row: #1B1815;
-    --accent: #F0A55A; --accent-ink: #2A1A0C; --chip: #2D2923; --changed: #4A3316; --ok: #7CCB93; --warn: #F08A60; --warn-bg: #3A2519; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #161411; --panel: #201D19; --ink: #EDE7DE; --muted: #A79F94; --line: #3A352D; --row: #1B1815;
-  --accent: #F0A55A; --accent-ink: #2A1A0C; --chip: #2D2923; --changed: #4A3316; --ok: #7CCB93; --warn: #F08A60; --warn-bg: #3A2519; color-scheme: dark;
 }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
 .wrap { max-width: 1400px; margin: 0 auto; padding-block: 22px 80px;
@@ -247,6 +228,19 @@ table.obj tr.gh th { text-align: left; font-family: var(--display); font-size: 1
 .r-talk { fill: rgba(255,240,200,.75); stroke: #8A6A2E; stroke-width: .04; stroke-dasharray: .06 .04; }
 .roomside label { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .roomside select, .roomside input[type=text] { min-width: 0; max-width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+/* garden 테마 (편집기 공통) — 머리글·글꼴·단추 모양만 */
+body { background: radial-gradient(120% 60% at 50% -10%, rgb(249 246 179 / .16), transparent 60%), linear-gradient(180deg, #3f3f74, #2c2c56) fixed; line-height: 1.6; letter-spacing: -0.01em; }
+header.top { position: relative; padding: 18px 20px; border-radius: 18px; border: 1px solid #5d6499; overflow: hidden;
+  background: radial-gradient(circle at 92% 18%, rgb(207 119 119 / .35) 0 5px, transparent 6px), radial-gradient(circle at 86% 30%, rgb(174 231 243 / .3) 0 3px, transparent 4px),
+    radial-gradient(circle at 96% 40%, rgb(249 246 179 / .35) 0 3px, transparent 4px), radial-gradient(90% 120% at 100% 0%, rgb(124 151 102 / .28), transparent 60%),
+    linear-gradient(135deg, #525888, #3f3f74 55%, #4d4d8a); }
+header.top h1 { color: #ede4c5; text-shadow: 0 2px 10px rgb(31 31 69 / .5); }
+header.top .eyebrow { color: #f9f6b3; }
+header.top .say { color: #f9f6b3; }
+.btn { border-radius: 10px; border-color: #8f9cc9; background: transparent; color: #dfe7fb; }
+.btn.primary { background: #a8b9dc; border-color: #a8b9dc; color: #1f1f45; }
+.tab[aria-selected="true"] { background: #a8b9dc; color: #1f1f45; border-color: #a8b9dc; }
+:focus-visible { outline: 3px solid #f9f6b3; outline-offset: 2px; }
 </style>
 
 <div class="wrap">
