@@ -98,9 +98,9 @@ export function createHud(ctx, { parts, openBag, openPhone, openMap, openTools, 
   };
 
   // 처음 값
-  const t = ctx.services.time;
-  api.setClock(t?.now?.() ?? nowFromDate());
-  api.setWeather(t?.weather ?? null);
+  const clockSvc = ctx.services.time;
+  api.setClock(clockSvc?.now?.() ?? nowFromDate());
+  api.setWeather(clockSvc?.weather ?? null);
   api.setAcorns(ctx.services.data?.wallet?.get?.() ?? ctx.state.wallet?.acorns ?? 0);
   api.setTool(ctx.services.player?.tool ?? ctx.state.player?.tool ?? null);
   tool.classList.remove('is-swap');
