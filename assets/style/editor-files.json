@@ -18,6 +18,7 @@
     "src/render/post.js",
     "src/render/presets.js",
     "src/render/quality.js",
+    "src/render/retro.js",
     "src/sky/clock.js",
     "src/sky/clouds.js", "src/sky/flare.js",
     "src/sky/debug.js",
