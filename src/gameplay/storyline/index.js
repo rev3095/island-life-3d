@@ -241,7 +241,7 @@ function createQuestHud(ctx) {
     s.dataset.storyline = '';
     s.textContent = `.sl-quests{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:30;max-width:240px;pointer-events:none;font:600 13px/1.35 inherit}
 .sl-quests:empty{display:none}
-.sl-q{background:rgba(255,250,240,.92);color:#4a3b30;border-radius:12px;padding:7px 11px;margin-bottom:6px;box-shadow:0 2px 8px rgba(60,40,20,.18);border-left:4px solid #e0a24a}
+.sl-q{background:rgb(var(--pk-cream-rgb) / .92);color:var(--pk-ink);border-radius:10px;padding:7px 11px;margin-bottom:6px;box-shadow:0 2px 8px rgb(var(--pk-night-rgb) / .29);border-left:1px solid #e0a24a}
 .sl-q small{display:block;font-weight:500;opacity:.75}
 .sl-q.is-done{border-left-color:#6fa36b;opacity:.0;transition:opacity .6s}
 body.story-on .sl-quests{display:none}

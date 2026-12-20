@@ -9,7 +9,7 @@ export function h(tag, props, ...kids) {
     if (k === 'class') el.className = v;
     else if (k === 'text') el.textContent = v;
     else if (k === 'html') el.innerHTML = v;
-    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k === 'style' && typeof v === 'object') { for (const [sk, sv] of Object.entries(v)) if (sv != null) sk.startsWith('--') ? el.style.setProperty(sk, sv) : (el.style[sk] = sv); }
     else if (k === 'dataset') Object.assign(el.dataset, v);
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
     else el.setAttribute(k, v === true ? '' : v);
@@ -78,7 +78,7 @@ export function recipeNeeds(ctx, r) {
 
 /** 아이콘 값(이모지 글자 또는 그림 경로) → 요소. 그림은 게시본에서 묶음 파일 안에 있어 blob URL 을 받아 건다 (assets.url, 개발 서버는 경로 그대로) */
 export function iconEl(icon, cls = 'pk-icon') {
-  if (typeof icon === 'string' && /\.(svg|png|webp|jpe?g)$/i.test(icon)) {
+  if (typeof icon === 'string' && /\.(png|webp|jpe?g)$/i.test(icon)) {
     const now = urlNow(icon);
     const img = h('img', { class: cls, src: now, alt: '' });
     if (now == null) assetUrl(icon).then(u => { img.src = u; }, () => {});
@@ -89,20 +89,36 @@ export function iconEl(icon, cls = 'pk-icon') {
 
 // ---------- 도구 ----------
 
-const O = 'stroke="#4A3B32" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
-// 테두리 있는 굵은 선: 진한 선 위에 색 선을 겹친다
-const stick = (d, color) => `<path d="${d}" fill="none" stroke="#4A3B32" stroke-width="7.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>`;
-const TOOL_SVG = {
-  none: `<ellipse cx="24" cy="31" rx="10" ry="8.5" fill="#F6D7B0" ${O}/>${[[12.5, 20], [19.5, 13.5], [28.5, 13.5], [35.5, 20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="#F6D7B0" ${O}/>`).join('')}`,
-  rod: `${stick('M9 41 L35 8', '#B98957')}<circle cx="15" cy="33.5" r="3.6" fill="#E9E1CF" ${O}/><path d="M35 8 Q42 17 39 28" fill="none" stroke="#4A3B32" stroke-width="1.6"/><circle cx="39" cy="32" r="4.6" fill="#F07A6A" ${O}/><path d="M34.6 32 h8.8" stroke="#fff" stroke-width="2"/>`,
-  net: `${stick('M8 42 L23 25', '#B98957')}<circle cx="31" cy="17" r="11" fill="#EAF6F8" ${O}/><path d="M24 11 L38 23 M22 18 L32 28 M27 7 L40 18 M38 9 L24 25 M41 15 L29 27" stroke="#9DB9C0" stroke-width="1.3"/><circle cx="31" cy="17" r="11" fill="none" ${O}/>`,
-  shovel: `${stick('M10 10 L28 28', '#B98957')}${stick('M5 13 L13 5', '#B98957')}<path d="M26 31 L31 26 L41 34 Q44 40 40 43 Q35 45 32 41 Z" fill="#C5CDD4" ${O}/>`,
-  axe: `${stick('M13 42 L33 9', '#B98957')}<path d="M26 10 Q33 3 41 9 Q40 18 33 21 Z" fill="#C5CDD4" ${O}/>`,
-  can: `<path d="M14 21 Q21 7 29 21" fill="none" stroke="#4A3B32" stroke-width="3"/>${stick('M31 29 L41 18', '#8FC0D8')}<circle cx="42" cy="17" r="3.4" fill="#8FC0D8" ${O}/><rect x="9" y="20" width="24" height="19" rx="5" fill="#8FC0D8" ${O}/><path d="M13 26 h16" stroke="#fff" stroke-width="2" opacity=".7"/>`,
-  sling: `${stick('M24 43 L24 27', '#B98957')}${stick('M24 28 L14 9', '#B98957')}${stick('M24 28 L34 9', '#B98957')}<path d="M14 11 Q24 26 34 11" fill="none" stroke="#E8604F" stroke-width="2.4"/><ellipse cx="24" cy="18.5" rx="5" ry="3.4" fill="#8A5A3A" ${O}/>`,
+// 도구 그림은 캔버스 2D 로 그린다 (ui-mood: 화면 그림에 SVG 를 쓰지 않는다). 좌표는 48×48 칸, 선은 어두운 테두리 + 색.
+const EDGE = '#1A1519';
+const TOOL_ART = {
+  none: g => { g.blob(24, 31, 10, 8.5, '#EAD2B4'); for (const [x, y] of [[12.5, 20], [19.5, 13.5], [28.5, 13.5], [35.5, 20]]) g.blob(x, y, 4.6, 4.6, '#EAD2B4'); },
+  rod: g => { g.stick('M9 41 L35 8', '#B98957'); g.blob(15, 33.5, 3.6, 3.6, '#E9E1CF'); g.line('M35 8 Q42 17 39 28', '#F6EFDD', 1.4); g.blob(39, 32, 4.6, 4.6, '#F07A6A'); g.line('M34.6 32 h8.8', '#FFFFFF', 2); },
+  net: g => { g.stick('M8 42 L23 25', '#B98957'); g.blob(31, 17, 11, 11, '#DCEBEE'); g.line('M24 11 L38 23 M22 18 L32 28 M27 7 L40 18 M38 9 L24 25 M41 15 L29 27', '#8FA9B0', 1.3); g.ring(31, 17, 11); },
+  shovel: g => { g.stick('M10 10 L28 28', '#B98957'); g.stick('M5 13 L13 5', '#B98957'); g.shape('M26 31 L31 26 L41 34 Q44 40 40 43 Q35 45 32 41 Z', '#C5CDD4'); },
+  axe: g => { g.stick('M13 42 L33 9', '#B98957'); g.shape('M26 10 Q33 3 41 9 Q40 18 33 21 Z', '#C5CDD4'); },
+  can: g => { g.line('M14 21 Q21 7 29 21', EDGE, 4.5); g.line('M14 21 Q21 7 29 21', '#8FC0D8', 2); g.stick('M31 29 L41 18', '#8FC0D8'); g.blob(42, 17, 3.4, 3.4, '#8FC0D8'); g.box(9, 20, 24, 19, 5, '#8FC0D8'); g.line('M13 26 h16', 'rgba(255,255,255,.7)', 2); },
+  sling: g => { g.stick('M24 43 L24 27', '#B98957'); g.stick('M24 28 L14 9', '#B98957'); g.stick('M24 28 L34 9', '#B98957'); g.line('M14 11 Q24 26 34 11', '#E8604F', 2.4); g.blob(24, 18.5, 5, 3.4, '#8A5A3A'); },
 };
+function toolPen(c) {
+  const fillStroke = (p, fill) => { c.fillStyle = fill; c.fill(p); c.strokeStyle = EDGE; c.lineWidth = 2.2; c.stroke(p); };
+  return {
+    stick(d, color) { const p = new Path2D(d); c.lineCap = 'round'; c.strokeStyle = EDGE; c.lineWidth = 7.5; c.stroke(p); c.strokeStyle = color; c.lineWidth = 3.5; c.stroke(p); },
+    line(d, color, w) { c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = color; c.lineWidth = w; c.stroke(new Path2D(d)); },
+    shape(d, fill) { c.lineJoin = 'round'; fillStroke(new Path2D(d), fill); },
+    blob(x, y, rx, ry, fill) { const p = new Path2D(); p.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); fillStroke(p, fill); },
+    ring(x, y, r) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.strokeStyle = EDGE; c.lineWidth = 2.2; c.stroke(); },
+    box(x, y, w, hgt, r, fill) { const p = new Path2D(); if (p.roundRect) p.roundRect(x, y, w, hgt, r); else p.rect(x, y, w, hgt); fillStroke(p, fill); },
+  };
+}
 export const TOOL_NAME = { none: '맨손', rod: '낚싯대', net: '잠자리채', shovel: '삽', axe: '도끼', can: '물뿌리개', sling: '새총' };
-export const toolSvg = id => `<svg viewBox="0 0 48 48" aria-hidden="true">${TOOL_SVG[id ?? 'none'] ?? TOOL_SVG.none}</svg>`;
+/** 도구 그림 → <canvas class="pk-tool-icon"> (48×48 칸을 3배로 그려 선명하게, 꾸밈이라 aria-hidden) */
+export function toolIcon(id) {
+  const cv = h('canvas', { class: 'pk-tool-icon', width: 144, height: 144, 'aria-hidden': 'true' });
+  const c = cv.getContext?.('2d');
+  if (c) { c.scale(3, 3); try { (TOOL_ART[id ?? 'none'] ?? TOOL_ART.none)(toolPen(c)); } catch { /* Path2D 없는 환경: 빈 칸 */ } }
+  return cv;
+}
 
 // ---------- 주민·말하는 사람 ----------
 

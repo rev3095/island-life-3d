@@ -1,7 +1,7 @@
 // 도구 고르기 고리: HUD 도구 단추를 누르면 맨손과 가방에 있는 도구를 동그랗게 펼친다 (엄지로 한 번에 고르기).
 // 고르면 창을 닫고 tool1~6 / toolNone 의도를 보낸다 — 드는 규칙(가방에 없는 도구는 못 든다)은 gather·player 가 정한다.
 // 키보드는 Q·E·숫자키 그대로이고, 이 창에서는 방향키·Enter, 휴대폰은 A(고르기)·B(닫기).
-import { h, toolSvg, TOOL_NAME } from './dom.js';
+import { h, toolIcon, TOOL_NAME } from './dom.js';
 
 export function createToolRing(ctx, panels) {
   let current = null;
@@ -23,11 +23,11 @@ export function createToolRing(ctx, panels) {
       const b = h('button', {
         type: 'button', class: `pk-toolring-btn${t === now ? ' is-on' : ''}`, role: 'menuitemradio', 'aria-checked': String(t === now),
         'aria-label': `${TOOL_NAME[t ?? 'none']}${slot?.uses != null ? `, ${slot.uses}번 더 쓸 수 있어요` : ''}`,
-        html: toolSvg(t ?? 'none'),
         onclick: () => { if (!p.fresh()) p.close({ tool: t }); },
         onfocus: () => say(t),
         onpointerenter: () => say(t),
       });
+      b.append(toolIcon(t ?? 'none'));
       b.style.setProperty('--a', `${(360 / list.length) * i}deg`);   // 0 = 위, 시계 방향
       if (slot?.uses != null) b.append(h('span', { class: 'pk-toolring-uses', 'aria-hidden': 'true' }, slot.uses));
       return b;

@@ -8,20 +8,20 @@ import { t } from './text.js';   // ui-parts 문구 (assets/ui/strings.json)
 const PHRASES = ['잘 지내?', '늘 고마워!', '오늘 즐거웠어', '내일 또 놀자', '선물 받아 줘!'];
 const CSS = `
 .pk-letter { width: min(420px, 100%); }
-.pk-letter-paper { background: #FFF8EA; border: 2px dashed #E3CFA8; border-radius: 14px; padding: 10px 12px; }
+.pk-letter-paper { background: rgb(var(--pk-cream-rgb) / .78); border: 1px dashed rgb(var(--pk-ink-rgb) / .22); border-radius: 10px; padding: 10px 12px; }
 .pk-letter-to { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-.pk-letter-who { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 2px solid transparent; background: #F4ECDD; font: inherit; cursor: pointer; }
+.pk-letter-who { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 2px solid transparent; background: rgb(var(--pk-cream-rgb) / .78); font: inherit; cursor: pointer; }
 .pk-letter-who i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.pk-letter-who[aria-pressed="true"] { border-color: var(--pk-ink, #4A3B32); background: var(--pk-white, #fff); font-weight: 700; }
+.pk-letter-who[aria-pressed="true"] { border-color: var(--pk-ink); background: rgb(var(--pk-ink-rgb) / .2); font-weight: 700; }
 .pk-letter-who:disabled { opacity: .45; cursor: default; }
-.pk-letter-text { width: 100%; box-sizing: border-box; min-height: 84px; resize: none; border: none; background: repeating-linear-gradient(#FFF8EA 0 26px, #EBDDC2 26px 27px); line-height: 27px; font: inherit; font-size: calc(15px * var(--pk-fs, 1)); padding: 0 4px; color: var(--pk-ink, #4A3B32); outline: none; }
-.pk-letter-count { text-align: right; font-size: calc(12px * var(--pk-fs, 1)); color: var(--pk-ink-soft, #7A6A5C); margin: 2px 0 6px; }
+.pk-letter-text { width: 100%; box-sizing: border-box; min-height: 84px; resize: none; border: none; background: repeating-linear-gradient(rgb(var(--pk-cream-rgb) / .78) 0 26px, rgb(var(--pk-cream-rgb) / .78) 26px 27px); line-height: 27px; font: inherit; font-size: calc(15px * var(--pk-fs, 1)); padding: 0 4px; color: var(--pk-ink); outline: none; }
+.pk-letter-count { text-align: right; font-size: calc(12px * var(--pk-fs, 1)); color: var(--pk-ink-soft); margin: 2px 0 6px; }
 .pk-letter-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-.pk-letter-chip { font: inherit; font-size: calc(12px * var(--pk-fs, 1)); border: 1px solid #E3CFA8; background: var(--pk-white, #fff); border-radius: 999px; padding: 3px 9px; cursor: pointer; }
+.pk-letter-chip { font: inherit; font-size: calc(12px * var(--pk-fs, 1)); border: 1px solid rgb(var(--pk-ink-rgb) / .22); background: rgb(var(--pk-white-rgb) / .12); border-radius: 999px; padding: 3px 9px; cursor: pointer; }
 .pk-letter-gift { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .pk-letter-gift .pk-icon { width: 34px; height: 34px; }
 .pk-letter-gift .pk-btn-small { padding: 4px 10px; min-height: 0; font-size: calc(13px * var(--pk-fs, 1)); }
-.pk-letter-why { min-height: 1.2em; margin: 6px 0 0; font-size: calc(12px * var(--pk-fs, 1)); color: #B4543F; }
+.pk-letter-why { min-height: 1.2em; margin: 6px 0 0; font-size: calc(12px * var(--pk-fs, 1)); color: #CF8E7A; }
 `;
 let styled = false;
 function style() {

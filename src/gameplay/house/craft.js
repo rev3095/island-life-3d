@@ -23,7 +23,7 @@ export function needsOf(data, r) {
 }
 
 /** 글자 안에 넣을 아이콘: 그림 경로면 이모지(item.emoji)로 */
-const textIcon = it => it?.emoji ?? (/\.(svg|png|webp|jpe?g)$/i.test(it?.icon ?? '') ? '🔨' : it?.icon ?? '🔨');
+const textIcon = it => it?.emoji ?? (/\.(png|webp|jpe?g)$/i.test(it?.icon ?? '') ? '🔨' : it?.icon ?? '🔨');
 
 function choiceLabel(data, r) {
   const it = data.items.get(r.result ?? r.id);

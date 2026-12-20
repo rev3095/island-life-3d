@@ -15,8 +15,8 @@ const CSS = `
 .pk-visit-isle code { grid-row: span 2; align-self: center; letter-spacing: 0.08em; opacity: 0.8; }
 .pk-visit-note { margin: 0; opacity: 0.8; font-size: 0.92em; }
 .pk-visit-code { display: flex; gap: 6px; }
-.pk-visit-code input { flex: 1; min-width: 0; font: inherit; font-size: 1.1em; letter-spacing: 0.15em; text-transform: uppercase; padding: 6px 10px; border-radius: 10px; border: 2px solid currentColor; background: transparent; color: inherit; }
-.pk-visit-why { margin: 0; min-height: 1.2em; color: #C0504D; font-size: 0.92em; }
+.pk-visit-code input { flex: 1; min-width: 0; font: inherit; font-size: 1.1em; letter-spacing: 0.15em; text-transform: uppercase; padding: 6px 10px; border-radius: 8px; border: 2px solid currentColor; background: transparent; color: inherit; }
+.pk-visit-why { margin: 0; min-height: 1.2em; color: #D78C82; font-size: 0.92em; }
 `;
 let styled = false;
 function style() {

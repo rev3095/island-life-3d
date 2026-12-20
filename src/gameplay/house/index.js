@@ -252,7 +252,7 @@ export default {
       if (!ownFade) {
         ownFade = document.createElement('div');
         ownFade.className = 'house-fade';
-        ownFade.style.cssText = 'position:fixed;inset:0;background:#2E2420;opacity:0;pointer-events:none;transition:opacity .3s ease;';
+        ownFade.style.cssText = 'position:fixed;inset:0;background:#1A1519;opacity:0;pointer-events:none;transition:opacity .3s ease;';
         ctx.uiRoot.prepend(ownFade);
       }
       return new Promise(res => {

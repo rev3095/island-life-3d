@@ -5,28 +5,28 @@ import { h, iconEl } from '../../ui/dom.js';
 
 const CSS = `
 .pk-decor { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6; width: min(620px, calc(100% - 24px));
-  background: var(--pk-cream, #FFF8E6); border: 2px solid var(--pk-edge, #E2D2AE); border-radius: 18px; box-shadow: var(--pk-shadow);
-  padding: 8px 10px 10px; font-family: var(--pk-body); color: var(--pk-ink, #4A3B32); pointer-events: auto; }
+  background: rgb(var(--pk-cream-rgb) / .78); border: 1px solid var(--pk-edge); border-radius: 12px; box-shadow: var(--pk-shadow);
+  padding: 8px 10px 10px; font-family: var(--pk-body); color: var(--pk-ink); pointer-events: auto; }
 .pk-decor[hidden] { display: none; }
 .pk-decor-head { display: flex; align-items: center; gap: 8px; margin: 0 2px 6px; font-family: var(--pk-display); font-size: 15px; }
 .pk-decor-head span:nth-child(2) { white-space: nowrap; }
-.pk-decor-head small { margin-left: auto; text-align: right; font-family: var(--pk-body); font-size: 12px; color: var(--pk-ink-soft, #7A6656); }
+.pk-decor-head small { margin-left: auto; text-align: right; font-family: var(--pk-body); font-size: 12px; color: var(--pk-ink-soft); }
 .pk-decor-list { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-.pk-decor-item { flex: 0 0 auto; display: grid; justify-items: center; gap: 2px; min-width: 64px; padding: 6px 6px 4px; border-radius: 12px;
-  border: 2px solid var(--pk-ring, #E4D5B5); background: var(--pk-slot, #FFF9EC); font: 12px/1.2 var(--pk-body); color: inherit; cursor: pointer; }
+.pk-decor-item { flex: 0 0 auto; display: grid; justify-items: center; gap: 2px; min-width: 64px; padding: 6px 6px 4px; border-radius: 10px;
+  border: 1px solid var(--pk-ring); background: rgb(var(--pk-slot-rgb) / .78); font: 12px/1.2 var(--pk-body); color: inherit; cursor: pointer; }
 .pk-decor-item i { font-style: normal; font-size: 22px; line-height: 28px; height: 28px; }
 .pk-decor-item img { width: 28px; height: 28px; object-fit: contain; }
-.pk-decor-item.is-on { border-color: var(--pk-accent-deep, #C9772E); background: #FFE9C9; }
-.pk-decor-item b { font-weight: normal; font-size: 11px; color: var(--pk-ink-soft, #7A6656); }
-.pk-decor-sep { flex: 0 0 2px; align-self: stretch; background: var(--pk-ring, #E4D5B5); border-radius: 2px; margin: 4px 2px; }
+.pk-decor-item.is-on { border-color: var(--pk-accent-deep); background: rgb(var(--pk-ink-rgb) / .18); }
+.pk-decor-item b { font-weight: normal; font-size: 11px; color: var(--pk-ink-soft); }
+.pk-decor-sep { flex: 0 0 2px; align-self: stretch; background: var(--pk-ring); border-radius: 2px; margin: 4px 2px; }
 .pk-decor-acts { display: flex; gap: 6px; margin-top: 6px; }
-.pk-decor-acts button { flex: 1; min-height: 38px; border-radius: 12px; border: 2px solid var(--pk-ring, #E4D5B5); background: var(--pk-white, #fff);
+.pk-decor-acts button { flex: 1; min-height: 38px; border-radius: 10px; border: 1px solid var(--pk-ring); background: rgb(var(--pk-white-rgb) / .12);
   font: 14px var(--pk-display); color: inherit; cursor: pointer; }
-.pk-decor-acts button.is-main { background: var(--pk-accent, #F2B36B); border-color: var(--pk-accent-deep, #C9772E); }
-.pk-decor-acts button.is-on { background: #FFE9C9; border-color: var(--pk-accent-deep, #C9772E); }
+.pk-decor-acts button.is-main { background: var(--pk-accent); border-color: var(--pk-accent-deep); }
+.pk-decor-acts button.is-on { background: rgb(var(--pk-ink-rgb) / .18); border-color: var(--pk-accent-deep); }
 .pk-decor-acts kbd { font: 11px var(--pk-body); opacity: .7; margin-left: 4px; }
 /* 10차: 휴대폰은 화면 아래가 패드·A/B 단추라 겹쳐서, 위쪽(시계·섬폰 단추 줄 아래)에 둔다 */
-.pk-touch .pk-decor { top: calc(env(safe-area-inset-top, 0px) + 138px); bottom: auto; width: calc(100% - 16px); border-radius: 18px; }
+.pk-touch .pk-decor { top: calc(env(safe-area-inset-top, 0px) + 138px); bottom: auto; width: calc(100% - 16px); border-radius: 12px; }
 .pk-touch .pk-decor-acts kbd { display: none; }
 .pk-touch .pk-decor-acts button { min-height: 46px; }
 `;
@@ -57,7 +57,7 @@ export function createDecorBar(ctx, api) {
     for (const c of items) {
       if (lastGroup && c.group !== lastGroup) kids.push(h('span', { class: 'pk-decor-sep', 'aria-hidden': 'true' }));
       lastGroup = c.group;
-      const icon = typeof c.icon === 'string' && /\.(png|webp|svg|jpe?g)$/i.test(c.icon) ? iconEl(c.icon, '') : h('i', { 'aria-hidden': 'true' }, c.icon ?? c.emoji ?? '🪴');
+      const icon = typeof c.icon === 'string' && /\.(png|webp|jpe?g)$/i.test(c.icon) ? iconEl(c.icon, '') : h('i', { 'aria-hidden': 'true' }, c.icon ?? c.emoji ?? '🪴');
       kids.push(h('button', { type: 'button', role: 'option', class: `pk-decor-item${!edit && key(c) === cur ? ' is-on' : ''}`, 'aria-selected': String(!edit && key(c) === cur),
         dataset: { decor: c.kind, group: c.group }, onclick: () => api.choose(c) },
       icon, h('span', null, c.name), c.group === 'furn' ? h('b', null, `×${c.count}`) : null));

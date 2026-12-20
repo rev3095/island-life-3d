@@ -23,7 +23,8 @@ export function createLabels(ctx) {
   function tagFor(actor, name, color) {
     let t = tags.get(actor);
     if (!t) {
-      t = make(`padding:2px 11px 3px;border-radius:999px;font:15px/1.2 var(--display, "Jua", sans-serif);background:${color};color:${inkOn(color)};box-shadow:0 2px 0 rgba(74,59,50,.22)`);
+      t = // ui-mood: 색 알약 대신 화면 위에 뜨는 글자 + 그 주민 색 밑줄
+      make(`padding:1px 6px 2px;font:15px/1.2 var(--display, "Jua", sans-serif);letter-spacing:.06em;color:#F6EFDD;border-bottom:2px solid ${color};text-shadow:0 1px 2px rgba(26,21,25,.9),0 0 10px rgba(26,21,25,.55)`);
       t.el.textContent = name;
       tags.set(actor, t);
     }
@@ -32,9 +33,9 @@ export function createLabels(ctx) {
   function bubbleFor(key) {
     let b = bubbles.get(key);
     if (!b) {
-      b = make('padding:4px 12px 5px;border-radius:14px;font:14px/1.25 var(--body, "Gowun Dodum", sans-serif);background:#FFF8E6;color:#4A3B32;box-shadow:0 2px 0 #E2D2AE,0 4px 10px rgba(74,59,50,.12)');
+      b = make('padding:4px 12px 5px;border-radius:10px;font:14px/1.25 var(--body, "Gowun Dodum", sans-serif);background:rgba(34,28,36,.8);color:#F6EFDD;letter-spacing:.02em;box-shadow:0 4px 14px rgba(26,21,25,.38)');
       const tail = document.createElement('i');
-      tail.style.cssText = 'position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;background:#FFF8E6;transform:rotate(45deg);box-shadow:2px 2px 0 #E2D2AE';
+      tail.style.cssText = 'position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;background:rgba(34,28,36,.8);transform:rotate(45deg);clip-path:polygon(100% 0,100% 100%,0 100%)';
       const text = document.createElement('b');
       text.style.cssText = 'position:relative;font-weight:400';
       b.el.append(tail, text);

@@ -1,7 +1,7 @@
 // 창(패널) 쌓기, 키보드 길잡이, 포커스 관리.
 // 창이 하나라도 열려 있으면 ctx.input.enabled = false 로 게임 입력을 막고,
 // 키 입력은 core/input.js 로 넘기지 않고 맨 위 창이 받는다 (방향키·Enter·Esc·Tab).
-import { h, nextId, inkOn, iconEl } from './dom.js';
+import { h, nextId, iconEl } from './dom.js';
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 /** 보이는 포커스 가능 요소들 (문서 순서) */
@@ -136,7 +136,7 @@ export function createPanels(ctx, stackEl) {
 export function panelShell({ cls = '', title, tagColor, onClose, onOutside, label }) {
   const titleId = nextId('pk-title');
   const head = h('header', { class: 'pk-card-head' },
-    title && h('h2', { class: 'pk-card-title', id: titleId, style: tagColor ? { background: tagColor, color: inkOn(tagColor) } : null, text: title }),
+    title && h('h2', { class: `pk-card-title${tagColor ? ' has-tag' : ''}`, id: titleId, style: tagColor ? { '--tag': tagColor } : null, text: title }),
     onClose && h('button', { type: 'button', class: 'pk-x', 'aria-label': '닫기', onclick: () => onClose() }, '✕'));
   const body = h('div', { class: 'pk-card-body' });
   const foot = h('footer', { class: 'pk-card-foot' });

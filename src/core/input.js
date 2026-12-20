@@ -216,15 +216,15 @@ function injectStyle() {
 #touch-controls .tc-zone { left: 0; bottom: 0; width: 46%; height: 40%; }
 @media (orientation: landscape) { #touch-controls .tc-zone { width: 38%; height: 70%; } }
 #touch-controls .tc-stick { position: absolute; left: calc(20px + var(--tc-l)); bottom: calc(20px + var(--tc-b)); width: 128px; height: 128px; border-radius: 50%;
-  background: rgba(255, 248, 230, .38); border: 3px solid rgba(255, 248, 230, .8); box-shadow: 0 4px 14px rgba(74, 59, 50, .16), inset 0 0 0 2px rgba(74, 59, 50, .1);
+  background: rgb(var(--pk-night-rgb) / .3); border: 1px solid rgb(var(--pk-ink-rgb) / .3);
   transition: opacity .2s, transform .16s ease-out, background .15s; }
-#touch-controls .tc-stick.is-on { transition: opacity .2s, background .15s; background: rgba(255, 248, 230, .55); }
+#touch-controls .tc-stick.is-on { transition: opacity .2s, background .15s; background: rgb(var(--pk-ink-rgb) / .18); }
 #touch-controls .tc-knob { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%;
-  background: #FFF8E6; box-shadow: 0 3px 0 #E2D2AE, 0 6px 12px rgba(74, 59, 50, .2); transition: transform .14s ease-out, background .15s, box-shadow .15s; }
+  background: rgb(var(--pk-ink-rgb) / .5); transition: transform .14s ease-out, background .15s, box-shadow .15s; }
 #touch-controls .tc-stick.is-on .tc-knob { transition: background .15s, box-shadow .15s; }
-#touch-controls .tc-stick.is-run .tc-knob { background: #F2B36B; box-shadow: 0 3px 0 #C9772E, 0 6px 12px rgba(74, 59, 50, .22); }
+#touch-controls .tc-stick.is-run .tc-knob { background: rgb(var(--pk-accent-rgb) / .8); }
 #touch-controls .tc-btn { display: grid; place-content: center; justify-items: center; gap: 1px; margin: 0; padding: 0; border: 0; border-radius: 50%;
-  color: #4A3B32; font-family: "Jua", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; line-height: 1; cursor: pointer;
+  color: var(--pk-ink); font-family: "Jua", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; line-height: 1; cursor: pointer;
   transition: transform .07s, box-shadow .07s, opacity .2s, background .07s; }
 #touch-controls .tc-btn b { font-weight: 400; }
 #touch-controls .tc-btn small { font-size: calc(11px * min(var(--pk-fs, 1), 1.2)); opacity: .8; white-space: nowrap; }
@@ -232,11 +232,11 @@ function injectStyle() {
 /* 누르는 곳은 보이는 원보다 조금 넓게 (손가락이 가장자리를 스쳐도 눌리게, 7차 D38) */
 #touch-controls .tc-btn::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; }
 #touch-controls .tc-a { right: calc(20px + var(--tc-r)); bottom: calc(62px + var(--tc-b)); width: 78px; height: 78px; font-size: 30px;
-  background: #F2B36B; box-shadow: 0 4px 0 #C9772E, 0 8px 16px rgba(74, 59, 50, .22); }
+  background: rgb(var(--pk-night-rgb) / .45); box-shadow: inset 0 0 0 1px rgb(var(--pk-accent-rgb) / .7); text-shadow: 0 1px 2px rgb(var(--pk-night-rgb) / .8); }
 #touch-controls .tc-b { right: calc(108px + var(--tc-r)); bottom: calc(20px + var(--tc-b)); width: 64px; height: 64px; font-size: 25px;
-  background: #FFF8E6; box-shadow: 0 4px 0 #E2D2AE, 0 8px 16px rgba(74, 59, 50, .2); }
-#touch-controls .tc-a.is-down { transform: translateY(3px) scale(.93); background: #E9A257; box-shadow: 0 1px 0 #C9772E, 0 3px 8px rgba(74, 59, 50, .22); }
-#touch-controls .tc-b.is-down { transform: translateY(3px) scale(.93); background: #F4E6C6; box-shadow: 0 1px 0 #E2D2AE, 0 3px 8px rgba(74, 59, 50, .2); }
+  background: rgb(var(--pk-night-rgb) / .4); box-shadow: inset 0 0 0 1px rgb(var(--pk-ink-rgb) / .3); text-shadow: 0 1px 2px rgb(var(--pk-night-rgb) / .8); }
+#touch-controls .tc-a.is-down { transform: translateY(3px) scale(.93); background: rgb(var(--pk-accent-rgb) / .4); }
+#touch-controls .tc-b.is-down { transform: translateY(3px) scale(.93); background: rgb(var(--pk-ink-rgb) / .3); }
 #touch-controls.is-ui .tc-zone { pointer-events: none; }
 #touch-controls.is-ui .tc-stick { opacity: 0; }
 #touch-controls.is-ui .tc-btn:not(.is-down) { opacity: .72; }
@@ -248,7 +248,7 @@ function injectStyle() {
   #touch-controls .tc-b { bottom: calc(34px + var(--tc-b)); }
 }
 /* 모양으로도 보기 (ui 의 <html class="pk-shapes">): 달릴 때 손잡이 색만 바뀌던 것에 » 표시 */
-.pk-shapes #touch-controls .tc-stick.is-run .tc-knob::after { content: "»"; position: absolute; inset: 0; display: grid; place-items: center; font: 28px/1 "Jua", sans-serif; color: #4A3B32; }
+.pk-shapes #touch-controls .tc-stick.is-run .tc-knob::after { content: "»"; position: absolute; inset: 0; display: grid; place-items: center; font: 28px/1 "Jua", sans-serif; color: var(--pk-ink); }
 /* 흔들림 줄이기: ui 의 <html class="pk-calm"> (ui 가 없는 페이지는 기기 설정) */
 .pk-calm #touch-controls * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { html:not(.pk-calm-off) #touch-controls * { transition: none !important; } }

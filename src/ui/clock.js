@@ -78,30 +78,30 @@ const CSS = `
 .pk-tclock-time { font: 30px var(--pk-display); color: var(--pk-ink); letter-spacing: .5px; }
 .pk-tclock-time small { font-size: 18px; margin-right: 6px; }
 .pk-tclock-part { font: 15px var(--pk-display); }
-.pk-tclock-dial { width: min(260px, 70vw, 42vh); height: auto; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: 50%; }
+.pk-tclock-dial { position: relative; display: block; width: min(260px, 70vw, 42vh); height: auto; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: 50%; }
 .pk-tclock-dial:active { cursor: grabbing; }
-.pk-tclock-dial:focus-visible { outline: 4px solid var(--pk-focus); outline-offset: 4px; }
-.pk-tclock-dial .face { transition: fill .4s; }
-.pk-tclock-dial .num { font: 15px var(--pk-display); text-anchor: middle; dominant-baseline: central; }
-.pk-tclock-dial .hand { stroke-linecap: round; }
-.pk-tclock-dial .hit { stroke: transparent; stroke-width: 26; stroke-linecap: round; }
-.pk-tclock-dial.is-hour .h-hour, .pk-tclock-dial.is-minute .h-minute { filter: drop-shadow(0 0 3px #fff8); }
+.pk-tclock-dial:focus-visible { outline: 2px solid var(--pk-focus); outline-offset: 4px; }
+/* 판 그림·잡는 자리 모양은 ui.css 「시계 판」 (HUD 시계도 같이 쓴다) */
+.pk-tclock-dial .h-hour .hit, .pk-hclock-dial .h-hour .hit { height: 25%; }
+.pk-tclock-dial .h-minute .hit, .pk-hclock-dial .h-minute .hit { height: 39%; }
+.pk-hclock-dial .hit { width: 20%; margin-left: -10%; }
 .pk-tclock-hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--pk-ink-soft); }
-.pk-tclock-hints li { background: var(--pk-slot); border: 2px solid var(--pk-edge); border-radius: 999px; padding: 1px 8px; }
+.pk-tclock-hints li { background: rgb(var(--pk-slot-rgb) / .78); border: 1px solid var(--pk-edge); border-radius: 999px; padding: 1px 8px; }
 .pk-tclock-note { margin: 0; font-size: 13px; color: var(--pk-ink-soft); text-align: center; word-break: keep-all; min-height: 1.3em; }
-.pk-tclock-note.is-warn { color: var(--pk-warn, #B4532A); }
+.pk-tclock-note.is-warn { color: var(--pk-warn); }
 .pk-tclock .pk-card-foot { flex-direction: column; align-items: center; gap: 6px; }
 .pk-tclock .pk-btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .pk-tclock-help { margin: 0; font-size: 12px; color: var(--pk-ink-soft); text-align: center; }
 `;
-const FACE = { dawn: ['#FDE3C8', '#7A5A44'], day: ['#FFF8E6', '#4A3B32'], dusk: ['#F7C9A4', '#5A3A2E'], night: ['#2E3A66', '#F3E9C8'] };
-
-const SVGNS = 'http://www.w3.org/2000/svg';
-const s = (tag, attrs = {}, kids = []) => {
-  const el = document.createElementNS(SVGNS, tag);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  for (const k of kids) el.append(k);
-  return el;
+// 시계 판 색 [바탕, 눈금·바늘] — 시간대마다 어두운 유리에 옅은 빛만 다르게 (ui-mood). 판은 캔버스 2D 로 그린다 (SVG 를 쓰지 않는다)
+const FACE = { dawn: ['rgba(92, 66, 70, .78)', '#F6EFDD'], day: ['rgba(34, 28, 36, .62)', '#F6EFDD'], dusk: ['rgba(98, 60, 50, .78)', '#F6EFDD'], night: ['rgba(26, 30, 58, .82)', '#F3E9C8'] };
+const HAND_ACCENT = '#F2C98A', HAND_PREVIEW = '#FFD9A0', RIM = 'rgba(246, 239, 221, .38)';
+const DIAL_FONT = '"Jua", "Malgun Gothic", sans-serif';
+const el = (tag, attrs = {}, kids = []) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  e.append(...kids);
+  return e;
 };
 
 /**
@@ -113,49 +113,64 @@ const s = (tag, attrs = {}, kids = []) => {
 export function createDial({ cls = 'pk-tclock-dial', compact = false, label = '시계 바늘 (← → 15분, ↑ ↓ 1시간)', getBase, getRange = () => ({ floor: -Infinity, ceil: Infinity }), onChange = () => {}, onEnd = () => {} } = {}) {
   let base = getBase(), delta = 0, dragging = null;
   const baseMs = () => Math.floor(base.ms / MIN) * MIN;
-  const face = s('circle', { class: 'face', cx: 100, cy: 100, r: 94, 'stroke-width': compact ? 10 : 6 });
-  const ticks = s('g');
-  for (let i = 0; i < 60; i++) {
-    const big = i % 5 === 0;
-    if (compact && !(i % 15 === 0)) continue;
-    const a = (i / 60) * Math.PI * 2, r1 = compact ? 72 : big ? 78 : 83, r2 = compact ? 86 : 87;
-    ticks.append(s('line', { x1: 100 + Math.sin(a) * r1, y1: 100 - Math.cos(a) * r1, x2: 100 + Math.sin(a) * r2, y2: 100 - Math.cos(a) * r2, 'stroke-width': compact ? 9 : big ? 3 : 1.2, 'stroke-linecap': 'round' }));
+  // 판 = 캔버스 한 장 (200×200 칸을 2배로) + 바늘마다 보이지 않는 잡는 자리(.h-hour/.h-minute > .hit — 끌기·봇이 이걸 누른다)
+  const face = el('canvas', { class: 'face', width: 400, height: 400, 'aria-hidden': 'true' });
+  const hourHand = el('span', { class: 'h-hour', 'data-hand': 'hour' }, [el('i', { class: 'hit' })]);
+  const minHand = el('span', { class: 'h-minute', 'data-hand': 'minute' }, [el('i', { class: 'hit' })]);
+  const root = el('div', {
+    class: cls, role: 'slider', tabindex: '0', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': '1439',
+  }, [face, hourHand, minHand]);
+  const g = face.getContext?.('2d') ?? null;
+  const polar = (deg, r) => [100 + Math.sin(deg * Math.PI / 180) * r, 100 - Math.cos(deg * Math.PI / 180) * r];
+  function paint(l, ang) {
+    if (!g) return;
+    const [bg, ink] = FACE[l.part];
+    g.setTransform(2, 0, 0, 2, 0, 0);
+    g.clearRect(0, 0, 200, 200);
+    g.lineCap = 'round';
+    g.beginPath(); g.arc(100, 100, 94, 0, Math.PI * 2); g.fillStyle = bg; g.fill();
+    g.lineWidth = compact ? 5 : 2; g.strokeStyle = RIM; g.stroke();
+    g.strokeStyle = ink; g.fillStyle = ink;
+    for (let i = 0; i < 60; i++) {
+      const big = i % 5 === 0;
+      if (compact && i % 15 !== 0) continue;
+      const [x1, y1] = polar(i * 6, compact ? 72 : big ? 78 : 83), [x2, y2] = polar(i * 6, compact ? 86 : 87);
+      g.lineWidth = compact ? 8 : big ? 2.6 : 1; g.globalAlpha = compact || big ? 1 : 0.6;
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    }
+    g.globalAlpha = 1; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (!compact) {
+      g.font = `15px ${DIAL_FONT}`;
+      for (let i = 1; i <= 12; i++) { const [x, y] = polar(i * 30, 66); g.fillText(String(i), x, y); }
+      g.font = `13px ${DIAL_FONT}`; g.fillText(l.ampm, 100, 136);
+    }
+    const accent = root.classList.contains('is-preview') ? HAND_PREVIEW : HAND_ACCENT;
+    if (l.days) { g.fillStyle = accent; g.font = `${compact ? 26 : 15}px ${DIAL_FONT}`; g.fillText(l.dayLabel, 100, compact ? 76 : 70); }
+    const hand = (deg, back, len, w, color, glow) => {
+      const [x1, y1] = polar(deg + 180, back), [x2, y2] = polar(deg, len);
+      g.shadowColor = glow ? 'rgba(255, 248, 230, .7)' : 'rgba(26, 21, 25, .5)'; g.shadowBlur = glow ? 8 : 3;
+      g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      g.shadowBlur = 0;
+    };
+    hand(ang.hour, 8, compact ? 52 : 48, compact ? 16 : 8, ink, root.classList.contains('is-hour'));
+    hand(ang.minute, 12, compact ? 80 : 76, compact ? 10 : 4.5, accent, root.classList.contains('is-minute'));
+    g.fillStyle = ink; g.beginPath(); g.arc(100, 100, compact ? 11 : 6, 0, Math.PI * 2); g.fill();
   }
-  const nums = s('g');
-  if (!compact) for (let i = 1; i <= 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    const t = s('text', { class: 'num', x: 100 + Math.sin(a) * 66, y: 100 - Math.cos(a) * 66 });
-    t.textContent = String(i);
-    nums.append(t);
-  }
-  const ampmText = s('text', { class: 'num', x: 100, y: 136, 'font-size': 13 });
-  // P46 FB-04: 바늘이 다음 날로 넘어가면 판 위쪽에 「내일」(모레·n일 뒤) — 끄는 동안 날짜가 바뀌는 걸 바로 보이게
-  const dayText = s('text', { class: 'num pk-dial-day', x: 100, y: compact ? 76 : 70, 'font-size': compact ? 26 : 15, 'font-weight': 700 });
-  const hourHand = s('g', { class: 'h-hour', 'data-hand': 'hour' }, [s('line', { class: 'hit', x1: 100, y1: 100, x2: 100, y2: 50 }), s('line', { class: 'hand', x1: 100, y1: 108, x2: 100, y2: compact ? 48 : 52, 'stroke-width': compact ? 16 : 8 })]);
-  const minHand = s('g', { class: 'h-minute', 'data-hand': 'minute' }, [s('line', { class: 'hit', x1: 100, y1: 100, x2: 100, y2: 22 }), s('line', { class: 'hand', x1: 100, y1: 112, x2: 100, y2: compact ? 20 : 24, 'stroke-width': compact ? 10 : 4.5 })]);
-  const pin = s('circle', { cx: 100, cy: 100, r: compact ? 11 : 6 });
-  const svg = s('svg', {
-    class: cls, viewBox: '0 0 200 200', role: 'slider', tabindex: '0', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': '1439',
-  }, compact ? [face, ticks, dayText, hourHand, minHand, pin] : [face, ticks, nums, ampmText, dayText, hourHand, minHand, pin]);
 
   const target = () => baseMs() + delta * MIN;
   const L = () => labelOf(target(), base.dayKey);
   function draw() {
     const l = L(), ang = handAngles(l.hour, l.minute);
-    hourHand.setAttribute('transform', `rotate(${ang.hour} 100 100)`);
-    minHand.setAttribute('transform', `rotate(${ang.minute} 100 100)`);
-    const [bg, ink] = FACE[l.part];
-    face.setAttribute('fill', bg); face.setAttribute('stroke', 'var(--pk-edge, #E2D2AE)');
-    for (const el of [ticks, nums, pin]) { el.setAttribute('stroke', ink); el.setAttribute('fill', ink); }
-    ampmText.setAttribute('fill', ink); ampmText.textContent = l.ampm;
-    dayText.setAttribute('fill', l.part === 'night' ? '#F2B36B' : '#C9772E'); dayText.textContent = l.days ? l.dayLabel : '';
-    hourHand.querySelector('.hand').setAttribute('stroke', ink);
-    minHand.querySelector('.hand').setAttribute('stroke', l.part === 'night' ? '#F2B36B' : '#C9772E');
-    svg.dataset.part = l.part;
-    svg.setAttribute('aria-valuenow', String(l.hour * 60 + l.minute));
-    svg.setAttribute('aria-valuetext', `${l.dayLabel} ${l.text}, ${l.partName}`);
+    hourHand.style.transform = `rotate(${ang.hour}deg)`;
+    minHand.style.transform = `rotate(${ang.minute}deg)`;
+    paint(l, ang);
+    root.dataset.part = l.part;
+    root.setAttribute('aria-valuenow', String(l.hour * 60 + l.minute));
+    root.setAttribute('aria-valuetext', `${l.dayLabel} ${l.text}, ${l.partName}`);
     return l;
   }
+  // 바깥에서 모양 클래스(is-preview 등)를 바꾸면 판만 다시 칠한다
+  if (typeof MutationObserver === 'function') new MutationObserver(() => { const l = L(); paint(l, handAngles(l.hour, l.minute)); }).observe(root, { attributes: true, attributeFilter: ['class'] });
   function setDelta(v) {
     const want = Math.round(v), c = clampDelta(want, baseMs(), getRange());
     delta = c;
@@ -166,29 +181,29 @@ export function createDial({ cls = 'pk-tclock-dial', compact = false, label = '�
 
   // ---- 끌기 ----
   const angleOf = e => {
-    const r = svg.getBoundingClientRect();
+    const r = root.getBoundingClientRect();
     return pointAngle(e.clientX, e.clientY, r.left + r.width / 2, r.top + r.height / 2);
   };
   function pickHand(e) {
     const tagged = e.target.closest?.('[data-hand]')?.dataset.hand;
     if (tagged) return tagged;
     // 바늘 밖을 눌렀으면 각도가 가까운 바늘 (가운데 가까우면 시침 쪽으로 기운다)
-    const r = svg.getBoundingClientRect();
+    const r = root.getBoundingClientRect();
     const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / (r.width / 2);
     const l = L(), ang = handAngles(l.hour, l.minute), a = angleOf(e);
     const dh = Math.abs(wrapDeg(a - ang.hour)) - (dist < 0.6 ? 25 : 0), dm = Math.abs(wrapDeg(a - ang.minute));
     return dh < dm ? 'hour' : 'minute';
   }
-  svg.addEventListener('pointerdown', e => {
+  root.addEventListener('pointerdown', e => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.preventDefault();
     e.stopPropagation();   // HUD: 땅 누르기(걷기)로 새지 않게
-    svg.focus({ preventScroll: true });
+    root.focus({ preventScroll: true });
     const hand = pickHand(e);
     const l = L(), ang = handAngles(l.hour, l.minute);
     dragging = { hand, last: ang[hand], acc: delta, id: e.pointerId, moved: false };
-    svg.classList.add(`is-${hand}`);
-    try { svg.setPointerCapture(e.pointerId); } catch { /* 일부 브라우저 */ }
+    root.classList.add(`is-${hand}`);
+    try { root.setPointerCapture(e.pointerId); } catch { /* 일부 브라우저 */ }
   });
   function move(e) {
     if (!dragging || e.pointerId !== dragging.id) return;
@@ -205,18 +220,18 @@ export function createDial({ cls = 'pk-tclock-dial', compact = false, label = '�
   const end = e => {
     if (!dragging || e.pointerId !== dragging.id) return;
     const moved = dragging.moved;
-    svg.classList.remove(`is-${dragging.hand}`);
+    root.classList.remove(`is-${dragging.hand}`);
     dragging = null;
     onEnd({ moved });
   };
-  svg.addEventListener('pointermove', move);
-  svg.addEventListener('pointerup', end);
-  svg.addEventListener('pointercancel', end);
-  svg.addEventListener('lostpointercapture', end);
+  root.addEventListener('pointermove', move);
+  root.addEventListener('pointerup', end);
+  root.addEventListener('pointercancel', end);
+  root.addEventListener('lostpointercapture', end);
   draw();
 
   return {
-    el: svg,
+    el: root,
     get delta() { return delta; },
     get dragging() { return !!dragging; },
     target, label: L, draw,
