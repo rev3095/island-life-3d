@@ -7,7 +7,7 @@
 /** 게임 이름 · 섬 지명은 「세렌디피티 섬」 */
 export const GAME_TITLE = '세렌디피티';
 export const GAME_TITLE_EN = 'SERENDIPITY';
-export const GAME_SUBTITLE = '우연히 닿은 여름 섬에서';
+export const GAME_SUBTITLE = '우연히 닿은 섬에서';
 
 /** 다시 열 때 타이틀을 한 번 건너뛰는 표시 (sessionStorage 키) */
 export const SKIP_ONCE_KEY = 'island:skip-title';

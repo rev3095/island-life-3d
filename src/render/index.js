@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import * as materials from '../core/materials.js';
 import { PARAMS, PRESETS, PRESET_LABELS, PRESET_SHORT, DEFAULT_PRESET, INDOOR } from './presets.js';
 import { createPost } from './post.js';
+import { createRetroOverlay, retroRatio, retroOn } from './retro.js';
 import { createCuller } from './cull.js';
 import { createAutoQuality, createPlazaWatch, QUALITY, QUALITY_ORDER, deviceQuality, lowerQuality, urlQuality, normalizeQuality, ratioFor } from './quality.js';
 import { createCheck, checkRequested } from './check.js';
@@ -240,11 +241,17 @@ export function createView(ctx, { preset: startPreset } = {}) {
   events?.on('game:ready', () => warmShaders(800));
   const check = typeof location !== 'undefined' && checkRequested(location) ? createCheck(ctx, { service }) : null;
 
+  const retroOverlay = createRetroOverlay(renderer.domElement);
+  events?.on('data:loaded', () => view.setSize(size.w, size.h));
+  events?.on('settings:changed', ({ key }) => { if (key === 'retro') view.setSize(size.w, size.h); });
   const view = {
     service,
     setSize(w, h) {
       size.w = w; size.h = h;
-      renderer.setPixelRatio(ratioFor(quality, w, h, globalThis.devicePixelRatio ?? 1));   // 낮음·매우 낮음은 큰 창에서 작게 그려 늘린다
+      const base = ratioFor(quality, w, h, globalThis.devicePixelRatio ?? 1);
+      const retro = retroOn(ctx.state?.settings);   // 레트로 필터: 세로 448줄쯤으로 낮게 그려 늘린다 (render/retro.js)
+      renderer.setPixelRatio(retro ? retroRatio(base, h) : base);
+      retroOverlay.set(retro, h);   // 낮음·매우 낮음은 큰 창에서 작게 그려 늘린다
       renderer.setSize(w, h, false);
       if (post) { post.setSize(w, h); const p = live(); if (p.post) post.apply(p); }
     },
