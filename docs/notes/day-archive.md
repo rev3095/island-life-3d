@@ -28,7 +28,7 @@
 ## 2. PC 저장 파일
 
 - 순수 `src/data/savefile.js` (`makeSaveFile` · `saveFileName` · `peekSaveFile` · `compareWarn`), 화면 `src/ui/pcsave.js` `pcSaveRows(ctx, {toast})` — 섬폰 **설정** 맨 아래 「PC에 저장」 묶음과 **저장(💾)** 화면 아래에 같은 줄.
-- 파일 = `포근섬-저장-<n>일차.json`, 안은 `{ kind: 'pogeun-save-file', format: 1, app, v, savedAt, exportedAt, build, day, island, player, state }`. 불러오기는 `save.js parseSave` 가 그대로 읽는다 (JSON 이면 저장 덩어리, 확인 값 대신 JSON 파싱·`migrate`·모양 검사). 더 새 `format` 은 거절 (peek · parseSave 둘 다).
+- 파일 = `세렌디피티-저장-<n>일차.json`, 안은 `{ kind: 'pogeun-save-file', format: 1, app, v, savedAt, exportedAt, build, day, island, player, state }`. 불러오기는 `save.js parseSave` 가 그대로 읽는다 (JSON 이면 저장 덩어리, 확인 값 대신 JSON 파싱·`migrate`·모양 검사). 더 새 `format` 은 거절 (peek · parseSave 둘 다).
 - **받기 길** (`describe_capabilities downloads` 로 확인, 2026-12-17):
   - 게시본(아티팩트 iframe): `claude.use('downloads').save({ filename, data })` — 게임 선언에 이미 `downloads` 가 있다 (`read_declaration`: db·downloads·sample·user). 확장자 `json` 은 허용 목록에 있음. 보는 사람이 확인 창에서 허락해야 저장되고 `declined`·`rate_limited`·`host_unavailable`(일부 Android 앱) 은 글로 알린다. **공개 링크로 온 바깥 사람은 늘 `null`** → 아래 대체.
   - 로컬 개발 서버·웹사이트(Pages/Workers): `<a download>` + Blob.
@@ -46,4 +46,4 @@
 
 ## 문서 세션이 반영할 문장
 - CLAUDE.md 큰 구조 (섬 일지 절 뒤): 「**일차별 기록 · PC 저장 (day-archive)** `src/gameplay/archive/` — 이벤트만 들어 그날 한 일을 `state.archive.days` 에 하루 요약(일차 = 플레이한 게임 날 수), 섬폰 「📚 지난 날들」. PC 저장 파일 `src/data/savefile.js` + 설정·저장 화면 `src/ui/pcsave.js` (downloads → <a download> → 저장 코드 복사 · 계정 백업 `data/users/<uid>/save-backup`), 며칠마다 알림. 새 놀이를 더하면 `archive/index.js listen` 에도 한 줄. 노트 `docs/notes/day-archive.md`.」
-- CLAUDE.md 「저장되는 상태」 줄 끝: 「PC 파일 `포근섬-저장-<n>일차.json` (`savefile.js`).」
+- CLAUDE.md 「저장되는 상태」 줄 끝: 「PC 파일 `세렌디피티-저장-<n>일차.json` (`savefile.js`).」

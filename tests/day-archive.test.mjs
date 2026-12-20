@@ -111,7 +111,7 @@ test('PC 저장 파일: 이름 · 왕복 (parseSave) · 형식 버전 · 비교 
   assert.equal(saveFileName({ day: 3 }), '세렌디피티-저장-3일차.json');
   assert.match(saveFileName({ now: new Date(2026, 11, 17).getTime() }), /^세렌디피티-저장-20261217\.json$/);
   const st = createState();
-  st.player.name = '나'; st.island.name = '포근섬'; st.wallet.acorns = 777;
+  st.player.name = '나'; st.island.name = '세렌디피티 섬'; st.wallet.acorns = 777;
   R.note(st, '2026-12-01', 'fish', 'fish.crucian');
   const text = makeSaveFile(st, { now: 10, savedAt: 9, day: 1 });
   const raw = JSON.parse(text);

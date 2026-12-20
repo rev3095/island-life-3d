@@ -1,4 +1,4 @@
-// 포근섬 UI 부품 가져오기 (ui-parts) — 웹 저장소의 assets/ui/*.json → Unity UI Toolkit 파일.
+// 세렌디피티 UI 부품 가져오기 (ui-parts) — 웹 저장소의 assets/ui/*.json → Unity UI Toolkit 파일.
 // tools/ui-to-unity.mjs 와 같은 변환 (둘 중 하나를 고치면 같이 고친다). 대응표: docs/notes/ui-parts.md 「Unity 이식 대응표」.
 //
 // 메뉴 Pogeun ▸ UI 가져오기 : 저장소 폴더(처음 한 번 고름, EditorPrefs 에 기억)의 assets/ui/ 를 읽어
@@ -79,7 +79,7 @@ namespace Pogeun.UI.EditorTools
         public static string ThemeUss(JObject theme)
         {
             var sb = new StringBuilder();
-            sb.Append($"/* 포근섬 테마 (assets/ui/theme.json v{theme["version"] ?? 0}) — PogeunUiImporter 가 만듦, 손으로 고치지 말 것 */\n:root {{\n");
+            sb.Append($"/* 세렌디피티 테마 (assets/ui/theme.json v{theme["version"] ?? 0}) — PogeunUiImporter 가 만듦, 손으로 고치지 말 것 */\n:root {{\n");
             var colors = theme["colors"] as JObject ?? new JObject();
             foreach (var p in colors.Properties())
             {
@@ -162,7 +162,7 @@ namespace Pogeun.UI.EditorTools
         {
             var parts = new List<string>
             {
-                $"/* 포근섬 HUD 자리 (assets/ui/layout.json v{layout["version"] ?? 0}) — PogeunUiImporter 가 만듦. 갈래 클래스는 루트(#pk-root)에 C# 가 붙인다 */",
+                $"/* 세렌디피티 HUD 자리 (assets/ui/layout.json v{layout["version"] ?? 0}) — PogeunUiImporter 가 만듦. 갈래 클래스는 루트(#pk-root)에 C# 가 붙인다 */",
                 Block("#pk-root", new[] { ("position", "absolute"), ("left", "0"), ("top", "0"), ("right", "0"), ("bottom", "0"), ("-unity-font-definition", "var(--pk-body)"), ("color", "var(--pk-ink)") }),
             };
             foreach (var prof in Profiles)
@@ -182,7 +182,7 @@ namespace Pogeun.UI.EditorTools
         {
             var sb = new StringBuilder();
             sb.Append("<ui:UXML xmlns:ui=\"UnityEngine.UIElements\" xmlns:uie=\"UnityEditor.UIElements\">\n");
-            sb.Append("  <!-- 포근섬 HUD (PogeunUiImporter 가 만듦). 요소 안 내용(시계 글·도토리 수·단추)은 게임 C# 가 채운다 -->\n");
+            sb.Append("  <!-- 세렌디피티 HUD (PogeunUiImporter 가 만듦). 요소 안 내용(시계 글·도토리 수·단추)은 게임 C# 가 채운다 -->\n");
             sb.Append("  <Style src=\"Theme.uss\" />\n  <Style src=\"HUD.uss\" />\n  <ui:VisualElement name=\"pk-root\" picking-mode=\"Ignore\">\n");
             foreach (var (el, name) in Elements)
             {

@@ -32,7 +32,7 @@
 4. **UI 문구·그림 범위 넓히기** — 가방·상점·지도·대화창·박물관 문구, 섬폰 앱 아이콘을 그림 칸으로 (ui-parts 3단계가 섬폰·박물관을 하는 중).
 5. ~~**셰이더 값 이름 표**~~ — ✅ 2026-12-10 unity-import: `docs/SHADERS.md` 「Unity 값 이름 표」 + `assets/style/unity-map.json` + `tests/unity-map.test.mjs`.
 6. ~~곡 편집기에 구운 상태 보이기~~ — 됨 (sound-bake-2): 곡·효과음·목소리 칩, 게시 목록에 `baked.json`·`baked.js` (편집기 다시 게시는 합친 뒤 조정 세션).
-7. ~~**Unity 가져오기 스크립트 묶음**~~ — ✅ 2026-12-10 unity-import: 메뉴 「포근섬 › 모두 가져오기」 (`unity/Editor/PogeunImportAll.cs` + `unity/Runtime/` 형). **C# 컴파일은 확인 안 함** (Unity 없음). 남은 것: 툰 셰이더 `Pogeun/Toon` 자체, 화면 효과 Renderer Feature, `src/data/*.js` 표가 JSON 이 되면 `PogeunDataImporter.Tables` 에 더하기.
+7. ~~**Unity 가져오기 스크립트 묶음**~~ — ✅ 2026-12-10 unity-import: 메뉴 「세렌디피티 › 모두 가져오기」 (`unity/Editor/PogeunImportAll.cs` + `unity/Runtime/` 형). **C# 컴파일은 확인 안 함** (Unity 없음). 남은 것: 툰 셰이더 `Pogeun/Toon` 자체, 화면 효과 Renderer Feature, `src/data/*.js` 표가 JSON 이 되면 `PogeunDataImporter.Tables` 에 더하기.
 
 ## 문서 세션이 반영할 문장
 

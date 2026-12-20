@@ -44,7 +44,7 @@ export function themeUss(theme) {
     const name = k === 'md' ? 'shadow' : `shadow-${kebab(k)}`;
     if (rgb) L.push(`  --pk-${name}-color: rgba(${rgb.join(', ')}, ${l.alpha ?? 1});`, `  --pk-${name}-y: ${num(l.y)}px;`);
   }
-  return `/* 포근섬 테마 (assets/ui/theme.json v${theme?.version ?? 0}) — tools/ui-to-unity.mjs 가 만듦, 손으로 고치지 말 것 */\n:root {\n${L.join('\n')}\n}\n`;
+  return `/* 세렌디피티 테마 (assets/ui/theme.json v${theme?.version ?? 0}) — tools/ui-to-unity.mjs 가 만듦, 손으로 고치지 말 것 */\n:root {\n${L.join('\n')}\n}\n`;
 }
 
 /** 한 요소 자리 { anchor, x, y, scale, visible } → USS 속성 (자리 값은 모두 다시 적어 갈래끼리 안 섞이게) */
@@ -69,7 +69,7 @@ const block = (sel, props) => `${sel} {\n${Object.entries(props).map(([k, v]) =>
 
 /** layout.json → HUD.uss 글 (defaults + overrides 를 갈래마다 풀어 쓴다) */
 export function hudUss(layout) {
-  const out = [`/* 포근섬 HUD 자리 (assets/ui/layout.json v${layout?.version ?? 0}) — tools/ui-to-unity.mjs 가 만듦. 갈래 클래스는 루트(#pk-root)에 C# 가 붙인다 */`,
+  const out = [`/* 세렌디피티 HUD 자리 (assets/ui/layout.json v${layout?.version ?? 0}) — tools/ui-to-unity.mjs 가 만듦. 갈래 클래스는 루트(#pk-root)에 C# 가 붙인다 */`,
     block('#pk-root', { position: 'absolute', left: '0', top: '0', right: '0', bottom: '0', '-unity-font-definition': 'var(--pk-body)', color: 'var(--pk-ink)' })];
   for (const prof of Object.keys(PROFILES)) {
     for (const el of Object.keys(LAYOUT_ELEMENTS)) {
@@ -94,7 +94,7 @@ export function hudUxml(layout) {
     return `    <ui:VisualElement name="${el}" class="pk-hud-el"${sz} tooltip="${m.name}" />`;
   });
   return `<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
-  <!-- 포근섬 HUD (tools/ui-to-unity.mjs 가 만듦). 요소 안 내용(시계 글·도토리 수·단추)은 게임 C# 가 채운다 -->
+  <!-- 세렌디피티 HUD (tools/ui-to-unity.mjs 가 만듦). 요소 안 내용(시계 글·도토리 수·단추)은 게임 C# 가 채운다 -->
   <Style src="Theme.uss" />
   <Style src="HUD.uss" />
   <ui:VisualElement name="pk-root" picking-mode="Ignore">
@@ -128,7 +128,7 @@ export function spritesManifest(images) {
   };
 }
 
-const README = files => `# 포근섬 UI → Unity UI Toolkit (자동 생성)
+const README = files => `# 세렌디피티 UI → Unity UI Toolkit (자동 생성)
 
 원본: \`assets/ui/\` (theme v${files.theme?.version ?? 0} · strings v${files.strings?.version ?? 0} · images v${files.images?.version ?? 0} · layout v${files.layout?.version ?? 0}). 만든 것: \`node tools/ui-to-unity.mjs\`. Unity 안에서는 \`unity/Editor/PogeunUiImporter.cs\` (메뉴 Pogeun ▸ UI 가져오기)가 같은 파일을 만든다.
 

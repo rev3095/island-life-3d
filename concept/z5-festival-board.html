@@ -1,4 +1,4 @@
-<title>포근섬 축제 검수 보드</title>
+<title>세렌디피티 축제 검수 보드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -141,7 +141,7 @@ details summary { cursor: pointer; font-size: 14px; }
 <div class="wrap">
   <header class="top">
     <p class="id">ISLAND-LIFE-3D · 5차 Z5 · 축제 검수 보드 v0.1 · 2026-10-29</p>
-    <h1>포근섬 축제 검수 보드</h1>
+    <h1>세렌디피티 축제 검수 보드</h1>
     <p class="lede">주민과 <b>이모티콘으로 이야기</b>하고, 섬 가운데 <b>축제 광장</b>에 필요한 <b>부품 5개</b>를 모아 부스를 하나씩 열고, 다 모이면 축제를 열어 <b>주민들과 단체 사진</b>을 찍는 엔딩까지 — 만들기 전에 고를 것과 새로 만들 3D 리소스를 ID와 함께 모았어요. 추천안이 미리 골라져 있으니 바꾸고 싶은 것만 고르고, 카드마다 의견을 적어 주세요. 선택과 의견은 이 보드 저장소에 바로 저장되고, 채팅에 <b>"검수 보드 반영"</b>이라고 하면 그대로 만들기 시작해요. 판정은 모두 규칙으로 하고 유료 API·AI 호출은 쓰지 않아요.</p>
     <div class="status" id="pills"></div>
     <div id="boardPanel" class="out board" aria-live="polite"></div>
@@ -649,7 +649,7 @@ const notes = [...document.querySelectorAll('.note')];
 window.BOARD = { id: 'z5', decisions: DECISIONS };   // 선택·의견 저장·반영 비교·되돌리기는 board-kit.js
 
 $('build').addEventListener('click', () => {
-  const lines = ['[포근섬 Z5 축제 검수 보드 v0.1 의견]', '', '■ 결정'];
+  const lines = ['[세렌디피티 Z5 축제 검수 보드 v0.1 의견]', '', '■ 결정'];
   for (const d of DECISIONS) {
     const r = document.querySelector(`input[name="${d.id}"]:checked`);
     const opt = d.opts.find(o => o[0] === r?.value);

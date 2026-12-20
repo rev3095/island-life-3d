@@ -40,7 +40,7 @@ namespace Pogeun.EditorTools
         /// <summary>재질에 남기는 표시 태그 — 셰이더에 그 속성이 없어도 태그는 저장된다 (나중에 스크립트가 찾을 때)</summary>
         public const string FlagTag = "PogeunFlags";
 
-        [MenuItem("포근섬/하나씩/① 모델 (툰 재질)")]
+        [MenuItem("세렌디피티/하나씩/① 모델 (툰 재질)")]
         public static void ImportMenu()
         {
             var repo = PogeunRepo.Root();
@@ -80,7 +80,7 @@ namespace Pogeun.EditorTools
             for (int i = 0; i < jobs.Count; i++)
             {
                 var (cat, slug, glb, spec) = jobs[i];
-                if (EditorUtility.DisplayCancelableProgressBar("포근섬 › 모델", $"{cat}/{slug}", (float)i / jobs.Count)) break;
+                if (EditorUtility.DisplayCancelableProgressBar("세렌디피티 › 모델", $"{cat}/{slug}", (float)i / jobs.Count)) break;
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(glb);
                 if (model == null) { missing++; continue; }   // glTFast 가 없거나 가져오기 실패
                 MakePrefab(cat, slug, model, spec, names, shader);

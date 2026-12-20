@@ -96,7 +96,7 @@ export async function createKeepers(ctx, town, lines) {
   /** B-05: 장면을 트는 중이거나 줄 서 있으면 먼저 말을 걸지 않는다 (s01 도착 → 이름 정하기 → 밤톨 안내 순서) */
   const storyBusy = () => !!(ctx.services.story?.playing || ctx.services.story?.queue?.length);
   /** 대사의 {player}·{island} (intro 모듈이 없으면 기본값) */
-  const names = () => firstday()?.names?.() ?? { player: '친구', island: '포근섬' };
+  const names = () => firstday()?.names?.() ?? { player: '친구', island: '세렌디피티 섬' };
   if (intro.pending && !intro.heard) {
     const heard = () => { intro.heard = true; intro.wait = Math.min(intro.wait, 0.7); };
     addEventListener('keydown', heard, { once: true, capture: true });

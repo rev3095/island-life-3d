@@ -1,4 +1,4 @@
-<title>포근섬 13차 검수 보드</title>
+<title>세렌디피티 13차 검수 보드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -137,7 +137,7 @@ details summary { cursor: pointer; font-size: 14px; }
 <div class="wrap">
   <header class="top">
     <p class="id">ISLAND-LIFE-3D · 13차 · 검수 보드 v1 · 2026-11-12 · main 051aede · 게임 v37</p>
-    <h1>포근섬 13차 검수 보드</h1>
+    <h1>세렌디피티 13차 검수 보드</h1>
     <p class="lede">섬 생활의 큰 줄기(채집 · 박물관 · 주민 · 집 · 축제 · 계절 행사 · 밤 · 무인도 · 옷 · 섬 꾸미기)는 다 갖춰졌어요. 이제 <b>날마다 섬에 들어올 이유</b>를 늘려 더 풍성하게 만들 차례예요. 이 보드는 <b>M13 의 방향</b>과 그 안의 놀이를 정해요 — 결정 D140–D147 을 골라 주시고 카드에 의견을 적어 주세요. 고른 내용은 바로 저장되고, 채팅에 <b>"검수 보드 반영"</b>이라고 하면 진행해요.</p>
     <p class="links"><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ">게임 링크 (v37)</a><a href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv">편집기 홈</a><a href="https://claude.ai/artifact/1weSx9yyf2U4mLnwvopBNV">리소스 편집기</a><a href="https://claude.ai/artifact/6ijKYZnTxNerwg3jwTa6Vp">셰이더 보드</a></p>
     <div class="status" id="pills"></div>
@@ -387,7 +387,7 @@ $('pills').innerHTML = ['<span class="pill wait">사용자 선택 대기</span>'
 const notes = [...document.querySelectorAll('.note')];
 window.BOARD = { id: 'wave13', decisions: DECISIONS };   // 선택·의견 저장·반영 비교·되돌리기는 board-kit.js
 $('build').addEventListener('click', () => {
-  const lines = ['[포근섬 13차 검수 보드 v1 의견]', '', '■ 결정'];
+  const lines = ['[세렌디피티 13차 검수 보드 v1 의견]', '', '■ 결정'];
   for (const d of DECISIONS) {
     const r = document.querySelector(`input[name="${d.id}"]:checked`);
     const opt = d.opts.find(o => o[0] === r?.value);

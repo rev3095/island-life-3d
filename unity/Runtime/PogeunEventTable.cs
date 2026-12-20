@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Pogeun.Data
 {
-    [CreateAssetMenu(menuName = "포근섬/행사 표", fileName = "Events")]
+    [CreateAssetMenu(menuName = "세렌디피티/행사 표", fileName = "Events")]
     public class PogeunEventTable : ScriptableObject
     {
         [Serializable]

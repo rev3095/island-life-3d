@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Pogeun.Data
 {
-    [CreateAssetMenu(menuName = "포근섬/JSON 표", fileName = "JsonTable")]
+    [CreateAssetMenu(menuName = "세렌디피티/JSON 표", fileName = "JsonTable")]
     public class PogeunJsonTable : ScriptableObject
     {
         [Tooltip("저장소 안 원본 경로 (예 assets/data/rules.json)")] public string source;

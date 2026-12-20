@@ -233,7 +233,7 @@ export function createTitle(ctx) {
       h('h3', { class: 'pk-set-head' }, '저장 파일 · 저장 코드'),
       ...(canSave ? pcSaveRows(ctx, { toast: ui.toast }) : [h('p', { class: 'pk-muted pk-small' }, '이 창에서는 저장할 수 없어서 불러올 수도 없어요.')]),
       canSave && ui.transfer?.open && h('div', { class: 'pk-set-row pk-set-action' }, button('📋 저장 코드 붙여 넣기 · 복사', { onclick: () => ui.transfer.open() })),
-      h('p', { class: 'pk-muted pk-small' }, '예전 「포근섬 이야기」 저장 파일·저장 코드도 그대로 불러올 수 있어요.'));
+      h('p', { class: 'pk-muted pk-small' }, '예전 「세렌디피티」 저장 파일·저장 코드도 그대로 불러올 수 있어요.'));
     // 불러오면 pcsave·transfer 가 페이지를 다시 연다 → 그때는 타이틀을 건너뛰고 바로 그 섬으로
     const off = ctx.events.on('save:imported', () => markSkipOnce());
     lp = ui.panel('title-load', shell.root, { onClose: () => off?.() });

@@ -1,13 +1,13 @@
 # title-screen — 게임 이름 「세렌디피티」 · 타이틀 화면 (2026-12-20)
 
-사용자 요청: "포근섬이야기에서 세렌디피티로 게임 이름 변경하고 일반 게임들처럼 타이틀 화면 (시작, 불러오기, 설정, 종료) 띄워주고 게임 진행하도록 해줘" — 공모전 컨셉 「우연한 만남 · 세렌디피티」.
+사용자 요청: 게임 이름을 「세렌디피티」로 하고, 일반 게임처럼 타이틀 화면(시작·불러오기·설정·종료)을 띄운 뒤 게임을 진행. 공모전 컨셉 「우연한 만남 · 세렌디피티」.
 브랜치 `title-screen` (worktree `../island-worktrees/title-screen`). 확인 안 함: 브라우저·자동 플레이·스크린샷 (규칙대로 단위 테스트만).
 
 ## 1. 게임 이름
 
-- 게임 **제목**만 바꿨다. 게임 속 섬 이름·주민 대사의 「포근섬」(세계 안 지명, `intro/rules.js DEFAULT_NAMES.island` 등)은 그대로.
+- **절대 규칙 (2026-12-20 사용자)**: 게임 이름·섬 지명 모두 「세렌디피티」 — 예전 이름은 로딩 화면부터 대사·편집기·검수 보드·문서·테스트까지 어디에도 쓰지 않는다 (`tests/title.test.mjs` 가 모든 글 파일을 훑는다). 섬 지명은 「세렌디피티 섬」 (기본 섬 이름 `DEFAULT_NAMES.island`, 이름 정하기 첫 칸·주사위 추천 「세렌디피티」).
 - 바꾼 곳: `index.html` `<title>`·홈 화면 이름·캔버스 이름표 · 로딩 화면 `tools/web-loader.html` · 문구 `assets/ui/strings.json loader.title` (v7, 새 키 3개 `phone.set.toTitle*`) · 로고 그림 설명 `assets/ui/images.json` · HUD 로고 기본 글 `ui/hud.js` · 저장 글 머리 줄 `# 세렌디피티 저장 — …` · 저장 오류 글 · PC 저장 파일 `app: '세렌디피티'`, 이름 `세렌디피티-저장-N일차.json` · 축제 사진 `세렌디피티-축제-….png` · 문제 알리기 복사 글 `[세렌디피티 문제 알리기]` · 웹 빌드 주석·콘솔 · 편집기 홈·요소·소리·스토리·스타일·UI·지도 편집기 제목/머리글 · 편집기 홈 게임 카드 이름 · AI 프롬프트(편집기 키트·스토리 연출) · `assets/story/index.json` 제목 · 데모 제목 · README·CLAUDE.md 첫 줄.
-- **바꾸지 않은 것**: 저장 키 `island-life-save-v1`(·`-preview`), 저장 글 표지 `TRANSFER_TAG`, 파일 종류 `pogeun-save-file`, db 경로, `pk-` CSS 이름. 예전 저장이 그대로 이어지고, 예전 이름 파일(`포근섬-저장-…json`, `app: '포근섬 이야기'`)도 불러오기가 된다 — 불러오기는 파일 이름·app 을 보지 않는다 (`tests/title.test.mjs`).
+- **바꾸지 않은 것**: 저장 키 `island-life-save-v1`(·`-preview`), 저장 글 표지 `TRANSFER_TAG`, 파일 종류 `pogeun-save-file`, db 경로, `pk-` CSS 이름. 예전 저장이 그대로 이어지고, 예전 파일도 불러오기가 된다 — 불러오기는 파일 이름·app 을 보지 않는다 (`tests/title.test.mjs`).
 - 친구 섬 구경·방명록·섬 사진에는 게임 이름이 찍히지 않아 바꿀 것이 없었다.
 - 빌드 번호를 읽는 `render/check.js buildStamp` 는 「웹 빌드 <번호>」만 보므로 주석 이름이 바뀌어도 된다.
 
@@ -54,6 +54,6 @@
 
 ## 문서 세션이 반영할 문장
 - CLAUDE.md 「게임 런타임」: "`main.js` 는 모듈 init 뒤 렌더 루프를 돌리고, 건너뛰지 않으면 **타이틀 화면**(`src/ui/title.js`, 규칙 `title-rules.js`)을 띄워 시작을 고를 때까지 `game:ready` 를 미룬다 (`title:show`·`title:start`). 타이틀 동안은 data·sky·world·audio·ui 만 update. 건너뛰기: `?notitle` · `?demo` · `?story=`/`#story` · `?tl=` · `?check` · `?date=` · `navigator.webdriver` · 새 게임/불러오기 뒤 한 번. 노트 `docs/notes/title-screen.md`."
-- CLAUDE.md 「웹 배포」: 게임 아티팩트 제목은 「세렌디피티」 (다시 게시할 때 `artifact_title: "세렌디피티"`, 바꾸기 전 마지막 게시는 「포근섬 이야기」).
+- CLAUDE.md 「웹 배포」: 게임 아티팩트 제목은 「세렌디피티」 (다시 게시할 때 `artifact_title: "세렌디피티"`).
 - CONTRACTS 이벤트 표: `title:show {modules, hasSave}` · `title:start {how: 'continue'|'new'}` · `title:quit {saved}` — `game:ready` 는 타이틀이 닫힌 뒤에 온다 (타이틀을 건너뛰면 예전과 같다). 모듈은 init 과 game:ready 사이에 update 가 불릴 수 있다 (TITLE_MODULES 만).
 - 편집기 홈 `status/game`·카드 이름은 다음 게시 때 「세렌디피티」로.

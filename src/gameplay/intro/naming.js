@@ -28,7 +28,7 @@ export function openNaming(ctx, { mount, initial = {}, again = false, rename = f
     };
 
     const name = field({ id: 'fd-player', label: '내 이름', max: NAME_MAX, value: initial.player, placeholder: '예) 하늘', enter: 'next' });
-    const isle = field({ id: 'fd-island', label: '섬 이름', max: ISLAND_MAX, value: initial.island ? initial.island.replace(/섬$/, '') : '포근', placeholder: '예) 포근', suffix: ISLAND_SUFFIX, enter: 'done' });
+    const isle = field({ id: 'fd-island', label: '섬 이름', max: ISLAND_MAX, value: initial.island ? initial.island.replace(/섬$/, '') : '세렌디피티', placeholder: '예) 포근', suffix: ISLAND_SUFFIX, enter: 'done' });
     // 첫날 안내 고르기 (새 게임만): 두 단추 중 하나 (radio 처럼, aria-pressed)
     let guide = 'full';
     const mode = (value, label, sub) => el('button', { type: 'button', class: 'fd-mode', 'data-mode': value, 'aria-pressed': String(value === guide) },

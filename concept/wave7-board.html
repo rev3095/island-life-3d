@@ -1,4 +1,4 @@
-<title>포근섬 7차 검수 보드</title>
+<title>세렌디피티 7차 검수 보드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,7 +138,7 @@ details summary { cursor: pointer; font-size: 14px; }
 <div class="wrap">
   <header class="top">
     <p class="id">ISLAND-LIFE-3D · 7차 · 검수 보드 v0.7 · 2026-10-30 · QA 결과 2026-10-31</p>
-    <h1>포근섬 7차 검수 보드</h1>
+    <h1>세렌디피티 7차 검수 보드</h1>
     <p class="lede">목표는 <b>M7 출시 준비</b>예요. 게임은 처음부터 엔딩까지 들어 있고(게임 v10), 편집기도 다 생겼어요. 이제 다른 사람이 링크로 열어 끝까지 즐길 수 있게 — 로딩, 휴대폰, 밸런스, 접근성, 저장 옮기기, 문제 알리기, 공유를 정해요. 결정 D36–D48 과, QA 자동 점검에서 나온 고를 것 D49–D57 을 골라 주세요. 고른 내용은 바로 저장되고, 채팅에 <b>"검수 보드 반영"</b>이라고 하면 진행해요.</p>
     <p class="links"><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ">게임 링크 (v12)</a><a href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv">편집기 홈</a><a href="https://claude.ai/artifact/DcidJEY1VRNNJdCxwge3Sj">게임 숫자 표</a></p>
     <div class="status" id="pills"></div>
@@ -319,7 +319,7 @@ function sketch(id) {
     b += tile(4, T(274, 46, '🎣', { size: 16, anchor: 'middle' }) + R(252, 58, 44, 16, P.acc, 8) + T(274, 70, '입질!', { size: 9, anchor: 'middle', fill: P.white }), '소리 → 글자');
   } else if (id === 'D43') {   // 저장 옮기기
     b += R(14, 20, 92, 70, P.white, 6, ` stroke="${P.line}"`) + R(14, 20, 92, 12, P.line, 6) + island(60, 62, .55) + T(60, 108, '이 브라우저', { size: 10, anchor: 'middle' });
-    b += arrow(110, 55, 140) + `<path d="M146 26 h30 l12 12 v46 h-42z" fill="${P.soft}" stroke="${INK}" stroke-width="2"/><path d="M176 26 v12 h12" fill="none" stroke="${INK}" stroke-width="2"/>` + T(167, 66, '🏝', { size: 16, anchor: 'middle' }) + T(167, 108, '포근섬 저장.json', { size: 9, anchor: 'middle' });
+    b += arrow(110, 55, 140) + `<path d="M146 26 h30 l12 12 v46 h-42z" fill="${P.soft}" stroke="${INK}" stroke-width="2"/><path d="M176 26 v12 h12" fill="none" stroke="${INK}" stroke-width="2"/>` + T(167, 66, '🏝', { size: 16, anchor: 'middle' }) + T(167, 108, '세렌디피티 저장.json', { size: 9, anchor: 'middle' });
     b += arrow(194, 55, 224) + R(232, 16, 44, 80, INK, 9) + R(235, 21, 38, 70, P.sea, 6) + island(254, 56, .35) + T(254, 108, '다른 기기', { size: 10, anchor: 'middle' });
     b += [1, 2, 3].map(n => R(284 , 22 + (n - 1) * 24, 24, 20, n === 1 ? P.pane : P.soft, 4) + T(296, 36 + (n - 1) * 24, String(n), { size: 10, anchor: 'middle', fill: P.acc })).join('') + T(296, 108, 'B 칸', { size: 9, anchor: 'middle', fill: P.acc });
   } else if (id === 'D44') {   // 첫날 안내
@@ -540,7 +540,7 @@ function goalTable() {
 function mock(kind) {
   let body = '';
   if (kind === 'loader') {
-    body = `<rect x="0" y="26" width="320" height="170" fill="${P.sea}"/>` + island(160, 92, 1.3) + T(160, 98, '포근섬 이야기', { size: 15, anchor: 'middle', weight: 700 })
+    body = `<rect x="0" y="26" width="320" height="170" fill="${P.sea}"/>` + island(160, 92, 1.3) + T(160, 98, '세렌디피티', { size: 15, anchor: 'middle', weight: 700 })
       + R(60, 138, 200, 10, P.white, 5) + R(60, 138, 132, 10, P.acc, 5) + T(160, 164, '섬을 불러오는 중… 2.9 / 4.5 MB', { size: 10, anchor: 'middle' })
       + R(40, 172, 240, 18, P.white, 9) + T(160, 185, '팁: 나무를 흔들면 과일이 떨어져요', { size: 10, anchor: 'middle' });
   } else if (kind === 'check') {
@@ -555,7 +555,7 @@ function mock(kind) {
       + btn(220, 166, 84, '보내기') + T(16, 181, '이름·연락처는 받지 않아요', { size: 9, fill: P.acc });
   } else if (kind === 'transfer') {
     body = T(16, 48, '저장', { size: 12, weight: 700 }) + T(16, 66, '마지막 저장 10월 30일 21:04 · 이 브라우저', { size: 10 })
-      + R(16, 78, 136, 52, P.pane, 8) + T(84, 102, '⬇ 저장 파일 받기', { size: 11, anchor: 'middle' }) + T(84, 118, '포근섬-하루섬.json', { size: 9, anchor: 'middle', fill: P.acc })
+      + R(16, 78, 136, 52, P.pane, 8) + T(84, 102, '⬇ 저장 파일 받기', { size: 11, anchor: 'middle' }) + T(84, 118, '세렌디피티-하루섬.json', { size: 9, anchor: 'middle', fill: P.acc })
       + R(168, 78, 136, 52, P.soft, 8) + T(236, 102, '⬆ 저장 파일 불러오기', { size: 11, anchor: 'middle' }) + T(236, 118, '다른 기기에서 받은 파일', { size: 9, anchor: 'middle', fill: P.acc })
       + R(16, 142, 288, 40, P.white, 8, ` stroke="${P.red}" stroke-width="1.5"`) + T(26, 160, '지금 섬을 이 파일로 바꿀까요?', { size: 10 }) + T(26, 174, '지금 섬은 사라져요 — 먼저 받아 두면 안전해요', { size: 9, fill: P.red });
   } else if (kind === 'access') {
@@ -564,7 +564,7 @@ function mock(kind) {
       + T(16, 72, '글자 크기', { size: 10 }) + ['작게', '보통', '크게'].map((t, i) => R(150 + i * 50, 60, 48, 20, i === 1 ? P.bar : P.pane, 6) + T(174 + i * 50, 74, t, { size: 10, anchor: 'middle', fill: i === 1 ? P.white : INK })).join('')
       + tog(90, '흔들림 줄이기 (기기 설정 따름)', true) + tog(114, '색 구분 표시 (모양·글자 같이)', true) + tog(138, '이모티콘 뜻 보기', false) + tog(162, '소리 신호를 글자로', false);
   } else if (kind === 'start') {
-    body = `<rect x="0" y="26" width="320" height="170" fill="${P.sea}"/>` + island(160, 86, 1.3) + T(160, 92, '포근섬 이야기', { size: 15, anchor: 'middle', weight: 700 })
+    body = `<rect x="0" y="26" width="320" height="170" fill="${P.sea}"/>` + island(160, 86, 1.3) + T(160, 92, '세렌디피티', { size: 15, anchor: 'middle', weight: 700 })
       + btn(56, 132, 100, '🔊 소리 켜고 시작') + btn(164, 132, 100, '소리 없이 시작', false)
       + T(160, 176, 'iPhone 은 무음 스위치를 끄면 소리가 나요', { size: 9, anchor: 'middle' });
   }
@@ -646,7 +646,7 @@ $('pills').innerHTML = ['<span class="pill ok">반영 v2 (11-04 확정) · D37-B
 const notes = [...document.querySelectorAll('.note')];
 window.BOARD = { id: 'wave7', decisions: DECISIONS };   // 선택·의견 저장·반영 비교·되돌리기는 board-kit.js
 $('build').addEventListener('click', () => {
-  const lines = ['[포근섬 7차 검수 보드 v0.7 의견]', '', '■ 결정'];
+  const lines = ['[세렌디피티 7차 검수 보드 v0.7 의견]', '', '■ 결정'];
   for (const d of DECISIONS) {
     const r = document.querySelector(`input[name="${d.id}"]:checked`);
     const opt = d.opts.find(o => o[0] === r?.value);

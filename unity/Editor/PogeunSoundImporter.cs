@@ -19,7 +19,7 @@ namespace Pogeun.EditorTools
     {
         const string OutDir = PogeunRepo.OutRoot + "/Sound";
 
-        [MenuItem("포근섬/하나씩/③ 소리 (구운 곡·효과음)")]
+        [MenuItem("세렌디피티/하나씩/③ 소리 (구운 곡·효과음)")]
         public static void ImportMenu()
         {
             var repo = PogeunRepo.Root();

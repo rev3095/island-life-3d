@@ -1,4 +1,4 @@
-# 포근섬 이야기 웹사이트 — main 에 push 하면 게시본을 빌드해 GitHub Pages 에 올린다.
+# 세렌디피티 웹사이트 — main 에 push 하면 게시본을 빌드해 GitHub Pages 에 올린다.
 # 주소: https://rev3095.github.io/island-life-3d/
 name: 웹사이트 배포 (GitHub Pages)
 
