@@ -19,7 +19,7 @@ export function makeSaveFile(state, { now = Date.now(), savedAt = null, build = 
   });
 }
 
-/** 파일 이름: 세렌디피티-저장-3일차.json (일차를 모르면 날짜). 예전 이름 세렌디피티-저장-….json 도 불러오기는 이름을 보지 않아 그대로 된다 */
+/** 파일 이름: 세렌디피티-저장-3일차.json (일차를 모르면 날짜). 불러오기는 파일 이름을 보지 않는다 */
 export function saveFileName({ day = null, now = Date.now() } = {}) {
   if (Number.isFinite(day) && day > 0) return `세렌디피티-저장-${day}일차.json`;
   const d = new Date(now), p2 = n => String(n).padStart(2, '0');

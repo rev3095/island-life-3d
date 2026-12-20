@@ -83,7 +83,7 @@ test('타이틀 카메라는 섬 가운데를 본다', () => {
   assert.notEqual(a.x, b.x);
 });
 
-test('게임 이름 세렌디피티 · 저장 파일 이름 · 예전 이름 파일도 불러오기', () => {
+test('게임 이름 세렌디피티 · 저장 파일 이름 · 예전 파일도 불러오기', () => {
   assert.equal(R.GAME_TITLE, '세렌디피티');
   assert.equal(saveFileName({ day: 5 }), '세렌디피티-저장-5일차.json');
   const st = createState();

@@ -1,4 +1,4 @@
-<title>세렌디피티 섬 무인도 투어 검수 보드</title>
+<title>세렌디피티 무인도 투어 검수 보드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,7 +143,7 @@ details summary { cursor: pointer; font-size: 14px; }
 <div class="wrap">
   <header class="top">
     <p class="id">ISLAND-LIFE-3D · 투어 · 검수 보드 v0.1 · 2026-11-10 · main 3854e75 · 게임 v26</p>
-    <h1>세렌디피티 섬 무인도 투어 검수 보드</h1>
+    <h1>세렌디피티 무인도 투어 검수 보드</h1>
     <p class="lede">선착장(BD-05)에서 배를 타고 <b>다른 무인도</b>에 다녀오는 콘텐츠를 정해요. 가는 방법 · 섬 모양 · 섬에서 할 것 · 머무는 시간 · 저장 · 장면 전환 · 성능 · 계절과 밤. 결정 <b>D120–D128</b> 을 골라 주시고 카드에 의견을 적어 주세요. 고른 내용은 바로 저장되고, 채팅에 <b>"검수 보드 반영"</b>이라고 하면 만들기 시작해요. 모델은 고른 뒤에 만들어요.</p>
     <p class="links"><a href="https://claude.ai/artifact/73gDyHVhfveR7ESQ23JrbJ">게임 링크 (v26)</a><a href="https://claude.ai/artifact/8HRgTYch2hkp3fcVv4wZVv">편집기 홈</a><a href="https://claude.ai/artifact/SKNtCRjBfZEJ1iES9hcWKY">11차 보드 (D100–D105)</a></p>
     <div class="status" id="pills"></div>
@@ -447,7 +447,7 @@ $('pills').innerHTML = ['<span class="pill wait">사용자 선택 대기</span>'
 const notes = [...document.querySelectorAll('.note')];
 window.BOARD = { id: 'tour', decisions: DECISIONS };   // 선택·의견 저장·반영 비교·되돌리기는 board-kit.js
 $('build').addEventListener('click', () => {
-  const lines = ['[세렌디피티 섬 무인도 투어 검수 보드 v0.1 의견]', '', '■ 결정'];
+  const lines = ['[세렌디피티 무인도 투어 검수 보드 v0.1 의견]', '', '■ 결정'];
   for (const d of DECISIONS) {
     const r = document.querySelector(`input[name="${d.id}"]:checked`);
     const opt = d.opts.find(o => o[0] === r?.value);
